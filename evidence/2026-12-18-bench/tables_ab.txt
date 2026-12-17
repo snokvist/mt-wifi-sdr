@@ -1,0 +1,7 @@
+460 registers, 264 differ from ours at 2437 MHz
+round 0 ours  : 3.00 s, floor  -24.2 dBFS, frames>=20us   877, L-STF   667 ( 76 %), beacon bin 30 of 29.3 intervals, beacon SNR median  12.1 dB, busy 17.2 %, zero samples 249746
+round 0 author: 3.00 s, floor  -27.6 dBFS, frames>=20us  8833, L-STF    65 (  1 %), beacon bin 33 of 29.3 intervals, beacon SNR median  12.5 dB, busy 21.0 %, zero samples 234994
+round 1 ours  : 3.00 s, floor  -24.3 dBFS, frames>=20us   360, L-STF   227 ( 63 %), beacon bin 29 of 29.3 intervals, beacon SNR median  12.3 dB, busy  9.5 %, zero samples 267733
+round 1 author: 3.00 s, floor  -27.7 dBFS, frames>=20us  5135, L-STF    68 (  1 %), beacon bin 20 of 29.3 intervals, beacon SNR median  12.5 dB, busy 12.0 %, zero samples 252137
+round 2 ours  : 3.00 s, floor  -24.3 dBFS, frames>=20us   963, L-STF   649 ( 67 %), beacon bin 17 of 29.3 intervals, beacon SNR median  12.8 dB, busy 14.1 %, zero samples 254333
+round 2 author: 3.00 s, floor  -27.6 dBFS, frames>=20us  4759, L-STF    69 (  1 %), beacon bin 20 of 29.3 intervals, beacon SNR median  12.4 dB, busy 11.8 %, zero samples 246283

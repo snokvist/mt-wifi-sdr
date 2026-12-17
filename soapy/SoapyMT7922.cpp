@@ -42,7 +42,7 @@ public:
 
 	std::string getDriverKey() const override { return "mt7922"; }
 	std::string getHardwareKey() const override { return "MT7922 ICAP"; }
-	size_t getNumChannels(const int dir) const override { return dir == SOAPY_SDR_RX ? 1 : 0; }
+	size_t getNumChannels(const int dir) const override { return dir == SOAPY_SDR_RX ? 2 : 0; }	// one at a time
 
 	std::vector<std::string> getStreamFormats(const int, const size_t) const override
 	{
@@ -55,10 +55,16 @@ public:
 	}
 
 	SoapySDR::Stream *setupStream(const int dir, const std::string &format,
-				      const std::vector<size_t> &, const SoapySDR::Kwargs &) override
+				      const std::vector<size_t> &channels, const SoapySDR::Kwargs &) override
 	{
+		uint32_t chain = channels.empty() ? 0 : (uint32_t)channels[0];
+
 		if (dir != SOAPY_SDR_RX)
 			throw std::runtime_error("mt7922: RX only");
+		if (channels.size() > 1 || chain > 1)
+			throw std::runtime_error("mt7922: one channel at a time, 0 or 1 (no tap carries both chains)");
+		if (::ioctl(fd, MT7921_SDR_CHAIN, &chain) < 0)
+			throw std::runtime_error(std::string("mt7922: CHAIN: ") + strerror(errno));
 		if (format != SOAPY_SDR_CS16 && format != SOAPY_SDR_CF32)
 			throw std::runtime_error("mt7922: CS16 or CF32 only");
 		cf32 = format == SOAPY_SDR_CF32;

@@ -47,3 +47,23 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
 - **Zero runs:** a fixed 1.28 us (40 MS/s) or 1.38 us (80 MS/s) just before a frame's energy rises,
   on every tap point, with manual gain. Inferred: packet detect blanks the capture upstream of the taps.
   Forcing the coarse AGC (`+0xd0`) doubles them. Open.
+
+## Against the RTL8812BU, tables A/B, chain API, 2026-12-18 (`evidence/2026-12-18-bench/`)
+
+- **Same air, side by side** (both at 40 MS/s, simultaneous captures, each with its own antennas: the
+  MT7922 with the PC's, the 8812BU with its own). At 5190 MHz the 8812BU had ~12 dB more beacon SNR
+  (30.6 against 18.6 dB) and saw 547 frames/s against 388. At 2422 MHz the MT7922 was ahead: beacon SNR
+  19.4 against 14.3 dB, 527 frames/s against 459. A gain sweep did not close the 5 GHz gap (best
+  21.1 dB at LNA 4, LPF 4, DIG +12). So the gap follows the band, which points at antennas and
+  placement more than at either receiver; a cabled bench would separate them (not done).
+- **Preambles:** 99 % (5 GHz) and 91 % (2.4 GHz) of the 8812BU's frames start with a detectable L-STF,
+  against 70-74 % on the MT7922: the zero runs blank the start of each frame.
+- **Continuity:** 60 s at 40 MS/s on both bands and 60 s at 80 MS/s (5210 MHz) on the MT7922: 0 drops,
+  0 seq gaps, 0 device gaps. The 8812BU ran 61 s at 40 MS/s at the same time without a stall.
+- **The author's 2.4 GHz tables are worse on this die**, back to back at 2437 MHz, three rounds
+  alternating: about 70 L-STF per 3 s against 230-670 with ours, and thousands of ~140 us bursts on a
+  1.25 ms grid with a comb of lines about 1 MHz apart (ab-spec.png). Beacon SNR the same. Whether the
+  comb is a spur from a mismatched calibration or something real on the air was not checked. This
+  may be behind the higher "802.11b window" counts on the first run (not checked).
+- **Chain selection:** `MT7921_SDR_CHAIN` (0 or 1, tap 4 or 5; stops and restarts a running stream),
+  INFO's spare word reports the chain, and SoapySDR offers two RX channels, one at a time.

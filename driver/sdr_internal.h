@@ -47,6 +47,7 @@ struct mt7921_sdr {
 	u64 hz;
 	int band;			/* index into sdr_bands[], -1 before the first tune */
 	u32 rate;
+	u32 chain;			/* capture tap 4 + chain */
 	bool wide;			/* 160 MHz digital extras applied */
 	u32 wide_saved[SDR_WIDE_EXTRAS];
 	bool gain_saved;

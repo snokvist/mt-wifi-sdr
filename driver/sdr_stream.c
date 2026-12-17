@@ -140,6 +140,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	bool was;
 	long ret = 0;
 	u64 hz;
+	u32 chain;
 
 	mutex_lock(&s->lock);
 	switch (cmd) {
@@ -181,6 +182,28 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		if (was && !ret)
 			ret = sdr_stream_start(s, s->rate, s->hz);
 		break;
+	case MT7921_SDR_CHAIN:
+		if (get_user(chain, (u32 __user *)uarg)) {
+			ret = -EFAULT;
+			break;
+		}
+		if (chain > 1) {
+			ret = -EINVAL;
+			break;
+		}
+		was = s->streaming;
+		if (was)
+			ret = sdr_stream_stop(s);
+		if (!ret) {
+			s->err = 0;
+			sdr_phy_upd(s, 0x830ad448, 0xf00, (4 + chain) << 8);
+			ret = s->err;
+		}
+		if (!ret)
+			s->chain = chain;
+		if (was && !ret)
+			ret = sdr_stream_start(s, s->rate, s->hz);
+		break;
 	case MT7921_SDR_INFO:
 		info.packets = r->packets;
 		info.bytes = (u64)r->packets * SDR_EVT_PAYLOAD;
@@ -191,6 +214,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		info.streaming = s->streaming;
 		info.rate_msps = s->rate;
 		info.freq_mhz = (u32)DIV_ROUND_CLOSEST_ULL(s->hz, 1000000);
+		info.chain = s->chain;
 		if (copy_to_user(uarg, &info, sizeof(info)))
 			ret = -EFAULT;
 		break;

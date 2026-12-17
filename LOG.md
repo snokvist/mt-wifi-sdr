@@ -14,3 +14,9 @@
   `tools/band_check.py`. Evidence `evidence/2026-12-17-5ghz/`.
 - Another session ("Hard nut to crack") asked about the 8812BU on bus 8: not ours; its camera on ch 140
   is the 5700 MHz signal in these captures.
+
+## 2026-12-18 — Bench against the 8812BU, tables A/B, chain API
+- 8812BU on 1-1 (owner: "free"), wifi-sdr lock `8812bu` held 00:10-00:19, adapter put back on USB 2.
+  `tools/bench_run.py`, `tools/bench_compare.py`. Side by side at 5190 and 2422 MHz; 60 s runs.
+- Author's 2.4 GHz state vs ours, alternating at 2437: ours better (`evidence/2026-12-18-bench/tables_ab.py`).
+- `MT7921_SDR_CHAIN` ioctl, INFO.chain, Soapy channels 0/1. Evidence `evidence/2026-12-18-bench/`.

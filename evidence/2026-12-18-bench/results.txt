@@ -1,0 +1,55 @@
+mt-wifi-sdr bench, 2026-12-18 00:10-00:26 CET, desk PC (MT7922 at 02:00.0, antennas as fitted to the PC)
+RTL8812BU: wifi-sdr wsdr_probe (main b7a6a5c build), the adapter on 1-1 switched to USB 3 (2-1) for the run,
+with its own antennas, IGI 0x30, OFDM carrier sense off. MT7922: this repo at 579f7b0 + chain ioctl.
+Analysis: tools/bench_compare.py (the same code for both; floor = 10th percentile of 1 us power,
+frames = bursts >= 20 us at > 10 dB, L-STF = 0.8 us autocorrelation > 0.7 at the burst start,
+beacon SNR = median power of the frames in the fullest 102.4 ms grid bin over the floor).
+dBFS is not comparable between the chips (14-bit vs 12-bit << 4, different gain).
+
+== Same air, simultaneous captures, 40 MS/s, 40 MHz span ==
+5190 MHz (8812BU --channel 36 --bw 40 --dfir 40 --rate 1; MT7922 gain LNA 4 LPF 9 DIG +12)
+MT7922 : 5.00 s, floor  -44.8 dBFS, frames>=20us  1941, L-STF  1353 ( 70 %), beacon bin 32 of 48.8 intervals, beacon SNR median  18.6 dB, busy  2.5 %, zero samples 548999
+RTL8812BU: 6.00 s, floor  -40.2 dBFS, frames>=20us  3282, L-STF  3254 ( 99 %), beacon bin 62 of 58.6 intervals, beacon SNR median  30.6 dB, busy  4.0 %, zero samples 120599
+-> per second: MT7922 388 frames, 271 L-STF; 8812BU 547 frames, 542 L-STF. spec-5190.png.
+
+2422 MHz (8812BU --channel 1 --bw 40; MT7922 gain 4,4,12)
+MT7922 : 5.00 s, floor  -22.2 dBFS, frames>=20us  2637, L-STF  1955 ( 74 %), beacon bin 56 of 48.8 intervals, beacon SNR median  19.4 dB, busy 28.9 %, zero samples 995601
+RTL8812BU: 6.00 s, floor  -20.0 dBFS, frames>=20us  2751, L-STF  2508 ( 91 %), beacon bin 61 of 58.6 intervals, beacon SNR median  14.3 dB, busy 24.7 %, zero samples 1088
+-> per second: MT7922 527 frames, 391 L-STF; 8812BU 459 frames, 418 L-STF. spec-2422.png.
+
+== MT7922 gain sweep at 5190, 3 s each, one after another (air not held constant) ==
+agc     floor -20.7, frames 32, L-STF 26 (81 %), beacon SNR 12.0 dB
+4,9,12  floor -45.1, frames 574, L-STF 427 (74 %), beacon SNR 18.9 dB
+4,9,0   floor -57.1, frames 908, L-STF 648 (71 %), beacon SNR 19.2 dB
+4,4,12  floor -36.5, frames 229, L-STF 229 (100 %), beacon SNR 21.1 dB
+3,9,12  floor -48.4, frames 1198, L-STF 138 (12 %), beacon SNR 16.6 dB
+2,9,12  floor -49.9, frames 970, L-STF 180 (19 %), beacon SNR 13.1 dB
+
+== 60 s continuity ==
+MT7922 5190 MHz 40 MS/s 60.0 s: read 160.0 MB/s (100.00 % of the rate), drops 0 B, seq gaps 0, device gaps 0, bad len 0
+  at the same time, 8812BU 5190 40 MS/s 61 s: ok 1, 297852 banks, stalls 0, stale 0, late_max 0.8 us, ship_max 180.0 of 184.8 us budget
+MT7922 5210 MHz 80 MS/s 60.0 s: read 320.0 MB/s (100.00 % of the rate), drops 0 B, seq gaps 0, device gaps 0, bad len 0
+MT7922 2437 MHz 40 MS/s 60.0 s: read 160.0 MB/s (100.00 % of the rate), drops 0 B, seq gaps 0, device gaps 0, bad len 0
+
+== 2.4 GHz A-die state: author's (ae3e810 sdr_stock_2g.h, band + channel 6) vs ours, 2437 MHz ==
+tables_ab.py: 460 registers, 264 differ from ours; alternated, 3 s each, gain 4,4,12 (tables_ab.txt):
+round 0 ours  : floor -24.2, frames  877, L-STF 667 (76 %), beacon SNR 12.1 dB, busy 17.2 %
+round 0 author: floor -27.6, frames 8833, L-STF  65 ( 1 %), beacon SNR 12.5 dB, busy 21.0 %
+round 1 ours  : floor -24.3, frames  360, L-STF 227 (63 %), beacon SNR 12.3 dB, busy  9.5 %
+round 1 author: floor -27.7, frames 5135, L-STF  68 ( 1 %), beacon SNR 12.4 dB, busy 12.0 %
+round 2 ours  : floor -24.3, frames  963, L-STF 649 (67 %), beacon SNR 12.8 dB, busy 14.1 %
+round 2 author: floor -27.6, frames 4759, L-STF  69 ( 1 %), beacon SNR 12.4 dB, busy 11.8 %
+ab_bursts.py, 1 s each:
+ours   bursts>=20us 57,  length p10/50/90 33/77/2208 us, start spacing p10/50/90 65/6748/51199 us
+author bursts>=20us 261, length p10/50/90 32/138/140 us,  start spacing p10/50/90 68/1250/8750 us
+ab-spec.png: the author's state adds narrow lines about 1 MHz apart across the span.
+
+== Chain ioctl (MT7921_SDR_CHAIN), 5500 MHz, chain_test.py ==
+both +12: CHAIN 0 -> INFO.chain 0, floor 39.1 dB
+both +12: CHAIN 1 -> INFO.chain 1, floor 38.8 dB
+chain 1 digital 0 (phy 0x83010108[29:24] = 0):
+          CHAIN 0 -> INFO.chain 0, floor 39.2 dB
+          CHAIN 1 -> INFO.chain 1, floor 26.9 dB
+CHAIN 2: [Errno 22] Invalid argument
+SoapySDR: getNumChannels 2; streams on [0], [1], [0]; [0, 1] refused ("one channel at a time").
+sdr-down: "restored 316 rf, 33 mcu registers, 0 failed"; wlp2s0 connected, hci0 UP.

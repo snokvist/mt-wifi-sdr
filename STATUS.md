@@ -5,21 +5,23 @@ _Updated 2026-12-18_
 ## Works
 
 2.4 GHz (2390-2500 MHz) and 5 GHz (5150-5850 MHz) on this die's own tables, chain 0 or chain 1 (one at a
-time), 40 and 80 MS/s continuous, 160 MS/s gapped, live retune within a band, manual gain, on Ubuntu
-7.0.0-48 (FINDINGS "First run", "5 GHz, chain 1, zero runs"). debugfs `mt7921_sdr/phy` and `rf` in SDR
-mode for register experiments, every write undone at `sdr-down.sh`.
+time, `MT7921_SDR_CHAIN` / Soapy channel 0 or 1), 40 and 80 MS/s continuous (60 s runs clean on both
+bands), 160 MS/s gapped, live retune within a band, manual gain, on Ubuntu 7.0.0-48 (FINDINGS). debugfs
+`mt7921_sdr/phy` and `rf` in SDR mode for register experiments, every write undone at `sdr-down.sh`.
+Against an RTL8812BU on the same air: ahead at 2.4 GHz, behind at 5 GHz (antennas, most likely), and
+fewer preambles caught because of the zero runs (FINDINGS 2026-12-18).
 
 ## Next
 
 1. **Zero runs.** Find the packet-detect / RX-start controls that blank the capture (not the coarse AGC
-   force). Candidates: the CCA/packet-detect words in the PHY ranges already dumped (`phy-scan.tar.xz`),
-   compared against what changes when the vendor firmware is told to disable CCA, if it can be.
-2. **Benchmark against the RTL8812BU** (wifi-sdr): same centre, 60 s, floor and sensitivity at matched
-   bandwidth, beacon grid. Needs the 8812BUs free (wifi-sdr `coord.sh lock 8812bu`) and the owner's OK.
-3. **2.4 GHz tables A/B:** the author's tables against ours, alternating builds back to back.
-4. **Chain selection in the API** (tap 4 / 5), and a look for a two-chain ICAP mode (CR10 packers).
-5. **6 GHz:** needs the driver to enable the channels for the readback scan (regulatory / CLC).
-6. 60 s runs at 40 and 80 MS/s on both bands.
+   force). Candidates: the CCA/packet-detect words in the PHY ranges already dumped (`phy-scan.tar.xz`).
+   A blind bit sweep is long (hours with the host's Wi-Fi down); ask the owner before one.
+2. **A cabled bench** (both receivers through the same splitter and attenuators) to compare the
+   receivers without the antennas.
+3. **Two-chain capture:** look for an ICAP mode that packs both chains (CR10 packers).
+4. **6 GHz:** needs the driver to enable the channels for the readback scan (regulatory / CLC).
+
+Done: the 8812BU benchmark, the 2.4 GHz tables A/B (ours win), chain selection, 60 s runs.
 
 ## Gaps against wifi-sdr
 
