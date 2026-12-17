@@ -1,3 +1,8 @@
+> **mt-wifi-sdr** is a private fork of [zrgravity/mt7922-sdr](https://github.com/zrgravity/mt7922-sdr)
+> (imported at `ae3e810`). Additions: Ubuntu 7.0 support (`driver/mt76-sdr-ubuntu-7.0.patch`,
+> `MT76_PATCH`), `tools/nds32-binutils.sh`, and work toward 5 GHz and a benchmark against
+> [wifi-sdr](https://github.com/snokvist/wifi-sdr). See STATUS.md and FINDINGS.md. The text below is upstream's.
+
 # mt7922-sdr
 
 Raw IQ capture from the MediaTek MT7922 (PCI `14c3:0616`, sold as the AMD RZ616) WiFi 6E

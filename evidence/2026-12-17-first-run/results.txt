@@ -1,0 +1,43 @@
+MT7922 (desk PC, 02:00.0, 14c3:0616, ASIC 79220010, PCIe 2.0 x1) under zrgravity/mt7922-sdr @ ae3e810
+Kernel 7.0.0-48-generic (Ubuntu), modules built from linux-source-7.0.0 7.0.0-48.48. 2026-12-17.
+
+== sdr-up.sh, dmesg
+mt7921e 0000:02:00.0: ASIC revision: 79220010
+mt7921e 0000:02:00.0: sdr: PDA 00000025 00000000, 1600 bytes to 0091b000
+mt7921e 0000:02:00.0: sdr: program running, PHY power-on returned 0x0
+mt7921e 0000:02:00.0: sdr: stock 2.4 GHz A-die state: 459 of 459 registers (err 0)
+mt7921e 0000:02:00.0: sdr: up: /dev/mt7921_sdr
+
+== tools/sdr_check.py (2 s per rate at 2437 MHz, PHY AGC)
+ 40 MSps:  160.0 MB/s of 160, {'packets': 39164, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+         802.11b windows by channel: none
+ 80 MSps:  319.8 MB/s of 320, {'packets': 78178, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 1, 'bad_len': 0, 'streaming': 0}  ok
+160 MSps:  372.4 MB/s of 640, {'packets': 90953, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 2218, 'bad_len': 0, 'streaming': 0}  ok
+retune 2412 -> 2437 -> 2462 -> 2450 while streaming: {'packets': 39420, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 1}  ok
+gain: noise floor 668 at DIG +24, 186 at DIG +12 (11.1 dB, want ~12), 887 on AGC  ok
+PASS
+(The 802.11b check sees 2 M samples = 50 ms, less than one 102.4 ms beacon interval.)
+
+== cap.py: 40 MS/s, 1.05 s per channel, PHY AGC, sdr_check's Barker detector over every 50 ms chunk
+2412: 160.7 MB/s, zero words 222793, hot 40us windows 442,  drops 0, seq_gaps 0, dev_gaps 0
+      802.11b windows by channel: {1: 2}
+2437: 160.1 MB/s, zero words 96493,  hot 40us windows 4534, drops 0, seq_gaps 0, dev_gaps 0
+      802.11b windows by channel: {9: 57}
+2462: 160.2 MB/s, zero words 116803, hot 40us windows 8574, drops 0, seq_gaps 0, dev_gaps 0
+      802.11b windows by channel: {11: 166}
+
+== cap_manual.py: 40 MS/s at 2412, 1 s, manual gain vs AGC
+gain manual, LNA 4, LPF 9, DIG +12 (1,4,9,12):  zero words 184632, runs>=16 2846, rms 1227
+      802.11b windows by channel: {1: 1247}
+gain (0,0,0,0) = AGC:                         zero words 297469, runs>=16 4316, rms 2056
+      802.11b windows by channel: {1: 1}
+
+== zero runs (cap40_*.bin, AGC): run lengths almost all 51 words (a few 52, 61), plus many 1-5 word runs
+cap40_2412.bin: 3034 runs; power 5us after run >10 dB over floor: 70 % (random 1 us blocks: 4 %)
+cap40_2462.bin: 1763 runs; power 5us after run >10 dB over floor: 99 % (random 1 us blocks: 38 %)
+spacing between runs (us): p10 47-82, median 211-390, p90 775-1365
+
+== sdr-down.sh
+stream stopped (state 1): 28875 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 28875 packets, 0 seq gaps, 0 B dropped
+undo: restored 465 rf, 36 mcu registers, 0 failed
+WiFi back: wlp2s0   (Bluetooth hci0 back; stock mt7921e.ko.zst reloaded; no reboot)

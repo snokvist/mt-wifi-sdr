@@ -7,6 +7,8 @@
 # KDIR: kernel build directory (default /lib/modules/$(uname -r)/build).
 # NDS32_CROSS: binutils prefix for the firmware (default nds32le-elf-), or NDS32_AS/LD/OBJCOPY.
 # KMAKE_ARGS: extra kbuild arguments, e.g. "CONFIG_DEBUG_INFO_BTF_MODULES=" without pahole.
+# MT76_PATCH: the patch to apply (default driver/mt76-sdr.patch, for 7.2; driver/mt76-sdr-ubuntu-7.0.patch
+#   for Ubuntu's 7.0.0 kernels).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 src=${1:?usage: build.sh MT76_SRC [KDIR]}
@@ -16,8 +18,9 @@ out=$here/build/mt76
 rm -rf "$out"
 mkdir -p "$(dirname "$out")"
 cp -r "$src" "$out"
-patch -d "$out/.." -p5 --quiet < "$here/driver/mt76-sdr.patch" ||
-	{ echo "mt76-sdr.patch does not apply to $src"; exit 1; }
+p=${MT76_PATCH:-$here/driver/mt76-sdr.patch}
+patch -d "$out/.." -p5 --quiet < "$p" ||
+	{ echo "$p does not apply to $src"; exit 1; }
 cp "$here"/driver/{sdr.h,sdr_internal.h,sdr_rx.c,sdr_mcu.c,sdr_rf.c,sdr_stream.c,sdr_stock_2g.h,mt7921_sdr_ioctl.h} \
 	"$out/mt7921/"
 python3 "$here/firmware/build_fw.py" "$here/firmware/sdr_fw.S" "$out/mt7921/sdr_fw.h" \
