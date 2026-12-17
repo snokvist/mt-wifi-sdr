@@ -2,3 +2,4 @@ build/
 .toolchain/
 .src/
 captures/
+__pycache__/
