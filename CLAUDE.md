@@ -37,9 +37,19 @@ tools/nds32-binutils.sh                       # once; into .toolchain/nds32
 # mt76 source of the running kernel, once (Ubuntu's, not upstream: mt76.ko stays loaded)
 apt-get download linux-source-7.0.0=7.0.0-48.48   # then extract drivers/net/wireless/mediatek/mt76
                                                   # into .src/mt76-7.0.0-48
-MT76_PATCH=$PWD/driver/mt76-sdr-ubuntu-7.0.patch NDS32_CROSS=$PWD/.toolchain/nds32/bin/nds32le-elf- \
-  tools/build.sh .src/mt76-7.0.0-48
+MT76_PATCH="$PWD/driver/mt76-sdr-ubuntu-7.0.patch $PWD/driver/mt76-adie-read.patch" \
+  NDS32_CROSS=$PWD/.toolchain/nds32/bin/nds32le-elf- tools/build.sh .src/mt76-7.0.0-48
 ```
+
+The A-die tables (`driver/sdr_tables.h`) are generated: `tools/adie_scan.sh` (stock mode, the build
+above loaded without `sdr=1`; Wi-Fi goes to monitor mode while it runs), then `tools/gen_tables.py`.
+
+## Tools
+
+- `tools/band_check.py MHZ...`: floor, frames, OFDM preambles and the beacon grid per centre frequency.
+- SDR mode: `/sys/kernel/debug/mt7921_sdr/phy` ("ADDR CLEAR SET", not while streaming) and `rf`
+  ("PORT REG [VALUE]") for experiments; writes are undone at `sdr-down.sh`.
+- Stock mode with the readback build: `/sys/kernel/debug/ieee80211/phy*/mt76/adie` and `mcu_rr`.
 
 Check `modinfo -F vermagic build/mt76/mt7921/mt7921e.ko` against `uname -r`. After a kernel update, get
 the matching `linux-source` and rebuild.

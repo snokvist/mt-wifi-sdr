@@ -1,0 +1,56 @@
+MT7922 desk PC, 2026-12-17/18. Build: MT76_PATCH="driver/mt76-sdr-ubuntu-7.0.patch driver/mt76-adie-read.patch",
+driver/sdr_tables.h generated from adie-scan.tar.xz (tools/gen_tables.py). Manual gain LNA 4, LPF 9, digital +12.
+
+== A-die scan (tools/adie_scan.sh, stock firmware, monitor mode HT20; adie-scan.tar.xz)
+2.4 GHz ch 1-13 and 5 GHz ch 36-64, 100-144, 149-165 read; 5845+ and all 6 GHz refused ("channel is disabled").
+One dump of both banks: 5.3 s (2.6 ms per REG_READ) with runtime-pm and deep-sleep off.
+2048 registers: 48 move between two reads of one channel; 311 differ between channels (computed synth words out).
+  2.4 GHz: 281 band + 30 per channel; 5 GHz: 61 band + 250 per channel.
+5 GHz synthesizer is port 1, as on 2.4 GHz: 0xc68 word = f * 2^21 / 100 MHz (5200 -> 0x06800000),
+0xc6c = f * 0.6 / 125 kHz - 2 (5825 -> 0x6d36), 0x184 = kHz; 0x160 bit 29 set on both ports.
+Author's 2.4 GHz band table against this die at 2437: 211 of 459 equal (30 of them move on their own);
+differences concentrate in port 0 0x414-0x4d8 and 0x610-0x620 (calibration-like).
+
+== PHY scan (PHY=..., phy-scan.tar.xz): 11264 words at 2437/5180/5500/5785, 65 moving
+band-dependent (2437 vs all of 5180/5500/5785):
+  830000d4 2g 0d3fccfc 5g 0ccfccfc     830100d4 same
+  8300016c 2g 000f3800 5g 000f3a00     8301016c same
+  83081000 2g 80000000 5g 90000000     (83091000 unchanged)
+  830a0004 2g 14331413 5g 04331413
+  830a0050 2g 00000214 5g 00000210
+  830ad464 2g f9fe01ff 5g f9ff01ff     830ad468 2g f9fe0002 5g f9ff0002
+per channel within 5 GHz: 8308005c, 830810d4, 830ad408 (not replayed)
+
+== tools/band_check.py, SDR mode, own tables (1 s each)
+2412.0 MHz: floor  47.2 dB, frames>=20us   259, L-STF   141, beacon-grid bin 9 of 10.0 intervals, busy  5.3 %
+2437.0 MHz: floor  43.8 dB, frames>=20us    99, L-STF    48, beacon-grid bin 10 of 9.9 intervals, busy  4.9 %
+2462.0 MHz: floor  43.2 dB, frames>=20us    10, L-STF     5, beacon-grid bin 3 of 9.9 intervals, busy  0.6 %
+5180.0 MHz: floor  32.8 dB, frames>=20us   635, L-STF   434, beacon-grid bin 15 of 9.9 intervals, busy  3.1 %
+5240.0 MHz: floor  33.5 dB, frames>=20us   200, L-STF    97, beacon-grid bin 6 of 9.9 intervals, busy  0.7 %
+5500.0 MHz: floor  31.2 dB, frames>=20us     0, L-STF     0, beacon-grid bin 0 of 9.9 intervals, busy  0.0 %
+5700.0 MHz: floor  33.4 dB, frames>=20us   985, L-STF    23, beacon-grid bin 27 of 9.9 intervals, busy 39.3 %
+5785.0 MHz: floor  35.0 dB, frames>=20us    10, L-STF     0, beacon-grid bin 10 of 9.9 intervals, busy  0.5 %
+80 MS/s:
+5210.0 MHz: floor  37.0 dB, frames>=20us   260, L-STF   234, beacon-grid bin 11 of 10.2 intervals, busy  2.0 %
+5700.0 MHz: floor  37.4 dB, frames>=20us  1024, L-STF   316, beacon-grid bin 9 of 10.3 intervals, busy 39.6 %
+Known sources: home AP on ch 36 (5180 primary, 80 MHz at 5210, -54 dBm at the stock driver);
+another session's analog/digital video camera transmitting continuously on ch 140 (5700, 20 MHz).
+spectra-80msps.png: 5210 and 5700 at 80 MS/s, 2437 at 40 MS/s.
+2412, cap_manual.py (first-run script) on own tables: 802.11b windows {1: 1063}, rms 569
+  (first run on the author's tables, other time: {1: 1247}, rms 1227) -- not an A/B, traffic differs.
+
+== Chain 1 (taps.py, chain1.py): 0x830ad448 [11:8] tap, 2437 MHz 40 MS/s
+tap 0/4/8/12: chain 0 (floor 44.5-45.1 dB); tap 1/5/9/13: chain 1 (43.2-43.8 dB);
+tap 2,3,6,7,10,11,14,15: all-zero words (no chains 2, 3). Tap 8: 165877 distinct words in 200k (others ~29k).
+No tap carries both chains.
+chain 1 digital gain (CSD 0x83010108 [29:24]) +12 -> 0 -> +12:
+  tap 4 floor 41.4 / 44.6 / 44.5 dB    tap 5 floor 42.8 / 30.8 / 42.8 dB   => tap 5 is chain 1
+Zero runs: 0.10-0.28 % of words on every live tap.
+
+== Zero runs (zdelay.py on band_check captures): run length 51 words at 40 MS/s (1.28 us), 110 at 80 MS/s (1.38 us)
+runs inside a >10 dB burst: 17 of 1124 (2412), 19 of 80 (5180), 0 of 96 (5210/80), 58 of 233 (5700)
+=> they sit just before the burst rises: the capture is blanked for ~1.3 us as a frame starts.
+zexp.py at 2412: baseline 2744 and 2863 runs/s; coarse AGC force (CSD +0xd0 [27:24] = f, both chains)
+5238 runs/s and 79.5 % busy -- worse, undone.
+
+== sdr-down after every session: "undo: restored 316 rf, 33 mcu registers, 0 failed"; Wi-Fi and BT back.

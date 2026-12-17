@@ -45,6 +45,7 @@ struct mt7921_sdr {
 	bool undo_full;
 
 	u64 hz;
+	int band;			/* index into sdr_bands[], -1 before the first tune */
 	u32 rate;
 	bool wide;			/* 160 MHz digital extras applied */
 	u32 wide_saved[SDR_WIDE_EXTRAS];
@@ -68,6 +69,8 @@ void sdr_rf_wr(struct mt7921_sdr *s, u8 port, u16 reg, u32 val);
 void sdr_undo_note(struct mt7921_sdr *s, u8 kind, u8 port, u32 addr, u32 val);
 void sdr_undo_restore(struct mt7921_sdr *s);
 int sdr_rf_stock_band(struct mt7921_sdr *s);
+void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set);
+int sdr_rf_band_of(u64 hz);
 int sdr_rf_tune(struct mt7921_sdr *s, u64 hz);
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate);
 int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g);

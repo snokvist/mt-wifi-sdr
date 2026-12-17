@@ -23,7 +23,7 @@ extern "C" {
 
 static const char *DEV_PATH = "/dev/mt7921_sdr";
 static const double RATES[] = {40e6, 80e6, 160e6};	// 160 exceeds PCIe 2.0 x1: gapped
-static const double FMIN = 2390e6, FMAX = 2500e6;	// 2.4 GHz band only
+static const double BANDS[][2] = {{2390e6, 2500e6}, {5150e6, 5850e6}};	// 2.4 and 5 GHz
 
 class MT7922 : public SoapySDR::Device {
 public:
@@ -111,13 +111,15 @@ public:
 		return (int)got;
 	}
 
-	// Frequency: 2390..2500 MHz, retuned live (A-die writes only, the stream keeps running).
+	// Frequency: 2390..2500 or 5150..5850 MHz, retuned live (A-die writes only, the stream keeps
+	// running; across bands the driver stops and restarts it). Clamped into the nearer band.
 	std::vector<std::string> listFrequencies(const int, const size_t) const override { return {"RF"}; }
 	void setFrequency(const int, const size_t, const std::string &, const double frequency,
 			  const SoapySDR::Kwargs &) override
 	{
 		std::lock_guard<std::mutex> lock(mu);
-		uint64_t hz = (uint64_t)std::llround(std::min(std::max(frequency, FMIN), FMAX));
+		const double *b = frequency < (BANDS[0][1] + BANDS[1][0]) / 2 ? BANDS[0] : BANDS[1];
+		uint64_t hz = (uint64_t)std::llround(std::min(std::max(frequency, b[0]), b[1]));
 
 		if (::ioctl(fd, MT7921_SDR_TUNE, &hz) < 0)
 			SoapySDR::logf(SOAPY_SDR_ERROR, "mt7922: TUNE %llu Hz: %s", (unsigned long long)hz,
@@ -128,7 +130,7 @@ public:
 	double getFrequency(const int, const size_t, const std::string &) const override { return freq; }
 	SoapySDR::RangeList getFrequencyRange(const int, const size_t, const std::string &) const override
 	{
-		return {SoapySDR::Range(FMIN, FMAX)};
+		return {SoapySDR::Range(BANDS[0][0], BANDS[0][1]), SoapySDR::Range(BANDS[1][0], BANDS[1][1])};
 	}
 
 	std::vector<double> listSampleRates(const int, const size_t) const override

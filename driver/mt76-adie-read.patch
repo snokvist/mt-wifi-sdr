@@ -1,0 +1,102 @@
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c
+@@ -261,6 +261,88 @@
+ 	return 0;
+ }
+ 
++/* mt-wifi-sdr: both A-die banks (0x000..0xffc) through the vendor firmware's REG_READ,
++ * address 0x99BB0RRR. Read-only. One line per register: bank, register, value. */
++static int
++mt7921_adie_read(struct seq_file *s, void *data)
++{
++	struct mt792x_dev *dev = s->private;
++	int bank, reg;
++
++	mt792x_mutex_acquire(dev);
++	for (bank = 0; bank < 2; bank++)
++		for (reg = 0; reg < 0x1000; reg += 4)
++			seq_printf(s, "%d %03x %08x\n", bank, reg,
++				   mt76_connac_mcu_reg_rr(&dev->mt76,
++							  0x99000000 | bank << 16 | reg));
++	mt792x_mutex_release(dev);
++
++	return 0;
++}
++
++static int mt7921_adie_open(struct inode *inode, struct file *file)
++{
++	/* 2048 lines of 15 bytes in one pass: a smaller buffer reruns every read */
++	return single_open_size(file, mt7921_adie_read, inode->i_private, 2048 * 16);
++}
++
++static const struct file_operations fops_adie = {
++	.owner = THIS_MODULE,
++	.open = mt7921_adie_open,
++	.read = seq_read,
++	.llseek = seq_lseek,
++	.release = single_release,
++};
++
++/* mt-wifi-sdr: any range of MCU-bus words through the same REG_READ, e.g. PHY 0x83xxxxxx.
++ * Write "ADDR COUNT" (COUNT <= 8192), then read "address value" lines. Read-only. */
++static u32 mt7921_rr_addr, mt7921_rr_count;
++
++static int
++mt7921_rr_read(struct seq_file *s, void *data)
++{
++	struct mt792x_dev *dev = s->private;
++	u32 i;
++
++	mt792x_mutex_acquire(dev);
++	for (i = 0; i < mt7921_rr_count; i++)
++		seq_printf(s, "%08x %08x\n", mt7921_rr_addr + 4 * i,
++			   mt76_connac_mcu_reg_rr(&dev->mt76, mt7921_rr_addr + 4 * i));
++	mt792x_mutex_release(dev);
++
++	return 0;
++}
++
++static int mt7921_rr_open(struct inode *inode, struct file *file)
++{
++	return single_open_size(file, mt7921_rr_read, inode->i_private,
++				max_t(u32, mt7921_rr_count, 1) * 18);
++}
++
++static ssize_t mt7921_rr_write(struct file *file, const char __user *ubuf,
++			       size_t count, loff_t *ppos)
++{
++	char buf[32] = {};
++	u32 addr, n;
++
++	if (count >= sizeof(buf) || copy_from_user(buf, ubuf, count))
++		return -EINVAL;
++	if (sscanf(buf, "%x %u", &addr, &n) != 2 || n > 8192 || addr & 3)
++		return -EINVAL;
++	mt7921_rr_addr = addr;
++	mt7921_rr_count = n;
++	return count;
++}
++
++static const struct file_operations fops_rr = {
++	.owner = THIS_MODULE,
++	.open = mt7921_rr_open,
++	.read = seq_read,
++	.write = mt7921_rr_write,
++	.llseek = seq_lseek,
++	.release = single_release,
++};
++
+ int mt7921_init_debugfs(struct mt792x_dev *dev)
+ {
+ 	struct dentry *dir;
+@@ -289,6 +371,10 @@
+ 	debugfs_create_devm_seqfile(dev->mt76.dev, "runtime_pm_stats", dir,
+ 				    mt792x_pm_stats);
+ 	debugfs_create_file("deep-sleep", 0600, dir, dev, &fops_ds);
++	if (mt76_is_mmio(&dev->mt76)) {
++		debugfs_create_file("adie", 0400, dir, dev, &fops_adie);
++		debugfs_create_file("mcu_rr", 0600, dir, dev, &fops_rr);
++	}
+ 	if (mt76_is_sdio(&dev->mt76))
+ 		debugfs_create_devm_seqfile(dev->mt76.dev, "sched-quota", dir,
+ 					    mt7921s_sched_quota_read);

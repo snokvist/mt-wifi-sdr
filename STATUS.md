@@ -1,23 +1,25 @@
 # Status
 
-_Updated 2026-12-17_
+_Updated 2026-12-18_
 
 ## Works
 
-2.4 GHz (2390-2500 MHz), chain 0, 40 and 80 MS/s continuous, 160 MS/s gapped, live retune, manual gain,
-on Ubuntu 7.0.0-48 (FINDINGS "First run").
+2.4 GHz (2390-2500 MHz) and 5 GHz (5150-5850 MHz) on this die's own tables, chain 0 or chain 1 (one at a
+time), 40 and 80 MS/s continuous, 160 MS/s gapped, live retune within a band, manual gain, on Ubuntu
+7.0.0-48 (FINDINGS "First run", "5 GHz, chain 1, zero runs"). debugfs `mt7921_sdr/phy` and `rf` in SDR
+mode for register experiments, every write undone at `sdr-down.sh`.
 
-## Next, in order
+## Next
 
-1. **5 GHz.** Read the band's A-die state from the vendor firmware on this die: a read-only debugfs hook
-   in the stock driver (`mt76_connac_mcu_reg_rr`, `MCU_CE_QUERY(REG_READ)`, addresses `0x99BB0RRR`),
-   monitor mode on each channel, both banks `0x000..0xffc` plus TOP. Then the band and per-channel
-   tables, the 5 GHz LO bank and VCO band codes, the band bits (`0x160` bit 29, `0x8308_1000` bit 28).
-   Re-read 2.4 GHz too, to see how far the author's tables are from ours.
-2. **Zero runs.** What blanks the capture at packet onsets, and whether a PHY write turns it off.
-3. **Benchmark against the RTL8812BU** (wifi-sdr): same centre, 60 s, floor and sensitivity at matched
-   bandwidth, beacon grid. Needs the 8812BUs free (wifi-sdr `coord.sh lock 8812bu`).
-4. **Chain 1:** a second ICAP tap, for a two-path comparison with wifi-sdr's A + B.
+1. **Zero runs.** Find the packet-detect / RX-start controls that blank the capture (not the coarse AGC
+   force). Candidates: the CCA/packet-detect words in the PHY ranges already dumped (`phy-scan.tar.xz`),
+   compared against what changes when the vendor firmware is told to disable CCA, if it can be.
+2. **Benchmark against the RTL8812BU** (wifi-sdr): same centre, 60 s, floor and sensitivity at matched
+   bandwidth, beacon grid. Needs the 8812BUs free (wifi-sdr `coord.sh lock 8812bu`) and the owner's OK.
+3. **2.4 GHz tables A/B:** the author's tables against ours, alternating builds back to back.
+4. **Chain selection in the API** (tap 4 / 5), and a look for a two-chain ICAP mode (CR10 packers).
+5. **6 GHz:** needs the driver to enable the channels for the readback scan (regulatory / CLC).
+6. 60 s runs at 40 and 80 MS/s on both bands.
 
 ## Gaps against wifi-sdr
 

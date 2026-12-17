@@ -21,3 +21,29 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
 - **Zero runs (open):** runs of exact-zero IQ words, almost all 51 long (1.3 us at 40 MS/s), 0.2-0.7 % of
   samples, with manual gain too. 70-99 % are followed by >10 dB of signal, against 4-38 % of random 1 us
   blocks. Inferred: the PHY blanks the capture at packet detect.
+
+## 5 GHz, chain 1, zero runs, 2026-12-17/18 (`evidence/2026-12-17-5ghz/`)
+
+- **Reading the vendor state:** `driver/mt76-adie-read.patch` adds debugfs `adie` (both A-die banks
+  through the vendor firmware's `REG_READ`, `0x99BB0RRR`) and `mcu_rr` (any MCU-bus range) to the stock
+  driver. 2.6 ms per register; a two-bank dump takes 5.3 s with runtime PM and deep sleep off.
+  `tools/adie_scan.sh` steps monitor mode through the channels. 6 GHz and 5845+ MHz are disabled in the
+  driver here (regulatory), so not read.
+- **Our die is not the author's:** at 2437 only 211 of the 459 band-table values match ours. The
+  differences sit in port 0 `0x414-0x4d8` and `0x610-0x620`, which look like calibration results.
+  `driver/sdr_tables.h` (`tools/gen_tables.py`) now holds this die's state for both bands; the
+  author's `sdr_stock_2g.h` is kept but no longer built in.
+- **5 GHz synthesizer:** the same one as 2.4 GHz (port 1). Word = f * 2^21 / 100 MHz (VCO at 1.2 f),
+  `0xc6c` = 0.6 f / 125 kHz - 2; both match the vendor's readback on every channel.
+- **Band state:** 311 A-die registers differ between channels; 2.4 GHz is 281 band + 30 per channel,
+  5 GHz 61 band + 250 per channel. Nine PHY fields change with band (results.txt), among them
+  `0x83081000` bit 28; chain 1's `0x83091000` bit 28 stays clear in the vendor's state.
+- **5 GHz works** (5150-5850 MHz): the home AP's beacons on ch 36 (5180), its 80 MHz channel at 5210
+  (80 MS/s, spectra-80msps.png), and another session's camera on ch 140 as a 20 MHz block ~40 dB up.
+  A tune across bands stops and restarts the stream (the PHY fields are MCU ops).
+- **Chain 1:** ICAP tap `0x830ad448 [11:8]`: bits 1:0 choose the chain, bits 3:2 one of four points in
+  the pipeline (tap 8 has ~6x the distinct values). Tap 5 is chain 1: cutting chain 1's digital gain by
+  12 dB lowers tap 5's floor by 12.0 dB and leaves tap 4's. No tap carries both chains.
+- **Zero runs:** a fixed 1.28 us (40 MS/s) or 1.38 us (80 MS/s) just before a frame's energy rises,
+  on every tap point, with manual gain. Inferred: packet detect blanks the capture upstream of the taps.
+  Forcing the coarse AGC (`+0xd0`) doubles them. Open.

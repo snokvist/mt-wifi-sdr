@@ -3,7 +3,10 @@
 /* MT7922 SDR mode: A-die and PHY state. Every write is logged in an undo log first. */
 
 #include "sdr_internal.h"
-#include "sdr_stock_2g.h"
+
+struct sdr_rfv { u8 port; u16 addr; u32 val; };
+struct sdr_rfr { u8 port; u16 addr; };
+#include "sdr_tables.h"
 
 /* A-die SPI bridge (BirriaSDR): command/data/result at +0x10, or +0x50 for TOP (port 5).
  * Writing the data word launches the transfer. Port 1 = firmware bank 0, port 0 = bank 1. */
@@ -115,7 +118,7 @@ static void sdr_rf_upd(struct mt7921_sdr *s, u8 port, u16 reg, u32 clear, u32 se
 }
 
 /* PHY (0x83xxxxxx) read-modify-write through the program, before value noted for undo. */
-static void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
+void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
 {
 	u32 before = sdr_mcu_op(s, addr, 0, 0);
 
@@ -129,60 +132,125 @@ static void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
 	sdr_mcu_op(s, addr, clear, set);
 }
 
-/* The vendor firmware's own 2.4 GHz A-die state at 2437 MHz, read back from a stock driver in
- * monitor mode. BirriaSDR's analog constants are for another die and must not be used here. */
-int sdr_rf_stock_band(struct mt7921_sdr *s)
+/* One band's vendor-firmware A-die state, read on this die (tools/adie_scan.sh, tools/gen_tables.py),
+ * and its synthesizer: word = hz * 2^21 / word_den (VCO at 2f on 2.4 GHz, 1.2f on 5 GHz; 60 MHz
+ * reference, 20 fractional bits), calibration count 0xc6c = hz * cal_num / cal_den - 2. */
+struct sdr_band {
+	const char *name;
+	u64 lo, hi;
+	u32 word_den, cal_num, cal_den;
+	bool phy5g;
+	const struct sdr_rfv *band;
+	int nband;
+	const u16 *mhz;
+	int nch;
+	const struct sdr_rfr *reg;
+	const u32 *val;		/* [reg][channel] */
+	int nreg;
+};
+
+#define SDR_BAND(n, lo_, hi_, den, cn, cd, p5) {					\
+	.name = #n, .lo = lo_, .hi = hi_, .word_den = den, .cal_num = cn, .cal_den = cd,	\
+	.phy5g = p5, .band = sdr_##n##_band, .nband = ARRAY_SIZE(sdr_##n##_band),	\
+	.mhz = sdr_##n##_mhz, .nch = ARRAY_SIZE(sdr_##n##_mhz), .reg = sdr_##n##_reg,	\
+	.val = &sdr_##n##_val[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg) }
+
+static const struct sdr_band sdr_bands[] = {
+	SDR_BAND(2g, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, false),
+	SDR_BAND(5g, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, true),
+};
+
+/* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 MHz, the scanned ranges
+ * 0x8300/0x8301 0x000-0xffc, 0x8308/0x8309 0x0000-0x1ffc, 0x830a 0x0000-0x3ffc and 0xd000-0xdffc):
+ * address, field, 2.4 GHz value, 5 GHz value. Chain 1's 0x83091000 band bit stays clear in both. */
+static const u32 sdr_phy_band[][4] = {
+	{ 0x830000d4, 0x01f00000, 0x01300000, 0x00c00000 },	/* chain 0 CSD */
+	{ 0x830100d4, 0x01f00000, 0x01300000, 0x00c00000 },	/* chain 1 CSD */
+	{ 0x8300016c, 0x00000200, 0, 0x00000200 },
+	{ 0x8301016c, 0x00000200, 0, 0x00000200 },
+	{ 0x83081000, 0x10000000, 0, 0x10000000 },		/* chain 0 band bit */
+	{ 0x830a0004, 0x10000000, 0x10000000, 0 },
+	{ 0x830a0050, 0x00000004, 0x00000004, 0 },
+	{ 0x830ad464, 0x00010000, 0, 0x00010000 },
+	{ 0x830ad468, 0x00010000, 0, 0x00010000 },
+};
+
+int sdr_rf_band_of(u64 hz)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(sdr_stock_2g) && !s->err; i++)
-		sdr_rf_wr(s, sdr_stock_2g[i].port, sdr_stock_2g[i].addr, sdr_stock_2g[i].val);
-	dev_info(s->dev->mt76.dev, "sdr: stock 2.4 GHz A-die state: %d of %zu registers (err %d)\n",
-		 i, ARRAY_SIZE(sdr_stock_2g), s->err);
-	return s->err;
+	for (i = 0; i < ARRAY_SIZE(sdr_bands); i++)
+		if (hz >= sdr_bands[i].lo && hz <= sdr_bands[i].hi)
+			return i;
+	return -1;
 }
 
-/* Nearest channel's stock per-channel state, then the exact synthesizer word for hz:
- * word = hz * 2^21 / 60 MHz (reference 60 MHz, VCO at 2x, 20 fractional bits). */
+/* Bring-up: no band written yet; the first tune writes one. */
+int sdr_rf_stock_band(struct mt7921_sdr *s)
+{
+	s->band = -1;
+	return 0;
+}
+
+/* Band state when the band changes (A-die, plus the PHY's 5 GHz bit, an MCU op: the caller stops
+ * a running stream first), then the nearest channel's state with the VCO band code interpolated,
+ * then the exact synthesizer word for hz. */
 int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 {
-	int ch, i;
+	int b = sdr_rf_band_of(hz), ch = 0, lo, i, j;
+	const struct sdr_band *bd;
+	s64 khz = div_u64(hz, 1000);
 	u32 word;
 
-	if (hz < 2390000000ULL || hz > 2500000000ULL)
+	if (b < 0)
 		return -ERANGE;
-	ch = clamp_t(int, DIV_ROUND_CLOSEST_ULL(hz, 1000000) - 2412 + 2, 0, 64) / 5;
-	ch = min(ch, 12);
+	bd = &sdr_bands[b];
 	s->err = 0;
 	s->quiet = true;
-	for (i = 0; i < ARRAY_SIZE(sdr_stock_ch) && !s->err; i++) {
-		u16 a = sdr_stock_ch[i].addr;
+	if (b != s->band) {
+		if (s->streaming) {
+			s->quiet = false;
+			return -EBUSY;
+		}
+		for (i = 0; i < bd->nband && !s->err; i++)
+			sdr_rf_wr(s, bd->band[i].port, bd->band[i].addr, bd->band[i].val);
+		for (j = 0; j < ARRAY_SIZE(sdr_phy_band) && !s->err; j++)
+			sdr_phy_upd(s, sdr_phy_band[j][0], sdr_phy_band[j][1],
+				    sdr_phy_band[j][bd->phy5g ? 3 : 2]);
+		dev_info(s->dev->mt76.dev, "sdr: %s band state: %d registers (err %d)\n",
+			 bd->name, i, s->err);
+	}
+	for (i = 1; i < bd->nch; i++)
+		if (abs(khz - bd->mhz[i] * 1000) < abs(khz - bd->mhz[ch] * 1000))
+			ch = i;
+	for (lo = 0; lo < bd->nch - 2 && khz >= bd->mhz[lo + 1] * 1000; lo++)
+		;
+	for (i = 0; i < bd->nreg && !s->err; i++) {
+		u8 port = bd->reg[i].port;
+		u16 a = bd->reg[i].addr;
+		u32 v = bd->val[i * bd->nch + ch];
 
-		/* 0x258-0x268 are AGC state (snapshots caught mid-packet); 0xdac is a readback */
-		if ((a >= 0x258 && a <= 0x268) || a == 0xdac)
-			continue;
-		if (sdr_stock_ch[i].port == 1 && (a == 0xc04 || a == 0xc08)) {
-			/* [31:21] is a VCO band code, ~linear per channel: interpolate (and
-			 * extrapolate past channels 1 and 11, the measured ends). */
-			s64 pos = div_s64((s64)hz - 2412000000LL, 5000);	/* 1/1000 channel */
-			int lo = clamp_t(int, div_s64(pos, 1000), 0, 9);
-			u32 v0 = sdr_stock_ch[i].val[lo], v1 = sdr_stock_ch[i].val[lo + 1];
+		if (port == 1 && (a == 0xc04 || a == 0xc08)) {
+			/* [31:21] is a VCO band code, ~linear in frequency: interpolate between the
+			 * measured channels around hz (extrapolate past the ends). */
+			u32 v0 = bd->val[i * bd->nch + lo], v1 = bd->val[i * bd->nch + lo + 1];
+			s64 m0 = bd->mhz[lo] * 1000, m1 = bd->mhz[lo + 1] * 1000;
 			s64 f0 = v0 >> 21, f1 = v1 >> 21;
 
-			f0 += div_s64((f1 - f0) * (pos - lo * 1000), 1000);
-			sdr_rf_wr(s, 1, a, (v0 & 0x1fffff) | (u32)clamp_t(s64, f0, 0, 0x7ff) << 21);
-			continue;
+			f0 += div_s64((f1 - f0) * (khz - m0), m1 - m0);
+			v = (v0 & 0x1fffff) | (u32)clamp_t(s64, f0, 0, 0x7ff) << 21;
 		}
-		sdr_rf_wr(s, sdr_stock_ch[i].port, a, sdr_stock_ch[i].val[ch]);
+		sdr_rf_wr(s, port, a, v);
 	}
-	word = (u32)DIV_ROUND_CLOSEST_ULL(hz << 21, 60000000);
-	sdr_rf_wr(s, 1, 0x184, (u32)div_u64(hz, 1000));		/* frequency in kHz */
-	sdr_rf_wr(s, 1, 0xc6c, (u32)div_u64(hz, 125000) - 2);	/* calibration count */
+	word = (u32)DIV_ROUND_CLOSEST_ULL(hz << 21, bd->word_den);
+	sdr_rf_wr(s, 1, 0x184, (u32)khz);					/* frequency in kHz */
+	sdr_rf_wr(s, 1, 0xc6c, (u32)div_u64(hz * bd->cal_num, bd->cal_den) - 2);	/* calibration count */
 	sdr_rf_wr(s, 1, 0xc28, 0x40000000 | word);
 	sdr_rf_wr(s, 1, 0xc68, 0x80000000 | word);		/* bit 31 LOAD self-clears */
 	s->quiet = false;
 	if (s->err)
 		return -EIO;
+	s->band = b;
 	s->hz = hz;
 	return 0;
 }

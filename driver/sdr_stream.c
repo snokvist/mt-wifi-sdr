@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 unstablerobotgf */
 /* MT7922 SDR mode: /dev/mt7921_sdr and the stream command. */
 
+#include <linux/debugfs.h>
 #include <linux/fs.h>
 #include <linux/uaccess.h>
 #include <linux/vmalloc.h>
@@ -152,11 +153,19 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		ret = sdr_stream_stop(s);
 		break;
 	case MT7921_SDR_TUNE:
-		/* A-die only, through the host's bridge: safe while the MCU streams */
-		if (copy_from_user(&hz, uarg, sizeof(hz)))
+		/* A-die only, through the host's bridge: safe while the MCU streams. A band
+		 * change also writes a PHY word (an MCU op): stop around it, as for gain. */
+		if (copy_from_user(&hz, uarg, sizeof(hz))) {
 			ret = -EFAULT;
-		else
+			break;
+		}
+		was = s->streaming && sdr_rf_band_of(hz) >= 0 && sdr_rf_band_of(hz) != s->band;
+		if (was)
+			ret = sdr_stream_stop(s);
+		if (!ret)
 			ret = sdr_rf_tune(s, hz);
+		if (was && !ret)
+			ret = sdr_stream_start(s, s->rate, s->hz);
 		break;
 	case MT7921_SDR_GAIN:
 		/* PHY words need MCU ops, and the MCU is busy streaming: stop around them */
@@ -201,6 +210,78 @@ static const struct file_operations sdr_fops = {
 	.llseek = noop_llseek,
 };
 
+/* debugfs mt7921_sdr/: register access for experiments, every write logged for undo.
+ *   phy: write "ADDR CLEAR SET" (hex) for a read-modify-write through the program ("ADDR 0 0" only
+ *        reads); refused while streaming (the program is busy). Read: "ADDR VALUE" after the op.
+ *   rf:  write "PORT REG" or "PORT REG VALUE" (hex; A-die bridge, also while streaming). */
+static struct dentry *sdr_dbg;
+static u32 sdr_dbg_addr, sdr_dbg_val;
+
+static ssize_t sdr_dbg_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
+{
+	char buf[32];
+	int len = scnprintf(buf, sizeof(buf), "%08x %08x\n", sdr_dbg_addr, sdr_dbg_val);
+
+	return simple_read_from_buffer(ub, n, pos, buf, len);
+}
+
+static ssize_t sdr_dbg_write(struct file *f, const char __user *ub, size_t n, loff_t *pos,
+			     bool phy)
+{
+	struct mt7921_sdr *s = f->private_data;
+	char buf[64] = {};
+	u32 a, b, c = 0;
+	int k;
+	ssize_t ret = n;
+
+	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+		return -EINVAL;
+	k = sscanf(buf, "%x %x %x", &a, &b, &c);
+	if (phy ? k != 3 || a & 3 : k < 2 || a > 1 || b > 0xffc || b & 3)
+		return -EINVAL;
+	mutex_lock(&s->lock);
+	if (!s->up || (phy && s->streaming)) {
+		ret = -EBUSY;
+	} else {
+		s->err = 0;
+		if (phy) {
+			if (b || c)
+				sdr_phy_upd(s, a, b, c);
+			sdr_dbg_addr = a;
+			sdr_dbg_val = sdr_mcu_op(s, a, 0, 0);
+		} else {
+			if (k == 3)
+				sdr_rf_wr(s, a, b, c);
+			sdr_dbg_addr = a << 16 | b;
+			sdr_dbg_val = sdr_rf_rd(s, a, b);
+		}
+		if (s->err)
+			ret = s->err;
+	}
+	mutex_unlock(&s->lock);
+	return ret;
+}
+
+static ssize_t sdr_dbg_phy_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	return sdr_dbg_write(f, ub, n, pos, true);
+}
+
+static ssize_t sdr_dbg_rf_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	return sdr_dbg_write(f, ub, n, pos, false);
+}
+
+static const struct file_operations sdr_dbg_phy_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .read = sdr_dbg_read, .write = sdr_dbg_phy_write,
+	.llseek = default_llseek,
+};
+
+static const struct file_operations sdr_dbg_rf_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .read = sdr_dbg_read, .write = sdr_dbg_rf_write,
+	.llseek = default_llseek,
+};
+
 int sdr_service_setup(struct mt7921_sdr *s)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
@@ -227,6 +308,9 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	}
 	sdr_svc = s;
 	s->up = true;
+	sdr_dbg = debugfs_create_dir("mt7921_sdr", NULL);
+	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
+	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
 	return 0;
 }
@@ -240,6 +324,8 @@ void mt7921e_sdr_shutdown(struct mt792x_dev *dev)
 
 	if (!s || !s->up)
 		return;
+	debugfs_remove_recursive(sdr_dbg);	/* waits for a write in progress; before the lock */
+	sdr_dbg = NULL;
 	misc_deregister(&s->misc);
 	mutex_lock(&s->lock);
 	sdr_stream_stop(s);
