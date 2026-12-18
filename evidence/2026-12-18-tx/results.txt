@@ -327,3 +327,5 @@ Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good en
     re-arming cures them. They start anywhere in the 13 ms cycle, often ~3.3 ms after a re-arm, so re-arming isn't simply the trigger.
 95. Through wifi-sdr's SoapySDR TX channel (s17/bench-4-soapy.txt): CS16 24.1, 24.2 dB, CF32 24.2, 24.2 at 5 MS/s, 4 of 4 on air, no gaps.
     0.8 dB under item 93, not compared in one run. soapy_mix.py: TX, RX, TX after RX and all refusals on one open device: pass.
+96. Direct call against Soapy, alternating in one run (s17/bench-5-direct-soapy.txt): 24.12, 24.25, 24.24, 24.27 against 24.25, 24.24, 24.23,
+    24.26 dB: the same, so item 95's 0.8 dB was the conditions. The last two bursts (one of each) had TX gaps, 25 and 15, 248 and 127 ms.
