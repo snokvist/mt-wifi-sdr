@@ -1,0 +1,14 @@
+chain 1, CSD 83000000 stock: +0x11c 00f7bcef +0x124 0f000000
+5190 40 ch1 r0 stock    runs   780/s: 3.00 s, floor  -38.9 dBFS, frames>=20us   523, L-STF   492 ( 94 %), beacon bin 29 of 29.3 intervals, beacon SNR median  24.8 dB, busy  1.5 %, zero samples 200430
+5190 40 ch1 r0 124=0xe  runs   695/s: 3.00 s, floor  -39.0 dBFS, frames>=20us   491, L-STF   466 ( 95 %), beacon bin 31 of 29.3 intervals, beacon SNR median  25.2 dB, busy  2.4 %, zero samples 184955
+5190 40 ch1 r0 124=0x0  runs   655/s: 3.00 s, floor  -39.0 dBFS, frames>=20us   431, L-STF   406 ( 94 %), beacon bin 29 of 29.3 intervals, beacon SNR median  25.8 dB, busy  1.4 %, zero samples 177956
+5190 40 ch1 r0 11c b4   runs     0/s: 3.00 s, floor  -37.9 dBFS, frames>=20us   496, L-STF   479 ( 97 %), beacon bin 23 of 29.3 intervals, beacon SNR median  24.7 dB, busy  1.5 %, zero samples 42821
+5190 40 ch1 r0 11c b19  runs     0/s: 3.00 s, floor  -37.4 dBFS, frames>=20us   158, L-STF   153 ( 97 %), beacon bin 30 of 29.3 intervals, beacon SNR median  24.5 dB, busy  0.9 %, zero samples 43519
+5190 40 ch1 r0 11c b24  runs     0/s: 3.00 s, floor  -38.0 dBFS, frames>=20us   360, L-STF   344 ( 96 %), beacon bin 29 of 29.3 intervals, beacon SNR median  22.6 dB, busy  1.3 %, zero samples 42531
+5190 40 ch1 r1 stock    runs   814/s: 3.00 s, floor  -39.0 dBFS, frames>=20us   562, L-STF   528 ( 94 %), beacon bin 29 of 29.3 intervals, beacon SNR median  24.8 dB, busy  1.6 %, zero samples 208315
+5190 40 ch1 r1 124=0xe  runs   733/s: 3.00 s, floor  -39.0 dBFS, frames>=20us   600, L-STF   583 ( 97 %), beacon bin 29 of 29.3 intervals, beacon SNR median  26.2 dB, busy  1.8 %, zero samples 192052
+5190 40 ch1 r1 124=0x0  runs     0/s: 3.00 s, floor  -39.0 dBFS, frames>=20us   343, L-STF   334 ( 97 %), beacon bin 30 of 29.3 intervals, beacon SNR median  25.8 dB, busy  1.2 %, zero samples 56145
+5190 40 ch1 r1 11c b4   runs     0/s: 3.00 s, floor  -37.4 dBFS, frames>=20us   356, L-STF   354 ( 99 %), beacon bin 19 of 29.3 intervals, beacon SNR median  21.2 dB, busy  1.2 %, zero samples 42626
+5190 40 ch1 r1 11c b19  runs     0/s: 3.00 s, floor  -38.0 dBFS, frames>=20us   523, L-STF   499 ( 95 %), beacon bin 21 of 29.3 intervals, beacon SNR median  21.9 dB, busy  1.5 %, zero samples 41942
+5190 40 ch1 r1 11c b24  runs     0/s: 3.00 s, floor  -37.6 dBFS, frames>=20us   491, L-STF   487 ( 99 %), beacon bin 29 of 29.3 intervals, beacon SNR median  23.5 dB, busy  1.4 %, zero samples 42255
+restored 8300011c=00f7bcef 83000124=0f000000

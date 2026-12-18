@@ -1,0 +1,30 @@
+chain 0 stock: +0x11c 00f7bcef +0x124 0f000000
++0x124 [27:24] =  0: runs      0/s floor  54.0 busy  5.8 %
++0x124 [27:24] =  1: runs      0/s floor  54.4 busy 56.3 %
++0x124 [27:24] =  2: runs      0/s floor  54.1 busy  4.4 %
++0x124 [27:24] =  3: runs      0/s floor  54.0 busy  5.7 %
++0x124 [27:24] =  4: runs      0/s floor  54.0 busy  5.5 %
++0x124 [27:24] =  5: runs      0/s floor  54.0 busy  4.5 %
++0x124 [27:24] =  6: runs      0/s floor  55.0 busy 78.5 %
++0x124 [27:24] =  7: runs      0/s floor  54.0 busy  4.4 %
++0x124 [27:24] =  8: runs      0/s floor  54.0 busy  6.1 %
++0x124 [27:24] =  9: runs      0/s floor  54.0 busy  5.4 %
++0x124 [27:24] = 10: runs      0/s floor  54.0 busy  6.6 %
++0x124 [27:24] = 11: runs      0/s floor  54.2 busy 28.1 %
++0x124 [27:24] = 12: runs      0/s floor  54.0 busy  5.3 %
++0x124 [27:24] = 13: runs      0/s floor  54.0 busy  5.5 %
++0x124 [27:24] = 14: runs      0/s floor  54.0 busy  5.9 %
++0x124 [27:24] = 15: runs   1513/s floor  54.0 busy 14.4 %
+2437 40 ch0 r0 stock    runs  1580/s: 3.00 s, floor  -24.3 dBFS, frames>=20us   250, L-STF    58 ( 23 %), beacon bin 30 of 29.3 intervals, beacon SNR median  13.8 dB, busy  5.6 %, zero samples 300795
+2437 40 ch0 r0 124=0xe  runs     0/s: 3.00 s, floor  -24.3 dBFS, frames>=20us   569, L-STF   433 ( 76 %), beacon bin 32 of 29.3 intervals, beacon SNR median  14.7 dB, busy 12.3 %, zero samples 1672
+2437 40 ch0 r0 124=0x0  runs     0/s: 3.00 s, floor  -24.2 dBFS, frames>=20us   802, L-STF   697 ( 87 %), beacon bin 32 of 29.3 intervals, beacon SNR median  13.6 dB, busy 17.6 %, zero samples 1608
+2437 40 ch0 r0 11c b4   runs     0/s: 3.00 s, floor  -23.6 dBFS, frames>=20us   701, L-STF   509 ( 73 %), beacon bin 30 of 29.3 intervals, beacon SNR median  13.9 dB, busy 14.6 %, zero samples 1428
+2437 40 ch0 r0 11c b19  runs     0/s: 3.00 s, floor  -23.5 dBFS, frames>=20us  1206, L-STF  1104 ( 92 %), beacon bin 33 of 29.3 intervals, beacon SNR median  15.1 dB, busy 24.5 %, zero samples 1259
+2437 40 ch0 r0 11c b24  runs     0/s: 3.00 s, floor  -23.5 dBFS, frames>=20us  1121, L-STF  1020 ( 91 %), beacon bin 33 of 29.3 intervals, beacon SNR median  13.8 dB, busy 22.6 %, zero samples 1266
+2437 40 ch0 r1 stock    runs  1482/s: 3.00 s, floor  -24.3 dBFS, frames>=20us   944, L-STF   605 ( 64 %), beacon bin 30 of 29.3 intervals, beacon SNR median  13.6 dB, busy 17.1 %, zero samples 295433
+2437 40 ch0 r1 124=0xe  runs     0/s: 3.00 s, floor  -24.3 dBFS, frames>=20us   823, L-STF   725 ( 88 %), beacon bin 31 of 29.3 intervals, beacon SNR median  14.5 dB, busy 16.0 %, zero samples 1586
+2437 40 ch0 r1 124=0x0  runs     0/s: 3.00 s, floor  -24.3 dBFS, frames>=20us   767, L-STF   671 ( 87 %), beacon bin 29 of 29.3 intervals, beacon SNR median  13.6 dB, busy 15.0 %, zero samples 1646
+2437 40 ch0 r1 11c b4   runs     0/s: 3.00 s, floor  -23.6 dBFS, frames>=20us   802, L-STF   660 ( 82 %), beacon bin 30 of 29.3 intervals, beacon SNR median  13.9 dB, busy 16.4 %, zero samples 1424
+2437 40 ch0 r1 11c b19  runs     0/s: 3.00 s, floor  -23.5 dBFS, frames>=20us   832, L-STF   694 ( 83 %), beacon bin 29 of 29.3 intervals, beacon SNR median  13.8 dB, busy 19.8 %, zero samples 1325
+2437 40 ch0 r1 11c b24  runs     0/s: 3.00 s, floor  -23.6 dBFS, frames>=20us   855, L-STF   766 ( 90 %), beacon bin 29 of 29.3 intervals, beacon SNR median  14.0 dB, busy 17.1 %, zero samples 1431
+restored 8300011c=00f7bcef 83000124=0f000000

@@ -1,0 +1,342 @@
+83010100 08000000 base: runs    817/s floor  39.5 busy  2.3 %
+83010100 bit 20 08000000->08100000: runs    640/s floor  39.3 busy  1.2 %
+83010100 bit 21 08000000->08200000: runs    690/s floor  39.3 busy  1.4 %
+83010100 bit 22 08000000->08400000: runs    510/s floor  39.3 busy  1.0 %
+83010100 bit 23 08000000->08800000: runs    587/s floor  39.3 busy  1.3 %
+83010100 bit 24 08000000->09000000: runs    470/s floor  39.3 busy  1.1 %
+83010100 bit 25 08000000->0a000000: runs    597/s floor  39.3 busy  1.3 %
+83010100 bit 26 08000000->0c000000: runs    480/s floor  39.3 busy  0.7 %
+83010100 bit 27 08000000->00000000: runs    490/s floor  39.3 busy  1.1 %
+83010100 bit 28 08000000->18000000: runs    500/s floor  39.3 busy  1.1 %
+83010100 bit 29 08000000->28000000: runs    547/s floor  39.3 busy  0.8 %
+83010100 bit 30 08000000->48000000: runs    690/s floor  39.3 busy  1.4 %
+83010100 bit 31 08000000->88000000: runs    467/s floor  39.3 busy  0.7 %
+83010104 01345800 base: runs    517/s floor  39.3 busy  0.8 %
+83010104 bit  0 01345800->01345801: runs    570/s floor  39.3 busy  1.0 %
+83010104 bit  1 01345800->01345802: runs    613/s floor  39.3 busy  0.9 %
+83010104 bit  2 01345800->01345804: runs    520/s floor  39.3 busy  0.8 %
+83010104 bit  3 01345800->01345808: runs    643/s floor  39.3 busy  1.5 %
+83010104 bit  4 01345800->01345810: runs    593/s floor  39.3 busy  4.6 %
+83010104 bit  5 01345800->01345820: runs    543/s floor  39.3 busy  2.0 %
+83010104 bit  6 01345800->01345840: runs    523/s floor  39.3 busy  1.0 %
+83010104 bit  7 01345800->01345880: runs    580/s floor  39.6 busy  0.8 %
+83010104 bit  8 01345800->01345900: runs    497/s floor  39.3 busy  0.7 %
+83010104 bit  9 01345800->01345a00: runs   1340/s floor  39.4 busy  2.7 %  <-- more runs
+83010104 bit 10 01345800->01345c00: runs   1090/s floor  39.3 busy  2.3 %
+83010104 bit 11 01345800->01345000: runs    513/s floor  39.3 busy  0.8 %
+83010104 bit 12 01345800->01344800: runs    610/s floor  39.3 busy  1.2 %
+83010104 bit 13 01345800->01347800: runs    693/s floor  39.3 busy  1.2 %
+83010104 bit 14 01345800->01341800: runs    643/s floor  39.3 busy  1.3 %
+83010104 bit 16 01345800->01355800: runs   1930/s floor  39.4 busy  4.3 %  <-- more runs
+83010104 bit 17 01345800->01365800: runs    767/s floor  39.3 busy  1.3 %
+83010104 bit 18 01345800->01305800: runs    677/s floor  39.3 busy  1.1 %
+83010104 bit 20 01345800->01245800: runs    583/s floor  39.3 busy  1.2 %
+83010104 bit 21 01345800->01145800: runs    647/s floor  39.3 busy  1.9 %
+83010104 bit 22 01345800->01745800: runs    613/s floor  39.3 busy  1.1 %
+83010104 bit 24 01345800->00345800: runs   1713/s floor  39.3 busy  3.8 %  <-- more runs
+83010104 bit 25 01345800->03345800: runs    727/s floor  39.3 busy  1.2 %
+83010104 bit 26 01345800->05345800: runs    610/s floor  39.3 busy  1.1 %
+83010104 bit 28 01345800->11345800: runs    667/s floor  39.3 busy  1.2 %
+83010104 bit 29 01345800->21345800: runs    663/s floor  39.3 busy  1.2 %
+83010104 bit 30 01345800->41345800: runs   1023/s floor  39.3 busy  2.0 %
+8301010c 10003010 base: runs    787/s floor  39.3 busy  1.7 %
+8301010c bit  0 10003010->10003011: runs    730/s floor  39.3 busy  1.1 %
+8301010c bit  1 10003010->10003012: runs    650/s floor  39.5 busy  1.0 %
+8301010c bit  2 10003010->10003014: runs    680/s floor  39.3 busy  1.3 %
+8301010c bit  3 10003010->10003018: runs    750/s floor  39.3 busy  1.4 %
+8301010c bit  4 10003010->10003000: runs   1357/s floor  39.3 busy  2.9 %
+8301010c bit  5 10003010->10003030: runs   1303/s floor  39.3 busy  2.9 %
+8301010c bit  6 10003010->10003050: runs    640/s floor  39.3 busy  1.1 %
+8301010c bit  7 10003010->10003090: runs    593/s floor  39.3 busy  1.2 %
+8301010c bit  8 10003010->10003110: runs    767/s floor  39.3 busy  1.6 %
+8301010c bit  9 10003010->10003210: runs    657/s floor  39.3 busy  1.1 %
+8301010c bit 10 10003010->10003410: runs   1933/s floor  39.3 busy  4.2 %  <-- more runs
+8301010c bit 11 10003010->10003810: runs   1370/s floor  39.3 busy  3.1 %
+8301010c bit 12 10003010->10002010: runs    800/s floor  39.3 busy  1.6 %
+8301010c bit 13 10003010->10001010: runs    577/s floor  39.3 busy  1.0 %
+8301010c bit 17 10003010->10023010: runs    877/s floor  39.3 busy  1.9 %
+8301010c bit 18 10003010->10043010: runs    650/s floor  39.3 busy  1.2 %
+8301010c bit 19 10003010->10083010: runs   2070/s floor  39.3 busy  5.7 %  <-- more runs
+8301010c bit 20 10003010->10103010: runs    710/s floor  39.3 busy  1.4 %
+8301010c bit 21 10003010->10203010: runs    640/s floor  39.3 busy  1.2 %
+8301010c bit 22 10003010->10403010: runs    600/s floor  39.3 busy  1.2 %
+8301010c bit 23 10003010->10803010: runs    723/s floor  39.3 busy  1.3 %
+8301010c bit 24 10003010->11003010: runs   1197/s floor  39.4 busy  3.4 %
+8301010c bit 25 10003010->12003010: runs   1706/s floor  39.3 busy  3.6 %
+8301010c bit 26 10003010->14003010: runs    580/s floor  39.3 busy  1.3 %
+8301010c bit 27 10003010->18003010: runs    523/s floor  39.4 busy  0.8 %
+8301010c bit 28 10003010->00003010: runs    630/s floor  39.4 busy  0.8 %
+83010110 e2c5ede3 base: runs    493/s floor  39.3 busy  1.0 %
+83010110 bit  0 e2c5ede3->e2c5ede2: runs   1470/s floor  39.3 busy  3.2 %  <-- more runs
+83010110 bit  1 e2c5ede3->e2c5ede1: runs   1133/s floor  39.3 busy  2.3 %
+83010110 bit  2 e2c5ede3->e2c5ede7: runs    683/s floor  39.3 busy  1.7 %
+83010110 bit  3 e2c5ede3->e2c5edeb: runs    483/s floor  39.3 busy  0.9 %
+83010110 bit  4 e2c5ede3->e2c5edf3: runs    590/s floor  39.3 busy  1.0 %
+83010110 bit  5 e2c5ede3->e2c5edc3: runs    543/s floor  39.3 busy  1.0 %
+83010110 bit  6 e2c5ede3->e2c5eda3: runs   1853/s floor  39.3 busy  3.9 %  <-- more runs
+83010110 bit  7 e2c5ede3->e2c5ed63: runs    567/s floor  39.3 busy  0.9 %
+83010110 bit  8 e2c5ede3->e2c5ece3: runs    737/s floor  39.3 busy  1.6 %
+83010110 bit  9 e2c5ede3->e2c5efe3: runs    470/s floor  39.3 busy  0.7 %
+83010110 bit 10 e2c5ede3->e2c5e9e3: runs    567/s floor  39.3 busy  1.1 %
+83010110 bit 11 e2c5ede3->e2c5e5e3: runs    640/s floor  39.3 busy  1.4 %
+83010110 bit 12 e2c5ede3->e2c5fde3: runs   1387/s floor  39.3 busy  2.7 %  <-- more runs
+83010110 bit 13 e2c5ede3->e2c5cde3: runs    583/s floor  39.3 busy  0.9 %
+83010110 bit 14 e2c5ede3->e2c5ade3: runs    543/s floor  39.3 busy  0.8 %
+83010110 bit 15 e2c5ede3->e2c56de3: runs    447/s floor  39.3 busy  0.7 %
+83010110 bit 16 e2c5ede3->e2c4ede3: runs    537/s floor  39.3 busy  1.0 %
+83010110 bit 17 e2c5ede3->e2c7ede3: runs    703/s floor  39.3 busy  1.8 %
+83010110 bit 18 e2c5ede3->e2c1ede3: runs    853/s floor  39.3 busy  1.6 %
+83010110 bit 19 e2c5ede3->e2cdede3: runs    717/s floor  39.4 busy  1.6 %
+83010110 bit 20 e2c5ede3->e2d5ede3: runs    443/s floor  39.3 busy  0.7 %
+83010110 bit 21 e2c5ede3->e2e5ede3: runs    513/s floor  39.3 busy  0.9 %
+83010110 bit 22 e2c5ede3->e285ede3: runs    560/s floor  39.3 busy  0.9 %
+83010110 bit 23 e2c5ede3->e245ede3: runs    717/s floor  39.3 busy  1.8 %
+83010110 bit 24 e2c5ede3->e3c5ede3: runs   2246/s floor  39.3 busy  5.3 %  <-- more runs
+83010110 bit 25 e2c5ede3->e0c5ede3: runs    783/s floor  39.3 busy  2.0 %
+83010110 bit 26 e2c5ede3->e6c5ede3: runs    613/s floor  39.3 busy  1.4 %
+83010110 bit 27 e2c5ede3->eac5ede3: runs    643/s floor  39.3 busy  0.9 %
+83010110 bit 28 e2c5ede3->f2c5ede3: runs   1010/s floor  39.3 busy  2.9 %
+83010110 bit 29 e2c5ede3->c2c5ede3: runs   1223/s floor  39.3 busy  2.4 %  <-- more runs
+83010110 bit 30 e2c5ede3->a2c5ede3: runs    570/s floor  39.3 busy  1.1 %
+83010110 bit 31 e2c5ede3->62c5ede3: runs    503/s floor  39.3 busy  0.8 %
+83010114 74747474 base: runs    583/s floor  39.3 busy  1.1 %
+83010114 bit  0 74747474->74747475: runs    533/s floor  39.3 busy  1.0 %
+83010114 bit  1 74747474->74747476: runs    473/s floor  39.3 busy  1.0 %
+83010114 bit  2 74747474->74747470: runs   1427/s floor  39.3 busy  3.2 %  <-- more runs
+83010114 bit  3 74747474->7474747c: runs    847/s floor  39.3 busy  1.6 %
+83010114 bit  4 74747474->74747464: runs    507/s floor  39.3 busy  0.7 %
+83010114 bit  5 74747474->74747454: runs    560/s floor  39.3 busy  1.0 %
+83010114 bit  6 74747474->74747434: runs    523/s floor  39.3 busy  0.8 %
+83010114 bit  8 74747474->74747574: runs    590/s floor  39.3 busy  2.0 %
+83010114 bit  9 74747474->74747674: runs   2156/s floor  39.4 busy  4.5 %  <-- more runs
+83010114 bit 10 74747474->74747074: runs    553/s floor  39.5 busy  0.9 %
+83010114 bit 11 74747474->74747c74: runs    470/s floor  39.3 busy  0.8 %
+83010114 bit 12 74747474->74746474: runs    500/s floor  39.3 busy  0.9 %
+83010114 bit 13 74747474->74745474: runs    477/s floor  39.3 busy  0.7 %
+83010114 bit 14 74747474->74743474: runs    570/s floor  39.3 busy  1.1 %
+83010114 bit 16 74747474->74757474: runs   1583/s floor  39.4 busy  3.3 %  <-- more runs
+83010114 bit 17 74747474->74767474: runs    473/s floor  39.3 busy  0.8 %
+83010114 bit 18 74747474->74707474: runs    610/s floor  39.3 busy  1.2 %
+83010114 bit 19 74747474->747c7474: runs    620/s floor  39.3 busy  1.0 %
+83010114 bit 20 74747474->74647474: runs    477/s floor  39.3 busy  0.8 %
+83010114 bit 21 74747474->74547474: runs    577/s floor  39.3 busy  1.1 %
+83010114 bit 22 74747474->74347474: runs   1323/s floor  39.3 busy  2.7 %
+83010114 bit 24 74747474->75747474: runs    577/s floor  39.3 busy  0.9 %
+83010114 bit 25 74747474->76747474: runs    547/s floor  39.3 busy  1.1 %
+83010114 bit 26 74747474->70747474: runs    523/s floor  39.3 busy  0.9 %
+83010114 bit 27 74747474->7c747474: runs    433/s floor  39.3 busy  0.8 %
+83010114 bit 28 74747474->64747474: runs   1606/s floor  39.3 busy  3.8 %  <-- more runs
+83010114 bit 29 74747474->54747474: runs    620/s floor  39.3 busy  1.2 %
+83010114 bit 30 74747474->34747474: runs    547/s floor  39.3 busy  1.0 %
+83010118 50556363 base: runs    670/s floor  39.2 busy  1.2 %
+83010118 bit  0 50556363->50556362: runs    677/s floor  39.3 busy  1.2 %
+83010118 bit  1 50556363->50556361: runs    687/s floor  39.3 busy  1.1 %
+83010118 bit  2 50556363->50556367: runs   1856/s floor  39.3 busy  4.1 %  <-- more runs
+83010118 bit  3 50556363->5055636b: runs    907/s floor  39.3 busy  2.3 %
+83010118 bit  4 50556363->50556373: runs    680/s floor  39.4 busy  1.3 %
+83010118 bit  5 50556363->50556343: runs    563/s floor  39.3 busy  1.7 %
+83010118 bit  6 50556363->50556323: runs    547/s floor  39.3 busy  1.1 %
+83010118 bit  8 50556363->50556263: runs    577/s floor  39.3 busy  1.1 %
+83010118 bit  9 50556363->50556163: runs   1340/s floor  39.3 busy  2.8 %
+83010118 bit 10 50556363->50556763: runs    663/s floor  39.3 busy  1.2 %
+83010118 bit 11 50556363->50556b63: runs    660/s floor  39.3 busy  1.2 %
+83010118 bit 12 50556363->50557363: runs    570/s floor  39.2 busy  1.1 %
+83010118 bit 13 50556363->50554363: runs    680/s floor  39.3 busy  1.3 %
+83010118 bit 14 50556363->50552363: runs    733/s floor  39.3 busy  1.8 %
+83010118 bit 16 50556363->50546363: runs   2086/s floor  39.3 busy  4.2 %  <-- more runs
+83010118 bit 17 50556363->50576363: runs    617/s floor  39.3 busy  1.0 %
+83010118 bit 18 50556363->50516363: runs    773/s floor  39.3 busy  1.4 %
+83010118 bit 19 50556363->505d6363: runs    603/s floor  39.3 busy  1.1 %
+83010118 bit 20 50556363->50456363: runs    647/s floor  39.3 busy  1.1 %
+83010118 bit 21 50556363->50756363: runs   1203/s floor  39.3 busy  2.5 %
+83010118 bit 22 50556363->50156363: runs    903/s floor  39.3 busy  1.9 %
+83010118 bit 24 50556363->51556363: runs    530/s floor  39.3 busy  1.0 %
+83010118 bit 25 50556363->52556363: runs    673/s floor  39.3 busy  1.2 %
+83010118 bit 26 50556363->54556363: runs    627/s floor  39.3 busy  1.2 %
+83010118 bit 27 50556363->58556363: runs    637/s floor  39.3 busy  1.1 %
+83010118 bit 28 50556363->40556363: runs   1706/s floor  39.5 busy  3.4 %  <-- more runs
+83010118 bit 29 50556363->70556363: runs    590/s floor  39.3 busy  1.0 %
+83010118 bit 30 50556363->10556363: runs    680/s floor  39.3 busy  1.1 %
+8301011c 00f7bcef base: runs    603/s floor  39.3 busy  1.2 %
+8301011c bit  0 00f7bcef->00f7bcee: runs    783/s floor  39.3 busy  1.3 %
+8301011c bit  1 00f7bcef->00f7bced: runs    673/s floor  39.3 busy  1.3 %
+8301011c bit  2 00f7bcef->00f7bceb: runs   1530/s floor  39.3 busy  3.5 %  <-- more runs
+8301011c bit  3 00f7bcef->00f7bce7: runs    680/s floor  39.3 busy  1.3 %
+8301011c bit  4 00f7bcef->00f7bcff: runs    630/s floor  39.3 busy  1.2 %
+8301011c bit  5 00f7bcef->00f7bccf: runs    693/s floor  39.3 busy  1.2 %
+8301011c bit  6 00f7bcef->00f7bcaf: runs    640/s floor  39.3 busy  1.1 %
+8301011c bit  7 00f7bcef->00f7bc6f: runs    680/s floor  39.3 busy  1.1 %
+8301011c bit  8 00f7bcef->00f7bdef: runs   1990/s floor  39.4 busy  4.0 %  <-- more runs
+8301011c bit  9 00f7bcef->00f7beef: runs    650/s floor  39.3 busy  1.1 %
+8301011c bit 10 00f7bcef->00f7b8ef: runs    733/s floor  39.3 busy  1.2 %
+8301011c bit 11 00f7bcef->00f7b4ef: runs    660/s floor  39.3 busy  1.2 %
+8301011c bit 12 00f7bcef->00f7acef: runs    570/s floor  39.3 busy  1.1 %
+8301011c bit 13 00f7bcef->00f79cef: runs    580/s floor  39.3 busy  1.1 %
+8301011c bit 14 00f7bcef->00f7fcef: runs   1487/s floor  39.3 busy  3.2 %  <-- more runs
+8301011c bit 15 00f7bcef->00f73cef: runs    720/s floor  39.3 busy  1.3 %
+8301011c bit 16 00f7bcef->00f6bcef: runs    713/s floor  39.3 busy  1.1 %
+8301011c bit 17 00f7bcef->00f5bcef: runs    900/s floor  39.3 busy  1.7 %
+8301011c bit 18 00f7bcef->00f3bcef: runs    613/s floor  39.3 busy  1.3 %
+8301011c bit 19 00f7bcef->00ffbcef: runs    887/s floor  39.6 busy  1.7 %
+8301011c bit 20 00f7bcef->00e7bcef: runs   1870/s floor  39.4 busy  3.9 %  <-- more runs
+8301011c bit 21 00f7bcef->00d7bcef: runs    570/s floor  39.3 busy  1.1 %
+8301011c bit 22 00f7bcef->00b7bcef: runs    673/s floor  39.3 busy  1.1 %
+8301011c bit 23 00f7bcef->0077bcef: runs    630/s floor  39.3 busy  1.2 %
+8301011c bit 24 00f7bcef->01f7bcef: runs    693/s floor  39.3 busy  1.1 %
+8301011c bit 27 00f7bcef->08f7bcef: runs   1993/s floor  39.3 busy  4.4 %  <-- more runs
+8301011c bit 28 00f7bcef->10f7bcef: runs   1120/s floor  39.3 busy  2.5 %
+8301011c bit 29 00f7bcef->20f7bcef: runs    627/s floor  39.3 busy  1.0 %
+8301011c bit 30 00f7bcef->40f7bcef: runs    637/s floor  39.3 busy  1.1 %
+8301011c bit 31 00f7bcef->80f7bcef: runs    777/s floor  39.3 busy  2.6 %
+83010120 003c777f base: runs    617/s floor  39.3 busy  1.9 %
+83010120 bit  0 003c777f->003c777e: runs   1987/s floor  39.3 busy  5.0 %  <-- more runs
+83010120 bit  1 003c777f->003c777d: runs    807/s floor  39.3 busy  2.0 %
+83010120 bit  2 003c777f->003c777b: runs    723/s floor  39.3 busy  1.8 %
+83010120 bit  3 003c777f->003c7777: runs    770/s floor  39.3 busy  1.9 %
+83010120 bit  4 003c777f->003c776f: runs    660/s floor  39.3 busy  2.1 %
+83010120 bit  5 003c777f->003c775f: runs    637/s floor  39.3 busy  2.1 %
+83010120 bit  6 003c777f->003c773f: runs   2063/s floor  39.3 busy  4.8 %  <-- more runs
+83010120 bit  8 003c777f->003c767f: runs    637/s floor  39.3 busy  1.2 %
+83010120 bit  9 003c777f->003c757f: runs    813/s floor  39.3 busy  7.9 %
+83010120 bit 10 003c777f->003c737f: runs    560/s floor  39.3 busy  1.3 %
+83010120 bit 11 003c777f->003c7f7f: runs    707/s floor  39.3 busy  1.4 %
+83010120 bit 12 003c777f->003c677f: runs    543/s floor  39.3 busy  1.0 %
+83010120 bit 13 003c777f->003c577f: runs   2257/s floor  39.4 busy  4.7 %  <-- more runs
+83010120 bit 14 003c777f->003c377f: runs    617/s floor  39.3 busy  1.2 %
+83010120 bit 15 003c777f->003cf77f: runs    633/s floor  39.3 busy  1.1 %
+83010120 bit 16 003c777f->003d777f: runs    907/s floor  39.3 busy  1.2 %
+83010120 bit 17 003c777f->003e777f: runs   1563/s floor  39.3 busy  1.7 %  <-- more runs
+83010120 bit 18 003c777f->0038777f: runs   1063/s floor  39.3 busy  2.2 %
+83010120 bit 19 003c777f->0034777f: runs   4670/s floor  39.3 busy  1.3 %  <-- more runs
+83010120 bit 20 003c777f->002c777f: runs  14892/s floor  39.3 busy  2.2 %  <-- more runs
+83010120 bit 21 003c777f->001c777f: runs  14964/s floor  39.3 busy  3.1 %  <-- more runs
+83010124 0f000000 base: runs    643/s floor  39.3 busy  1.3 %
+83010124 bit  8 0f000000->0f000100: runs    737/s floor  39.3 busy  1.4 %
+83010124 bit  9 0f000000->0f000200: runs    727/s floor  39.3 busy  1.3 %
+83010124 bit 10 0f000000->0f000400: runs    617/s floor  39.3 busy  1.1 %
+83010124 bit 11 0f000000->0f000800: runs    583/s floor  39.3 busy  1.1 %
+83010124 bit 12 0f000000->0f001000: runs    713/s floor  39.3 busy  1.4 %
+83010124 bit 24 0f000000->0e000000: runs    637/s floor  39.3 busy  1.1 %
+83010124 bit 25 0f000000->0d000000: runs    803/s floor  39.3 busy  1.7 %
+83010124 bit 26 0f000000->0b000000: runs    727/s floor  39.3 busy  1.3 %
+83010124 bit 27 0f000000->07000000: runs    620/s floor  39.6 busy  1.1 %
+83010124 bit 28 0f000000->1f000000: runs    670/s floor  39.3 busy  1.1 %
+83010128 e2c57474 base: runs   2410/s floor  39.3 busy  4.8 %
+83010128 bit  0 e2c57474->e2c57475: runs    670/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit  1 e2c57474->e2c57476: runs    590/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit  2 e2c57474->e2c57470: runs    670/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit  3 e2c57474->e2c5747c: runs    583/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit  4 e2c57474->e2c57464: runs   1693/s floor  39.3 busy  3.8 %
+83010128 bit  5 e2c57474->e2c57454: runs   1257/s floor  39.3 busy  2.7 %
+83010128 bit  6 e2c57474->e2c57434: runs    580/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit  8 e2c57474->e2c57574: runs    663/s floor  39.3 busy  1.3 %  <-- FEWER RUNS
+83010128 bit  9 e2c57474->e2c57674: runs    963/s floor  39.3 busy  2.4 %
+83010128 bit 10 e2c57474->e2c57074: runs    643/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 11 e2c57474->e2c57c74: runs   1986/s floor  39.3 busy  4.4 %
+83010128 bit 12 e2c57474->e2c56474: runs    713/s floor  39.3 busy  1.3 %  <-- FEWER RUNS
+83010128 bit 13 e2c57474->e2c55474: runs    617/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit 14 e2c57474->e2c53474: runs    687/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 16 e2c57474->e2c47474: runs    627/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit 17 e2c57474->e2c77474: runs    573/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 18 e2c57474->e2c17474: runs   2137/s floor  39.3 busy  4.4 %
+83010128 bit 19 e2c57474->e2cd7474: runs    657/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit 20 e2c57474->e2d57474: runs    653/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 21 e2c57474->e2e57474: runs    700/s floor  39.3 busy  1.4 %  <-- FEWER RUNS
+83010128 bit 22 e2c57474->e2857474: runs    677/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 23 e2c57474->e2457474: runs    627/s floor  39.3 busy  1.2 %  <-- FEWER RUNS
+83010128 bit 24 e2c57474->e3c57474: runs   2163/s floor  39.3 busy  4.6 %
+83010128 bit 25 e2c57474->e0c57474: runs    610/s floor  39.3 busy  1.4 %  <-- FEWER RUNS
+83010128 bit 26 e2c57474->e6c57474: runs    663/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 27 e2c57474->eac57474: runs    860/s floor  39.3 busy  2.1 %
+83010128 bit 28 e2c57474->f2c57474: runs    617/s floor  39.3 busy  1.3 %  <-- FEWER RUNS
+83010128 bit 29 e2c57474->c2c57474: runs    993/s floor  39.3 busy  2.2 %
+83010128 bit 30 e2c57474->a2c57474: runs    630/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+83010128 bit 31 e2c57474->62c57474: runs    667/s floor  39.3 busy  1.1 %  <-- FEWER RUNS
+8301012c 50550000 base: runs    770/s floor  39.3 busy  1.4 %
+8301012c bit 16 50550000->50540000: runs    980/s floor  39.3 busy  2.1 %
+8301012c bit 17 50550000->50570000: runs   1023/s floor  39.3 busy  2.4 %
+8301012c bit 18 50550000->50510000: runs    720/s floor  39.3 busy  1.1 %
+8301012c bit 19 50550000->505d0000: runs    670/s floor  39.3 busy  1.1 %
+8301012c bit 20 50550000->50450000: runs    737/s floor  39.3 busy  1.2 %
+8301012c bit 21 50550000->50750000: runs    633/s floor  39.3 busy  1.1 %
+8301012c bit 22 50550000->50150000: runs   1520/s floor  39.3 busy  3.0 %
+8301012c bit 24 50550000->51550000: runs    583/s floor  39.3 busy  1.3 %
+8301012c bit 25 50550000->52550000: runs    660/s floor  39.3 busy  1.2 %
+8301012c bit 26 50550000->54550000: runs    750/s floor  39.3 busy  1.4 %
+8301012c bit 27 50550000->58550000: runs    657/s floor  39.3 busy  1.1 %
+8301012c bit 28 50550000->40550000: runs    657/s floor  39.3 busy  1.3 %
+8301012c bit 29 50550000->70550000: runs   1367/s floor  39.3 busy  2.7 %
+8301012c bit 30 50550000->10550000: runs   1423/s floor  39.3 busy  3.0 %
+83010130 0000007f base: runs    670/s floor  39.3 busy  1.2 %
+83010130 bit  0 0000007f->0000007e: runs    640/s floor  39.3 busy  1.4 %
+83010130 bit  1 0000007f->0000007d: runs    677/s floor  39.3 busy  1.5 %
+83010130 bit  2 0000007f->0000007b: runs    620/s floor  39.3 busy  1.1 %
+83010130 bit  3 0000007f->00000077: runs   2010/s floor  39.3 busy  4.3 %  <-- more runs
+83010130 bit  4 0000007f->0000006f: runs    637/s floor  39.3 busy  1.0 %
+83010130 bit  5 0000007f->0000005f: runs    630/s floor  39.3 busy  1.4 %
+83010130 bit  6 0000007f->0000003f: runs    603/s floor  39.3 busy  1.8 %
+83010130 bit  8 0000007f->0000017f: runs    600/s floor  39.3 busy  1.1 %
+83010130 bit  9 0000007f->0000027f: runs    673/s floor  39.3 busy  2.1 %
+83010130 bit 10 0000007f->0000047f: runs    897/s floor  39.3 busy  1.9 %
+83010130 bit 11 0000007f->0000087f: runs    587/s floor  39.3 busy  1.1 %
+83010130 bit 12 0000007f->0000107f: runs    660/s floor  39.3 busy  1.0 %
+83010130 bit 13 0000007f->0000207f: runs    633/s floor  39.3 busy  2.9 %
+83010130 bit 14 0000007f->0000407f: runs    673/s floor  39.3 busy  1.0 %
+83010130 bit 15 0000007f->0000807f: runs    913/s floor  39.3 busy  1.9 %
+83010130 bit 16 0000007f->0001007f: runs   1993/s floor  39.3 busy  5.2 %  <-- more runs
+83010130 bit 19 0000007f->0008007f: runs    670/s floor  39.3 busy  1.4 %
+83010130 bit 20 0000007f->0010007f: runs    587/s floor  39.4 busy  1.1 %
+83010130 bit 21 0000007f->0020007f: runs    670/s floor  39.3 busy  1.1 %
+83010130 bit 22 0000007f->0040007f: runs    650/s floor  39.3 busy  1.2 %
+83010130 bit 23 0000007f->0080007f: runs   1623/s floor  39.3 busy  3.3 %  <-- more runs
+83010130 bit 24 0000007f->0100007f: runs    570/s floor  39.3 busy  1.0 %
+83010130 bit 25 0000007f->0200007f: runs    630/s floor  39.3 busy  1.2 %
+83010130 bit 26 0000007f->0400007f: runs    677/s floor  39.3 busy  1.2 %
+83010130 bit 27 0000007f->0800007f: runs    630/s floor  39.3 busy  1.2 %
+83010130 bit 28 0000007f->1000007f: runs    660/s floor  39.3 busy  1.3 %
+83010130 bit 31 0000007f->8000007f: runs   1850/s floor  39.3 busy  3.9 %  <-- more runs
+83010134 00000000 base: runs    670/s floor  39.3 busy  1.2 %
+83010134 bit  8 00000000->00000100: runs    587/s floor  39.3 busy  1.2 %
+83010134 bit  9 00000000->00000200: runs    647/s floor  39.3 busy  1.2 %
+83010134 bit 10 00000000->00000400: runs    703/s floor  39.3 busy  1.4 %
+83010134 bit 11 00000000->00000800: runs   2050/s floor  39.3 busy  4.2 %  <-- more runs
+83010134 bit 12 00000000->00001000: runs    573/s floor  39.3 busy  1.1 %
+83010134 bit 13 00000000->00002000: runs    790/s floor  39.3 busy  1.5 %
+83010134 bit 14 00000000->00004000: runs    690/s floor  39.3 busy  1.1 %
+83010134 bit 15 00000000->00008000: runs    717/s floor  39.3 busy  1.3 %
+83010134 bit 19 00000000->00080000: runs   1846/s floor  39.3 busy  4.0 %  <-- more runs
+83010134 bit 20 00000000->00100000: runs    743/s floor  39.3 busy  1.5 %
+83010134 bit 21 00000000->00200000: runs    640/s floor  39.4 busy  1.1 %
+83010134 bit 22 00000000->00400000: runs    610/s floor  39.3 busy  1.2 %
+83010134 bit 23 00000000->00800000: runs    660/s floor  39.3 busy  1.1 %
+83010134 bit 24 00000000->01000000: runs    617/s floor  39.3 busy  1.0 %
+83010134 bit 25 00000000->02000000: runs   1357/s floor  39.3 busy  2.9 %
+83010134 bit 26 00000000->04000000: runs    630/s floor  39.3 busy  1.1 %
+83010134 bit 27 00000000->08000000: runs    627/s floor  39.3 busy  1.3 %
+83010134 bit 31 00000000->80000000: runs    753/s floor  39.3 busy  1.4 %
+83010138 00000000 base: runs    610/s floor  39.3 busy  1.1 %
+8301013c 90b02424 base: runs    630/s floor  39.3 busy  1.2 %
+8301013c bit  0 90b02424->90b02425: runs    677/s floor  39.3 busy  1.1 %
+8301013c bit  1 90b02424->90b02426: runs    613/s floor  39.3 busy  1.1 %
+8301013c bit  2 90b02424->90b02420: runs   1696/s floor  39.3 busy  3.3 %  <-- more runs
+8301013c bit  3 90b02424->90b0242c: runs    683/s floor  39.3 busy  1.2 %
+8301013c bit  4 90b02424->90b02434: runs    763/s floor  39.3 busy  1.2 %
+8301013c bit  5 90b02424->90b02404: runs  10776/s floor  39.3 busy  1.7 %  <-- more runs
+8301013c bit  8 90b02424->90b02524: runs    710/s floor  39.3 busy  1.3 %
+8301013c bit  9 90b02424->90b02624: runs   1340/s floor  39.3 busy  2.2 %
+8301013c bit 10 90b02424->90b02024: runs    593/s floor  39.3 busy  1.5 %
+8301013c bit 11 90b02424->90b02c24: runs   3050/s floor  39.5 busy  1.3 %  <-- more runs
+8301013c bit 12 90b02424->90b03424: runs   5806/s floor  39.4 busy  1.4 %  <-- more runs
+8301013c bit 13 90b02424->90b00424: runs   8921/s floor  39.3 busy  1.7 %  <-- more runs
+8301013c bit 20 90b02424->90a02424: runs    810/s floor  39.3 busy  1.5 %
+8301013c bit 21 90b02424->90902424: runs   1050/s floor  39.3 busy  2.1 %
+8301013c bit 22 90b02424->90f02424: runs    807/s floor  39.3 busy  1.4 %
+8301013c bit 23 90b02424->90302424: runs    637/s floor  39.3 busy  1.5 %
+8301013c bit 24 90b02424->91b02424: runs   1087/s floor  39.5 busy  2.2 %
+8301013c bit 25 90b02424->92b02424: runs    450/s floor  39.3 busy  0.8 %
+8301013c bit 26 90b02424->94b02424: runs   1237/s floor  39.3 busy  2.8 %
+8301013c bit 27 90b02424->98b02424: runs    507/s floor  39.3 busy  0.8 %
+8301013c bit 28 90b02424->80b02424: runs    440/s floor  39.3 busy  0.7 %
+8301013c bit 29 90b02424->b0b02424: runs    503/s floor  39.3 busy  0.8 %
+8301013c bit 30 90b02424->d0b02424: runs    530/s floor  39.3 busy  0.8 %
+8301013c bit 31 90b02424->10b02424: runs    503/s floor  39.3 busy  0.7 %

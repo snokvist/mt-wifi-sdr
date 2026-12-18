@@ -1,0 +1,23 @@
+# Five 1 s captures per state. Runs 1-2: chain 0 CSD +0x124 only (r124.py before the chain-1 write was added);
+# runs 3-4: tap 5 with one CSD's +0x124; run 5: tap 5 with both (r124.py as committed).
+== 5210 MHz 80 MS/s, tap 4, chain 0 CSD
+stock  : runs 2420 1762 1756 2985 1766 /s, DC -1.9 dB, >=10 MHz +0.8 dB
+124=0  : runs 1589    0    0    0    0 /s, DC -2.3 dB, >=10 MHz +0.8 dB
+stock  : runs 1941 1732 3211 1737 1837 /s, DC -2.0 dB, >=10 MHz +0.8 dB
+== 2437 MHz 40 MS/s, tap 4, chain 0 CSD
+stock  : runs 1554 1473 1535 1626 1541 /s, DC -2.4 dB, >=10 MHz +2.0 dB (first capture -3.9)
+124=0  : runs    0    0    0    0    0 /s, DC -2.8 dB, >=10 MHz +2.0 dB
+stock  : runs 1609 1371 1561 1418 1517 /s, DC -2.4 dB, >=10 MHz +2.0 dB
+== 5190 MHz 40 MS/s, tap 5, chain 0 CSD
+stock  : runs  854  572  821  594 1099 /s
+124=0  : runs  513  604  511  515  556 /s
+stock  : runs  552  560  527  689 1400 /s
+== 5190 MHz 40 MS/s, tap 5, chain 1 CSD
+stock  : runs 1154  635 1028  546  701 /s
+124=0  : runs  529  620  595  581  529 /s
+stock  : runs  676  557  598  527  553 /s
+== 5190 MHz 40 MS/s, tap 5, both CSDs
+stock  : runs  684  535  534  485  525 /s
+124=0  : runs  591  531  742  539  834 /s
+stock  : runs  548 1175  513 1254  489 /s
+(DC -1.7..-2.2 dB and >=10 MHz +0.4 dB throughout the tap 5 runs)

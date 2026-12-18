@@ -25,3 +25,11 @@
 - From w1700k's MT7996 capture-mux notes: domain 0 (mode 0x11) runs here; SEL0 0x0e interleaves chain 0 /
   chain 1, RATE0 sets the word rate, no zero runs. `MT7921_SDR_CHAIN` 2, Soapy [0, 1]. 60 s at 40 MS/s
   each clean. Bench correction: chain 1 is near the 8812BU at 5 GHz. Evidence `evidence/2026-12-18-dual/`.
+
+## 2026-12-18 — Gain at the dual tap, what blanks taps 4/5
+- Dual tap is before the digital gain (no effect -12..+24); headroom and LNA trade-off measured.
+- Bit scan of chain 0's CSD against tap 4's zero runs (~1 h): `+0x124` [27:24] = 0 stops them cleanly;
+  `+0x11c` bits stop tap 4 and tap 5 but also the DC tracking; `+0x120` / `+0x13c` act as detect
+  thresholds on both chains. Tap 5 not fixed cleanly. Not in the driver yet (needs the owner's OK to
+  load a changed module). sdr-down: 316 rf, 289 mcu restored, 0 failed; Wi-Fi and BT back.
+  Evidence `evidence/2026-12-18-gain/`.

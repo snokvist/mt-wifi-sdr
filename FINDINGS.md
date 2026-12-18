@@ -87,8 +87,8 @@ zeroes every sample, `+0x448` [15:12] set gives a constant word, and the tap we 
 - **No zero runs:** 0 runs of >= 8 zero words per second at SEL0 0x0e, against tap 4 at
   40 MS/s (1665 and 2316 per second in two captures). In alternating 3 s captures chain 0 caught 1.7-2x the L-STF of tap 4 at 2437 MHz
   (98/68/94 against 48/37/56) (`dual_vs_tap4.txt`). So the blanking sits after this point.
-- **Likely before the digital gain:** floors ~12 dB lower than tap 4 at DIG +12. Not tested directly:
-  whether the digital setting acts here (the LNA does).
+- **Before the digital gain:** floors ~12 dB lower than tap 4 at DIG +12; the digital setting has no
+  effect here (next section).
 - Other domain-0 SELs: 0x13 and 0x14 are one chain each (0x14 = chain 1) in the even words with the odd
   words zero; 0x0c is live but barely moves; the rest stall, are zero or are constant (`domain_scan.txt`,
   run stopped after mode 0x11). Not found: a lane mux (`+0x468` has only bits 1-2 and 16-31 writable, no
@@ -100,3 +100,50 @@ zeroes every sample, `+0x448` [15:12] set gives a constant word, and the tap we 
 Driver: `MT7921_SDR_CHAIN` 2 = both (written at START by `sdr_rf_rate`: mode, SEL0, RATE0 = divider - 1;
 320 refused); the poll guard follows the word rate. SoapySDR: `setupStream(..., [0, 1])` gives two
 buffers; `soapy_both.txt` read 40 M samples per channel in 1 s with no gaps.
+
+## Gain at the dual tap, 2026-12-18 (`evidence/2026-12-18-gain/`)
+
+- **The digital gain does not act at SEL0 0x0e:** at LNA 4 / LPF 4 the floors stay at 42.1-42.3 dB
+  (chain 0) and 40.1-40.5 dB (chain 1) from digital -12 to +24; tap 4 moves 12 dB per 12 dB step
+  (29.9 / 42.0 / 54.0 / 66.0). The dual tap equals tap 4 at digital 0 (`gain_2437.txt`).
+- **Headroom:** 14-bit, full scale +-8191. At 2437 MHz with LNA 4 / LPF 4, 0.0001-0.014 % of samples reach
+  |I| or |Q| >= 8000 (strong frames, ~36 dB over the floor); tap 4 at the usual digital +12 clips 0.29 %
+  of samples (2 % at +24). The LNA steps ~6 dB per index, LPF is not monotonic here (floors 34.3 / 42.1 /
+  32.2 dB at LPF 0 / 4 / 9).
+- **A lower LNA costs little at 2.4 GHz, more at 5 GHz** (`lna_snr.txt`, 3 alternating rounds of 3 s):
+
+  | | LNA 4 | LNA 3 | LNA 2 |
+  |:--|:--|:--|:--|
+  | 2437 beacon SNR, chain 0 / 1 | 13.5 / 19.2 dB | 13.4 / 19.1 | 13.0 / 18.7 |
+  | 2437 samples at full scale, chain 0 | 0.008-0.014 % | 0.0001-0.0003 % | 0 |
+  | 5190 beacon SNR, chain 0 / 1 | 21.5-22.8 / 22.2-23.8 dB | 20.6-21.9 / 21.1-23.0 | 17.9-19.8 / 18.7-20.4 |
+  | 5190 samples at full scale | 0 | 0 | 0 |
+
+  So: LNA 4 at 5 GHz, LNA 3 at 2.4 GHz where strong neighbours clip; scale in software (digital gain is
+  only for taps 4/5).
+
+## What blanks taps 4/5, 2026-12-18 (`evidence/2026-12-18-gain/`)
+
+Bit by bit through chain 0's CSD (`0x83000000..+0x3dc` without the gain forces and `+0xdc`), tap 4 at
+2437 MHz / 40 MS/s, zero runs per 0.3 s capture (`blank_scan.py`, `blank_scan_csd0.txt`; baseline
+~1400-1800/s, every bit put back):
+
+- **Thresholds:** clearing `+0x120` bits 18-21, `+0x13c` bits 12-13, `+0x0f8` bits 26-30 or `+0x0fc` bits
+  3-5 / 13-14 raises the runs to 5000-18000/s. Chain 1's `+0x120` and `+0x13c` do the same on tap 5
+  (`blank_scan_csd1_100.txt`). These look like packet-detect thresholds: the blanking follows detection.
+- **Chain 0 CSD `+0x124` [27:24] = 0 (stock 0xf) stops tap 4's blanking with nothing else changed:**
+  0 runs/s at 2437 / 40 MS/s and 5210 / 80 MS/s, DC notch and band edges within 0.5 dB of stock
+  (`r124.txt`). It takes effect from the second capture after the write (the first at 80 MS/s still had
+  1589/s). Any value other than 0xf stops the runs; 1, 6 and 11 also raise the busy share (28-78 %),
+  so 0. In alternating 3 s captures tap 4's L-STF rose from 23 % / 64 % to 87 % at 2437 with the same
+  beacon SNR (`unblank_2437_40_ch0.txt`).
+- **It does not reach tap 5:** neither chain's `+0x124`, nor both, changed tap 5's runs at 5190 (`r124.txt`).
+- **Chain 0 CSD `+0x11c` bit 4, 19 or 24 set stops both taps' blanking** (tap 5 too,
+  `unblank_5190_40_ch1_csd0.txt`), **but costs the DC tracking:** DC goes from a -2..-3 dB notch to
+  +3..+7 dB over the band, and at 5190 the noise beyond 5 MHz drops ~3 dB relative to the inner band,
+  also on the dual tap (`psd_shape.txt`); floors +0.7-1.2 dB. Chain 1's `+0x11c` does nothing. So the
+  blanking looks like the DC loop re-settling at packet detect (1.3 us).
+- Nothing in chain 1's CSD `+0x100..+0x13c` stops tap 5's runs.
+
+Not in the driver yet: `+0x124` = 0 on chain 0 is a one-word change to the SDR set-up (undone at
+`sdr-down.sh`), still to be built, loaded and run for 60 s.
