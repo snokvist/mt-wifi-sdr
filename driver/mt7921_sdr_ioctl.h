@@ -48,11 +48,12 @@ struct mt7921_sdr_gain {
 /* One transmit burst from chain 0, for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
  * without), only with 5805 MHz tuned (TUNE; -ERANGE otherwise), at the tone generator's lowest power and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
- * signal ends it within 98304 samples / rate + a few ms (-EINTR, results filled in). */
+ * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). The first ~0.1 s of a stream started right after
+ * a burst has a wrong level and short zero runs. */
 struct mt7921_sdr_tx {
 	__u64 samples;		/* user pointer: interleaved __s16 I, Q; full scale is 1/4 of the DAC's (9 bits + sign kept) */
 	__u32 count;		/* samples */
-	__u32 rate;		/* samples/s, 50000..5850000; the card's is 2^25 * 1000 / round(2^25 * 1000 / rate) */
+	__u32 rate;		/* samples/s, 50000..5850000; the card's is 2^15 * 10^6 / round(2^15 * 10^6 / rate) */
 	/* results */
 	__u32 played;
 	__u32 elapsed_us;

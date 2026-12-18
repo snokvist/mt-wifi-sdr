@@ -185,3 +185,7 @@
 
 ## 2026-12-18 — TX: the dropouts came from the card's own receiver
 - The reset after every burst wakes the MAC receiver for ~0.1 s, and it takes the radio from a burst started then: 10 bad starts in 20 provoked bursts, 0 in 20 with the receiver off. The driver now switches it off for each burst: 40 provoked 1 s bursts without a dropout.
+
+## 2026-12-19 — TX: the 13 ms re-arming was the main damage; correctness review
+- With the receiver off, 36 provoked bursts (60 s on air) had no dropout without re-arming. It now runs every 131 ms instead of every 13 ms: frames with QPSK errors from 5 % to under 1 %.
+- An independent review found ten faults; the two that could leave the transmitter on (slow samples before the start, a tone left over from a killed program) are fixed, and the others in the driver and scripts too (results.txt 107).

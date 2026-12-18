@@ -288,8 +288,10 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 	sdr_rf_wr(s, 1, 0xc28, 0x40000000 | word);
 	sdr_rf_wr(s, 1, 0xc68, 0x80000000 | word);		/* bit 31 LOAD self-clears */
 	s->quiet = false;
-	if (s->err)
+	if (s->err) {
+		s->hz = 0;		/* unknown: the next START or burst has to tune */
 		return -EIO;
+	}
 	s->band = b;
 	s->hz = hz;
 	return 0;
@@ -348,13 +350,12 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 static const u16 sdr_gain_off[4] = { 0xc4, 0x108, 0x150, 0xd0 };
 static const u32 sdr_gain_mask[4] = { 0x00f7f703, 0x3f000000, 0x8070f000, 0x0f000000 };
 
+/* G: checked by the caller, before it stops a stream */
 int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
 {
 	u32 lna = g->lna, lpf = g->lpf, dig = (u32)g->digital & 63, v[4];
 	int c, k;
 
-	if (g->manual && (lna > 4 || lpf > 9 || g->digital < -32 || g->digital > 31))
-		return -EINVAL;
 	s->err = 0;
 	/* AGC's own values, saved once before the first force, are what "auto" restores */
 	for (c = 0; c < 2 && !s->gain_saved; c++)

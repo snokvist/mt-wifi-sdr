@@ -1,0 +1,11 @@
+ 0 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 1 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 2 provoked 1 s         on air 1.0001 of 1.0001 s; 4 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 3 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 4 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 5 provoked 1 s         on air 1.0001 of 1.0001 s; 2 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 6 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 7 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 8 provoked 1 s         on air 1.0001 of 1.0001 s; 5 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 9 provoked 1 s         on air 1.0001 of 1.0001 s; 3 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+provoked 1 s: 10 bursts, 10.0 s on air, 0 with a dropout or cut short, 32 short dips

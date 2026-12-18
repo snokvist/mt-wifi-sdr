@@ -388,7 +388,9 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     `MT7921_SDR_TX` now sets ARB_SCR `0x820e3000` bit 9 (RX off) for the burst: 40 provoked 1 s bursts, no dropout (results.txt
     101-105). `mt_tone.py` doesn't. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
     Writing `0x830ad4d0/d8` back and on again brought it back 22 of 25 times; repeating the start or RST_CTRL alone doesn't. DPLAY
-    does it every 16 blocks (debugfs `dplay_rearm`): an 18-22 us dip. One naturally silent start came back after 9.8 ms.
+    does it every 160 blocks (131 ms at 5 MS/s; debugfs `dplay_rearm`), only as a safety net since the receiver is off: an 18-22 us dip,
+    and at every 16 blocks it damaged 5 % of the frames (results.txt 106). **The first ~0.1 s of receiving after a burst is not clean**
+    (wrong level, 1.3 us zero runs): the pulse wakes the receiver (109). One naturally silent start came back after 9.8 ms.
   - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. 18 timed runs of 7 s (`dplay_stat`,
     tone off, 8 of them with both 8812BUs recording) never had under 3.3 ms of samples left. Reproduced by pinning the feeder to
     the CPU that serves the USB 3 receiver's interrupts: 2 of 8 runs dry, its sleep up to 30 ms late, even at SCHED_FIFO. On a

@@ -1,0 +1,45 @@
+ 0 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 199 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 1 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 2 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 3 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 249 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 4 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 254 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 5 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 6 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 7 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 272 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 8 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 277 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+ 9 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+10 bench 7.5 s not armed on air 7.5004 of 7.5005 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+11 bench 7.5 s armed    on air 7.5004 of 7.5005 s; 290 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+12 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+13 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+14 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+15 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+16 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+17 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+18 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+19 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+20 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+21 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+22 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+23 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+24 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+25 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+26 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+27 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+28 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+29 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+30 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+31 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+32 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+33 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+34 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+35 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+36 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+37 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+38 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+39 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+40 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+41 bench 0.5 s not armed on air 0.5000 of 0.5000 s; 0 short dips; 0 dropouts [] ms; restarts 0; recorder lost 0
+bench 7.5 s armed: 6 bursts, 45.0 s on air, 0 with a dropout or cut short, 1541 short dips
+bench 7.5 s not armed: 6 bursts, 45.0 s on air, 0 with a dropout or cut short, 0 short dips
+bench 0.5 s not armed: 30 bursts, 15.0 s on air, 0 with a dropout or cut short, 0 short dips

@@ -357,3 +357,14 @@ Session 20 (receive only, nothing transmitted):
 105. On air, RST_CTRL pulsed right before every burst (PROVOKE=1), ABBA. A (s20/provoked-a.txt, driver of a170e8a, 0.2 s bursts): receiver on
     10 bad starts in 20, off 0 in 20. B (s20/provoked-b.txt, the fix, 1 s bursts): 40 bursts, no bad start, no dropout. The receiver waking
     up is the trigger. Not shown: whether it explains every dropout late in a burst (items 94, 99), and how long bursts over 1 s behave.
+
+Session 21 (s21/; 5805 MHz, lowest power; an RST_CTRL pulse before each burst of items 106 and 108):
+106. Is arming TX again still needed? rearm_ab.py, a test build in which it can be left out: six 7.5 s bursts every 13 ms, six without, ABBA, then 30
+    of 0.5 s without. No dropout in any. With it 448 of 65536 samples are 6 dB worse, 5 % of the frames have QPSK errors and the 5 % point of
+    the SNR is 20.0-20.2 dB; without it no QPSK error and 24.1-24.3 dB. It stays as a safety net, every 160 blocks (131 ms) instead of 16.
+107. The review's fixes on the card: both chains again after a 320 MS/s run, a bad gain no longer stops the stream, START at 0 MHz refused, SDR_TX=0 no
+    longer allows transmit, sdr-up.sh refuses a second run, a burst is refused when the receiver is already off (so rxoff_ab.py's "off" arm no
+    longer runs), a sender killed after ~1 s leaves the registers idle. Not provoked: samples whose pages come late, a failing tune, a tone left on.
+108. The final driver: ten provoked 1 s bursts and two of 7.5 s without a dropout; QPSK bit errors 5e-6 (1.1e-4 before).
+109. Receiving right after a burst (rx_after_tx.py, 10 bursts, automatic gain): the first 50-100 ms have up to 4 times the usual level and zero runs of
+    52 samples; the second capture never does. The RST_CTRL pulse wakes the MAC receiver, as in item 103. Not fixed.

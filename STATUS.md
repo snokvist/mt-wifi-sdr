@@ -37,7 +37,7 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    DPLAY (data RAM ring fed by the download agent) streams arbitrary I/Q at 5 MS/s on air (QPSK: 0-1 of ~204000 symbols wrong, EVM 5-6 %) and B/W FM video, 7 s at a time.
    **`MT7921_SDR_TX`** sends one burst of int16 I/Q safely (`tools/sdr_tx.py`; off unless `SDR_TX=1 tools/sdr-up.sh`): killed or not, the
    carrier goes off. DPLAY is the only TX command left; the DAC, PLAY and BENCH experiments above are at `faf3024` (results.txt 90).
-   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and DPLAY still re-arms TX every 13 ms. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
+   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and DPLAY re-arms TX every 131 ms as a safety net. Open: the first ~0.1 s of receiving after a burst is not clean; a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

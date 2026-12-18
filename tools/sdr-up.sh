@@ -9,6 +9,8 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 mods=${1:-$here/build/mt76/mt7921}
 
+[ -e /dev/mt7921_sdr ] && { echo "already in SDR mode: run tools/sdr-down.sh first"; exit 1; }	# the card's address and Bluetooth's state are known only before
+
 want=$(uname -r)
 for ko in mt7921-common.ko mt7921e.ko; do
 	have=$(modinfo -F vermagic "$mods/$ko" 2>/dev/null | cut -d' ' -f1)
@@ -30,7 +32,7 @@ for n in /sys/bus/pci/drivers/mt7921e/*/net/*; do
 done
 rmmod mt7921e mt7921_common || exit 1	# not modprobe -r: keep mt76 and mt792x-lib loaded
 insmod "$mods/mt7921-common.ko" sdr=1 || exit 1
-insmod "$mods/mt7921e.ko" ${mac:+sdr_mac=$mac} ${SDR_TX:+sdr_tx=1} || exit 1	# SDR_TX=1: allow transmit bursts (MT7921_SDR_TX)
+insmod "$mods/mt7921e.ko" ${mac:+sdr_mac=$mac} $([ "${SDR_TX:-}" = 1 ] && echo sdr_tx=1) || exit 1	# SDR_TX=1: allow transmit bursts (MT7921_SDR_TX)
 for _ in $(seq 60); do [ -e /dev/mt7921_sdr ] && break; sleep 0.5; done
 if [ -e /dev/mt7921_sdr ]; then
 	echo "SDR up: /dev/mt7921_sdr"

@@ -4,6 +4,7 @@
 
 #include <linux/debugfs.h>
 #include <linux/fs.h>
+#include <linux/pagemap.h>
 #include <linux/poll.h>
 #include <linux/seq_file.h>
 #include <linux/uaccess.h>
@@ -213,7 +214,7 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 	u32 gap = div_u64((u64)chunk * period * 25, 1024);
 	bool started = false, stopped = false;
 	u32 pad, i, level;
-	unsigned long end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
+	unsigned long limit = msecs_to_jiffies(maxus / 1000 + 1000), end = jiffies + limit;
 	int err, ret = 0;
 
 	for (;;) {
@@ -224,6 +225,8 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 			return ret;
 		}
 		if (time_after(jiffies, end)) {
+			if (!started)		/* the program knows nothing of it yet */
+				return -ETIMEDOUT;
 			dev_err(dev->mt76.dev, "sdr: dplay not done (phase %#x): TX may be on until sdr-down\n",
 				mt76_rr(dev, mb + SDR_MB_PHASE));
 			s->dead = true;
@@ -264,6 +267,7 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 		if (!started) {			/* the ring is full, or holds everything */
 			mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_DPLAY);
 			started = true;
+			end = jiffies + limit;
 			memset(&sdr_stat, 0, sizeof(sdr_stat));
 			sdr_stat.low = SDR_DPLAY_WORDS;
 			sdr_stat.t0 = sdr_stat.last = ktime_get();
@@ -351,20 +355,23 @@ static const struct file_operations sdr_dbg_play_fops = {
 
 /* The vendor firmware's TxTone sequence (as github.com/n0p/mt7921-re decompiled it) for chain 0 at power 0, frequency bin 0.
  * FINDINGS "TX". Each register goes back to its value from before when the burst ends. */
+#define SDR_TX_RXOFF	BIT(9)		/* ARB_SCR, the first entry */
+#define SDR_TX_TONE	0x8308fc00
+#define SDR_TX_GO	BIT(30)
 static const u32 sdr_tx_on[][3] = {
-	{ 0x820e3000, 0, 0x200 },	/* MAC receiver off: when it wakes up, as after every RST_CTRL pulse, it takes the radio from TX */
+	{ 0x820e3000, 0, SDR_TX_RXOFF },	/* MAC receiver off: when it wakes up, as after every RST_CTRL pulse, it takes the radio from TX */
 	{ 0x8300c000, ~0u, 0x00274027 }, { 0x8301c000, ~0u, 0x00274027 },
 	{ 0x830ad4d0, ~0u, 0x111f1f01 }, { 0x830ad4d8, ~0u, 0x111f1f00 },
 	{ 0x8300c508, 0x00ff0000, 0x80008000 }, { 0x8301c508, 0x00ff0000, 0x80008000 },	/* [23:16] power: 0, the lowest */
 	{ 0x8308fc08, ~0u, SDR_TX_NULL },
 	{ 0x8308fc0c, ~0u, 0x00010122 },
-	{ 0x8308fc00, ~0u, 0x80830000 },						/* on, not yet GO */
+	{ SDR_TX_TONE, ~0u, 0x80830000 },						/* on, not yet GO */
 	{ 0x8300d008, 0xffff, 0x1dd0 }, { 0x8301d008, 0xffff, 0x1d90 },
 	{ 0x83080004, ~0u, 0x00ffffff }, { 0x83080008, ~0u, 0x00ffffff },
 	{ 0x83090004, ~0u, 0x00ffffff }, { 0x83090008, ~0u, 0x00ffffff },
 	{ 0x8308fc20, ~0u, 1 }, { 0x8309fc20, ~0u, 1 },
 	{ 0x8308fc0c, 0, 1 }, { 0x8308fc0c, 1, 0 },					/* load pulse */
-	{ 0x8308fc00, 0, 1u << 30 },							/* GO */
+	{ SDR_TX_TONE, 0, SDR_TX_GO },
 };
 #define SDR_TX_HZ	5805000000ULL
 #define SDR_TX_RST	0x83080014	/* RST_CTRL: without this pulse a weak carrier stays on */
@@ -413,12 +420,20 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 	period = (u32)DIV_ROUND_CLOSEST_ULL(128000000ULL * 256, t->rate);
 	period = max_t(u32, period, SDR_DPLAY_MIN_PERIOD);
 	us = min_t(u64, div_u64((u64)t->count * period, 128 * 256) + 100000, 8000000);
+	/* no waiting for the first samples' pages once TX is on; pages that come late after that only end the burst */
+	if (fault_in_readable(u64_to_user_ptr(t->samples), min(t->count, SDR_DPLAY_WORDS) * 4))
+		return -EFAULT;
 	s->err = 0;
 	for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 		before[i] = sdr_mcu_op(s, sdr_tx_on[i][0], 0, 0);
 	before[i] = sdr_mcu_op(s, SDR_TX_RST, 0, 0);
 	if (s->err)
 		return -EIO;
+	/* Left over from something that failed or was killed: "before" would switch it on again at the end */
+	if (before[0] & SDR_TX_RXOFF || sdr_mcu_op(s, SDR_TX_TONE, 0, 0) & SDR_TX_GO || s->err) {
+		dev_err(s->dev->mt76.dev, "sdr: tx: not in the idle state, no burst: run sdr-down\n");
+		return s->err ? -EIO : -EBUSY;
+	}
 	for (t->restarts = 0; ; t->restarts++) {
 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2]);
@@ -431,7 +446,7 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 			return err;
 	}
 	if (!ret) {
-		sdr_dplay_rearm = 16;
+		sdr_dplay_rearm = 160;	/* only a safety net since the receiver is off (results.txt 106): every 131 ms at 5 MS/s */
 		ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
 		t->played = sdr_play_res[0];
 		t->elapsed_us = sdr_play_res[1];
@@ -460,7 +475,7 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 	if (s->dead)
 		return -EIO;
 	ret = sdr_rf_rate(s, rate);
-	if (!ret && hz != s->hz)
+	if (!ret && (!hz || hz != s->hz))	/* 0: the last tune failed */
 		ret = sdr_rf_tune(s, hz);
 	if (ret)
 		return ret;
@@ -627,6 +642,10 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
+		if (g.manual && (g.lna > 4 || g.lpf > 9 || g.digital < -32 || g.digital > 31)) {
+			ret = -EINVAL;
+			break;
+		}
 		was = s->streaming;
 		if (was)
 			ret = sdr_stream_stop(s);
@@ -640,7 +659,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		if (chain > 2 || (chain == 2 && s->rate == 320)) {
+		if (chain > 2 || (chain == 2 && s->streaming && s->rate == 320)) {
 			ret = -EINVAL;
 			break;
 		}
