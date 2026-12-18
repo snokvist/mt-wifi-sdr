@@ -329,3 +329,9 @@ Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good en
     0.8 dB under item 93, not compared in one run. soapy_mix.py: TX, RX, TX after RX and all refusals on one open device: pass.
 96. Direct call against Soapy, alternating in one run (s17/bench-5-direct-soapy.txt): 24.12, 24.25, 24.24, 24.27 against 24.25, 24.24, 24.23,
     24.26 dB: the same, so item 95's 0.8 dB was the conditions. The last two bursts (one of each) had TX gaps, 25 and 15, 248 and 127 ms.
+Session 18 (s18/, wifi_drops.py; 5805 MHz, lowest power):
+97. Not Wi-Fi: nine 6 s tone bursts had no dropout; sixteen 3 s data bursts had 63, all in bursts 7 and 8, none with a frame in the air
+    just after (5791-5797 MHz, 1.6 us steps; an access point on channel 149 is strong here). Frames outside 5790-5810 MHz are not seen.
+98. The dropouts come in a phase at the start of a burst: bursts 7 and 8 were the only two the driver had to start twice (restarts 1), the
+    phase ended after 851 and 446 ms, with at most 48 ms on the air between two dropouts. Same in items 94 and 96. 22 of the 60 listed begin
+    3.2-3.4 ms after a re-arm (chance: 0.9). What ends the phase is unknown.
