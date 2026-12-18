@@ -1,0 +1,122 @@
+  0 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+  1 receiver off played 1000000 us 200017 end 1 late 57 ring_low 20477 restarts 0 errno 0
+  2 receiver off played 1000000 us 200016 end 1 late 47 ring_low 20477 restarts 0 errno 0
+  3 receiver on  played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+  4 receiver on  played 1000000 us 200017 end 1 late 57 ring_low 20477 restarts 0 errno 0
+  5 receiver off played 1000000 us 200017 end 1 late 56 ring_low 20477 restarts 0 errno 0
+  6 receiver off played 1000000 us 200016 end 1 late 49 ring_low 20477 restarts 0 errno 0
+  7 receiver on  played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+  8 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+  9 receiver off played 1000000 us 200017 end 1 late 53 ring_low 18429 restarts 0 errno 0
+ 10 receiver off played 1000000 us 200016 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 11 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 12 receiver on  played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 13 receiver off played 1000000 us 200016 end 1 late 42 ring_low 20477 restarts 0 errno 0
+ 14 receiver off played 1000000 us 200016 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 15 receiver on  played 1000000 us 200016 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 16 receiver on  played 1000000 us 200016 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 17 receiver off played 1000000 us 200017 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 18 receiver off played 1000000 us 200016 end 1 late 49 ring_low 20477 restarts 0 errno 0
+ 19 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 20 receiver on  played 1000000 us 200017 end 1 late 57 ring_low 20477 restarts 0 errno 0
+ 21 receiver off played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 22 receiver off played 1000000 us 200016 end 1 late 56 ring_low 20477 restarts 0 errno 0
+ 23 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 24 receiver on  played 1000000 us 200016 end 1 late 49 ring_low 20477 restarts 0 errno 0
+ 25 receiver off played 1000000 us 200016 end 1 late 57 ring_low 20477 restarts 0 errno 0
+ 26 receiver off played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 27 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 28 receiver on  played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 29 receiver off played 1000000 us 200017 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 30 receiver off played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 31 receiver on  played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 32 receiver on  played 1000000 us 200017 end 1 late 56 ring_low 20477 restarts 0 errno 0
+ 33 receiver off played 1000000 us 200016 end 1 late 49 ring_low 20477 restarts 0 errno 0
+ 34 receiver off played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 35 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 36 receiver on  played 1000000 us 200016 end 1 late 56 ring_low 20477 restarts 0 errno 0
+ 37 receiver off played 1000000 us 200017 end 1 late 45 ring_low 20477 restarts 0 errno 0
+ 38 receiver off played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 39 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 40 receiver on  played 1000000 us 200017 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 41 receiver off played 1000000 us 200016 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 42 receiver off played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 43 receiver on  played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+ 44 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 45 receiver off played 1000000 us 200016 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 46 receiver off played 1000000 us 200017 end 1 late 56 ring_low 20477 restarts 0 errno 0
+ 47 receiver on  played 1000000 us 200017 end 1 late 46 ring_low 20477 restarts 0 errno 0
+ 48 receiver on  played 1000000 us 200017 end 1 late 56 ring_low 20477 restarts 0 errno 0
+ 49 receiver off played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+ 50 receiver off played 1000000 us 200016 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 51 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 52 receiver on  played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 53 receiver off played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 54 receiver off played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 55 receiver on  played 1000000 us 200016 end 1 late 49 ring_low 20477 restarts 0 errno 0
+ 56 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 57 receiver off played 1000000 us 200017 end 1 late 44 ring_low 20477 restarts 0 errno 0
+ 58 receiver off played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+ 59 receiver on  played 1000000 us 200016 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 60 receiver on  played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 61 receiver off played 1000000 us 200016 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 62 receiver off played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 63 receiver on  played 1000000 us 200017 end 1 late 46 ring_low 20477 restarts 0 errno 0
+ 64 receiver on  played 1000000 us 200017 end 1 late 57 ring_low 20477 restarts 0 errno 0
+ 65 receiver off played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 66 receiver off played 1000000 us 200016 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 67 receiver on  played 1000000 us 200017 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 68 receiver on  played 1000000 us 200017 end 1 late 49 ring_low 20477 restarts 0 errno 0
+ 69 receiver off played 1000000 us 200017 end 1 late 55 ring_low 20477 restarts 0 errno 0
+ 70 receiver off played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 71 receiver on  played 1000000 us 200016 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 72 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+ 73 receiver off played 1000000 us 200017 end 1 late 46 ring_low 20477 restarts 0 errno 0
+ 74 receiver off played 1000000 us 200016 end 1 late 43 ring_low 20477 restarts 0 errno 0
+ 75 receiver on  played 1000000 us 200017 end 1 late 55 ring_low 16381 restarts 0 errno 0
+ 76 receiver on  played 1000000 us 200017 end 1 late 46 ring_low 20477 restarts 0 errno 0
+ 77 receiver off played 1000000 us 200017 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 78 receiver off played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 79 receiver on  played 1000000 us 200016 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 80 receiver on  played 1000000 us 200017 end 1 late 45 ring_low 20477 restarts 0 errno 0
+ 81 receiver off played 1000000 us 200016 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 82 receiver off played 1000000 us 200017 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 83 receiver on  played 1000000 us 200016 end 1 late 57 ring_low 20477 restarts 0 errno 0
+ 84 receiver on  played 1000000 us 200017 end 1 late 59 ring_low 20477 restarts 0 errno 0
+ 85 receiver off played 1000000 us 200016 end 1 late 47 ring_low 20477 restarts 0 errno 0
+ 86 receiver off played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 87 receiver on  played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 88 receiver on  played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 89 receiver off played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+ 90 receiver off played 1000000 us 200016 end 1 late 46 ring_low 20477 restarts 0 errno 0
+ 91 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 92 receiver on  played 1000000 us 200016 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 93 receiver off played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 94 receiver off played 1000000 us 200017 end 1 late 53 ring_low 20477 restarts 0 errno 0
+ 95 receiver on  played 1000000 us 200016 end 1 late 48 ring_low 20477 restarts 0 errno 0
+ 96 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+ 97 receiver off played 1000000 us 200016 end 1 late 55 ring_low 20477 restarts 0 errno 0
+ 98 receiver off played 1000000 us 200017 end 1 late 52 ring_low 20477 restarts 0 errno 0
+ 99 receiver on  played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+100 receiver on  played 1000000 us 200016 end 1 late 54 ring_low 20477 restarts 0 errno 0
+101 receiver off played 1000000 us 200016 end 1 late 54 ring_low 20477 restarts 0 errno 0
+102 receiver off played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+103 receiver on  played 1000000 us 200016 end 1 late 56 ring_low 20477 restarts 0 errno 0
+104 receiver on  played 1000000 us 200016 end 1 late 54 ring_low 20477 restarts 0 errno 0
+105 receiver off played 1000000 us 200017 end 1 late 48 ring_low 20477 restarts 0 errno 0
+106 receiver off played 1000000 us 200017 end 1 late 43 ring_low 20477 restarts 0 errno 0
+107 receiver on  played 1000000 us 200017 end 1 late 47 ring_low 20477 restarts 0 errno 0
+108 receiver on  played 1000000 us 200016 end 1 late 50 ring_low 20477 restarts 31 errno 0
+109 receiver off played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+110 receiver off played 1000000 us 200016 end 1 late 47 ring_low 20477 restarts 0 errno 0
+111 receiver on  played 1000000 us 200017 end 1 late 50 ring_low 20477 restarts 0 errno 0
+112 receiver on  played 1000000 us 200017 end 1 late 49 ring_low 20477 restarts 0 errno 0
+113 receiver off played 1000000 us 200017 end 1 late 51 ring_low 20477 restarts 0 errno 0
+114 receiver off played 1000000 us 200016 end 1 late 51 ring_low 20477 restarts 0 errno 0
+115 receiver on  played 1000000 us 200017 end 1 late 45 ring_low 20477 restarts 0 errno 0
+116 receiver on  played 1000000 us 200017 end 1 late 54 ring_low 20477 restarts 0 errno 0
+117 receiver off played 1000000 us 200017 end 1 late 55 ring_low 20477 restarts 0 errno 0
+118 receiver off played 1000000 us 200016 end 1 late 51 ring_low 20477 restarts 0 errno 0
+119 receiver on  played 1000000 us 200017 end 1 late 49 ring_low 20477 restarts 0 errno 0
+receiver on: 60 bursts, 1 bad starts, restarts [31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+receiver off: 60 bursts, 0 bad starts, restarts [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

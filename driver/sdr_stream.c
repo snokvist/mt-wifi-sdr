@@ -352,6 +352,7 @@ static const struct file_operations sdr_dbg_play_fops = {
 /* The vendor firmware's TxTone sequence (as github.com/n0p/mt7921-re decompiled it) for chain 0 at power 0, frequency bin 0.
  * FINDINGS "TX". Each register goes back to its value from before when the burst ends. */
 static const u32 sdr_tx_on[][3] = {
+	{ 0x820e3000, 0, 0x200 },	/* MAC receiver off: when it wakes up, as after every RST_CTRL pulse, it takes the radio from TX */
 	{ 0x8300c000, ~0u, 0x00274027 }, { 0x8301c000, ~0u, 0x00274027 },
 	{ 0x830ad4d0, ~0u, 0x111f1f01 }, { 0x830ad4d8, ~0u, 0x111f1f00 },
 	{ 0x8300c508, 0x00ff0000, 0x80008000 }, { 0x8301c508, 0x00ff0000, 0x80008000 },	/* [23:16] power: 0, the lowest */
@@ -396,27 +397,6 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
 	return bad ? -EIO : 0;
 }
 
-/* A transmitter just started can be in a phase of up to ~2 s in which it goes off again at least every 50 ms (evidence/2026-12-18-tx,
- * item 98). Wait until it has stayed on for 100 ms, arming it again whenever it is off, for at most maxms. */
-static void sdr_tx_settle(struct mt7921_sdr *s, struct mt7921_sdr_tx *t, u32 maxms)
-{
-	static const u32 arm[][2] = { { 0x830ad4d0, 0x01010101 }, { 0x830ad4d8, 0x01010101 },
-				      { 0x830ad4d0, 0x111f1f01 }, { 0x830ad4d8, 0x111f1f00 } };
-	ktime_t now = ktime_get(), since = now, end = ktime_add_ms(now, maxms);
-	int i;
-
-	while (!s->err && ktime_before(now, end) && ktime_ms_delta(now, since) < 100) {
-		if (!(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) && !s->err) {
-			for (i = 0; i < ARRAY_SIZE(arm); i++)
-				sdr_mcu_op(s, arm[i][0], ~0u, arm[i][1]);
-			t->restarts++;
-			since = ktime_get();
-		}
-		usleep_range(500, 1000);
-		now = ktime_get();
-	}
-}
-
 static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 {
 	u32 before[ARRAY_SIZE(sdr_tx_on) + 1], period, us;
@@ -449,10 +429,6 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 		err = sdr_tx_off(s, before);
 		if (err)
 			return err;
-	}
-	if (!ret) {		/* settling counts towards the 8 s: a burst that long gets none */
-		sdr_tx_settle(s, t, min(2000U, (8000000 - us) / 1000));
-		ret = s->err ? -EIO : 0;
 	}
 	if (!ret) {
 		sdr_dplay_rearm = 16;

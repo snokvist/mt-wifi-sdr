@@ -348,3 +348,9 @@ Session 20 (receive only, nothing transmitted):
     for the first 144 and 102 ms after switching on, then still; in the 120 s only the first 10 ms. While active 0x83080064 reads 68012fdf at
     times, the value of the one dropout dumped in s12/watch-4.txt. So a receiver that wakes up is the likely cause of the dropouts;
     not yet shown on air. Next: rxoff_ab.py.
+102. On air, driver of a170e8a (s20/rxoff-*.txt; rxoff_ab.py, 60 bursts of 0.2 s each way, ABBA, 0.5 s between bursts): receiver on 1 bad start
+    (31 restarts), off 0; no dropout in any data. Too few bad starts to tell.
+103. What wakes the receiver (rx_wake.py, receive only, s20/rx-wake.json, 40 tries each, 0.3 s watched): an RST_CTRL pulse 40, receiver off and on
+    40, a pulse with the receiver off and then on 39, tuning 4, nothing 3. Last movement in the median 62-101 ms after it. The driver pulses
+    RST_CTRL at the end of every burst, so a burst soon after another starts into it; 0.5 s between bursts (item 102) avoids most of that.
+104. The fix: ARB_SCR bit 9 set first in sdr_tx_on, back with the others. It replaces the wait of item 99. Built, not yet on air.

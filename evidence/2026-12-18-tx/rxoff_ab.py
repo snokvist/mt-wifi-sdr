@@ -1,5 +1,6 @@
 # mt-wifi-sdr evidence (FINDINGS "TX"): does switching the MAC receiver off (ARB_SCR 0x820e3000 bit 9) keep the transmitter on? Short bursts in turn, with and without.
 #   sudo python3 -I rxoff_ab.py RXTEST OUTDIR FILE.cs16 PAIRS SECONDS      TRANSMITS: 5805 MHz, lowest power, owner-approved tests only. DRY=1: no card, only the order and the timing
+# PROVOKE=1: an RST_CTRL pulse right before every burst, as the driver does after one: it wakes the receiver (rx_wake.py).
 # Order ABBA. The receiver is switched on again after every burst and left alone for 0.5 s: switching it on wakes it for ~0.1 s. Records with the 8812BU on bus 8.
 # Writes OUTDIR/bursts.json for settle.py. Stops at the first error.
 import importlib.util, json, os, re, signal, subprocess, sys, threading, time
@@ -11,6 +12,9 @@ reg = [0xf0007100]; ph = None if DRY else os.open('/sys/kernel/debug/mt7921_sdr/
 def arb(clr=0, st=0):
     if DRY: reg[0] = reg[0] & ~clr | st; return reg[0]
     os.write(ph, f'{ARB:x} {clr:x} {st:x}'.encode()); return int(os.pread(ph, 32, 0).split()[1], 16)
+def pulse():
+    if not DRY:
+        for v in (0x38048, 0): os.write(ph, f'83080014 ffffffff {v:x}'.encode())
 def burst():
     if DRY: time.sleep(0.01); return dict(played=len(data) // 4, us=int(secs * 1e6), end=1, late=0, ring_low=0, restarts=0, errno=0)
     return tx.burst(data, RATE)
@@ -23,6 +27,7 @@ try:
     for k in range(2 * n):
         off = k % 4 in (1, 2); time.sleep(0.02 if DRY else 0.5)
         if p and p.poll() is not None: print('recording over before burst', k); rc = 1; break
+        if 'PROVOKE' in os.environ: pulse()
         a = arb(0, OFF) if off else arb(); t0 = time.time(); r = burst(); t1 = time.time(); b = arb(); arb(OFF, 0)
         log = ' '.join(f'{x} {y}' for x, y in r.items()); done.append(dict(name='receiver off' if off else 'receiver on', rxoff=off, rate=RATE, t0=t0, t1=t1, us=r['us'], played=r['played'], end=r['end'], log=log))
         print(f"{k:3d} {done[-1]['name']:12s} {log}", flush=True)
