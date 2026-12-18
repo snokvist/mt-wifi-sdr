@@ -489,6 +489,7 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 	/* ns per message: chunk samples x period (1/256 cycle of 7.8125 ns) / 1.25 */
 	u32 gap = div_u64((u64)chunk * mt76_rr(dev, mb + SDR_MB_DAC + 16) * 25, 1024);
 	bool started = false, stopped = false;
+	u32 pad;
 	unsigned long end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
 	int err, ret = 0;
 
@@ -508,12 +509,14 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 			stopped = true;
 		}
 		k = min_t(u32, count - wr, SDR_DPLAY_CHUNK);
-		if (!stopped && k && wr - mt76_rr(dev, mb + SDR_MB_DAC + 48) + k <= SDR_DPLAY_WORDS) {
+		pad = round_up(k, 32);	/* the PDA never finishes a 4-byte transfer; 128-byte units are tested */
+		if (!stopped && k && wr - mt76_rr(dev, mb + SDR_MB_DAC + 48) + pad <= SDR_DPLAY_WORDS) {
+			memset(buf + k, 0, (pad - k) * 4);
 			if (copy_from_user(buf, src + wr, k * 4))
 				err = -EFAULT;
 			else
-				err = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * (wr % SDR_DPLAY_WORDS), buf, k * 4,
-						   started ? chunk * 4 : k * 4, started ? gap : 0);
+				err = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * (wr % SDR_DPLAY_WORDS), buf, pad * 4,
+						   started ? chunk * 4 : pad * 4, started ? gap : 0);
 			if (err) {
 				ret = err;
 				if (!started)

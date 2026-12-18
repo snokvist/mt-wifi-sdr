@@ -109,6 +109,25 @@
 
     /* Credit CR9 progress (mod 65536) to produced units, track the poll gap and the backlog
      * against consumed units; jump to stream_gap if either would let ICAP lap the DMA. r0, r1, r3. */
+    /* DPLAY: one sample outside its loop (registers as there), r6 counted per sample */
+    .macro dp_sample
+    lwi.bi $r2, [$r3], 4
+    add $lp, $lp, $r2
+.Lwait\@:
+    mfsr $r1, $PFMC0
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, .Lwait\@
+    swi $r2, [$r9]
+    add $r5, $r5, $r10
+    addi $r6, $r6, -1
+    slti $r0, $r1, 4096
+    add $r15, $r15, $r0
+    slt $r0, $r7, $r1
+    beqz $r0, .Lworst\@
+    move $r7, $r1
+.Lworst\@:
+    .endm
     .macro observe_source
     lwi $r0, [$r10]
     lwi $r1, [$r8 + 12]
@@ -933,8 +952,10 @@ pli_end:                          /* r10 is the next segment's start; fetch word
     j pli_make
     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
      * store is on the bus; the host fills the ring through the download agent and then raises the written count
-     * (MB_DAC+44, bit 31 = stop). Blocks of 4096 (a sixth of the ring; each boundary costs ~50 cycles once): inside a block the DC word is the only store. Between blocks the
-     * arithmetic runs under the last DC store, then one SYSRAM store (played, +48) and one SYSRAM load (written).
+     * (MB_DAC+44, bit 31 = stop). Blocks of 4096, a sixth of the ring. The block's
+     * work (pointer wrap, time limit, SYSRAM store of the played count, SYSRAM load of the written count, check) is
+     * spread over its first 8 samples: done at once it put a few samples ~0.4 us late, and every wrong QPSK symbol sat
+     * there. Those 8 are played before the check, so each check asks for 16 words more than a block.
      * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
      * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
      * lp sum of the words played (+76, the host checks it). DVARS as PLAY, +68 count. */
@@ -989,6 +1010,45 @@ dp_block:
     bne $r3, $r0, 1f
     load32 $r3, RING_D
 1:
+    slti $r0, $r6, 16
+    bnez $r0, dp_tail
+    dp_sample
+    mfsr $r0, $PFMC0
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    beqz $r0, dp_deadline
+    dp_sample
+    dp_sample
+    lwi $r1, [$r8 + 68]
+    sub $r1, $r1, $r6
+    swi $r1, [$fp + MB_DAC + 48]
+    dp_sample
+    dp_sample
+    lwi $r4, [$fp + MB_DAC + 44]  /* written */
+    dp_sample
+    bltz $r4, dp_stop
+    dp_sample
+    lwi $r1, [$r8 + 68]
+    sub $r1, $r1, $r6
+    sub $r4, $r4, $r1             /* ready */
+    movi $r1, (4096 + 16)
+    slt $r0, $r6, $r1
+    beqz $r0, 1f
+    move $r1, $r6
+1:
+    slt $r0, $r4, $r1
+    bnez $r0, dp_underrun
+    dp_sample
+    movi $r4, (4096 - 8)
+    slt $r0, $r6, $r4
+    beqz $r0, 1f
+    move $r4, $r6
+1:
+    sub $r6, $r6, $r4
+    j dp_loop
+dp_tail:                          /* the last < 16 samples: everything at once */
     mfsr $r0, $PFMC0
     lwi $r1, [$r8 + 16]
     sub $r0, $r0, $r1
