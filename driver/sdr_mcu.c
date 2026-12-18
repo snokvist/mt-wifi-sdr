@@ -3,6 +3,7 @@
 /* Copyright (C) 2021 MediaTek Inc. (boot sequence after mt7921e pci_mcu.c) */
 /* MT7922 SDR mode: boot the SDR program from the ROM, mailbox commands, radio bring-up. */
 
+#include <linux/delay.h>
 #include <linux/random.h>
 #include "sdr_internal.h"
 #include "mcu.h"
@@ -15,23 +16,29 @@ bool sdr_cmd(struct mt7921_sdr *s, u32 cmd, unsigned int ms)
 {
 	struct mt792x_dev *dev = s->dev;
 	u32 mb = SDR_MAILBOX, done = mt76_rr(dev, mb + SDR_MB_DONE);
-	unsigned int i;
+	unsigned long end = jiffies + msecs_to_jiffies(ms);
+	unsigned int polls = 0;
 
 	mt76_wr(dev, mb + SDR_MB_CMD, cmd);
-	for (i = 0; i < ms / 10; i++) {
+	for (;;) {
 		/* Under the ICAP grant a SYSRAM read returns a stale bus value; the canary,
 		 * read last, vouches for the two reads before it. */
 		u32 n = mt76_rr(dev, mb + SDR_MB_DONE), state = mt76_rr(dev, mb + SDR_MB_STATE);
 
-		if (mt76_rr(dev, mb + SDR_MB_CANARY) != SDR_CANARY) {
-			msleep(10);
-			continue;
+		if (mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY) {
+			if (n == done + 1)
+				return true;
+			if (state != 1)
+				break;
 		}
-		if (n == done + 1)
-			return true;
-		if (state != 1)
+		if (time_after(jiffies, end))
 			break;
-		msleep(10);
+		/* A command takes the program well under a millisecond: poll finely for ~5 ms,
+		 * then every 10 ms as before (a GAIN is ~16 commands: 10 ms each made it ~0.3 s). */
+		if (polls++ < 150)
+			usleep_range(20, 50);
+		else
+			msleep(10);
 	}
 	dev_err(dev->mt76.dev, "sdr: command %u not done (state %#x, phase %#x, canary %s)\n",
 		cmd, mt76_rr(dev, mb + SDR_MB_STATE), mt76_rr(dev, mb + SDR_MB_PHASE),

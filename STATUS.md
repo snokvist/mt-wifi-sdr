@@ -16,7 +16,8 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
 ## Next
 
 0. **Studio works on the card** (merged 2026-12-18: wifi-sdr #64, wsdr-studio #82 and #83; `--pid 0x0616`).
-   A gain change costs ~300 ms (the GAIN ioctl's mailbox waits in 10 ms sleeps: poll faster in `sdr_cmd`).
+   A gain change costs ~40 ms of samples, a band switch ~55 ms (`sdr_cmd` polls finely now: GAIN 293 -> 9 ms,
+   START 121 -> 14 ms).
    Once per open the card may overrun right after the first START (one device gap, one restart).
 1. **A cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
    CW mixes antennas and geometry.

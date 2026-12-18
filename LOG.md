@@ -65,3 +65,11 @@
   48 retunes 6105 <-> 6145 MHz kept the order. Merged #64 (dcb7c78), studio #82 (pin) and #83 (label "PCIe").
 - Studio's desktop shell (dev, --no-sandbox as the AppImage on this Ubuntu) on the card: 5190 MHz, 40 MHz span,
   spectrum and waterfall live; one device gap right after start, none in the next 60 s.
+
+## 2026-12-18 — mailbox polling
+- `sdr_cmd` polled the program's mailbox every 10 ms; a command takes well under 1 ms, so every PHY write
+  cost ~10 ms (GAIN ~16 of them: 293 ms; START 121 ms). It now polls every 20-50 us for the first ~150
+  polls, then every 10 ms; same timeout. GAIN 8-9 ms, START 14 ms, TUNE 11 ms, STOP 5 ms; no "not done".
+  Through wsdr::Receiver: gain hops leave 39 ms holes (was 324), a 2437 -> 6105 MHz retune 54 ms (was 550).
+  Rechecked: 60 s at 40 MS/s both chains 0 restarts; zero runs 0 on taps 4, 5 and the dual tap; LNA 4 -> 0
+  moves both chains on 2.4, 5, 6 GHz as before.
