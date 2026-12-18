@@ -230,8 +230,32 @@ at 5805 and 6145 MHz; each burst starts and ends on LNA 0 / LPF 0, and the level
 - C/N0 (tone over noise density): at LPF 0 it rises with the LNA and levels off at LNA 3-4 (chain 0 at
   5805: 107.0, 113.4, 117.2, 118.8, 119.3 dB-Hz): LNA 4 is where the card's own noise stops mattering.
   LPF steps at LNA 0 add ~7 dB of C/N0 over 0..8, so later stages limit there.
-- **The side-by-side failed:** the second RTL8812BU (bus 1 port 1, 20 MS/s gapped through wsdr::Receiver)
+- **The first side-by-side failed:** the second RTL8812BU (bus 1 port 1, 20 MS/s gapped through wsdr::Receiver)
   saw the tone at -4.6 to -7.6 dBFS for every gain from 0 to 45 dB (`gaincal_812lowgain.txt`): saturated ahead
   of its ADC, its twin a few cm away. Its C/N0 numbers are not a comparison. A real one needs the two dongles
   apart (a USB extension) or the TX antenna off.
+
+## Side-by-side with a weak carrier, 2026-12-18 (`evidence/2026-12-18-gaincal/sidebyside.*`)
+
+The CW above saturates the second 8812BU because its LO injection (RF 0x58 bit 1) is on. With it off and the
+LO-leak IDAC gated to RF 0x58 (0xDF[4]; wifi-sdr `wsdr_txprobe lok`, path A, gain 0, TX power 0, channel 161,
+owner OK), the carrier is the residual leak: ~60 dB below the CW at the calibrated null, and every +6 IDAC
+codes in I adds ~6.7 dB, a ladder with no attenuator. (An 8812BU only receiving leaks nothing visible.)
+
+| IDAC dI | 0 | +6 | +12 | +24 |
+|:--|:--|:--|:--|:--|
+| MT7922 chain 0 / 1, C/N0 dB-Hz (LNA 4, LPF 0) | 59.7 / 55.6 | 66.6 / 62.4 | 73.2 / 68.9 | 79.9 / 75.7 |
+| 8812BU path A / B, C/N0 (30 dB) | 66.1 / 69.1 | 73.0 / 75.8 | 79.3 / 81.5 | 84.5 / 86.2 |
+| step, MT7922 ch0 / 8812BU A (dB) | | +6.7 / +7.0 | +6.6 / +6.7 | +6.7 / +6.6 |
+
+- Both receivers are linear over these 24 codes (the steps agree within 0.3 dB; at 45 dB the 8812BU
+  compresses at the top step, -7 dBFS).
+- Both are limited by their own front-end noise: more gain (MT7922 LPF 8, 8812BU 45 dB) changes C/N0 by
+  <= 0.6 dB.
+- The 8812BU gets 6.5 dB more C/N0 than chain 0 and 10-13 dB more than chain 1, at every level. The source
+  sits a few cm from that 8812BU, so this mixes path, antennas and noise figure; it cannot rank the
+  receivers. The far-field comparison is the beacon one (FINDINGS "8812BU benchmark": chain 1 within ~3 dB
+  of the 8812BU at 5190 MHz).
+- To split noise figure from geometry: the same burst with the two receivers' antennas at the same distance
+  from the source (a USB extension), or with them swapped.
 

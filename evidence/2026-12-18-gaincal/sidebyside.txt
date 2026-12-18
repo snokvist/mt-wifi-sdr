@@ -1,0 +1,14 @@
+# sudo python3 -I sidebyside.py ~/wifi-sdr <wsdr_rxtest from wifi-sdr main bc908cc> OUT 4,0 30 0,6,12,24
+TX lok: path 0, null I0 7 Q0 15, rf58 0x1cf52; MT7922 LNA 4 LPF 0; 8812BU 30 dB
+off     | MT7922 ch0  -87.6 dBFS C/N0  39.8 ch1  -83.1 dBFS C/N0  44.6 | 8812BU A  -67.1 dBFS C/N0  40.7 B  -65.8 dBFS C/N0  43.5 | N0 mt -127.2/-127.6 bu -107.8/-109.3 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +0   | MT7922 ch0  -67.4 dBFS C/N0  59.7 ch1  -72.2 dBFS C/N0  55.6 | 8812BU A  -41.8 dBFS C/N0  66.1 B  -40.6 dBFS C/N0  69.1 | N0 mt -127.2/-127.9 bu -107.9/-109.6 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +6   | MT7922 ch0  -60.7 dBFS C/N0  66.6 ch1  -65.5 dBFS C/N0  62.4 | 8812BU A  -34.8 dBFS C/N0  73.0 B  -33.6 dBFS C/N0  75.8 | N0 mt -127.2/-127.8 bu -107.9/-109.5 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +12  | MT7922 ch0  -54.0 dBFS C/N0  73.2 ch1  -58.8 dBFS C/N0  68.9 | 8812BU A  -28.1 dBFS C/N0  79.3 B  -26.9 dBFS C/N0  81.5 | N0 mt -127.2/-127.7 bu -107.4/-108.5 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +24  | MT7922 ch0  -47.3 dBFS C/N0  79.9 ch1  -52.1 dBFS C/N0  75.7 | 8812BU A  -21.5 dBFS C/N0  84.5 B  -20.3 dBFS C/N0  86.2 | N0 mt -127.2/-127.9 bu -106.0/-106.6 dBFS/Hz | FS% mt 0.00 bu 0.00
+# same, MT7922 4,8 and 8812BU 45 dB
+TX lok: path 0, null I0 7 Q0 15, rf58 0x1cf52; MT7922 LNA 4 LPF 8; 8812BU 45 dB
+off     | MT7922 ch0  -70.4 dBFS C/N0  41.8 ch1  -67.2 dBFS C/N0  45.8 | 8812BU A  -52.1 dBFS C/N0  40.4 B  -51.0 dBFS C/N0  42.7 | N0 mt -112.0/-112.9 bu -92.5/-93.7 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +0   | MT7922 ch0  -51.9 dBFS C/N0  59.9 ch1  -56.5 dBFS C/N0  55.9 | 8812BU A  -26.0 dBFS C/N0  66.5 B  -24.8 dBFS C/N0  68.6 | N0 mt -111.9/-112.4 bu -92.5/-93.4 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +6   | MT7922 ch0  -45.2 dBFS C/N0  66.8 ch1  -50.0 dBFS C/N0  62.9 | 8812BU A  -19.1 dBFS C/N0  73.3 B  -18.0 dBFS C/N0  75.4 | N0 mt -112.1/-112.9 bu -92.5/-93.4 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +12  | MT7922 ch0  -38.4 dBFS C/N0  73.6 ch1  -43.2 dBFS C/N0  69.5 | 8812BU A  -12.4 dBFS C/N0  79.9 B  -11.3 dBFS C/N0  82.0 | N0 mt -112.0/-112.7 bu -92.3/-93.3 dBFS/Hz | FS% mt 0.00 bu 0.00
+dI +24  | MT7922 ch0  -31.8 dBFS C/N0  80.2 ch1  -36.6 dBFS C/N0  75.8 | 8812BU A   -7.3 dBFS C/N0  85.3 B   -7.1 dBFS C/N0  86.4 | N0 mt -111.9/-112.5 bu -92.7/-93.5 dBFS/Hz | FS% mt 0.00 bu 0.00

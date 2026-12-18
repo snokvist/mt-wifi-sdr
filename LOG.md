@@ -73,3 +73,9 @@
   Through wsdr::Receiver: gain hops leave 39 ms holes (was 324), a 2437 -> 6105 MHz retune 54 ms (was 550).
   Rechecked: 60 s at 40 MS/s both chains 0 restarts; zero runs 0 on taps 4, 5 and the dual tap; LNA 4 -> 0
   moves both chains on 2.4, 5, 6 GHz as before.
+
+## 2026-12-18 — side-by-side with a weak carrier
+- 8812BU in receive only: no visible LO leak. `wsdr_txprobe lok` with LO injection off: the residual leak at the
+  IDAC null is ~60 dB below the CW, stepping 6.7 dB per 6 codes. Both receivers linear and noise-limited;
+  8812BU +6.5 dB C/N0 over chain 0, +10-13 over chain 1, at a few cm from the source (geometry not separated).
+  Lock taken and released; bus 8 reset; lab files untouched.

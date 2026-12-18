@@ -19,7 +19,9 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    A gain change costs ~40 ms of samples, a band switch ~55 ms (`sdr_cmd` polls finely now: GAIN 293 -> 9 ms,
    START 121 -> 14 ms).
    Once per open the card may overrun right after the first START (one device gap, one restart).
-1. **A cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
+1. **Side-by-side:** a weak carrier without attenuators works (`wsdr_txprobe lok`, LO injection off; FINDINGS
+   "Side-by-side with a weak carrier"): both linear, both noise-limited; the ranking needs equal geometry
+   (a USB extension). Or **a cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
    CW mixes antennas and geometry.
 2. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
