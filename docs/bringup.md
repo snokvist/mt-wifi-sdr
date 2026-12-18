@@ -116,7 +116,7 @@ the register responsible.
 | `0x830ad440` | `[7:0] = 0x13, |= 0x80000000` | Capture source: dense ADC samples |
 | `0x830ad448` | `[27:0] = 0x08c0400` | Tap 4 (chain 0), divider 3 (40 MSps) |
 | `0x830a1000/4/8`, `0x830a3008` | BirriaSDR values | Front-end routing to ICAP |
-| `0x820e3000` | `[9] = 0, [8] = 1` | Receive-only MAC clocks |
+| `0x820e3000` | `[9] = 0, [8] = 1` | ARB_SCR: MAC receiver on, MAC transmitter off |
 | `0x80021090` | `= 0x4f1` | Stopped, cursor reset |
 
 Every op's "before" value goes into the undo log.

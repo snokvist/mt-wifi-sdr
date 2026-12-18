@@ -114,7 +114,7 @@ static const u32 sdr_capture_ops[][3] = {
 	{ 0x830a1004, 0xff, 0x10 },
 	{ 0x830a1008, ~0u, 0 },
 	{ 0x830a3008, 3 << 21, 0 },
-	{ 0x820e3000, 0x200, 0x100 },		/* receive-only MAC clocks */
+	{ 0x820e3000, 0x200, 0x100 },		/* ARB_SCR: MAC receiver on, transmitter off */
 	{ 0x80021090, ~0u, 0x4f1 },		/* stopped, cursor reset */
 };
 

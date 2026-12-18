@@ -74,7 +74,7 @@ them gives an 8-bit or otherwise denser sample format.
 | `0x83080004/8`, `0x83090004/8` | 13:11, 6 | PHY clock gates, chain 0 / chain 1 (`0x3840`) |
 | `0x83081000`, `0x83091000` | 27:24 | Digital filter class `w` |
 | | 28 | 5 GHz band |
-| `0x820e3000` | 9:8 | MAC clock mode (`01` receive only) |
+| `0x820e3000` | 9, 8 | ARB_SCR (mt76): MAC receiver off, MAC transmitter off; bring-up leaves the receiver on, a TX burst switches it off |
 
 ## A-die (SPI bridge ports), source: measured
 

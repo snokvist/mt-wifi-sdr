@@ -383,7 +383,10 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     Wi-Fi mode and from 5200 to 5800 MHz, switches the 8812BUs' gain by 7-16 % every cycle. Use `evm.py`, which tracks the level.
   - **The PHY now and then switches the tone's TX path off by itself**, within 0.4 ms, most often soon after the start but also in mid
     burst, in clusters; 3 of the first 49 bursts were silent or cut short. Not the beacons, not the mains noise, not the vendor's `d4d0`
-    values; trigger unknown. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
+    values. **Trigger: the card's own MAC receiver**, left on by the bring-up. The RST_CTRL pulse after every burst wakes it for
+    ~0.1 s (40 of 40), and a burst started then is switched off again and again: 10 bad starts in 20, with the receiver off 0 in 20.
+    `MT7921_SDR_TX` now sets ARB_SCR `0x820e3000` bit 9 (RX off) for the burst: 40 provoked 1 s bursts, no dropout (results.txt
+    101-105). `mt_tone.py` doesn't. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
     Writing `0x830ad4d0/d8` back and on again brought it back 22 of 25 times; repeating the start or RST_CTRL alone doesn't. DPLAY
     does it every 16 blocks (debugfs `dplay_rearm`): an 18-22 us dip. One naturally silent start came back after 9.8 ms.
   - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. 18 timed runs of 7 s (`dplay_stat`,

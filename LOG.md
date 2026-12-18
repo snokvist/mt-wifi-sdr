@@ -182,3 +182,6 @@
 ## 2026-12-18 — TX: one burst as a driver call
 - `MT7921_SDR_TX` replaces the root-only script: limits enforced, transmitter always switched off again, same link quality.
 - The PHY's own TX drops caught in mid burst: each gap ends at the next re-arm. Trigger still unknown.
+
+## 2026-12-18 — TX: the dropouts came from the card's own receiver
+- The reset after every burst wakes the MAC receiver for ~0.1 s, and it takes the radio from a burst started then: 10 bad starts in 20 provoked bursts, 0 in 20 with the receiver off. The driver now switches it off for each burst: 40 provoked 1 s bursts without a dropout.
