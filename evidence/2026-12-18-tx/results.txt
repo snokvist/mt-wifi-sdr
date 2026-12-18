@@ -296,3 +296,13 @@ Session 15, after the cold boot (files s13/; 5805 MHz, power 0, seven-second vid
       2.4, 262 lines (16)      held 78, 95 %                 84, 90                 5.2, 5.5 /s   (second pass: last 3.7 s)
     Broken fields show white as black on a brighter grey. Passes differ a lot and video 10 was not sent along, so only large
     differences count. Contrast doesn't follow the span; presumably the goggles set their gain by the sync.
+
+Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good enough as a proof of concept, judge TX with our own signal):
+88. bench.py: numbered 2 ms frames with interleaved QPSK / 16 / 64 / 256-QAM, checked from a recording alone. Simulated bit errors match
+    theory at the measured SNR; own limit 42 dB; ~1.1 dB short of the noise put in; a 20 us dropout is found where it was put.
+89. First run (s16/bench-1.txt), 3 s bursts, 5805 MHz, power 0, 8812BU on bus 8, 9 of 10 on air:
+      4 MS/s    28.4, 27.6 dB          64-QAM bit errors 1.0e-3, 1.0e-3
+      5 MS/s    24.7, 24.7, 24.8 dB    3.1e-3 x 3            without re-arming: 24.8, 24.8 dB, 2.4e-3 x 2, the third burst silent
+      5.3 MS/s  23.8, 23.8 dB          4.2e-3 x 2
+    At most 2 of ~1500 frames lost. Repeats within 0.1 dB at 5 and 5.3, 0.8 at 4. Re-arming costs no typical SNR; 448 of 65536 samples
+    are 6 dB worse and hold 9-23 % of the bit errors (all of QPSK's). Without it TX stayed off once in three: keep it.

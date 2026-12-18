@@ -9,7 +9,7 @@ cfg = []
 for c in sys.argv[5:]:                                      # make every waveform before anything is on
     clk, rate, chunk, kind = c.split(':')[:4]; rate = float(rate) * 1e6; n = 24576 if clk == 'loop' else int(rate * HOLD)
     f = f'{OUT}/w-{kind}-{rate:.0f}.npy'
-    if kind.startswith('npy='): f = kind[4:]; cfg.append(dict(name='video ' + os.path.basename(f)[:-4], clk=clk, rate=rate, chunk=int(chunk), kind='npy', ftone=0, file=f)); continue
+    if kind.startswith('npy='): f = kind[4:]; o = c.split(':')[4:]; b = os.path.basename(f)[:-4]; cfg.append(dict(name=' '.join([b if b.startswith('bench') else 'video ' + b, *o]), opt=o, clk=clk, rate=rate, chunk=int(chunk), kind='npy', ftone=0, file=f)); continue
     if f in [x['file'] for x in cfg]: cfg.append(dict(next(x for x in cfg if x['file'] == f), name=c, clk=clk, chunk=int(chunk))); continue
     if kind == 'qpsk':
         subprocess.run([sys.executable, '-I', HERE + '/qpsk.py', 'gen', f, str(HOLD)], check=True, env=dict(os.environ, QFS=str(rate))); ftone = 0
@@ -38,7 +38,7 @@ if len(ok) < len(BUSES): print('receivers not streaming:', ok); rc = 1
 for c in cfg if not rc else []:
     if any(p.poll() is not None for p in procs): print('recording over before', c['name']); rc = 1; break
     open(D + 'dplay_chunk', 'w').write(str(c['chunk']))
-    opt = c['name'].split(':')[4:]      # :nort: the feeder at normal priority; :r0: no re-arming; :nc: no check
+    opt = c.get('opt', c['name'].split(':')[4:])      # :nort: the feeder at normal priority; :r0: no re-arming; :nc: no check
     r = subprocess.run([sys.executable, '-I', HERE + '/mt_tone.py', '--hold', str(HOLD), '--dc', '-1024,-2', '--play', 'x', '--play-npy', c['file'],
                         '--play-rate', str(c['rate']), '--play-clock', c['clk'], *(['--rearm', '0'] if 'r0' in opt else []), *(['--no-check'] if 'nc' in opt else []), *(['--no-rt'] if 'nort' in opt else [])], capture_output=True, text=True, timeout=40)
     a = re.search(r'([\d.]+) play start', r.stdout); b = re.search(r'([\d.]+) play x.*?: (\d+) of \d+ samples in (\d+) us.*?end (\d)(.*)', r.stdout)

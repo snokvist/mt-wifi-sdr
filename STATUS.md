@@ -23,7 +23,9 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    "Side-by-side with a weak carrier"): both linear, both noise-limited; the ranking needs equal geometry
    (a USB extension). Or **a cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
    CW mixes antennas and geometry.
-2. **TX** (FINDINGS "TX: the tone generator"): a CW at 5805 MHz from SDR mode, stopped cleanly by an `RST_CTRL`
+2. **Measuring TX:** `evidence/2026-12-18-tx/bench.py` (SNR, bit errors per modulation, lost frames from one burst; 24.7 dB at 5 MS/s,
+   28 dB at 4 MS/s, repeats within 0.1-0.8 dB). Analog video for goggles is done as a proof of concept (owner).
+   **TX** (FINDINGS "TX: the tone generator"): a CW at 5805 MHz from SDR mode, stopped cleanly by an `RST_CTRL`
    pulse, stable within 5 kHz / 0.6 dB over 6 s; the tone's DC word is a working I/Q DAC once its (+1024, 0) offset
    is cancelled (-47 dB). The vendor's own single tone (stock mode, `driver/mt76-test-ctrl.patch`) matches it once the
    test-mode channel is set. **On-chip DAC** (program command 3, debugfs `dac`): 1 MS/s paced and 2.9 MS/s

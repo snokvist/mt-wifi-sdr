@@ -172,3 +172,6 @@
 ## 2026-12-18 — TX: wider spans and other syncs on the goggles
 - 2.4 and 2.7 MHz spans lose the picture at times and add no contrast; a deeper sync or plain 262-line fields don't stop the sideways jumps. Video 10's setup stays.
 - mt_tone.py's CPU choice ran on air (8 of 8 clean); its full restart brought TX back once.
+
+## 2026-12-18 — TX: our own link benchmark
+- `bench.py` replaces judging by eye: 4 MS/s 28 dB, 5 MS/s 24.7 dB, 5.3 MS/s 23.8 dB; re-arming every 13 ms costs 1 % of the samples and is needed.
