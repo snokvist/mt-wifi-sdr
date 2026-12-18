@@ -1,0 +1,9 @@
+start (0, 0, 0)
+same 5190: +1 device gaps, +0 seq gaps, +0 B dropped, 12.2 ms after the TUNE began (11.9 ms long)
+same 5190: +1 device gaps, +0 seq gaps, +0 B dropped, 34.0 ms after the TUNE began (11.9 ms long)
+same 5190: +1 device gaps, +0 seq gaps, +0 B dropped, 28.3 ms after the TUNE began (11.4 ms long)
+tune: 2086 TUNEs, 0 device gaps in 84 s
+idle: 0 TUNEs, 0 device gaps in 84 s
+same: 2086 TUNEs, 3 device gaps in 84 s
+TUNE takes median 11.4 ms, max 13.1 ms; read 80.6 GB
+[ 7140.060940] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 9843775 packets, 3 device gaps, max backlog 7616, max poll 1570 us, DMA err 0x0; host 9843775 packets, 0 seq gaps, 0 B dropped

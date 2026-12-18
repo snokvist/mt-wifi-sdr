@@ -1,0 +1,13 @@
+== retuning against leaving the stream alone
+start (0, 0, 0)
+tune 5670: +1 device gaps, +0 seq gaps, +0 B dropped, 19.1 ms after the TUNE began (11.9 ms long)
+idle 5190: +1 device gaps, +0 seq gaps, +0 B dropped, no TUNE
+idle 5190: +1 device gaps, +0 seq gaps, +0 B dropped, no TUNE
+tune 5510: +1 device gaps, +0 seq gaps, +0 B dropped, 12.0 ms after the TUNE began (11.9 ms long)
+same 5190: +1 device gaps, +0 seq gaps, +0 B dropped, 33.0 ms after the TUNE began (11.4 ms long)
+same 5190: +1 device gaps, +0 seq gaps, +0 B dropped, 11.2 ms after the TUNE began (11.2 ms long)
+idle: 0 TUNEs, 2 device gaps in 300 s
+tune: 3725 TUNEs, 2 device gaps in 150 s
+same: 3725 TUNEs, 2 device gaps in 150 s
+TUNE takes median 11.4 ms, max 13.5 ms; read 192.0 GB
+[ 8039.782674] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 23438586 packets, 6 device gaps, max backlog 65072, max poll 1395 us, DMA err 0x0; host 23438586 packets, 0 seq gaps, 0 B dropped
