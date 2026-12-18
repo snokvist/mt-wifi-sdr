@@ -200,4 +200,12 @@ register and Bluetooth returns, but the stock driver logs "Failed to get patch s
 messages stay in the PCIe DMA, which neither a WFSYS nor a PCI bus reset clears (inferred).
 
 **Fix.** `sdr_pda_idle()` switches bit 2 on when the engine is idle; `sdr_pda_drain()` empties the ring at unload.
-Recovery: cold boot. Status: fix untested.
+Recovery: cold boot. Status: switching bit 2 on is verified; the drain has not been needed yet.
+
+## Stores that leave on time but arrive late
+
+**Symptom.** DPLAY's own count says 0.1 % late; on air the samples are 0.2-0.35 us late during each download message.
+
+**Cause.** The transfer slows the DC store's bus path and stores queue there; `$PFMC0` only times the issue (inferred).
+
+**Fix.** 128-byte messages, evenly spaced. Judge timing on air (`air_sweep.py`, `air_eval.py`). Status: verified.

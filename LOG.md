@@ -140,3 +140,7 @@
 - PDA completion test corrected; 11000 re-arms clean. DPLAY: 5 MS/s, every word checked, 0.1 % late.
 - First RF attempt sent no samples: a receive stream leaves the PDA's DMA direction off. Unloading with messages pending
   wedged the PCIe DMA; bus reset and a joint WFDMA/WFSYS reset didn't help: cold boot needed. Fixes built, not run.
+
+## 2026-12-18 — TX: 5 MS/s arbitrary I/Q on air
+- The DMA-enable fix works after a receive stream. 256-byte download messages disturbed the output; 128-byte ones don't.
+- QPSK streamed at 5 MS/s: 12.3 % EVM; repeated from data RAM: 5.2 %. Errors only at 4096-sample block boundaries.

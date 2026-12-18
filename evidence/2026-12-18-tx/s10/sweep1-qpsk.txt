@@ -1,0 +1,8 @@
+loop:5:64:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 5.2% (25.6 dB), range 4.6-15.7%; 176 of 204480 symbols wrong, in 40 stretches
+   wrong symbols by place in the 2048-symbol block: 176 of 176 within 16 symbols from 0 (even spread: 1.4)
+loop:5:64:qpsk         bus1: no contiguous stretch
+dram:4:32:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 10.3% (19.8 dB), range 5.0-16.6%; 13 of 163520 symbols wrong, in 13 stretches
+   wrong symbols by place in the 2048-symbol block: 13 of 13 within 16 symbols from 0 (even spread: 0.1)
+dram:4:32:qpsk         bus1: no contiguous stretch
+dram:3.5:32:qpsk       bus8: 40 stretches of 4.1 ms: EVM median 8.6% (21.3 dB), range 4.0-11.3%; 0 of 143040 symbols wrong, in 0 stretches
+dram:3.5:32:qpsk       bus1: no contiguous stretch

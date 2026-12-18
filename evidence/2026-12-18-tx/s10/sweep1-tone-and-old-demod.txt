@@ -1,0 +1,22 @@
+loop:5:64:tone         bus8: delay rms    11 ns, 99 % within   12 ns, over 50 ns  0.2 %; largest spur  -30.1 dBc (30 stretches)
+loop:5:64:tone         bus1: delay rms    14 ns, 99 % within   40 ns, over 50 ns  0.6 %; largest spur  -28.4 dBc (30 stretches)
+loop:5:64:qpsk         bus8: 40 stretches of 8.2 ms: EVM median 91.9% (0.7 dB), range 90.8-97.3%; 195825 of 409280 symbols wrong
+loop:5:64:qpsk         bus1: no contiguous stretch
+loop:5.8:64:tone       bus8: delay rms    21 ns, 99 % within   34 ns, over 50 ns  0.8 %; largest spur  -27.4 dBc (30 stretches)
+loop:5.8:64:tone       bus1: delay rms    23 ns, 99 % within   62 ns, over 50 ns  1.4 %; largest spur  -26.8 dBc (30 stretches)
+dram:5:64:tone         bus8: delay rms   100 ns, 99 % within  395 ns, over 50 ns 20.3 %; largest spur  -15.0 dBc (30 stretches)
+dram:5:64:tone         bus1: delay rms   103 ns, 99 % within  389 ns, over 50 ns 21.8 %; largest spur  -12.7 dBc (30 stretches)
+dram:5:32:tone         bus8: delay rms    16 ns, 99 % within   61 ns, over 50 ns  2.4 %; largest spur  -35.4 dBc (30 stretches)
+dram:5:32:tone         bus1: delay rms    18 ns, 99 % within   64 ns, over 50 ns  2.7 %; largest spur  -29.6 dBc (30 stretches)
+dram:4:64:tone         bus8: delay rms    56 ns, 99 % within  284 ns, over 50 ns 10.2 %; largest spur  -23.0 dBc (30 stretches)
+dram:4:64:tone         bus1: delay rms    58 ns, 99 % within  285 ns, over 50 ns 11.2 %; largest spur  -19.5 dBc (30 stretches)
+dram:4:32:tone         bus8: delay rms    10 ns, 99 % within   43 ns, over 50 ns  0.3 %; largest spur  -37.6 dBc (30 stretches)
+dram:4:32:tone         bus1: delay rms    13 ns, 99 % within   46 ns, over 50 ns  0.7 %; largest spur  -30.5 dBc (30 stretches)
+dram:3.5:64:tone       bus8: delay rms    45 ns, 99 % within  245 ns, over 50 ns  7.9 %; largest spur  -25.5 dBc (30 stretches)
+dram:3.5:64:tone       bus1: delay rms    48 ns, 99 % within  249 ns, over 50 ns  8.8 %; largest spur  -22.4 dBc (30 stretches)
+dram:3.5:32:tone       bus8: delay rms    11 ns, 99 % within   39 ns, over 50 ns  0.2 %; largest spur  -39.2 dBc (30 stretches)
+dram:3.5:32:tone       bus1: delay rms    14 ns, 99 % within   46 ns, over 50 ns  0.7 %; largest spur  -29.9 dBc (30 stretches)
+dram:4:32:qpsk         bus8: 40 stretches of 8.2 ms: EVM median 14.0% (17.1 dB), range 6.7-17.2%; 10 of 327360 symbols wrong
+dram:4:32:qpsk         bus1: no contiguous stretch
+dram:3.5:32:qpsk       bus8: 40 stretches of 8.2 ms: EVM median 37.4% (8.6 dB), range 35.6-39.0%; 1879 of 286400 symbols wrong
+dram:3.5:32:qpsk       bus1: no contiguous stretch

@@ -188,3 +188,19 @@ Session 9 (after the cold boot; nothing was radiated except two ~0.2 s bare null
 52. Written, builds, NOT yet run: RX enable switched on before PDA use, PDA blocked after a failure, results zeroed per
     run, pending messages drained at unload, sdr-down.sh fails when Wi-Fi doesn't return. qpsk.py's demodulator is checked on
     simulated captures only (15/25 dB: EVM 18.1/5.8 %, expected 17.8/5.6).
+
+Session 10 (after the second cold boot; 5805 MHz, power 0, bursts of 1-3 s):
+53. The item 52 fixes ran: a receive stream before every run, then DPLAY at 2 / 5 / 5.3 MS/s and 3 s at 5 MS/s, sums OK;
+    sdr-down clean (rc 0) five times. The unload drain and the block after a PDA failure have still not been needed.
+54. First bursts at 5 MS/s on air, 256-byte messages: 15000000 of 15000000 samples, but tone sidebands ~98 kHz apart
+    (one per message): the output runs 0.2-0.35 us late during each message (tone_time.py, both receivers). The program's
+    own "late" count can't see it: it times when a store is issued, not when it arrives.
+55. air_sweep.py / air_eval.py, 1 MHz tone, bus 8, delay rms / largest spur 20-900 kHz away. No transfers (loop): 5 MS/s
+    11 ns / -30 dBc, 5.8 MS/s 21 ns / -27. Stream, 256-byte messages: 5 / 4 / 3.5 MS/s 100 / 56 / 45 ns, -15 / -23 / -26;
+    128-byte: 16 / 10 / 11 ns, -35 / -38 / -39. 64-byte: underrun after 54 ms at 4 MS/s (tone off). Default now 128 bytes.
+56. QPSK, 2 samples per symbol, bus 8 (bus 1 had no contiguous stretch), median EVM, wrong symbols: loop 5 MS/s 5.2 %,
+    176 of 204480; loop 5.8: 11.5 %, 713 of 237240. Stream with 128-byte messages: 3.5 MS/s 8.6 %, 0 of 143040; 4: 10.3 %,
+    13 of 163520; 5: 12.3 %, 154 of 204480. 256-byte at 5: 37.5 %, 12063 of 204480.
+57. qpsk.py first assumed exactly 5 MS/s; the period is rounded to 1/256 cycle (4.99969, -61 ppm), which alone gave ~92 % EVM.
+58. All wrong symbols of the loop and 128-byte runs lie within 16 symbols of a 4096-sample block start (even spread: ~1 %):
+    the program's boundary work (two SYSRAM accesses, ~0.4 us).

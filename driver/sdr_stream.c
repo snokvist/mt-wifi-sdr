@@ -473,8 +473,10 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
 }
 
 /* Words per message while DPLAY streams: one slows the program's DC stores (21.6 -> ~34 cycles), so its length sets how
- * far the program falls behind. Messages are spaced to 1.25 x the play rate. debugfs dplay_chunk. */
-static u32 sdr_dplay_chunk = 64;
+ * far the program falls behind. Messages are spaced to 1.25 x the play rate. On air at 5 MS/s: 64 words put samples
+ * 0.2-0.35 us late during each message (the program can't see it: the stores queue behind it on the bus), 32 words
+ * 16 ns rms; 16 words underrun. debugfs dplay_chunk. */
+static u32 sdr_dplay_chunk = 32;
 
 /* DPLAY (program command 8), header 'PLYD', otherwise as 'PLYC': the ring is in data RAM, where reading it costs the
  * program no bus time. LOOP: the buffer is exactly one ring and repeats until LOOP samples are out, without any

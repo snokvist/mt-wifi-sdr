@@ -22,7 +22,7 @@ ap.add_argument('--chain0-only', action='store_true', help='leave out every chai
 ap.add_argument('--dac', default='', help='STEP AMP I0 Q0 PERIOD COUNT: the program plays it (debugfs dac) for the hold')
 ap.add_argument('--play', default='', help='host-fed samples (debugfs play) for the hold: ssb:F or fm:FC:FM:DEV (Hz)')
 ap.add_argument('--play-rate', type=float, default=1e6)
-ap.add_argument('--play-clock', choices=('timer', 'cycles', 'dram'), default='timer', help='pace on the 1 MHz TIMER or the 128 MHz cycle counter')
+ap.add_argument('--play-clock', choices=('timer', 'cycles', 'dram', 'loop'), default='timer', help='pace on the 1 MHz TIMER or the 128 MHz cycle counter')
 ap.add_argument('--play-npy', default='', help='play this .npy of ready DC words instead of --play (needs --play x)')
 ap.add_argument('--play-amp', type=int, default=512)
 ap.add_argument('--dc-seq', default='', help='during the hold, write these DC words in turn ("I,Q;I,Q;..."), --dc-step s each')
@@ -156,8 +156,10 @@ try:
             if max(np.abs(i).max(), np.abs(q).max()) > 2047:
                 raise SystemExit('play: samples exceed 12 bits')
             words = ((i & 0xfff) | (q & 0xfff) << 16).astype('<u4')
-        if a.play_clock in ('cycles', 'dram'):                # dram: ring in data RAM, filled by the PDA
-            hdr = np.array([0x44594c50 if a.play_clock == 'dram' else 0x43594c50, round(128e6 * 256 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
+        if a.play_clock == 'loop':                            # one data RAM ring, repeated: no transfers while it plays
+            words = words[:24576]
+        if a.play_clock != 'timer':                           # dram: ring in data RAM, filled by the PDA
+            hdr = np.array([{'cycles': 0x43594c50, 'dram': 0x44594c50, 'loop': 0x4c594c50}[a.play_clock], round(128e6 * 256 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
         else:
             hdr = np.array([0x59414c50, round(256e6 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
         t0 = time.time()

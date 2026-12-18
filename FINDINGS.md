@@ -363,13 +363,15 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
   engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
-- **Arbitrary 12-bit I/Q at 5 MS/s, tone off** (DPLAY, command 8; on air not shown yet). The download agent (PDA) writes
-  host data into the MCU's data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program
-  image (122-157 MB/s). The loop reads a 96 KB ring there for free. 5 MS/s: every word played (sum checked), 0.1 %
-  of samples more than 125 ns late, worst 0.39 us; 5.3 MS/s the same, loop mode to 5.9. A transfer slows DC stores
-  from 21.6 to ~34 cycles, so data goes in 256-byte messages spaced to 1.25 x the play rate.
-  **Hazards, each cost a cold boot:** re-arming before the FWDL ring is consumed *and* `0x54000808` [7:0] is `0x25`;
-  and unloading with messages pending. A receive stream leaves this DMA direction off (`0x54000208` bit 2).
+- **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 12.3 % EVM, 154 of
+  204480 symbols wrong. One 96 KB waveform repeated: 5.2 % at 5 MS/s, 11.5 % at 5.8. The download agent (PDA) writes the
+  samples into data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image
+  (122-157 MB/s); the loop reads its 96 KB ring there for free.
+  - Message size decides the quality: a transfer slows DC stores from 21.6 to ~34 cycles and they queue on the bus, so
+    the output runs late without the program noticing. 256-byte messages: 100 ns rms, 37.5 % EVM; 128: 16 ns; 64 underrun.
+  - The wrong symbols left all sit at the program's 4096-sample block boundaries.
+  - **Hazards, each cost a cold boot:** re-arming before the FWDL ring is consumed *and* `0x54000808` [7:0] is `0x25`;
+    and unloading with messages pending. A receive stream leaves this DMA direction off (`0x54000208` bit 2).
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
   1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
   256 precomputed DC words in DLM for a

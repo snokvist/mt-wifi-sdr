@@ -1,0 +1,11 @@
+dram:5:32:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 12.3% (18.2 dB), range 7.7-17.4%; 154 of 204480 symbols wrong, in 40 stretches
+   wrong symbols by place in the 2048-symbol block: 154 of 154 within 16 symbols from 0 (even spread: 1.2)
+dram:5:32:qpsk         bus1: no contiguous stretch
+dram:5:32:tone         bus8: delay rms    16 ns, 99 % within   62 ns, over 50 ns  2.5 %; largest spur  -34.9 dBc (30 stretches)
+dram:5:32:tone         bus1: delay rms    19 ns, 99 % within   65 ns, over 50 ns  2.8 %; largest spur  -29.6 dBc (30 stretches)
+dram:5:64:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 37.5% (8.5 dB), range 35.5-39.6%; 12063 of 204480 symbols wrong, in 40 stretches
+   wrong symbols by place in the 2048-symbol block: 157 of 12063 within 16 symbols from 398 (even spread: 94.2)
+dram:5:64:qpsk         bus1: no contiguous stretch
+loop:5.8:32:qpsk       bus8: 40 stretches of 4.1 ms: EVM median 11.5% (18.8 dB), range 8.9-16.4%; 713 of 237240 symbols wrong, in 40 stretches
+   wrong symbols by place in the 2048-symbol block: 713 of 713 within 16 symbols from 0 (even spread: 5.6)
+loop:5.8:32:qpsk       bus1: no contiguous stretch
