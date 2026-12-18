@@ -1,0 +1,9 @@
+loop:5:32:tone
+  bus8: 4639 banks of 0.41 ms; amplitude rms 8.9 %, range 0.84-1.12; inside a bank 2.7 %
+  bus1: 1004 banks of 0.41 ms; amplitude rms 4.0 %, range 0.88-1.07; inside a bank 1.2 %
+  bus8 strongest amplitude lines: 50.0 Hz 8.6 %, 100.0 Hz 2.1 %, 150.0 Hz 1.4 %, 200.0 Hz 1.3 %, 250.0 Hz 1.0 %, 0.5 Hz 0.9 %, 45.3 Hz 0.9 %, 54.7 Hz 0.8 %
+  bus8 share of the variation by band: 0.1-20 Hz 2 %, 20-90 Hz 56 %, 90-110 Hz 4 %, 110-1000 Hz 16 %, 1000-10000 Hz 23 %
+  bus8, first 80 ms in 2 ms steps (% from mean): -6 -5 -6 -0 +11 +12 +12 +11 -3 -5 -6 -6 -6 +2 +10 +11 +11 +10 +2 -5 -6 +8 +10 +9 +10 +11 +10 +10 +3 -7 -6 -6 -7 -1 +10 +10 +10 +10 -4 -6
+  bus1 against bus8: correlation +0.96 at +0.0 ms, most negative -0.01 at -5.0 ms
+  bus8 folded at 10 ms (% from mean): -1.7 -2.1 -0.7 -0.7 -0.3 +0.6 +2.3 +3.3 +1.3 -2.0
+  bus1 folded at 10 ms (% from mean): -0.7 -0.9 -0.4 -0.2 -0.5 +0.5 +1.0 +1.6 +0.5 -0.9

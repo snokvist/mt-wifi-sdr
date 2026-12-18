@@ -364,13 +364,18 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
   engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
 - **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 0 of
-  204480 symbols wrong, 11 % EVM; 5.3 MS/s: 32 of 216760 wrong. One 96 KB waveform repeated: 5-10 % EVM at 5 MS/s, 12 % at 5.8. The download agent (PDA) writes the
+  204480 symbols wrong; 5.3 MS/s: 32 of 216760. EVM with the level tracked, two receivers: 8.4-9.1 % streamed at 5 MS/s, 4.4-5.6 %
+  for one 96 KB waveform repeated; at 4 MS/s 6.1-6.4 and 4.2-4.6 %. The download agent (PDA) writes the
   samples into data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image
   (122-157 MB/s); the loop reads its 96 KB ring there for free.
   - Message size decides the quality: a transfer slows DC stores from 21.6 to ~34 cycles and they queue on the bus, so
     the output runs late without the program noticing. 256-byte messages: 100 ns rms, 37.5 % EVM; 128: 16 ns; 64 underrun.
   - The program's work between 4096-sample blocks caused the last wrong symbols; spread over 8 samples it no longer does to 5 MS/s.
-  - EVM varies between and within bursts; cause not known. The PDA never finishes a 4-byte transfer: pad to 128 bytes.
+  - The large EVM swings (3.5-18 %) are not the transmitter: broadband noise locked to the 50 Hz mains, there with the MT7922 in
+    Wi-Fi mode and from 5200 to 5800 MHz, switches the 8812BUs' gain by 7-16 % every cycle. Use `evm.py`, which tracks the level.
+  - What streaming adds (~7 % at 5 MS/s) comes with the transfers; the repeated waveform's error is mostly the same at each place of
+    the pattern.
+  - The PDA never finishes a 4-byte transfer: pad to 128 bytes.
   - **Hazards, each cost a cold boot:** re-arming before the FWDL ring is consumed *and* `0x54000808` [7:0] is `0x25`;
     and unloading with messages pending. A receive stream leaves this DMA direction off (`0x54000208` bit 2).
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the

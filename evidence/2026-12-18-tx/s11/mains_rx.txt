@@ -1,0 +1,6 @@
+bus1-5200    5200 MHz, 1511 banks over 2.9 s: noise 10/90 % 4.2 dB apart; strongest rhythm 50.00 Hz (1.9 dB); at 50 Hz 1.9 dB, at 100 Hz 0.4 dB
+bus1-5500    5500 MHz, 1511 banks over 2.9 s: noise 10/90 % 7.5 dB apart; strongest rhythm 50.00 Hz (3.5 dB); at 50 Hz 3.5 dB, at 100 Hz 0.8 dB
+bus1-5800    5800 MHz, 1511 banks over 2.9 s: noise 10/90 % 4.9 dB apart; strongest rhythm 50.00 Hz (2.2 dB); at 50 Hz 2.2 dB, at 100 Hz 0.4 dB
+bus8-5200    5200 MHz, 7233 banks over 3.0 s: noise 10/90 % 7.8 dB apart; strongest rhythm 50.00 Hz (3.6 dB); at 50 Hz 3.6 dB, at 100 Hz 0.8 dB
+bus8-5500    5500 MHz, 7234 banks over 3.0 s: noise 10/90 % 12.8 dB apart; strongest rhythm 50.00 Hz (6.0 dB); at 50 Hz 6.0 dB, at 100 Hz 1.0 dB
+bus8-5800    5800 MHz, 7233 banks over 3.0 s: noise 10/90 % 12.8 dB apart; strongest rhythm 50.00 Hz (6.2 dB); at 50 Hz 6.2 dB, at 100 Hz 1.3 dB

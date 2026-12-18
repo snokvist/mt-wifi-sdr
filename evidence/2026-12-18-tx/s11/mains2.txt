@@ -1,0 +1,8 @@
+bus8, tone burst: correlation of noise (5792-5798 MHz) and tone level -0.91; noise in low / high tone state: +15.5 dB
+   transmitter off: noise -102.9 / -89.3 dBFS per bin (10 / 90 %), in the high state 44 % of the time
+   rise of the noise across 5792-5808 MHz, 2 MHz steps (dB): 14.1 12.6 10.5 7.9 7.9 10.3 12.2 13.4; gain word in the recording: [0.0]
+   noise switching depth every 0.5 s (dB): 13 13 13 13 13 14 13 14 13 3 4 4 4 2 2 2 2 13 4 4 4 4 3 3 3 3 13 4 4 4 4 27 3 3 3 28 16 16 16 16 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14
+bus1, tone burst: correlation of noise (5792-5798 MHz) and tone level -0.82; noise in low / high tone state: +9.7 dB
+   transmitter off: noise -100.6 / -95.1 dBFS per bin (10 / 90 %), in the high state 42 % of the time
+   rise of the noise across 5792-5808 MHz, 2 MHz steps (dB): 6.1 4.8 3.3 2.0 2.0 3.4 4.7 5.6; gain word in the recording: [0.0]
+   noise switching depth every 0.5 s (dB): 5 6 5 1 1 1 1 1 1 2 1 6 1 1 1 1 23 1 1 1 23 1 1 1 1 5 1 1 1 1 10 11 10 10 6 5 5 5 5 6 5 6 5 5 5 5 6 5 6 6 5 5 6 6 5 5 5 5 6 6

@@ -1,0 +1,7 @@
+bus8: tone high/low state: 1.164 (high 58 % of the time); image at -4.00 MHz: 1.158
+   phase step going high -0.1 deg (spread 8.7, 55 steps), going low -3.1 deg (74 steps)
+   folded at 20 ms, 2 ms steps: noise amplitude (% from mean) +195.5 -1.5 -1.9 -2.5 -6.5 -6.7 +192.4 +279.3 +276.7 +279.7
+                               tone amplitude             +4.7 +6.3 +6.0 +5.8 -6.6 -9.0 -8.6 -8.2 +0.6 +4.7
+bus1: tone high/low state: 1.066 (high 62 % of the time); image at -4.00 MHz: 1.065
+   folded at 20 ms, 2 ms steps: noise amplitude (% from mean) +38.4 -1.0 -0.9 -2.0 -1.6 -1.5 +19.1 +67.7 +62.3 +57.2
+                               tone amplitude             +1.2 +1.8 +1.6 +1.8 -2.7 -4.5 -4.0 -3.8 +0.6 +1.2

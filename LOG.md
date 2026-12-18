@@ -145,3 +145,7 @@
 - The DMA-enable fix works after a receive stream. 256-byte download messages disturbed the output; 128-byte ones don't.
 - QPSK streamed at 5 MS/s: 12.3 % EVM; repeated from data RAM: 5.2 %. Errors only at 4096-sample block boundaries.
 - Boundary work spread over 8 samples: no symbol errors at 4 and 5 MS/s. Short last transfers are padded to 128 bytes.
+
+## 2026-12-18 — TX: what moves the EVM
+- Mains-locked (50 Hz) broadband noise switches the 8812BUs' gain; it is there without the MT7922. Not a transmitter fault.
+- With the level tracked: 4.4-5.6 % from data RAM, 8.4-9.1 % streamed at 5 MS/s. The transfers are the next thing to improve.
