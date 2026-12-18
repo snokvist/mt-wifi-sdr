@@ -254,7 +254,7 @@ codes in I adds ~6.7 dB, a ladder with no attenuator. (An 8812BU only receiving 
   <= 0.6 dB.
 - The 8812BU gets 6.5 dB more C/N0 than chain 0 and 10-13 dB more than chain 1, at every level. The source
   sits a few cm from that 8812BU, so this mixes path, antennas and noise figure; it cannot rank the
-  receivers. The far-field comparison is the beacon one (FINDINGS "8812BU benchmark": chain 1 within ~3 dB
+  receivers. The far-field comparison is the beacon one ("Against the RTL8812BU" above: chain 1 within ~3 dB
   of the 8812BU at 5190 MHz).
 - To split noise figure from geometry: the same burst with the two receivers' antennas at the same distance
   from the source (a USB extension), or with them swapped.
