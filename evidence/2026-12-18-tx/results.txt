@@ -142,3 +142,28 @@ Session 7 (owner: probe approved, drive autonomously):
     commands), so the no-PFM exit and a dac after PLYC report it right; dac clears MB_DAC+56 itself.
     Tone off after the fixes: probe 00c34ff2; cycles 1 / 1.5 / 2 MS/s late16 1 / 4 / 259, worst 281 / 646 / 1023 ns;
     elapsed 2000001 us for 2 M samples at 1 MS/s; dac after PLYC 1000000 in 1000000 us; sdr_check PASS.
+
+Session 8 (owner: try the open ideas, target 5-10 MS/s; no RF this round, all tone off):
+38. BENCH (command 6, cycles at 128 MHz, 65536 accesses): data RAM load/store 1.1; SYSRAM store 3.1, load 15.1
+    (load-multiple no faster); DC word store 21.6 (with or without dsb), load 32.2; TIMER read 16.2. DC store
+    + 8 or 20 ALU, + 5 data RAM loads, + mfsr, + 2 jumps: still 21.6 (overlap); DC store + SYSRAM load 40.1.
+    Same 21.6 after receiving at 40/80/160 MS/s. So DC-word stores cap at 5.9 MS/s; 10 MS/s is out of reach
+    this way. Any second store (data RAM too) waits for the DC store (seen in the PLAY trace).
+39. The 4096-byte program cap was only build_fw.py's: the vendor loads 334 KB at 0x91b000 (WIFI_RAM_CODE region 0;
+    region 1 0x02015c00 287 KB data RAM). Program now 7616 bytes, loads fine.
+40. Interpolating PLAY ('PLI' + s, N = 2^s <= 8, cycle-paced; I/Q in two 16-bit lanes of one register): tone off,
+    x8: 4.0 and 4.5 MS/s exact, no resyncs; ceiling 4.63 MS/s (store-bound 21.7 cycles per output plus ~48 per
+    ring word). x4 ceiling 3.80, x2 2.80. Trace (lateness per output, first 4096) at 1 MS/s: all within 4 cycles.
+    Signal bandwidth is still the ring-word rate (x8 at 4.5 MS/s = 562 kS/s); interpolation only moves the copies.
+41. Opus web research: no TX I/Q playback in any public MediaTek source (mt_wifi icap.h, gen4 rftest.h, mt76,
+    mt7921-re "No TX playback path exists", w1700k). Opus firmware RE: MT7922 firmware is encrypted; the MT7961
+    one isn't: TxTone FREQ 1-4 / 5-8 set fc00 [12:8] to +1/+2/+4/+8 / -1..-8 (coarse NCO bins), newer patch
+    pulses fc0c bit 0; fc30..fcb4 is a gain table; ICAP control lives in ROM (unread).
+42. MCU DMA0 read-only: RX1 ring armed by the ROM (0x02109600, 16). PDA at 0x54000800: address 0x0091b000, length
+    = our image, status 0x54000808 0x25 when done (0x28/0x2a while writing).
+43. Host -> data RAM by the PDA works: host writes 0x54000800/804, then mt76_mcu_send_firmware(FW_SCATTER):
+    4 KB at 0x02044000 and 16 KB at 0x02048000 / 0x02050000 / 0x02058000 arrived exact (COPY command readback),
+    program alive. 16 KB queued in 32-51 us.
+44. Re-arming every 4 KB without waiting for 0x25: PDA error (0x808 = 0x0c), FWDL ring full (-ENOMEM after 473 us),
+    then the ROM wrote 0xdead0003 (WF bus death). sdr-down: 26 MCU undo entries failed, stock probe "driver own
+    failed", Bluetooth gone from USB; a PCI bus reset didn't help. Cold boot needed. pda now waits for 0x25.

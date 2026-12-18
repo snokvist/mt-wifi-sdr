@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 ENTRY = 0x0091b000  # WM region 0 load address (ILM); the ROM jumps here on FW_START
+# The vendor loads 334 KB of ILM here (WIFI_RAM_CODE region 0), so 16 KB is a sanity cap, not the RAM size.
 
 
 def checksum(data):
@@ -47,7 +48,7 @@ def main():
         subprocess.run([tool('ld'), '--no-relax', '-T', d / 'l.ld', '-o', d / 'p.elf', d / 'p.o'], check=True)
         subprocess.run([tool('objcopy'), '-O', 'binary', '-j', '.text', d / 'p.elf', d / 'p.bin'], check=True)
         code = (d / 'p.bin').read_bytes()
-    if not code or len(code) > 4096 or len(code) % 2:
+    if not code or len(code) > 16384 or len(code) % 2:
         raise ValueError('unexpected code size')
     image = code + bytes(-len(code) % 16) + bytes(16)
     image = image[:-4] + struct.pack('<I', checksum(image))

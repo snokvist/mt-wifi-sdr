@@ -356,6 +356,18 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   TIMER clock's uneven steps put lines at the wanted ±500 kHz (-28 dBc) and ±5.8 kHz (-29 dBc); the cycle clock
   leaves nothing above the receiver's skirt, ±rate/64 at -61 dBc. 2 MS/s is as clean, image -57 dBc, carrier
   -54 dBc, zero-order-hold copies at ±rate where sinc puts them (-26 dBc at 2 MS/s).
+- **Toward 5-10 MS/s: what the bus allows** (BENCH, command 6, 128 MHz cycles). A store to the DC word takes
+  21.6 cycles (168 ns) whatever the PHY was last set to; data RAM loads and ALU work run alongside it, but a SYSRAM
+  load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s, 10 MS/s is out of
+  reach for any MCU loop, and samples fed through SYSRAM cost a load each (arbitrary 12-bit I/Q ~3.2-3.5 MS/s).
+  Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
+  but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
+  engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
+- **The download agent (PDA) writes host data into the MCU's data RAM**: set its address/length
+  (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image. 4-16 KB landed exact in
+  `0x02044000`-`0x0205bfff`. This is the route to arbitrary I/Q near 5.9 MS/s: the loop reads data RAM for free.
+  **Hazard:** re-arming while it is busy (`0x54000808` [7:0] not `0x25`) errored it and crashed the ROM into WF
+  bus death; recovery needed a cold boot.
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
   1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
   256 precomputed DC words in DLM for a

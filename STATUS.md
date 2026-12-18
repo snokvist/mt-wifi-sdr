@@ -31,7 +31,8 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    without underrun, FM matching Bessel theory; with I/Q pre-correction image -54 dBc, carrier -48 dBc (a leak with
    two paths: the best null depends on the receiver's position). No playback spur above the receivers' skirt.
    The core's 128 MHz cycle counter ($PFMC0, found by command 5 PROBE) paces PLAY cleanly at any rate up to
-   2 MS/s (`--play-clock cycles`).
+   2 MS/s (`--play-clock cycles`). DC-word stores cap at ~5.9 MS/s (BENCH); interpolation runs the DAC at 4.5 MS/s.
+   The download agent (PDA) DMAs host data into data RAM: next, a data-RAM ring fed that way for ~5.9 MS/s.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

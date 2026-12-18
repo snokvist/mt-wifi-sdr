@@ -13,6 +13,9 @@
  *             The host starts the tone first (owner-approved TX tests only).
  *   5 PROBE   read $CPU_VER, $PSW, $MSC_CFG; with MB_DAC+0 = 1 and the PFM option present (MSC_CFG bit 2), count
  *             cycles on $PFMC0 over 100000 us of TIMER. Results MB_RESULT +0..+16. MB_PHASE names the step.
+ *   6 BENCH   cycles for MB_DAC+8 x 16 unrolled ops on the address at MB_DAC+0: op (+4) 0 store (+12 value),
+ *             1 load, 2 store + dsb, 3 store + 8 ALU, 4 lmw x4 (16 words), 5 store + DLM load, 6 store + SYSRAM load; result MB_RESULT+0 (0: no cycle counter). Host-checked addresses only.
+ *   7 COPY    copy MB_DAC+4 words (<= 4096) from MB_DAC+0 into the PLAY ring for the host to read
  *   4 PLAY    like DAC, but each sample is a ready DC word from a 4096-word ring in SYSRAM (RING_SYS) that
  *             the host keeps filling; ends also on underrun. Same TX off at the end.
  */
@@ -71,7 +74,7 @@
                                * +12 Q0, +16 period (1/256 us; 0 = free-running), +20 count, +24 max us,
                                * +28 stop (nonzero ends it); program: +32 played, +36 elapsed us, +40 end
                                * (1 count, 2 stop, 3 deadline, 4 underrun, 5 no cycle counter); PLAY: +44 samples written (host),
-                               * +48 samples played (program, every 64), +52 late resyncs; +56 clock (host: 0 TIMER,
+                               * +48 samples played (program, every 64), +52 late resyncs, +68 interpolation (host: 0 none, 1 + log2 N, N <= 8); +56 clock (host: 0 TIMER,
                                * 1 cycle counter), +60 samples 16+ cycles late, +64 worst lateness (1/256 cycle) */
 
 /* SVARS: +0 produced units, +4 last CR9, +8 consumed units, +12 last poll time, +16 max poll
@@ -174,6 +177,10 @@ wait_cmd:
     beq $r0, $r1, play
     movi $r1, 5
     beq $r0, $r1, probe
+    movi $r1, 6
+    beq $r0, $r1, bench
+    movi $r1, 7
+    beq $r0, $r1, copy
     j wait_cmd
 
 command_done:
@@ -691,6 +698,8 @@ cplay:
     movi $r3, 1
     beqz $r4, dac_end
     lwi $r15, [$fp + MB_DAC + 44]
+    lwi $r0, [$fp + MB_DAC + 68]
+    bnez $r0, pli
     j cplay_check
 cplay_wait:
     lwi $r0, [$r8 + 12]
@@ -770,6 +779,315 @@ cplay_load:
     add $r0, $r7, $r0
     lwi $r2, [$r0]
     j cplay_wait
+    /* PLAY with linear interpolation (MB_DAC+68 = 1 + s, N = 2^s outputs per ring word, s 1..3, cycle-paced).
+     * I and Q live packed in r10 as two 16-bit lanes holding (value + 4096) << 3 (2048..6143 << 3 fits 16 bits
+     * unsigned, so lanes never borrow), stepped by one add of r7 = (next - this) << (3 - s) per output; since
+     * 4096 = 0 mod 4096 the DC word is just (r10 >> 3) & 0x0fff0fff (r15).
+     * Bus rules measured with BENCH: a DC store keeps the bus 21 cycles; loads from data RAM and ALU work run
+     * meanwhile, but any other store or a SYSRAM load waits for it. So between two DC stores the loop only loads
+     * and computes; everything a segment boundary needs (the ring word, the new step, two data RAM stores) is
+     * done before the boundary output's deadline, from 48 cycles ahead. The resync path (16 us late) may store.
+     * lp: outputs left in the segment, r3: ring pointer. DVARS +48 N, +52 3 - s, +56 s, +64 written
+     * count, +72 trace pointer (0x02044000.., 0 = off). */
+pli:
+    addi $r0, $r0, -1             /* s */
+    swi $r0, [$r8 + 56]
+    movi $r1, 3
+    sub $r1, $r1, $r0
+    swi $r1, [$r8 + 52]
+    movi $r1, 1
+    sll $r1, $r1, $r0
+    swi $r1, [$r8 + 48]
+    sll $r4, $r4, $r0             /* outputs */
+    swi $r4, [$fp + MB_DAC + 20]  /* so dac_end reports outputs played */
+    swi $r15, [$r8 + 64]
+    lwi $r1, [$fp + MB_DAC + 72]
+    swi $r1, [$r8 + 72]
+    load32 $r3, RING_SYS          /* r3: ring pointer from here on */
+    load32 $r15, 0x0fff0fff
+    lwi $r2, [$r8 + 4]            /* the null word, biased: the first segment ramps from it */
+    andi $r2, $r2, 0xfff
+    lwi $r1, [$r8 + 8]
+    andi $r1, $r1, 0xfff
+    slli $r1, $r1, 16
+    or $r2, $r2, $r1
+    load32 $r0, 0x08000800
+    xor $r2, $r2, $r0
+    add $r2, $r2, $r0
+    slli $r10, $r2, 3
+    movi $r1, 0
+    mfsr $r5, $PFMC0              /* first deadline: 256 cycles out, past the start-up accesses */
+    addi $r5, $r5, 256
+    slli $r5, $r5, 8
+    swi $r6, [$fp + MB_DAC + 48]  /* first word: publish it here, pli_end checks the rest */
+    j pli_end
+pli_make:
+    lwi $r0, [$r8 + 72]
+    beqz $r0, 1f
+    swi $r1, [$r0]                /* trace: lateness of the output just stored */
+    addi $r0, $r0, 4
+    slli $r1, $r0, 16
+    srli $r1, $r1, 31
+    beqz $r1, 2f
+    movi $r0, 0
+2:
+    swi $r0, [$r8 + 72]
+1:
+    srli $r2, $r10, 3
+    and $r2, $r2, $r15
+    lwi $r0, [$r8 + 12]
+pli_poll:
+    mfsr $r1, $PFMC0
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, pli_poll
+    swi $r2, [$r9]
+    add $r5, $r5, $r0
+    srli $r0, $r1, 19
+    bnez $r0, pli_resync
+pli_next:
+    addi $r4, $r4, -1
+    beqz $r4, pli_count
+    add $r10, $r10, $r7
+    addi $lp, $lp, -1
+    bnez $lp, pli_make
+    j pli_end
+pli_resync:                       /* 16+ us late: catch the deadline up, count it */
+    add $r5, $r5, $r1
+    lwi $r0, [$r8 + 24]
+    addi $r0, $r0, 1
+    swi $r0, [$r8 + 24]
+    j pli_next
+pli_count:
+    movi $r3, 1
+    j dac_end
+pli_end:                          /* r10 is the next segment's start; fetch word r6 (at r3) for its step */
+    andi $r0, $r6, 60
+    bnez $r0, 5f
+    andi $r0, $r6, 3
+    beqz $r0, 1f
+    addi $r0, $r0, -1
+    beqz $r0, 2f
+    addi $r0, $r0, -1
+    beqz $r0, 3f
+    mfsr $r0, $PFMC0              /* slot 3: deadline and underrun (r3 is the ring pointer: only r0/r1 here) */
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    beqz $r0, 7f
+    lwi $r0, [$r8 + 64]
+    sub $r0, $r0, $r6             /* words ready */
+    slti $r1, $r0, 64
+    beqz $r1, 5f
+    lwi $r1, [$r8 + 56]
+    srl $r1, $r4, $r1             /* words left */
+    slt $r1, $r0, $r1
+    beqz $r1, 5f
+    movi $r3, 4
+    j dac_end
+7:
+    movi $r3, 3
+    j dac_end
+1:
+    swi $r6, [$fp + MB_DAC + 48]
+    j 5f
+2:
+    lwi $r0, [$fp + MB_DAC + 44]
+    swi $r0, [$r8 + 64]
+    j 5f
+3:
+    lwi $r0, [$fp + MB_DAC + 28]
+    beqz $r0, 5f
+    movi $r3, 2
+    j dac_end
+5:                                /* no stores from here on: the previous word is r10 >> 3 (exact at a start) */
+    movi $r0, -20480              /* 80 cycles before the deadline, or now */
+    add $r7, $r5, $r0
+4:
+    mfsr $r0, $PFMC0
+    slli $r0, $r0, 8
+    sub $r0, $r0, $r7
+    bltz $r0, 4b
+    lwi $r0, [$r3]
+    and $r0, $r0, $r15
+    load32 $r7, 0x08000800
+    xor $r0, $r0, $r7
+    add $r0, $r0, $r7
+    srli $r7, $r10, 3
+    sub $r7, $r0, $r7
+    lwi $r0, [$r8 + 52]
+    sll $r7, $r7, $r0
+    addi $r6, $r6, 1
+    addi $r3, $r3, 4
+    andi $r0, $r6, 0xfff
+    bnez $r0, 6f
+    load32 $r3, RING_SYS
+6:
+    lwi $lp, [$r8 + 48]
+    j pli_make
+    /* Command 7: let the host see memory it can't map (data RAM): copy it into the PLAY ring */
+copy:
+    lwi $r0, [$fp + MB_DAC + 0]
+    lwi $r2, [$fp + MB_DAC + 4]
+    load32 $r1, RING_SYS
+    beqz $r2, 2f
+1:
+    lwi $r3, [$r0]
+    swi $r3, [$r1]
+    addi $r0, $r0, 4
+    addi $r1, $r1, 4
+    addi $r2, $r2, -1
+    bnez $r2, 1b
+2:
+    j command_done
+    /* Command 6: how long one bus access takes, measured on $PFMC0 */
+bench:
+    movi $r6, 0
+    mfsr $r0, $MSC_CFG
+    andi $r0, $r0, 4
+    beqz $r0, 9f
+    movi $r0, 1
+    mtsr $r0, $PFM_CTL
+    isb
+    lwi $r9, [$fp + MB_DAC + 0]
+    lwi $r1, [$fp + MB_DAC + 4]
+    lwi $r4, [$fp + MB_DAC + 8]
+    lwi $r2, [$fp + MB_DAC + 12]
+    dsb
+    mfsr $r5, $PFMC0
+    movi $r3, 1
+    beq $r1, $r3, 2f
+    movi $r3, 2
+    beq $r1, $r3, 3f
+    load32 $r8, DVARS
+    load32 $r7, RING_SYS
+    movi $r3, 3
+    beq $r1, $r3, 4f
+    movi $r3, 4
+    beq $r1, $r3, 5f
+    movi $r3, 5
+    beq $r1, $r3, 6f
+    movi $r3, 6
+    beq $r1, $r3, 7f
+    movi $r3, 7
+    beq $r1, $r3, 10f
+    movi $r3, 8
+    beq $r1, $r3, 11f
+    movi $r3, 9
+    beq $r1, $r3, 12f
+    movi $r3, 10
+    beq $r1, $r3, 13f
+1:
+    .rept 16
+    swi $r2, [$r9]
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 1b
+    dsb
+    j 8f
+2:
+    .rept 16
+    lwi $r0, [$r9]
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 2b
+    j 8f
+3:
+    .rept 16
+    swi $r2, [$r9]
+    dsb
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 3b
+    j 8f
+4:                                /* store + 8 ALU ops: do they overlap the store? */
+    .rept 16
+    swi $r2, [$r9]
+    addi $r0, $r0, 1
+    addi $r1, $r1, 1
+    addi $r3, $r3, 1
+    addi $r6, $r6, 1
+    addi $r0, $r0, 1
+    addi $r1, $r1, 1
+    addi $r3, $r3, 1
+    addi $r6, $r6, 1
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 4b
+    dsb
+    j 8f
+5:                                /* load-multiple, 4 words per instruction, from the address */
+    .rept 4
+    lmw.bi $r0, [$r9], $r3, 0
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 5b
+    j 8f
+6:                                /* store + data RAM load */
+    .rept 16
+    swi $r2, [$r9]
+    lwi $r0, [$r8]
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 6b
+    dsb
+    j 8f
+10:                               /* store + mfsr $PFMC0 */
+    .rept 16
+    swi $r2, [$r9]
+    mfsr $r0, $PFMC0
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 10b
+    j 8f
+11:                               /* store + 5 data RAM loads */
+    .rept 16
+    swi $r2, [$r9]
+    lwi $r0, [$r8]
+    lwi $r1, [$r8 + 4]
+    lwi $r3, [$r8 + 8]
+    lwi $r6, [$r8 + 12]
+    lwi $r0, [$r8 + 16]
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 11b
+    j 8f
+12:                               /* store + 20 ALU */
+    .rept 16
+    swi $r2, [$r9]
+    .rept 20
+    addi $r0, $r0, 1
+    .endr
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 12b
+    j 8f
+13:                               /* store + 2 taken jumps */
+    .rept 16
+    swi $r2, [$r9]
+    j 14f
+14:
+    j 15f
+15:
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 13b
+    j 8f
+7:                                /* store + SYSRAM load (today's PLAY pair) */
+    .rept 16
+    swi $r2, [$r9]
+    lwi $r0, [$r7]
+    .endr
+    addi $r4, $r4, -1
+    bnez $r4, 7b
+    dsb
+8:
+    mfsr $r6, $PFMC0
+    sub $r6, $r6, $r5
+9:
+    swi $r6, [$fp + MB_RESULT + 0]
+    j command_done
     /* Command 5: what kind of core this is, and whether it has a cycle counter. Each step is announced in
      * MB_PHASE first (0xe1..0xe5), so a trap names the instruction. PFM registers are touched only if
      * MSC_CFG says the option exists and the host asked for stage 1. */
@@ -831,6 +1149,20 @@ probe_done:
     j command_done
 dac_end:
     /* TX off by the program itself, whatever the host does next */
+    load32 $r10, TIMER                /* PLAY's interpolator uses r10 */
+    lwi $r0, [$fp + MB_DAC + 72]      /* PLAY trace: copy it into the ring for the host */
+    beqz $r0, 2f
+    load32 $r1, RING_SYS
+    movi $r2, 4096
+1:
+    lwi $r6, [$r0]
+    swi $r6, [$r1]
+    addi $r0, $r0, 4
+    addi $r1, $r1, 4
+    addi $r2, $r2, -1
+    bnez $r2, 1b
+    load32 $r9, TONE_DC
+2:
     lwi $r0, [$r8 + 4]
     andi $r0, $r0, 0xfff
     lwi $r1, [$r8 + 8]

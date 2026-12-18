@@ -176,3 +176,16 @@ reboot. Hence the undo log ([teardown.md](teardown.md)).
 
 A power loss right after a build once left zero-length `.ko` and object files. `build.sh`
 runs `sync` at the end.
+
+## PDA re-armed while busy
+
+**Symptom.** Re-arming the download agent (`0x54000800` address, `0x54000804` length) every 4 KB of a fast
+`FW_SCATTER` loop: after 473 us sends fail with `-ENOMEM`, `0x54000808` reads `0x0c`, then every WF read returns
+`0xdead0003`. `sdr-down` can't restore MCU entries, the stock driver fails ("driver own failed"), Bluetooth drops
+off USB, and a PCI bus reset doesn't help.
+
+**Cause (inferred).** The PDA was re-pointed while still writing the previous chunk; it went to an error state,
+the host's FWDL ring filled, and the ROM took an exception.
+
+**Fix.** Wait for `0x54000808` [7:0] = `0x25` (done; `0x28`/`0x2a` while writing) before every re-arm
+(`sdr_dbg_pda_write()`). Recovery: cold boot. Status: crash verified, fix untested.

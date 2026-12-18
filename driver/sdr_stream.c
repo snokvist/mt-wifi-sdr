@@ -356,6 +356,7 @@ static ssize_t sdr_dbg_dac_write(struct file *f, const char __user *ub, size_t n
 	for (i = 0; i < 3; i++)
 		mt76_wr(dev, mb + SDR_MB_DAC + 32 + 4 * i, 0);
 	mt76_wr(dev, mb + SDR_MB_DAC + 56, 0);
+	mt76_wr(dev, mb + SDR_MB_DAC + 72, 0);
 	done = mt76_rr(dev, mb + SDR_MB_DONE);
 	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_DAC);
 	end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
@@ -399,7 +400,8 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 	u32 mb = SDR_MAILBOX, hdr[4], count, wr = 0, done;
 	const u32 __user *src = (const u32 __user *)(ub + sizeof(hdr));
 	unsigned long end;
-	bool stopped = false, cyc;
+	bool stopped = false, cyc, trace;
+	u32 interp;
 	ssize_t ret = n;
 	u32 *buf;
 	int i;
@@ -407,8 +409,12 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 	if (n < sizeof(hdr) + 4 || (n - sizeof(hdr)) % 4 || copy_from_user(hdr, ub, sizeof(hdr)))
 		return -EINVAL;
 	count = (n - sizeof(hdr)) / 4;
-	/* 'PLAY': PERIOD in 1/256 us; 'PLYC': in 1/256 cycle of the 128 MHz core clock (paced on $PFMC0) */
-	cyc = hdr[0] == 0x43594c50;
+	/* 'PLAY': PERIOD in 1/256 us; 'PLYC': in 1/256 cycle of the 128 MHz core clock (paced on $PFMC0);
+	 * 'P' 'L' 'I' s (s 1..3): cycle-paced, each ring word interpolated linearly to 2^s outputs, PERIOD per output */
+	interp = (hdr[0] & 0x00ffffff) == 0x00494c50 && ((hdr[0] >> 24) & 0x7f) >= 1 && ((hdr[0] >> 24) & 0x7f) <= 3 ?
+		 (hdr[0] >> 24) & 0x7f : 0;
+	trace = interp && (hdr[0] >> 31);	/* +0x80 in s: lateness of the first 4096 outputs, left in the ring */
+	cyc = hdr[0] == 0x43594c50 || interp;
 	if ((hdr[0] != 0x59414c50 && !cyc) || hdr[1] > SDR_DAC_MAX_PERIOD * (cyc ? 128 : 1) || (cyc && !hdr[1]) ||
 	    !hdr[2] || hdr[2] > 8000000)
 		return -EINVAL;
@@ -439,6 +445,8 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 	mt76_wr(dev, mb + SDR_MB_DAC + 44, wr);
 	mt76_wr(dev, mb + SDR_MB_DAC + 48, 0);
 	mt76_wr(dev, mb + SDR_MB_DAC + 56, cyc);
+	mt76_wr(dev, mb + SDR_MB_DAC + 68, interp ? interp + 1 : 0);
+	mt76_wr(dev, mb + SDR_MB_DAC + 72, trace ? 0x02044000 : 0);
 	done = mt76_rr(dev, mb + SDR_MB_DONE);
 	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_PLAY);
 	end = jiffies + msecs_to_jiffies(hdr[2] / 1000 + 1000);
@@ -553,6 +561,190 @@ static const struct file_operations sdr_dbg_probe_fops = {
 	.llseek = default_llseek,
 };
 
+/* bench: write "ADDR OP ITERS [VALUE]" (hex ADDR; OP 0 store, 1 load, 2 store+dsb; ITERS x 16 accesses, <= 65536);
+ * read the cycles taken (128 MHz). Stores only to the tone DC word (never with the tone running: the caller's job),
+ * scratch data RAM and the PLAY ring; loads also from TIMER. */
+static u32 sdr_bench_res;
+
+static ssize_t sdr_dbg_bench_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
+{
+	char buf[24];
+	int len = scnprintf(buf, sizeof(buf), "%u\n", sdr_bench_res);
+
+	return simple_read_from_buffer(ub, n, pos, buf, len);
+}
+
+static ssize_t sdr_dbg_bench_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	struct mt7921_sdr *s = f->private_data;
+	struct mt792x_dev *dev = s->dev;
+	u32 mb = SDR_MAILBOX, done, addr, op, iters, val = 0;
+	unsigned long end;
+	ssize_t ret = n;
+	char buf[64];
+
+	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+		return -EINVAL;
+	buf[n] = 0;
+	if (sscanf(buf, "%x %u %u %x", &addr, &op, &iters, &val) < 3 || op > 10 || !iters || iters > 65536)
+		return -EINVAL;
+	if (!(((addr == 0x8308fc08 || addr == 0x02043140) && op != 4) || addr == 0x00403c00 || addr == 0x02043200 ||
+	      ((addr == 0x89020068) && (op == 1 || op == 4))))
+		return -EPERM;
+	mutex_lock(&s->lock);
+	if (!s->up || s->streaming || s->err) {
+		ret = -EBUSY;
+		goto out;
+	}
+	mt76_wr(dev, mb + SDR_MB_DAC + 0, addr);
+	mt76_wr(dev, mb + SDR_MB_DAC + 4, op);
+	mt76_wr(dev, mb + SDR_MB_DAC + 8, iters);
+	mt76_wr(dev, mb + SDR_MB_DAC + 12, val);
+	done = mt76_rr(dev, mb + SDR_MB_DONE);
+	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_BENCH);
+	end = jiffies + msecs_to_jiffies(2000);
+	while (!(mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 && mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY)) {
+		if (time_after(jiffies, end)) {
+			dev_err(dev->mt76.dev, "sdr: bench not done (phase %#x)\n", mt76_rr(dev, mb + SDR_MB_PHASE));
+			s->err = -EIO;
+			ret = -EIO;
+			goto out;
+		}
+		usleep_range(500, 1000);
+	}
+	sdr_bench_res = mt76_rr(dev, mb + SDR_MB_RESULT);
+out:
+	mutex_unlock(&s->lock);
+	return ret;
+}
+
+static const struct file_operations sdr_dbg_bench_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .read = sdr_dbg_bench_read, .write = sdr_dbg_bench_write,
+	.llseek = default_llseek,
+};
+
+static int sdr_cmd_wait(struct mt7921_sdr *s, u32 cmd, const char *what)
+{
+	struct mt792x_dev *dev = s->dev;
+	u32 mb = SDR_MAILBOX, done = mt76_rr(dev, mb + SDR_MB_DONE);
+	unsigned long end = jiffies + msecs_to_jiffies(1000);
+
+	mt76_wr(dev, mb + SDR_MB_CMD, cmd);
+	while (!(mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 && mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY)) {
+		if (time_after(jiffies, end)) {
+			dev_err(dev->mt76.dev, "sdr: %s not done (phase %#x)\n", what, mt76_rr(dev, mb + SDR_MB_PHASE));
+			s->err = -EIO;
+			return -EIO;
+		}
+		usleep_range(200, 500);
+	}
+	return 0;
+}
+
+/* copy: write "ADDR WORDS" (hex ADDR in data RAM 0x02040000..0x0205ffff, WORDS <= 4096): the program copies them
+ * into the PLAY ring (BAR0 0x83c00), where the host reads them. */
+static ssize_t sdr_dbg_copy_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	struct mt7921_sdr *s = f->private_data;
+	u32 addr, words;
+	char buf[48];
+	ssize_t ret = n;
+
+	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+		return -EINVAL;
+	buf[n] = 0;
+	if (sscanf(buf, "%x %u", &addr, &words) != 2 || !words || words > 4096 || addr & 3 ||
+	    addr < 0x02040000 || addr + 4 * words > 0x02060000)
+		return -EINVAL;
+	mutex_lock(&s->lock);
+	if (!s->up || s->streaming || s->err) {
+		ret = -EBUSY;
+		goto out;
+	}
+	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 0, addr);
+	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 4, words);
+	if (sdr_cmd_wait(s, SDR_CMD_COPY, "copy"))
+		ret = -EIO;
+out:
+	mutex_unlock(&s->lock);
+	return ret;
+}
+
+static const struct file_operations sdr_dbg_copy_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .write = sdr_dbg_copy_write, .llseek = default_llseek,
+};
+
+/* pda: write "ADDR LEN SEED" (hex): aim the download agent (PDA, 0x54000800 address, +4 length) at data RAM
+ * 0x02044000..0x02047fff and send LEN bytes of a pattern (word i = SEED + i * 0x9e3779b1) as FW_SCATTER,
+ * the way the program image itself is loaded. Logs the PDA registers before and after. Test of a host -> data
+ * RAM path that doesn't cost the program bus time. */
+static ssize_t sdr_dbg_pda_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	struct mt7921_sdr *s = f->private_data;
+	struct mt792x_dev *dev = s->dev;
+	u32 addr, len, seed, *pat, i, reps = 1, chunk = 0, k;
+	char buf[64];
+	ssize_t ret = n;
+	ktime_t t0;
+	int err = 0;
+
+	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+		return -EINVAL;
+	buf[n] = 0;
+	if (sscanf(buf, "%x %x %x %u %x", &addr, &len, &seed, &reps, &chunk) < 3 || !len || len & 3 || addr & 3 ||
+	    addr < 0x02044000 || addr + len > 0x02060000 || !reps || reps > 100000)
+		return -EINVAL;
+	if (!chunk || chunk > len || len % chunk || chunk & 3)
+		chunk = len;
+	pat = kmalloc(len, GFP_KERNEL);
+	if (!pat)
+		return -ENOMEM;
+	for (i = 0; i < len / 4; i++)
+		pat[i] = seed + i * 0x9e3779b1;
+	mutex_lock(&s->lock);
+	if (!s->up || s->streaming || s->err) {
+		ret = -EBUSY;
+		goto out;
+	}
+	dev_info(dev->mt76.dev, "sdr: pda before: %08x %08x %08x %08x %08x %08x\n", mt76_rr(dev, 0x54000800),
+		 mt76_rr(dev, 0x54000804), mt76_rr(dev, 0x54000808), mt76_rr(dev, 0x5400080c),
+		 mt76_rr(dev, 0x54000814), mt76_rr(dev, 0x54000820));
+	t0 = ktime_get();
+	for (i = 0; i < reps && !err; i++)
+		for (k = 0; k < len && !err; k += chunk) {	/* REPS x the buffer, CHUNK bytes per arm + scatter */
+			/* Never re-arm a busy PDA: 0x54000808 [7:0] reads 0x28/0x2a while it writes and 0x25 when done.
+			 * Re-arming mid-transfer put it in error (0x0c), filled the FWDL ring and crashed the ROM into
+			 * WF bus death (0xdead0003; cold boot needed), 2026-12-18. */
+			u32 st, w;
+
+			for (w = 0; w < 2000 && ((st = mt76_rr(dev, 0x54000808)) & 0xff) != 0x25; w++)
+				udelay(5);
+			if ((st & 0xff) != 0x25) {
+				dev_err(dev->mt76.dev, "sdr: pda busy (%08x), stopping\n", st);
+				err = -ETIMEDOUT;
+				break;
+			}
+			mt76_wr(dev, 0x54000800, addr + k);
+			mt76_wr(dev, 0x54000804, chunk);
+			err = mt76_mcu_send_firmware(&dev->mt76, MCU_CMD(FW_SCATTER), (u8 *)pat + k, chunk);
+		}
+	dev_info(dev->mt76.dev, "sdr: pda %u x %u bytes in %u-byte chunks: %lld us\n", reps, len, chunk,
+		 ktime_us_delta(ktime_get(), t0));
+	dev_info(dev->mt76.dev, "sdr: pda after (send %d): %08x %08x %08x %08x %08x %08x\n", err,
+		 mt76_rr(dev, 0x54000800), mt76_rr(dev, 0x54000804), mt76_rr(dev, 0x54000808),
+		 mt76_rr(dev, 0x5400080c), mt76_rr(dev, 0x54000814), mt76_rr(dev, 0x54000820));
+	if (err)
+		ret = err;
+out:
+	mutex_unlock(&s->lock);
+	kfree(pat);
+	return ret;
+}
+
+static const struct file_operations sdr_dbg_pda_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .write = sdr_dbg_pda_write, .llseek = default_llseek,
+};
+
 static const struct file_operations sdr_dbg_play_fops = {
 	.owner = THIS_MODULE, .open = simple_open, .write = sdr_dbg_play_write, .llseek = default_llseek,
 };
@@ -594,6 +786,9 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("dac", 0600, sdr_dbg, s, &sdr_dbg_dac_fops);
 	debugfs_create_file("play", 0200, sdr_dbg, s, &sdr_dbg_play_fops);
 	debugfs_create_file("probe", 0600, sdr_dbg, s, &sdr_dbg_probe_fops);
+	debugfs_create_file("bench", 0600, sdr_dbg, s, &sdr_dbg_bench_fops);
+	debugfs_create_file("copy", 0200, sdr_dbg, s, &sdr_dbg_copy_fops);
+	debugfs_create_file("pda", 0200, sdr_dbg, s, &sdr_dbg_pda_fops);
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
 	return 0;
 }

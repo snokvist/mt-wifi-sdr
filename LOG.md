@@ -129,3 +129,9 @@
 - Probe approved by the owner: the core reports a performance monitor; $PFMC0 counts 128 MHz cycles. No trap.
 - PLAY paced on it ('PLYC'), housekeeping spread over 4 samples: clean to 2 MS/s on air; the TIMER clock's uneven
   steps at 1.5 MS/s gave -28 dBc lines, gone with the cycle clock. The ±1.83 kHz lines are bus 8's receiver.
+
+## 2026-12-18 — TX: bus limits, interpolation, the PDA path (no RF)
+- BENCH: DC store 21.6 cycles; loads from data RAM overlap, SYSRAM loads and other stores don't. 10 MS/s is out.
+- Interpolating PLAY runs 4.5 MS/s (tone off). Opus research: no TX playback engine anywhere public.
+- The PDA writes host data into data RAM (verified). Re-arming it while busy crashed the ROM (WF bus death):
+  stock driver and Bluetooth need a cold boot. pda now waits for done. Owner told.
