@@ -1,0 +1,84 @@
+/home/snokvist/.cache/mt-tx/load/log1:1
+/home/snokvist/.cache/mt-tx/load/log8:3
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 725 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 521885 us
+   check        max    28963 ns at   954679 us cpu  4 switches 0+0, total 67630 us
+   copy         max    42808 ns at  2753650 us cpu  4 switches 0+0, total 26890 us
+   idle before  max    26588 ns at  2405430 us cpu  4 switches 0+0, total 84337 us
+   arm          max    33431 ns at  2754461 us cpu  4 switches 0+0, total 65335 us
+   queue        max   130889 ns at   835171 us cpu  4 switches 0+0, total 693744 us
+   pace         max   135046 ns at  1938220 us cpu  4 switches 0+1, total 5549314 us
+   idle after   max    58006 ns at   520119 us cpu  4 switches 0+0, total 174087 us
+   sleep        max   142250 ns at  1955664 us cpu  4 switches 1+0, total 339116 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 716 (0.002%), worst 159 ns, sum OK
+   low 18429 words at 176250 us
+   check        max    30196 ns at  4259233 us cpu 10 switches 0+0, total 67326 us
+   copy         max    45343 ns at  2740229 us cpu  4 switches 0+0, total 26355 us
+   idle before  max    35464 ns at  2931089 us cpu  4 switches 0+0, total 83585 us
+   arm          max    22121 ns at  3625221 us cpu  4 switches 0+0, total 64658 us
+   queue        max   112766 ns at  6860319 us cpu  4 switches 0+0, total 720990 us
+   pace         max   196048 ns at  2643413 us cpu  4 switches 0+1, total 5527499 us
+   idle after   max    43459 ns at  2515230 us cpu  4 switches 0+0, total 174569 us
+   sleep        max   130418 ns at  3858720 us cpu 10 switches 1+0, total 335407 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000431 us = 4.9997 MS/s, end 1, 16+ cycles late 748 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 38678 us
+   check        max    20968 ns at  3627869 us cpu  4 switches 0+0, total 67676 us
+   copy         max    31257 ns at  6973873 us cpu 10 switches 0+0, total 25828 us
+   idle before  max    44552 ns at  5422893 us cpu  4 switches 0+0, total 85118 us
+   arm          max    77251 ns at  5519925 us cpu  4 switches 0+0, total 65670 us
+   queue        max   113177 ns at  4072964 us cpu  4 switches 0+0, total 668369 us
+   pace         max   255697 ns at  1369116 us cpu 10 switches 0+1, total 5577151 us
+   idle after   max    30466 ns at  3854155 us cpu  4 switches 0+0, total 177353 us
+   sleep        max   137180 ns at  2567651 us cpu 10 switches 1+0, total 333280 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000431 us = 4.9997 MS/s, end 1, 16+ cycles late 739 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 1597541 us
+   check        max    23843 ns at  2125585 us cpu  4 switches 0+0, total 69086 us
+   copy         max    28622 ns at  6755587 us cpu 10 switches 0+0, total 26037 us
+   idle before  max    31518 ns at  2348138 us cpu  4 switches 0+0, total 84262 us
+   arm          max   122184 ns at  4060693 us cpu 10 switches 0+1, total 65062 us
+   queue        max   148110 ns at  2812704 us cpu  4 switches 0+0, total 681178 us
+   pace         max   113467 ns at  5084687 us cpu 10 switches 0+1, total 5505209 us
+   idle after   max    29343 ns at  1596432 us cpu  4 switches 0+0, total 173734 us
+   sleep        max   289740 ns at  6107761 us cpu  2 switches 1+0, total 395913 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 746 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 3475255 us
+   check        max    23223 ns at  5622001 us cpu  4 switches 0+0, total 66752 us
+   copy         max    31016 ns at  3698403 us cpu  4 switches 0+0, total 24401 us
+   idle before  max    40614 ns at  4274206 us cpu 10 switches 0+0, total 83460 us
+   arm          max    36056 ns at  3922584 us cpu  4 switches 0+0, total 64461 us
+   queue        max    82090 ns at  3922164 us cpu  4 switches 0+0, total 670193 us
+   pace         max   190117 ns at  6206367 us cpu 10 switches 0+1, total 5585943 us
+   idle after   max    35124 ns at  2865397 us cpu  4 switches 0+0, total 175291 us
+   sleep        max   145556 ns at  3825200 us cpu  4 switches 1+0, total 329987 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 782 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 3491908 us
+   check        max    29163 ns at  5832350 us cpu  4 switches 0+0, total 68866 us
+   copy         max    27280 ns at  5158970 us cpu  4 switches 0+0, total 24098 us
+   idle before  max    32480 ns at  6826490 us cpu 10 switches 0+0, total 84206 us
+   arm          max    66311 ns at  4571511 us cpu  4 switches 0+0, total 65338 us
+   queue        max   828775 ns at  3491286 us cpu 10 switches 0+1, total 683356 us
+   pace         max   132432 ns at  2466604 us cpu 10 switches 0+1, total 5514887 us
+   idle after   max   106454 ns at  4934566 us cpu  4 switches 0+0, total 174474 us
+   sleep        max   126481 ns at  1690228 us cpu 10 switches 1+0, total 385193 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 733 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 41021 us
+   check        max    21570 ns at  5366537 us cpu  4 switches 0+0, total 65427 us
+   copy         max    33552 ns at  4594982 us cpu  4 switches 0+0, total 26251 us
+   idle before  max    33191 ns at  2194725 us cpu 10 switches 0+0, total 84987 us
+   arm          max    31708 ns at   162748 us cpu  5 switches 0+1, total 65807 us
+   queue        max   157038 ns at  3344849 us cpu  4 switches 0+0, total 702916 us
+   pace         max   117224 ns at  3569802 us cpu  4 switches 0+0, total 5627461 us
+   idle after   max    34603 ns at  5687727 us cpu 10 switches 0+0, total 176213 us
+   sleep        max   143873 ns at  4467482 us cpu  4 switches 1+0, total 251379 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 753 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 1664772 us
+   check        max    23382 ns at  1666762 us cpu  4 switches 0+0, total 67222 us
+   copy         max    43450 ns at  2307771 us cpu  2 switches 0+0, total 26898 us
+   idle before  max    29554 ns at  4249824 us cpu  1 switches 0+1, total 83748 us
+   arm          max    37087 ns at  2082112 us cpu  4 switches 0+0, total 65098 us
+   queue        max   159141 ns at  1663942 us cpu  1 switches 0+1, total 673197 us
+   pace         max   203392 ns at  6883947 us cpu 10 switches 0+1, total 5569393 us
+   idle after   max    41696 ns at  2755767 us cpu  2 switches 0+0, total 175232 us
+   sleep        max   179358 ns at  4900866 us cpu 10 switches 1+0, total 339688 us
+rc 0
+15G	/home/snokvist/.cache/mt-tx/load

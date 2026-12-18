@@ -1,5 +1,5 @@
 # mt-wifi-sdr evidence (FINDINGS "TX"): several short bursts in one recording (both 8812BUs), one per playback setup.
-#   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk|vidA|vidB|npy=FILE[:rt][:r0][:nc] ...
+#   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk|vidA|vidB|npy=FILE[:nort][:r0][:nc] ...
 # Stops at the first driver error (an underrun, end 4, is only reported). Writes OUTDIR/bursts.json for air_eval.py.
 import json, os, re, signal, subprocess, sys, threading, time
 import numpy as np
@@ -37,14 +37,14 @@ if len(ok) < 2: print('receivers not streaming:', ok); rc = 1
 for c in cfg if not rc else []:
     if any(p.poll() is not None for p in procs): print('recording over before', c['name']); rc = 1; break
     open(D + 'dplay_chunk', 'w').write(str(c['chunk']))
-    rt = ['chrt', '-f', '10'] if 'rt' in c['name'].split(':')[4:] else []      # :rt: the feeder at real-time priority; :r0: no re-arming
-    r = subprocess.run([*rt, sys.executable, '-I', HERE + '/mt_tone.py', '--hold', str(HOLD), '--dc', '-1024,-2', '--play', 'x', '--play-npy', c['file'],
-                        '--play-rate', str(c['rate']), '--play-clock', c['clk'], *(['--rearm', '0'] if 'r0' in c['name'].split(':')[4:] else []), *(['--no-check'] if 'nc' in c['name'].split(':')[4:] else [])], capture_output=True, text=True, timeout=40)
+    opt = c['name'].split(':')[4:]      # :nort: the feeder at normal priority; :r0: no re-arming; :nc: no check
+    r = subprocess.run([sys.executable, '-I', HERE + '/mt_tone.py', '--hold', str(HOLD), '--dc', '-1024,-2', '--play', 'x', '--play-npy', c['file'],
+                        '--play-rate', str(c['rate']), '--play-clock', c['clk'], *(['--rearm', '0'] if 'r0' in opt else []), *(['--no-check'] if 'nc' in opt else []), *(['--no-rt'] if 'nort' in opt else [])], capture_output=True, text=True, timeout=40)
     a = re.search(r'([\d.]+) play start', r.stdout); b = re.search(r'([\d.]+) play x.*?: (\d+) of \d+ samples in (\d+) us.*?end (\d)(.*)', r.stdout)
     if r.returncode or not a or not b or b[4] not in '14' or 'restored' not in r.stdout or 'MISMATCH' in r.stdout:
         print(c['name'], 'FAILED:', r.stdout[-400:], r.stderr[-400:]); rc = 1; break
     c.update(t0=float(a[1]), us=int(b[3]), t1=float(b[1]), played=int(b[2]), end=int(b[4]), log=r.stdout); done.append(c)
-    print(f"{c['name']:22s} played {c['played']} in {c['us']} us, end {c['end']}", re.sub(r'.*resyncs, |; wall.*', '', b[5]), flush=True)
+    print(f"{c['name']:22s} played {c['played']} in {c['us']} us, end {c['end']}", re.sub(r'.*resyncs, |; wall.*', '', b[5]), '; ring ' + ' '.join(re.findall(r'feeder: (low .*)', r.stdout)), flush=True)
     time.sleep(0.1)
 for p in procs:                                             # the bursts are over: no need to wait for SECONDS
     if p.poll() is None: p.send_signal(signal.SIGINT)

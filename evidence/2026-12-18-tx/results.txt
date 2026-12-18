@@ -249,3 +249,18 @@ Session 13, after the cold boot (files s12/watch-*, rearm-*, cutoffs, videos; 58
     60 starts of 0.3 s: one was off before playing, with re-arming, and came back after 9.8 ms.
 76. Four 7 s videos (zero on the carrier / span: 5: -40 IRE / 2.0 MHz, 6: -40 / 2.4, 7: -15 / 2.0, 8: 30 / 2.0): lock 95.6-96.6 %;
     8 ran dry after 3.5 s. mt_tone.py's full restart when TX is off before playing has not been needed yet, so it is untested.
+
+Session 14, the feeder (files s13/; tone off throughout, nothing transmitted):
+77. The driver now records how low the ring got and the longest time in each step of feeding (debugfs dplay_stat). Ten 7 s runs at
+    5 MS/s on an idle PC: never under 16381 of 24576 words (3.3 ms of samples left). Eight more with both 8812BUs recording
+    (~320 MB/s to disk, feeder_load.sh): the same. Longest stall 0.83 ms, in "queue", the thread preempted once. None ran dry, so
+    the cause of the three dry runs of item 72 / 76 is not shown; preemption is the only stall seen. The receivers' stream threads
+    run at SCHED_FIFO 10.
+78. Run 1 of the same at real-time priority (chrt -f 10) never got to playing: the short receive stream dplay_dry.py made first did
+    not stop, and every WF register read 0xdead0003 (bus dead; the host's side and the link fine, no download messages pending).
+    276 stream starts this boot and about 5900 in the three before it, no other like it. Cause unknown; whether the priority
+    matters is unknown too (one run). sdr-down: 26 MCU undo entries failed; stock driver "Failed to start patch"; a PCI bus reset
+    and a second load didn't help. Cold boot.
+79. Changed, NOT yet run on the card: mt_tone.py tunes with the TUNE call instead of a receive stream, and feeds at SCHED_FIFO 60
+    (--no-rt: not); dplay_dry.py makes the stream only with STREAM=1. Videos 9-12 (zero at -40, -15, 5, 30 IRE, span 2.0 MHz):
+    simulated at 20 dB, all lock 97.4 %.

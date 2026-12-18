@@ -159,3 +159,8 @@
 - Lap tags instead of a SYSRAM load: 0-1 wrong symbols per burst at 5 MS/s.
 - The PHY switches TX off by itself now and then. Cure found (`0x830ad4d0/d8` toggled), built into DPLAY; trigger unknown.
 - 7 s FM videos decode; the feeder ran dry once at 5 MS/s.
+
+## 2026-12-18 — TX: the sample feeder, and a hang in a receive stream
+- The driver reports the feeder's margin and stalls (`dplay_stat`). 18 runs of 7 s: never under 3.3 ms of samples, longest stall 0.83 ms (preempted).
+- A short receive stream before a playback killed the WF bus (cause unknown, cold boot). The TX tools no longer make one.
+- The feeder now runs at real-time priority. Both changes not run yet.

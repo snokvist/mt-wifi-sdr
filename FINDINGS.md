@@ -381,8 +381,11 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     values; trigger unknown. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
     Writing `0x830ad4d0/d8` back and on again brought it back 22 of 25 times; repeating the start or RST_CTRL alone doesn't. DPLAY
     does it every 16 blocks (debugfs `dplay_rearm`): an 18-22 us dip. One naturally silent start came back after 9.8 ms.
-  - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. Real-time priority looked better (0 of 8
-    against 1 of 8), too few to tell.
+  - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. 18 timed runs of 7 s (`dplay_stat`,
+    tone off, 8 of them with both 8812BUs recording) never had under 3.3 ms of samples left; the longest stall was 0.83 ms, the
+    thread preempted. So the dry runs are not reproduced yet. `mt_tone.py` now feeds at SCHED_FIFO 60 (not run yet).
+  - A short receive stream before a playback killed the WF bus once (`0xdead0003`, cold boot), in ~6200 stream starts; cause
+    unknown. The TX tools now tune without a stream (not run yet).
   - What streaming adds comes with the transfers; the repeated waveform's error is mostly the same at each place of
     the pattern.
   - The PDA never finishes a 4-byte transfer: pad to 128 bytes.

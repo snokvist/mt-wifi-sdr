@@ -1,0 +1,100 @@
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 754 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 595719 us
+   check        max    28023 ns at  5086075 us cpu  4 switches 0+0, total 70348 us
+   copy         max    19095 ns at  2104844 us cpu  2 switches 0+0, total 23715 us
+   idle before  max    32942 ns at  4857108 us cpu  5 switches 0+1, total 81998 us
+   arm          max    34925 ns at  4865102 us cpu  4 switches 0+1, total 62975 us
+   queue        max    96700 ns at  1910146 us cpu  4 switches 0+0, total 660916 us
+   pace         max   273740 ns at   375323 us cpu  2 switches 0+1, total 5440650 us
+   idle after   max   174725 ns at  1069390 us cpu  2 switches 0+1, total 172575 us
+   sleep        max   197759 ns at  1715748 us cpu  1 switches 1+0, total 487466 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 692 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 77214 us
+   check        max    28783 ns at  1075303 us cpu 10 switches 0+0, total 70609 us
+   copy         max    33252 ns at  2950296 us cpu 10 switches 0+0, total 23693 us
+   idle before  max    20528 ns at    51296 us cpu  4 switches 0+0, total 81733 us
+   arm          max    10649 ns at   469048 us cpu 10 switches 0+0, total 62783 us
+   queue        max    68808 ns at  3150308 us cpu 10 switches 0+0, total 660102 us
+   pace         max    49192 ns at    52324 us cpu 10 switches 0+1, total 5433729 us
+   idle after   max    25738 ns at  6505045 us cpu 10 switches 0+0, total 171824 us
+   sleep        max   127588 ns at  6675569 us cpu 10 switches 1+0, total 496172 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 716 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 1777046 us
+   check        max    36858 ns at   849458 us cpu 10 switches 0+0, total 70542 us
+   copy         max    40786 ns at  5848456 us cpu 10 switches 0+0, total 23008 us
+   idle before  max    30677 ns at  5048452 us cpu 10 switches 0+0, total 81742 us
+   arm          max    29906 ns at   782452 us cpu 10 switches 0+0, total 62812 us
+   queue        max    75460 ns at  5945487 us cpu 10 switches 0+0, total 661051 us
+   pace         max   268560 ns at  1776692 us cpu 10 switches 0+1, total 5436208 us
+   idle after   max   175938 ns at  4783602 us cpu 10 switches 0+1, total 171959 us
+   sleep        max   531089 ns at  6766894 us cpu 10 switches 1+0, total 493376 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000431 us = 4.9997 MS/s, end 1, 16+ cycles late 746 (0.002%), worst 159 ns, sum OK
+   low 18429 words at 120518 us
+   check        max    27381 ns at  4351275 us cpu  4 switches 0+0, total 69820 us
+   copy         max    33743 ns at  3807276 us cpu  4 switches 0+0, total 23535 us
+   idle before  max    31558 ns at  5548281 us cpu  4 switches 0+0, total 81684 us
+   arm          max    41277 ns at  1658285 us cpu  4 switches 0+0, total 62883 us
+   queue        max    68608 ns at  2682304 us cpu  4 switches 0+0, total 642741 us
+   pace         max   235829 ns at  2709484 us cpu 10 switches 0+1, total 5474217 us
+   idle after   max    36358 ns at  6683273 us cpu  4 switches 0+0, total 172385 us
+   sleep        max   125914 ns at  5273766 us cpu 10 switches 1+0, total 473471 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 715 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 103361 us
+   check        max    28333 ns at  2668618 us cpu  2 switches 0+0, total 69888 us
+   copy         max    19265 ns at  4766878 us cpu 10 switches 0+0, total 21500 us
+   idle before  max    22792 ns at  1513623 us cpu 10 switches 0+1, total 81585 us
+   arm          max    15688 ns at  3440607 us cpu  4 switches 0+0, total 62864 us
+   queue        max    77985 ns at  1192651 us cpu  4 switches 0+0, total 643242 us
+   pace         max   236951 ns at  5186839 us cpu  4 switches 0+1, total 5475299 us
+   idle after   max    36917 ns at  4464621 us cpu 10 switches 0+0, total 172323 us
+   sleep        max   270954 ns at  6184814 us cpu 10 switches 1+0, total 473849 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 730 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 57421 us
+   check        max    13575 ns at  6887891 us cpu  4 switches 0+0, total 69832 us
+   copy         max    24174 ns at  1575904 us cpu  4 switches 0+0, total 23434 us
+   idle before  max    25667 ns at   635900 us cpu  4 switches 0+0, total 81647 us
+   arm          max    11410 ns at  6179587 us cpu 10 switches 0+0, total 62859 us
+   queue        max    62133 ns at  5574928 us cpu 10 switches 0+0, total 643174 us
+   pace         max    36526 ns at  2603916 us cpu 10 switches 0+0, total 5474088 us
+   idle after   max    32158 ns at    55899 us cpu  4 switches 0+0, total 172406 us
+   sleep        max   294697 ns at  1832097 us cpu 10 switches 1+0, total 472971 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000431 us = 4.9997 MS/s, end 1, 16+ cycles late 728 (0.002%), worst 144 ns, sum OK
+   low 18429 words at 41118 us
+   check        max    11601 ns at  5511482 us cpu 10 switches 0+0, total 69814 us
+   copy         max    28983 ns at   182919 us cpu  4 switches 0+0, total 23533 us
+   idle before  max     9627 ns at   315902 us cpu 10 switches 0+0, total 81667 us
+   arm          max    10870 ns at  4160160 us cpu  4 switches 0+0, total 62972 us
+   queue        max    60059 ns at  6706950 us cpu  4 switches 0+0, total 642833 us
+   pace         max    34022 ns at  4081927 us cpu  4 switches 0+0, total 5474231 us
+   idle after   max    37608 ns at  1982917 us cpu 10 switches 0+0, total 172677 us
+   sleep        max   125038 ns at  4755825 us cpu 10 switches 1+0, total 472703 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 762 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 32906 us
+   check        max    90014 ns at  5739790 us cpu 10 switches 0+0, total 69794 us
+   copy         max    28512 ns at   928728 us cpu 10 switches 0+0, total 23659 us
+   idle before  max    33801 ns at  6188734 us cpu 10 switches 0+0, total 81752 us
+   arm          max    29323 ns at  3623730 us cpu 10 switches 0+0, total 62985 us
+   queue        max    68405 ns at  2367745 us cpu 10 switches 0+0, total 646711 us
+   pace         max    42116 ns at  5291743 us cpu 10 switches 0+0, total 5473713 us
+   idle after   max    29814 ns at  1963731 us cpu 10 switches 0+0, total 172285 us
+   sleep        max   126019 ns at  4745167 us cpu 10 switches 1+0, total 469502 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 719 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 6002112 us
+   check        max     9347 ns at  5512761 us cpu 10 switches 0+0, total 69671 us
+   copy         max    32429 ns at  6601784 us cpu 10 switches 0+0, total 21556 us
+   idle before  max    25286 ns at   146778 us cpu 10 switches 0+0, total 81682 us
+   arm          max    25166 ns at  6755778 us cpu 10 switches 0+0, total 62902 us
+   queue        max   807822 ns at  6001560 us cpu 10 switches 0+1, total 644369 us
+   pace         max   150324 ns at  1009913 us cpu  4 switches 0+1, total 5477762 us
+   idle after   max    41947 ns at  4511793 us cpu 10 switches 0+0, total 172525 us
+   sleep        max   144543 ns at      804 us cpu 10 switches 1+0, total 469924 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 746 (0.002%), worst 152 ns, sum OK
+   low 18429 words at 2656 us
+   check        max    26218 ns at   354180 us cpu 10 switches 0+0, total 69740 us
+   copy         max    32319 ns at  5613187 us cpu  4 switches 0+0, total 23344 us
+   idle before  max    12924 ns at   433048 us cpu 10 switches 0+0, total 81693 us
+   arm          max    13494 ns at  6007169 us cpu  4 switches 0+0, total 62871 us
+   queue        max    61372 ns at  6258191 us cpu  4 switches 0+0, total 645820 us
+   pace         max   686141 ns at  1709842 us cpu 10 switches 0+1, total 5474371 us
+   idle after   max    26608 ns at  2778182 us cpu  4 switches 0+0, total 172342 us
+   sleep        max   133634 ns at  2669192 us cpu  5 switches 1+0, total 470190 us

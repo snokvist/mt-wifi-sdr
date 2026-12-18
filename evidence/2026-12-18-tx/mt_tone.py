@@ -3,13 +3,13 @@
 # The PHY writes are the vendor firmware's TxTone sequence as github.com/n0p/mt7921-re decompiled it (MT7921,
 # unverified there); every register's value from before is read first and written back, in reverse order, when the
 # burst ends, on SIGINT/SIGTERM, on any error, and from a SIGALRM backstop (the driver's undo log also restores them
-# at sdr-down). The synthesizer is left at 5805 MHz by a START/STOP of the capture before the tone.
+# at sdr-down). The synthesizer is tuned to 5805 MHz before the tone (TUNE, no receive stream).
 # usage: sudo python3 -I mt_tone.py [--dc I,Q] [--power P] [--hold S] [--extra NAME,...]
 #   --dc: the tone's DC I/Q word, 12-bit signed each (default 64,64: ~24 dB under the vendor's 1024)
 #   --power: tone power field 0x83x0c508 [23:16] (default 0); --hold: seconds, at most 8
 #   --extra contitx: also the ContiTx block (0x830ac0xx / 0x8308b0xx) mt7921-re's contitx.sh writes
 import argparse, fcntl, os, signal, struct, sys, time
-START, STOP, CHAIN = 0x40085301, 0x5302, 0x40045306
+START, STOP, TUNE, CHAIN = 0x40085301, 0x5302, 0x40085305, 0x40045306
 FREQ_MHZ = 5805                      # the only frequency this tool transmits on
 PHY = '/sys/kernel/debug/mt7921_sdr/phy'
 ap = argparse.ArgumentParser()
@@ -31,6 +31,7 @@ ap.add_argument('--poll', type=float, default=0, help='read the synthesizer (por
 ap.add_argument('--reload', action='store_true', help='at each poll, also re-load the 5805 MHz synthesizer word (0xc68 LOAD)')
 ap.add_argument('--revive', type=float, default=0, help='every S seconds repeat one step of the start, in turn: which one brings a carrier back that went off?')
 ap.add_argument('--rearm', type=int, default=16, help='dram, loop: the program re-arms the TX path every so many blocks of 4096 samples (0: never)')
+ap.add_argument('--no-rt', action='store_true', help='feed the samples at normal priority (a preempted feeder runs the ring dry)')
 ap.add_argument('--no-check', action='store_true', help='play even if the TX path has gone off before playing')
 ap.add_argument('--d4', choices=('ours', 'vendor'), default='ours', help='0x830ad4d0/d8 as written since the first tone, or as read in the vendor test mode')
 ap.add_argument('--watch', default='', help='DIR: watch the carrier live in DIR/bus8.u64 (8812BU recording); when it goes off, dump registers and try remedies')
@@ -134,11 +135,8 @@ def stop(signum, _):
 
 fd = os.open('/dev/mt7921_sdr', os.O_RDONLY)
 fcntl.ioctl(fd, CHAIN, struct.pack('<I', 0))
-fcntl.ioctl(fd, START, struct.pack('<II', 40, FREQ_MHZ))        # tune the synthesizer to 5805 MHz
-time.sleep(0.05)
-fcntl.ioctl(fd, STOP)
-while os.read(fd, 4 << 20):
-    pass
+# Tune the synthesizer to 5805 MHz, without a receive stream: one of those killed the card's WF bus (2026-12-18, s13/)
+fcntl.ioctl(fd, TUNE, struct.pack('<Q', FREQ_MHZ * 1000000))
 os.close(fd)
 for ad in addrs + [RST]:
     before[ad] = rd(ad)
@@ -188,15 +186,17 @@ try:
         t0 = time.time()
         fdp = os.open('/sys/kernel/debug/mt7921_sdr/play', os.O_WRONLY)
         print(f'{time.time():.3f} play start', flush=True)
+        if not a.no_rt: os.sched_setscheduler(0, os.SCHED_FIFO, os.sched_param(60))     # the write feeds the ring (4.9 ms at 5 MS/s)
         try:
             os.write(fdp, hdr.tobytes() + words.tobytes())
         finally:
-            os.close(fdp)
+            os.sched_setscheduler(0, os.SCHED_OTHER, os.sched_param(0)); os.close(fdp)
             played, us, end, late, late16, worst, *_ = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
             extra = f', {late16} samples 16+ cycles late, worst {worst / 256 / 128:.3f} us' if a.play_clock != 'timer' else ''
             print(f'{time.time():.3f} play {a.play} ({a.play_clock}): {played} of {n} samples in {us} us = '
                   f'{played / max(us, 1):.4f} MS/s, end {end} (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), '
                   f'{late} late resyncs{extra}; wall {time.time() - t0:.3f} s', flush=True)
+            if a.play_clock == 'dram': print('feeder: ' + open('/sys/kernel/debug/mt7921_sdr/dplay_stat').read().strip().replace('\n', '\nfeeder: '), flush=True)
     elif a.dac and not a.dry_run:
         stp, amp, i0, q0, per, cnt = a.dac.split()
         t0 = time.time()

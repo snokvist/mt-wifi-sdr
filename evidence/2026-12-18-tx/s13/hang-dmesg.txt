@@ -1,0 +1,40 @@
+[ 2021.013291] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2021.023426] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 85 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 85 packets, 0 seq gaps, 0 B dropped
+[ 2028.323573] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2028.330483] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2035.622083] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2035.628554] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2042.922777] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2042.929611] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2050.225922] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2050.232679] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 22 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 22 packets, 0 seq gaps, 0 B dropped
+[ 2057.521056] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2057.527935] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2064.819755] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2064.826292] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2072.116896] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2072.123652] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2079.408621] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2079.415022] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2086.698764] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2086.705367] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2117.425411] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2117.432845] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2124.749859] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2124.757163] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 35 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 35 packets, 0 seq gaps, 0 B dropped
+[ 2132.044489] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2132.052498] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2139.334660] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2139.340823] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2146.626146] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2146.634148] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2153.920778] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2153.928474] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2161.213119] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2161.220803] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2168.509648] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2168.517109] mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 21 packets, 0 device gaps, max backlog 2888, max poll 2 us, DMA err 0x0; host 21 packets, 0 seq gaps, 0 B dropped
+[ 2200.909451] mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 5805000000 Hz
+[ 2203.940586] mt7921e 0000:02:00.0: sdr: stream did not stop: grant may still be held
+[ 2207.012725] mt7921e 0000:02:00.0: sdr: stream did not stop: grant may still be held
+[ 2299.117314] mt7921e 0000:02:00.0: sdr: stream did not stop: grant may still be held

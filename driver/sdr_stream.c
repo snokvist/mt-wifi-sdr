@@ -4,6 +4,7 @@
 
 #include <linux/debugfs.h>
 #include <linux/fs.h>
+#include <linux/seq_file.h>
 #include <linux/uaccess.h>
 #include <linux/vmalloc.h>
 #include "sdr_internal.h"
@@ -389,6 +390,46 @@ static ssize_t sdr_dbg_dac_write(struct file *f, const char __user *ub, size_t n
 	return ret;
 }
 
+/* How close the last DPLAY came to running dry, and which step of feeding it took longest (debugfs dplay_stat) */
+enum { ST_CHECK, ST_COPY, ST_IDLE0, ST_ARM, ST_QUEUE, ST_PACE, ST_IDLE1, ST_SLEEP, ST_N };
+static const char * const sdr_st_name[ST_N] = { "check", "copy", "idle before", "arm", "queue", "pace", "idle after", "sleep" };
+static struct {
+	ktime_t t0, last;
+	u32 low, low_us;			/* fewest words in the ring at a check while there was more to send, and when */
+	unsigned long nv, niv;			/* context switches at the last mark */
+	struct { u32 ns, at_us, cpu, nv, niv; u64 sum; } st[ST_N];
+} sdr_stat;
+
+static void sdr_mark(int step)
+{
+	ktime_t now = ktime_get();
+	u32 ns = ktime_to_ns(ktime_sub(now, sdr_stat.last));
+
+	sdr_stat.st[step].sum += ns;
+	if (ns > sdr_stat.st[step].ns) {
+		sdr_stat.st[step].ns = ns;
+		sdr_stat.st[step].at_us = ktime_us_delta(now, sdr_stat.t0);
+		sdr_stat.st[step].cpu = raw_smp_processor_id();
+		sdr_stat.st[step].nv = current->nvcsw - sdr_stat.nv;
+		sdr_stat.st[step].niv = current->nivcsw - sdr_stat.niv;
+	}
+	sdr_stat.nv = current->nvcsw;
+	sdr_stat.niv = current->nivcsw;
+	sdr_stat.last = now;
+}
+
+static int sdr_stat_show(struct seq_file *m, void *v)
+{
+	int i;
+
+	seq_printf(m, "low %u words at %u us\n", sdr_stat.low, sdr_stat.low_us);
+	for (i = 0; i < ST_N; i++)
+		seq_printf(m, "%-12s max %8u ns at %8u us cpu %2u switches %u+%u, total %llu us\n", sdr_st_name[i], sdr_stat.st[i].ns,
+			   sdr_stat.st[i].at_us, sdr_stat.st[i].cpu, sdr_stat.st[i].nv, sdr_stat.st[i].niv, div_u64(sdr_stat.st[i].sum, 1000));
+	return 0;
+}
+DEFINE_SHOW_ATTRIBUTE(sdr_stat);
+
 static bool sdr_pda_bad;
 /* what the download messages are read from: prepared once, so a message costs one register write */
 static void *sdr_pda_buf;
@@ -506,23 +547,29 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
 	err = sdr_pda_idle(dev);	/* after this nothing reads the buffer */
 	if (err)
 		return err;
+	sdr_mark(ST_IDLE0);
 	dev->mt76.queue_ops->tx_cleanup(&dev->mt76, q, false);
 	memcpy(sdr_pda_buf, data, len);
 	mt76_wr(dev, 0x54000800, addr);
 	mt76_wr(dev, 0x54000804, len);
+	sdr_mark(ST_ARM);
 	next = ktime_get();
 	for (off = 0; off < len; off += n) {
 		n = min(len - off, piece);
 		while (gap && ktime_before(ktime_get(), next))
 			cpu_relax();
+		sdr_mark(ST_PACE);
 		next = ktime_add_ns(ktime_get(), gap);
 		err = sdr_pda_queue(dev, off, n);
 		if (err) {
 			sdr_pda_bad = true;	/* armed but not fed */
 			return err;
 		}
+		sdr_mark(ST_QUEUE);
 	}
-	return sdr_pda_idle(dev);
+	err = sdr_pda_idle(dev);
+	sdr_mark(ST_IDLE1);
+	return err;
 }
 
 /* Words per message while DPLAY streams: one slows the program's DC stores (21.6 -> ~34 cycles), so its length sets how
@@ -545,10 +592,13 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 	u32 gap = div_u64((u64)chunk * mt76_rr(dev, mb + SDR_MB_DAC + 16) * 25, 1024);
 	bool started = false, stopped = false;
 	u32 null = (mt76_rr(dev, mb + SDR_MB_DAC + 8) & 0xfff) | (mt76_rr(dev, mb + SDR_MB_DAC + 12) & 0xfff) << 16;
-	u32 pad, i;
+	u32 pad, i, level;
 	unsigned long end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
 	int err, ret = 0;
 
+	memset(&sdr_stat, 0, sizeof(sdr_stat));
+	sdr_stat.low = SDR_DPLAY_WORDS;
+	sdr_stat.last = ktime_get();
 	for (;;) {
 		if (started && mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 &&
 		    mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY) {
@@ -572,11 +622,18 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 		}
 		k = min_t(u32, count - wr, SDR_DPLAY_CHUNK);
 		pad = round_up(k, 32);	/* the PDA never finishes a 4-byte transfer; 128-byte units are tested */
-		if (!stopped && k && wr - mt76_rr(dev, mb + SDR_MB_DAC + 48) + pad <= SDR_DPLAY_WORDS) {
+		level = wr - mt76_rr(dev, mb + SDR_MB_DAC + 48);
+		if (started && k && level < sdr_stat.low) {
+			sdr_stat.low = level;
+			sdr_stat.low_us = ktime_us_delta(ktime_get(), sdr_stat.t0);
+		}
+		sdr_mark(ST_CHECK);
+		if (!stopped && k && level + pad <= SDR_DPLAY_WORDS) {
 			memset(buf + k, 0, (pad - k) * 4);
 			err = copy_from_user(buf, src + wr, k * 4) ? -EFAULT : 0;
 			for (i = 0; i < pad; i++)
 				buf[i] = (buf[i] & ~SDR_DPLAY_TAG) | (wr / SDR_DPLAY_WORDS % 2 ? SDR_DPLAY_TAG : 0);
+			sdr_mark(ST_COPY);
 			if (!err)
 				err = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * (wr % SDR_DPLAY_WORDS), buf, pad * 4,
 						   started ? chunk * 4 : pad * 4, started ? gap : 0);
@@ -592,9 +649,12 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 		if (!started) {			/* the ring is full, or holds everything */
 			mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_DPLAY);
 			started = true;
+			memset(sdr_stat.st, 0, sizeof(sdr_stat.st));	/* the priming isn't of interest */
+			sdr_stat.t0 = sdr_stat.last = ktime_get();
 			continue;
 		}
 		usleep_range(50, 100);
+		sdr_mark(ST_SLEEP);
 	}
 }
 
@@ -1045,6 +1105,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("dac", 0600, sdr_dbg, s, &sdr_dbg_dac_fops);
 	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
 	debugfs_create_file("play", 0200, sdr_dbg, s, &sdr_dbg_play_fops);
 	debugfs_create_file("probe", 0600, sdr_dbg, s, &sdr_dbg_probe_fops);
 	debugfs_create_file("bench", 0600, sdr_dbg, s, &sdr_dbg_bench_fops);

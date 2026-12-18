@@ -69,4 +69,5 @@ place the stock driver and Bluetooth return immediately after `sdr-down.sh`.
 | Undo reports failed entries | Some registers kept SDR values | A cold boot resets them |
 | `ROM patch present or semaphore busy` on `sdr-up.sh` | Vendor patch still resident | Run `sdr-down.sh` and `sdr-up.sh` again, or cold boot |
 | `driver own failed` when the stock driver loads | The program hung the WF bus (a load from an unmapped address) | Rebinding, a PCI bus reset and a WFSYS reset don't help: cold boot |
+| `Failed to start patch` (message 00000007 timeout) when the stock driver loads | The WF bus died during a receive stream (`0xdead0003`; once in ~6200 stream starts, cause unknown) | A PCI bus reset and a second load don't help: cold boot |
 | WiFi interface does not return | Stock firmware load failed | Check `dmesg`; a cold boot recovers |
