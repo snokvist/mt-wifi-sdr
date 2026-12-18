@@ -1,0 +1,14 @@
+ch 161 5805 MHz lna-g0: MT7922 at 5800, 8812BU RX at 5800 MHz 0 dB; TX off:
+  dual chain 0 LNA 4 LPF 0 dig  +0: tone   -6.2 dBFS, N0  -124.6 dBFS/Hz, C/N0 118.3 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 4 LPF 0 dig  +0: tone  -11.0 dBFS, N0  -127.0 dBFS/Hz, C/N0 116.0 dB-Hz, FS 0.000 %
+  8812BU path A TX off (1522 banks): tone  -91.0 dBFS, N0  -131.2 dBFS/Hz, C/N0  40.2 dB-Hz, FS 0.000 %
+  8812BU path B TX off (1522 banks): tone  -93.7 dBFS, N0  -134.2 dBFS/Hz, C/N0  40.5 dB-Hz, FS 0.000 %
+  8812BU path A TX on  (4444 banks): tone   -7.6 dBFS, N0  -108.0 dBFS/Hz, C/N0 100.4 dB-Hz, FS 0.000 %
+  8812BU path B TX on  (4444 banks): tone   -6.7 dBFS, N0  -108.4 dBFS/Hz, C/N0 101.8 dB-Hz, FS 0.000 %
+ch 161 5805 MHz lna-g10: MT7922 at 5800, 8812BU RX at 5800 MHz 10 dB; TX off:
+  dual chain 0 LNA 4 LPF 0 dig  +0: tone   -6.2 dBFS, N0  -125.0 dBFS/Hz, C/N0 118.7 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 4 LPF 0 dig  +0: tone  -11.1 dBFS, N0  -126.7 dBFS/Hz, C/N0 115.6 dB-Hz, FS 0.000 %
+  8812BU path A TX off (1487 banks): tone  -83.5 dBFS, N0  -116.8 dBFS/Hz, C/N0  33.3 dB-Hz, FS 0.000 %
+  8812BU path B TX off (1487 banks): tone -186.2 dBFS, N0  -115.7 dBFS/Hz, C/N0 -70.5 dB-Hz, FS 0.000 %
+  8812BU path A TX on  (4440 banks): tone   -4.6 dBFS, N0  -107.6 dBFS/Hz, C/N0 103.0 dB-Hz, FS 0.000 %
+  8812BU path B TX on  (4440 banks): tone   -4.6 dBFS, N0  -106.3 dBFS/Hz, C/N0 101.7 dB-Hz, FS 0.000 %

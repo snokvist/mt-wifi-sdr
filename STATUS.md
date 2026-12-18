@@ -15,6 +15,8 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
 
 ## Next
 
+0. **Studio:** wifi-sdr PR #64 (Receiver backend) and wsdr-studio PR #82 open. A gain change costs ~293 ms in
+   the GAIN ioctl (mailbox waits in 10 ms sleeps): poll faster in `sdr_cmd`.
 1. **A cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
    CW mixes antennas and geometry.
 2. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.

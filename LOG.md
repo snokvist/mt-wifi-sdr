@@ -51,3 +51,10 @@
 - Found on the way: with `+0x124` cleared chain 1 ignored the GAIN ioctl (frozen gain). Fixed with the A-die
   clamp on port 0 too. The 27 extra 2.4/5 GHz registers of 9008a0a were not the cause, but are 6 GHz-only
   again, put back on leaving 6 GHz. sdr-down: 344 rf, 35 mcu restored, 0 failed; Wi-Fi and BT back.
+
+## 2026-12-18 — gain calibration; studio backend
+- Owner OK: radiated CW (8-1, lowest power), the 1-1 8812BU as receiver. MT7922 gain table (FINDINGS "Gain
+  calibration"); the 8812BU side-by-side was saturated (dongles too close). Scratch TX build from branch
+  tx-6ghz-test, allowed list passed as a scratch file: the lab files were not touched. Lock taken and released.
+- wifi-sdr PR #64: Receiver on the MT7922 (`--pid 0x0616`); wsdr-studio PR #82 on top. Bluetooth came back
+  powered off after one sdr-down (bluetoothctl power on); the next time it was fine.

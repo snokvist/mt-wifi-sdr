@@ -1,0 +1,68 @@
+ch 161 5805 MHz lnalpf: MT7922 at 5800, 8812BU RX at 5800 MHz 30 dB; TX off:
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.1 dBFS/Hz, C/N0 -60.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.5 dBFS/Hz, C/N0 -59.8 dB-Hz, FS 0.000 %
+  TX armed
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone  -30.8 dBFS, N0  -137.9 dBFS/Hz, C/N0 107.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone  -38.3 dBFS, N0  -138.3 dBFS/Hz, C/N0 100.0 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone  -31.0 dBFS, N0  -137.9 dBFS/Hz, C/N0 106.9 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone  -38.6 dBFS, N0  -138.3 dBFS/Hz, C/N0  99.8 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 1 LPF 0 dig  +0: tone  -23.2 dBFS, N0  -136.7 dBFS/Hz, C/N0 113.5 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 1 LPF 0 dig  +0: tone  -30.8 dBFS, N0  -137.5 dBFS/Hz, C/N0 106.7 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 2 LPF 0 dig  +0: tone  -17.4 dBFS, N0  -134.8 dBFS/Hz, C/N0 117.4 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 2 LPF 0 dig  +0: tone  -25.1 dBFS, N0  -136.3 dBFS/Hz, C/N0 111.2 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 3 LPF 0 dig  +0: tone  -12.0 dBFS, N0  -130.8 dBFS/Hz, C/N0 118.8 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 3 LPF 0 dig  +0: tone  -16.8 dBFS, N0  -131.6 dBFS/Hz, C/N0 114.7 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 4 LPF 0 dig  +0: tone   -5.9 dBFS, N0  -125.6 dBFS/Hz, C/N0 119.7 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 4 LPF 0 dig  +0: tone  -11.0 dBFS, N0  -126.3 dBFS/Hz, C/N0 115.3 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone  -31.4 dBFS, N0  -137.9 dBFS/Hz, C/N0 106.5 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone  -38.9 dBFS, N0  -138.3 dBFS/Hz, C/N0  99.4 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 1 dig  +0: tone  -29.4 dBFS, N0  -137.5 dBFS/Hz, C/N0 108.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 1 dig  +0: tone  -36.9 dBFS, N0  -137.8 dBFS/Hz, C/N0 100.9 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 2 dig  +0: tone  -27.5 dBFS, N0  -136.9 dBFS/Hz, C/N0 109.4 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 2 dig  +0: tone  -35.1 dBFS, N0  -137.4 dBFS/Hz, C/N0 102.3 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 3 dig  +0: tone -198.3 dBFS, N0  -136.6 dBFS/Hz, C/N0 -61.7 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 3 dig  +0: tone -117.9 dBFS, N0  -137.0 dBFS/Hz, C/N0  19.1 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 4 dig  +0: tone -105.0 dBFS, N0  -135.6 dBFS/Hz, C/N0  30.6 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 4 dig  +0: tone -108.0 dBFS, N0  -136.1 dBFS/Hz, C/N0  28.1 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 5 dig  +0: tone -103.9 dBFS, N0  -134.6 dBFS/Hz, C/N0  30.7 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 5 dig  +0: tone -104.4 dBFS, N0  -135.1 dBFS/Hz, C/N0  30.7 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 6 dig  +0: tone -101.0 dBFS, N0  -133.5 dBFS/Hz, C/N0  32.5 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 6 dig  +0: tone -102.2 dBFS, N0  -134.0 dBFS/Hz, C/N0  31.7 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 7 dig  +0: tone -100.0 dBFS, N0  -132.3 dBFS/Hz, C/N0  32.3 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 7 dig  +0: tone  -99.4 dBFS, N0  -132.7 dBFS/Hz, C/N0  33.3 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 8 dig  +0: tone  -96.0 dBFS, N0  -130.8 dBFS/Hz, C/N0  34.8 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 8 dig  +0: tone  -95.6 dBFS, N0  -131.3 dBFS/Hz, C/N0  35.6 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 9 dig  +0: tone -198.3 dBFS, N0  -138.4 dBFS/Hz, C/N0 -59.8 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 9 dig  +0: tone -198.3 dBFS, N0  -138.8 dBFS/Hz, C/N0 -59.5 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.2 dBFS/Hz, C/N0 -60.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.5 dBFS/Hz, C/N0 -59.8 dB-Hz, FS 0.000 %
+  8812BU path A TX off (1525 banks): tone  -66.6 dBFS, N0  -108.4 dBFS/Hz, C/N0  41.8 dB-Hz, FS 0.000 %
+  8812BU path B TX off (1525 banks): tone  -66.5 dBFS, N0  -109.9 dBFS/Hz, C/N0  43.3 dB-Hz, FS 0.000 %
+  8812BU path A TX on  (5851 banks): tone   -7.5 dBFS, N0  -101.0 dBFS/Hz, C/N0  93.6 dB-Hz, FS 0.000 %
+  8812BU path B TX on  (5851 banks): tone   -7.5 dBFS, N0  -101.9 dBFS/Hz, C/N0  94.4 dB-Hz, FS 0.000 %
+ch 161 5805 MHz digital: MT7922 at 5800, 8812BU RX at 5800 MHz 45 dB; TX off:
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.1 dBFS/Hz, C/N0 -60.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.5 dBFS/Hz, C/N0 -59.7 dB-Hz, FS 0.000 %
+  TX armed
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone  -30.9 dBFS, N0  -137.9 dBFS/Hz, C/N0 107.0 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone  -38.4 dBFS, N0  -138.3 dBFS/Hz, C/N0  99.9 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig -24: tone  -55.2 dBFS, N0  -151.2 dBFS/Hz, C/N0  95.9 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig -16: tone  -47.3 dBFS, N0  -148.8 dBFS/Hz, C/N0 101.5 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig  -8: tone  -39.3 dBFS, N0  -144.5 dBFS/Hz, C/N0 105.2 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig  +0: tone  -31.3 dBFS, N0  -137.7 dBFS/Hz, C/N0 106.4 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig  +8: tone  -23.4 dBFS, N0  -129.9 dBFS/Hz, C/N0 106.5 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig +16: tone  -15.3 dBFS, N0  -121.8 dBFS/Hz, C/N0 106.5 dB-Hz, FS 0.000 %
+  tap4 chain 0 LNA 0 LPF 0 dig +24: tone   -7.4 dBFS, N0  -113.9 dBFS/Hz, C/N0 106.5 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig -24: tone  -64.3 dBFS, N0  -152.8 dBFS/Hz, C/N0  88.5 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig -16: tone  -55.1 dBFS, N0  -148.5 dBFS/Hz, C/N0  93.3 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig  -8: tone -198.3 dBFS, N0  -145.9 dBFS/Hz, C/N0 -52.4 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.3 dBFS/Hz, C/N0 -60.0 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig  +8: tone -198.3 dBFS, N0  -130.5 dBFS/Hz, C/N0 -67.8 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig +16: tone -198.3 dBFS, N0  -122.4 dBFS/Hz, C/N0 -75.9 dB-Hz, FS 0.000 %
+  tap5 chain 1 LNA 0 LPF 0 dig +24: tone -198.3 dBFS, N0  -114.4 dBFS/Hz, C/N0 -83.8 dB-Hz, FS 0.000 %
+  dual chain 0 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.1 dBFS/Hz, C/N0 -60.1 dB-Hz, FS 0.000 %
+  dual chain 1 LNA 0 LPF 0 dig  +0: tone -198.3 dBFS, N0  -138.5 dBFS/Hz, C/N0 -59.8 dB-Hz, FS 0.000 %
+  8812BU path A TX off (1494 banks): tone  -53.4 dBFS, N0   -93.5 dBFS/Hz, C/N0  40.1 dB-Hz, FS 0.000 %
+  8812BU path B TX off (1494 banks): tone  -51.5 dBFS, N0   -95.8 dBFS/Hz, C/N0  44.3 dB-Hz, FS 0.000 %
+  8812BU path A TX on  (4630 banks): tone   -6.4 dBFS, N0   -96.3 dBFS/Hz, C/N0  89.9 dB-Hz, FS 0.000 %
+  8812BU path B TX on  (4630 banks): tone   -6.4 dBFS, N0   -97.7 dBFS/Hz, C/N0  91.3 dB-Hz, FS 0.000 %

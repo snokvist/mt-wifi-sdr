@@ -212,3 +212,26 @@ moves both chains on all bands (2437: 42.4 / 41.2 -> 21.0 / 20.5 dB; 5800 and 61
   `sixg_check.txt` and `fresh_5190.txt` are from the final build).
 - The floors in `sixg_check.txt` (chain 1 ~10 dB over chain 0 toward 6.4 GHz) were taken with chain 1's
   gain frozen (above); with both clamps the chains sit within ~4 dB at 6140 (`lna_floors_fixed.txt`).
+
+## Gain calibration and a side-by-side, 2026-12-18 (`evidence/2026-12-18-gaincal/`)
+
+A radiated CW from the RTL8812BU on bus 8 port 1 (lowest TX power, 9 s bursts, owner OK) as a fixed level,
+at 5805 and 6145 MHz; each burst starts and ends on LNA 0 / LPF 0, and the level held within 0.5-0.8 dB
+(`gaincal.py`, `gaincal.txt`). Gain over LNA 0 / LPF 0, dual tap:
+
+| | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|:--|
+| LNA (mean of 2 chains x 2 freqs; spread) | 0 | 7.6 (0.6) | 13.4 (1.0) | 20.2 (2.7) | 26.1 (2.5) | | | | | |
+| LPF (spread <= 0.2 dB) | 0.1 | 2.0 | 3.8 | 5.7 | 7.7 | 9.5 | 11.4 | 13.4 | 15.2 | **-2.5** |
+
+- LPF 9 is below LPF 0: not the top step. The ioctl still takes it; wifi-sdr's Receiver uses 0..8.
+- Digital (taps 4 and 5): exactly 1.0 dB a step, -24..+24, both chains; tap 4 at digital 0 is the dual tap's
+  level (within 0.4 dB).
+- C/N0 (tone over noise density): at LPF 0 it rises with the LNA and levels off at LNA 3-4 (chain 0 at
+  5805: 107.0, 113.4, 117.2, 118.8, 119.3 dB-Hz): LNA 4 is where the card's own noise stops mattering.
+  LPF steps at LNA 0 add ~7 dB of C/N0 over 0..8, so later stages limit there.
+- **The side-by-side failed:** the second RTL8812BU (bus 1 port 1, 20 MS/s gapped through wsdr::Receiver)
+  saw the tone at -4.6 to -7.6 dBFS for every gain from 0 to 45 dB (`gaincal_812lowgain.txt`): saturated ahead
+  of its ADC, its twin a few cm away. Its C/N0 numbers are not a comparison. A real one needs the two dongles
+  apart (a USB extension) or the TX antenna off.
+
