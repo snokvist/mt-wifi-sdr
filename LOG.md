@@ -58,3 +58,10 @@
   tx-6ghz-test, allowed list passed as a scratch file: the lab files were not touched. Lock taken and released.
 - wifi-sdr PR #64: Receiver on the MT7922 (`--pid 0x0616`); wsdr-studio PR #82 on top. Bluetooth came back
   powered off after one sdr-down (bluetoothctl power on); the next time it was fine.
+
+## 2026-12-18 — studio merged and run
+- Review of wifi-sdr #64 found that a GAIN on the running stream (and the words thrown away after a retune)
+  could swap chains A and B; fixed (chain order tracked across retunes; gain changes stop and start).
+  48 retunes 6105 <-> 6145 MHz kept the order. Merged #64 (dcb7c78), studio #82 (pin) and #83 (label "PCIe").
+- Studio's desktop shell (dev, --no-sandbox as the AppImage on this Ubuntu) on the card: 5190 MHz, 40 MHz span,
+  spectrum and waterfall live; one device gap right after start, none in the next 60 s.
