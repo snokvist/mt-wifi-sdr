@@ -335,3 +335,9 @@ Session 18 (s18/, wifi_drops.py; 5805 MHz, lowest power):
 98. The dropouts come in a phase at the start of a burst: bursts 7 and 8 were the only two the driver had to start twice (restarts 1), the
     phase ended after 851 and 446 ms, with at most 48 ms on the air between two dropouts. Same in items 94 and 96. 22 of the 60 listed begin
     3.2-3.4 ms after a re-arm (chance: 0.9). What ends the phase is unknown.
+Session 19 (s19/, settle.py; driver of branch tx-settle: wait until TX has stayed on for 100 ms; 5805 MHz, lowest power):
+99. Forty 1 s data bursts: 5 bad starts (restarts 70, 4, 1, 45, 1). 4 of those 5 had no dropout in the data; the two worst (70 and 45
+    restarts) were over before it, after ~0.36 and ~0.25 s. Left: 3 dropouts in 2 bursts, 37 ms in 40 s. Burst 14 (restarts 1): one of
+    7.9 ms, 437 ms into the data. Burst 19 (restarts 0, so nothing to see while waiting): 5.8 and 22.9 ms, at 98 and 107 ms.
+    Item 98's driver had 63 in 48 s, 608 ms; different burst lengths and no side-by-side run, so not a measured ratio.
+    The wait helps with bad starts but doesn't stop dropouts that begin later. Not merged.
