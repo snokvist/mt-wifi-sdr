@@ -220,7 +220,7 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 	for (;;) {
 		if (started && mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 &&
 		    mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY) {
-			if (stopped)
+			if (stopped && mt76_rr(dev, mb + SDR_MB_DAC + 40) == 4)
 				mt76_wr(dev, mb + SDR_MB_DAC + 40, 2);	/* the program calls it an empty ring */
 			return ret;
 		}
@@ -446,7 +446,8 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 			return err;
 	}
 	if (!ret) {
-		sdr_dplay_rearm = 160;	/* only a safety net since the receiver is off (results.txt 106): every 131 ms at 5 MS/s */
+		/* every 1/8 s: only a safety net since the receiver is off (results.txt 106) */
+		sdr_dplay_rearm = max(t->rate / 8 / 4096, 1U);
 		ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
 		t->played = sdr_play_res[0];
 		t->elapsed_us = sdr_play_res[1];

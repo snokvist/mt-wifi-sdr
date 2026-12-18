@@ -11,7 +11,8 @@ END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit', 4: 'fed
 
 
 def burst(data, rate, dev='/dev/mt7921_sdr'):
-    """data: int16 I, Q as bytes. Returns the result fields and the errno (0: fine)."""
+    """data: int16 I, Q as bytes. Returns the result fields and the errno (0: fine).
+    Python repeats an interrupted ioctl: a signal handler that returns makes the burst start again."""
     b = (ctypes.c_char * len(data)).from_buffer_copy(data)
     fd = os.open(dev, os.O_RDWR)
     try:

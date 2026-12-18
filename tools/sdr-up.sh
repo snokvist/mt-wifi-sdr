@@ -9,7 +9,7 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 mods=${1:-$here/build/mt76/mt7921}
 
-[ -e /dev/mt7921_sdr ] && { echo "already in SDR mode: run tools/sdr-down.sh first"; exit 1; }	# the card's address and Bluetooth's state are known only before
+grep -qs Y /sys/module/mt7921_common/parameters/sdr && { echo "already in SDR mode, or a start that failed: run tools/sdr-down.sh first"; exit 1; }	# the card's address and Bluetooth's state are known only before
 
 want=$(uname -r)
 for ko in mt7921-common.ko mt7921e.ko; do
@@ -18,7 +18,7 @@ for ko in mt7921-common.ko mt7921e.ko; do
 done
 
 # Bluetooth shares the connectivity subsystem (TOP, CONN_INFRA) with WiFi: keep it out of the way.
-rm -f /run/mt7922-bt-on; bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && touch /run/mt7922-bt-on	# for sdr-down.sh
+bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && touch /run/mt7922-bt-on	# for sdr-down.sh
 rfkill block bluetooth; sleep 1
 rmmod btusb btmtk 2>/dev/null; sleep 1
 if lsmod | grep -q '^btusb '; then echo "btusb still loaded"; exit 1; fi
