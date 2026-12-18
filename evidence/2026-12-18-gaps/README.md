@@ -10,10 +10,10 @@ Streams of 10 s, 40 MS/s, both chains, in turn within each run; "long" = streams
 | A | PC idle | 18 | 2 | 2 |
 | A | 8 compilers | 18 | 16 | 82 |
 | A | 8 compilers, card interrupts off | 18 | 17 | 78 |
-| A | direct SSD reads | 18 | 2 | 2 |
+| A | direct reads of a big file (in /tmp, which is in memory here, so not the SSD) | 18 | 2 | 2 |
 | B | 8 compilers, receive threads normal | 12 | 12 | 52 |
 | B | 8 compilers, receive threads real-time (set by hand) | 12 | 0 | 0 |
-| C | fixed driver: idle / 8 compilers / SSD reads | 11 / 11 / 11 | 0 / 0 / 0 | 0 / 0 / 0 |
+| C | fixed driver: idle / 8 compilers / file reads | 11 / 11 / 11 | 0 / 0 / 0 | 0 / 0 / 0 |
 
 - Not from retuning (`tune_gap.py`, run-1, run-2: 2 gaps in 384 s alone, 7 in 468 s with a TUNE every 40 ms, before the fix).
 - Not from the card's interrupts: run A, and 2 x 600 s on a quiet PC with them on and off without any pause.

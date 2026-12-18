@@ -341,3 +341,10 @@ Session 19 (s19/, settle.py; driver of branch tx-settle: wait until TX has staye
     7.9 ms, 437 ms into the data. Burst 19 (restarts 0, so nothing to see while waiting): 5.8 and 22.9 ms, at 98 and 107 ms.
     Item 98's driver had 63 in 48 s, 608 ms; different burst lengths and no side-by-side run, so not a measured ratio.
     The wait helps with bad starts but doesn't stop dropouts that begin later. Not merged.
+Session 20 (receive only, nothing transmitted):
+100. Receiving with the tx-settle driver: 18 ten-second streams at 40 MS/s, both chains (idle, 8 compilers, memory reads): no gaps, no pause over 50 us.
+101. The MAC receiver is on while we transmit: bring-up clears ARB_SCR 0x820e3000 bit 9 (RX off) and sets only bit 8 (TX off). idle_poll.py,
+    5805 MHz, status words every 0.49 ms, receiver on / off in turn, 3 x 8 s each, then 120 s on. Off: no word moved, 3 of 3. On: active in 2 of 3,
+    for the first 144 and 102 ms after switching on, then still; in the 120 s only the first 10 ms. While active 0x83080064 reads 68012fdf at
+    times, the value of the one dropout dumped in s12/watch-4.txt. So a receiver that wakes up is the likely cause of the dropouts;
+    not yet shown on air. Next: rxoff_ab.py.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Do the card's 1 ms pauses depend on what the PC does? 10 s streams (40 MS/s, both chains) in turn, the order rotated each round:
-idle; 8 compilers; direct reads from the SSD. Run as root: load_test.py ROUNDS SRC_DIR FILE FLAGS..."""
+idle; 8 compilers; direct reads of FILE (it was on a tmpfs, so memory, not the SSD). Run as root: load_test.py ROUNDS SRC_DIR FILE FLAGS..."""
 import fcntl, os, select, signal, struct, subprocess, sys, time
 rounds, src, big, flags = int(sys.argv[1]), sys.argv[2], sys.argv[3], ' '.join(sys.argv[4:]); secs = 10
 fd = os.open('/dev/mt7921_sdr', os.O_RDWR); buf = bytearray(1 << 20); p = select.poll(); p.register(fd, select.POLLIN)
