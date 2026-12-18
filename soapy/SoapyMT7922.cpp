@@ -23,7 +23,7 @@ extern "C" {
 
 static const char *DEV_PATH = "/dev/mt7921_sdr";
 static const double RATES[] = {40e6, 80e6, 160e6};	// 160 exceeds PCIe 2.0 x1: gapped
-static const double BANDS[][2] = {{2390e6, 2500e6}, {5150e6, 5850e6}};	// 2.4 and 5 GHz
+static const double BANDS[][2] = {{2390e6, 2500e6}, {5150e6, 5850e6}, {5925e6, 6440e6}};	// 2.4, 5 and 6 GHz
 
 class MT7922 : public SoapySDR::Device {
 public:
@@ -122,7 +122,7 @@ public:
 		return (int)got;
 	}
 
-	// Frequency: 2390..2500 or 5150..5850 MHz, retuned live (A-die writes only, the stream keeps
+	// Frequency: 2390..2500, 5150..5850 or 5925..6440 MHz, retuned live (A-die writes only, the stream keeps
 	// running; across bands the driver stops and restarts it). Clamped into the nearer band.
 	std::vector<std::string> listFrequencies(const int, const size_t) const override { return {"RF"}; }
 	void setFrequency(const int, const size_t, const std::string &, const double frequency,

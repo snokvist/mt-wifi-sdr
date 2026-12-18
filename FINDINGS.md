@@ -137,7 +137,9 @@ Bit by bit through chain 0's CSD (`0x83000000..+0x3dc` without the gain forces a
   1589/s). Any value other than 0xf stops the runs; 1, 6 and 11 also raise the busy share (28-78 %),
   so 0. In alternating 3 s captures tap 4's L-STF rose from 23 % / 64 % to 87 % at 2437 with the same
   beacon SNR (`unblank_2437_40_ch0.txt`).
-- **It does not reach tap 5:** neither chain's `+0x124`, nor both, changed tap 5's runs at 5190 (`r124.txt`).
+- **Tap 5 too, when written at bring-up:** written by debugfs mid-session, neither chain's `+0x124`
+  changed tap 5's runs at 5190 (`r124.txt`); written in the driver's bring-up (below), tap 5 has none.
+  Not understood why.
 - **Chain 0 CSD `+0x11c` bit 4, 19 or 24 set stops both taps' blanking** (tap 5 too,
   `unblank_5190_40_ch1_csd0.txt`), **but costs the DC tracking:** DC goes from a -2..-3 dB notch to
   +3..+7 dB over the band, and at 5190 the noise beyond 5 MHz drops ~3 dB relative to the inner band,
@@ -145,5 +147,42 @@ Bit by bit through chain 0's CSD (`0x83000000..+0x3dc` without the gain forces a
   blanking looks like the DC loop re-settling at packet detect (1.3 us).
 - Nothing in chain 1's CSD `+0x100..+0x13c` stops tap 5's runs.
 
-Not in the driver yet: `+0x124` = 0 on chain 0 is a one-word change to the SDR set-up (undone at
-`sdr-down.sh`), still to be built, loaded and run for 60 s.
+**In the driver** (`sdr_capture_ops`, undone at `sdr-down.sh`): from the first capture, 0 zero runs in
+60 s at 2437 / 40 MS/s and 5210 / 80 MS/s on tap 4, 60 s at 5190 on tap 5, 10 s at 2437 on tap 5, all
+with 0 drops and gaps (`unblank_60s.txt`). Control: `+0x124` back to 0xf by debugfs brings the runs back
+on both taps (1340-1390/s on tap 4, 730-880/s on tap 5), 0 takes them away again from the second
+capture. With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and the dual tap, same
+beacon SNR as before (`unblank_report.txt`). The first capture at 2437 after a 5 GHz band switch once
+showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. Not followed up.
+
+## 6 GHz, 2026-12-18 (`evidence/2026-12-18-6ghz/`)
+
+- **Readback:** monitor mode drops the association, and with it the AP's country: the domain falls to
+  world (00) and 6 GHz is disabled. `iw reg set NL` (the AP's country) first; then `adie_scan.sh` reads
+  5955-6415 MHz (24 channels, `captures/adie6-2026-12-18`) and PHY state at 5955 / 6175 / 6415
+  (`captures/phy6-2026-12-18`). 5845 / 5865 stay disabled in the driver.
+- **Synthesizer:** the 5 GHz law holds (word = f * 2^21 / 100 MHz, `0xc6c` = 0.6 f / 125 kHz - 2, both
+  match the readback at 5955, 6175, 6415). The VCO band code (port 1 `0xc04`/`0xc08` [31:21]) falls
+  with frequency here (0x696 at 5955 to 0x591 at 6415) where it rises across 5 GHz, so 6 GHz has its
+  own channel table: 171 band and 167 per-channel registers (`tools/gen_tables.py`, band `6g`, on
+  `adie-all-2026-12-18` = `evidence/2026-12-17-5ghz/adie-scan.tar.xz` plus `adie6-scan.tar.xz`).
+- **Tables regenerated from all three bands:** the 2.4 and 5 GHz tables gain 27 band registers (ones
+  only 6 GHz changes; mostly port 0 `0x56c-0x588`, `0xfcc`, `0xfd4`, the same value on 2.4 and 5 GHz),
+  nothing else changes. With them chain 1 reads ~5.5 dB higher on 2.4 and 5 GHz (signal and noise:
+  dual-tap floor -45.3 against -50.8 dBFS at 5190) with the same beacon SNR; so SDR mode had chain 1
+  short of the vendor's state before. Chain 0 unchanged.
+- **PHY:** the band fields already in the driver take their 5 GHz values. The vendor also changes
+  `0x83081034`, `0x83081160`, `0x83081164` and twelve `0x830a00xx` words for 6 GHz, but in SDR mode those
+  read 0 or a live value (different at each bring-up) and keep no write; only `0x830a0080` [7:4] does
+  (`phy6rows_at_bringup.txt`, `roundtrip.txt`). It is written on entering 6 GHz and put back from the
+  undo log on leaving.
+- **No 6 GHz transmitter in range** (a stock scan found none), so reception is not shown. Tuning is: the
+  card's own 40 MHz comb (likely its 40 MHz crystal) lands on exactly 6080.000, 6240.000 and 6400.000
+  MHz from tunings 10 MHz apart, +11 to +23 dB (`sixg_check.txt`). The pixel-clock lines used as a check
+  on 5 GHz were absent (also at 5197.75), so not used.
+- **Streams clean:** 60 s at 6175 MHz both chains 40 MS/s each and chain 0 at 80 MS/s, 0 drops, 0 gaps,
+  0 zero runs. A round trip 2437 -> 6175 -> 2437 / 5190 leaves 2.4 and 5 GHz as before (`roundtrip.txt`;
+  that build still wrote the 6 GHz PHY words that keep no write, the final one only `0x830a0080`;
+  `sixg_check.txt` and `fresh_5190.txt` are from the final build).
+- **Open:** chain 0's floor falls from -49.8 to -53.7 dBFS between 5935 and 6390 MHz while chain 1's
+  stays at -38 to -40 (-47 at 5935): gain or noise is not known without a signal.

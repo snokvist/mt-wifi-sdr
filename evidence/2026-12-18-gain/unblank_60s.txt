@@ -1,0 +1,20 @@
+2437 MHz 40 MS/s chain 0 2.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+2437 MHz 40 MS/s chain 0 2.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+2437 MHz 40 MS/s chain 0 60.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+5210 MHz 80 MS/s chain 0 60.0 s: 320.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+5190 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+5190 MHz 40 MS/s chain 2 10.0 s: 320.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 / 0 (chain 0 / 1)
+5190 MHz 40 MS/s chain 1 60.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+2437 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+== control: chain 0 CSD +0x124 [27:24] back to 0xf by debugfs
+83000124 0f000000
+2437 MHz 40 MS/s chain 0 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 13883 (1388.3/s)
+2437 MHz 40 MS/s chain 0 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 13435 (1343.5/s)
+5190 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 8761 (876.1/s)
+5190 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 7302 (730.2/s)
+== 0 again
+83000124 00000000
+2437 MHz 40 MS/s chain 0 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 83 (8.3/s)
+2437 MHz 40 MS/s chain 0 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+5190 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)
+5190 MHz 40 MS/s chain 1 10.0 s: 160.0 MB/s, drops 0, seq gaps 0, device gaps 0, bad len 0, zero runs >= 8 words 0 (0.0/s)

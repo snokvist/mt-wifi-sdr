@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 COMPUTED = {(1, 0x184), (1, 0xc28), (1, 0xc68), (1, 0xc6c), (1, 0xdac)}
-BANDS = (('2g', 0, 3000), ('5g', 5000, 5925))
+BANDS = (('2g', 0, 3000), ('5g', 5000, 5925), ('6g', 5925, 7200))
 
 
 def load(p):

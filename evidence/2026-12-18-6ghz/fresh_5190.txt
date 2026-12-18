@@ -1,0 +1,8 @@
+5190 r0 tap 4       : 3.00 s, floor  -39.2 dBFS, frames>=20us   342, L-STF   342 (100 %), beacon bin 30 of 29.3 intervals, beacon SNR median  25.5 dB, busy  1.2 %, zero samples 59437
+5190 r0 tap 5       : 3.00 s, floor  -33.4 dBFS, frames>=20us   559, L-STF   549 ( 98 %), beacon bin 30 of 29.3 intervals, beacon SNR median  24.2 dB, busy  1.8 %, zero samples 15062
+5190 r0 dual chain 0: 3.00 s, floor  -48.6 dBFS, frames>=20us   123, L-STF   123 (100 %), beacon bin 30 of 29.3 intervals, beacon SNR median  25.1 dB, busy  0.8 %, zero samples 31407
+5190 r0 dual chain 1: 3.00 s, floor  -45.3 dBFS, frames>=20us   142, L-STF   137 ( 96 %), beacon bin 30 of 29.3 intervals, beacon SNR median  22.9 dB, busy  0.9 %, zero samples 14759
+5190 r1 tap 4       : 3.00 s, floor  -36.8 dBFS, frames>=20us   592, L-STF   590 (100 %), beacon bin 29 of 29.3 intervals, beacon SNR median  25.8 dB, busy  1.5 %, zero samples 32785
+5190 r1 tap 5       : 3.00 s, floor  -33.4 dBFS, frames>=20us   552, L-STF   547 ( 99 %), beacon bin 29 of 29.3 intervals, beacon SNR median  24.6 dB, busy  1.6 %, zero samples 15518
+5190 r1 dual chain 0: 3.00 s, floor  -48.6 dBFS, frames>=20us   325, L-STF   325 (100 %), beacon bin 16 of 29.3 intervals, beacon SNR median  26.0 dB, busy  1.1 %, zero samples 31113
+5190 r1 dual chain 1: 3.00 s, floor  -45.3 dBFS, frames>=20us   334, L-STF   331 ( 99 %), beacon bin 16 of 29.3 intervals, beacon SNR median  24.1 dB, busy  1.2 %, zero samples 14654

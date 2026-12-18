@@ -133,13 +133,15 @@ void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
 }
 
 /* One band's vendor-firmware A-die state, read on this die (tools/adie_scan.sh, tools/gen_tables.py),
- * and its synthesizer: word = hz * 2^21 / word_den (VCO at 2f on 2.4 GHz, 1.2f on 5 GHz; 60 MHz
- * reference, 20 fractional bits), calibration count 0xc6c = hz * cal_num / cal_den - 2. */
+ * and its synthesizer: word = hz * 2^21 / word_den (VCO at 2f on 2.4 GHz, 1.2f on 5 and 6 GHz; 60 MHz
+ * reference, 20 fractional bits), calibration count 0xc6c = hz * cal_num / cal_den - 2. 6 GHz uses the
+ * 5 GHz synthesizer law (the vendor's readback matches on 5955, 6175 and 6415 MHz) with its own channel
+ * table: the VCO band code there falls with frequency. phy: column of sdr_phy_band (0/1/2). */
 struct sdr_band {
 	const char *name;
 	u64 lo, hi;
 	u32 word_den, cal_num, cal_den;
-	bool phy5g;
+	int phy;
 	const struct sdr_rfv *band;
 	int nband;
 	const u16 *mhz;
@@ -149,31 +151,40 @@ struct sdr_band {
 	int nreg;
 };
 
-#define SDR_BAND(n, lo_, hi_, den, cn, cd, p5) {					\
+#define SDR_BAND(n, lo_, hi_, den, cn, cd, p) {					\
 	.name = #n, .lo = lo_, .hi = hi_, .word_den = den, .cal_num = cn, .cal_den = cd,	\
-	.phy5g = p5, .band = sdr_##n##_band, .nband = ARRAY_SIZE(sdr_##n##_band),	\
+	.phy = p, .band = sdr_##n##_band, .nband = ARRAY_SIZE(sdr_##n##_band),	\
 	.mhz = sdr_##n##_mhz, .nch = ARRAY_SIZE(sdr_##n##_mhz), .reg = sdr_##n##_reg,	\
 	.val = &sdr_##n##_val[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg) }
 
 static const struct sdr_band sdr_bands[] = {
-	SDR_BAND(2g, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, false),
-	SDR_BAND(5g, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, true),
+	SDR_BAND(2g, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
+	SDR_BAND(5g, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(6g, 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
 };
 
-/* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 MHz, the scanned ranges
- * 0x8300/0x8301 0x000-0xffc, 0x8308/0x8309 0x0000-0x1ffc, 0x830a 0x0000-0x3ffc and 0xd000-0xdffc):
- * address, field, 2.4 GHz value, 5 GHz value. Chain 1's 0x83091000 band bit stays clear in both. */
-static const u32 sdr_phy_band[][4] = {
-	{ 0x830000d4, 0x01f00000, 0x01300000, 0x00c00000 },	/* chain 0 CSD */
-	{ 0x830100d4, 0x01f00000, 0x01300000, 0x00c00000 },	/* chain 1 CSD */
-	{ 0x8300016c, 0x00000200, 0, 0x00000200 },
-	{ 0x8301016c, 0x00000200, 0, 0x00000200 },
-	{ 0x83081000, 0x10000000, 0, 0x10000000 },		/* chain 0 band bit */
-	{ 0x830a0004, 0x10000000, 0x10000000, 0 },
-	{ 0x830a0050, 0x00000004, 0x00000004, 0 },
-	{ 0x830ad464, 0x00010000, 0, 0x00010000 },
-	{ 0x830ad468, 0x00010000, 0, 0x00010000 },
+/* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 and 5955/6175/6415 MHz, the
+ * scanned ranges 0x8300/0x8301 0x000-0xffc, 0x8308/0x8309 0x0000-0x1ffc, 0x830a 0x0000-0x3ffc and
+ * 0xd000-0xdffc): address, field, 2.4, 5 and 6 GHz value. Chain 1's 0x83091000 band bit stays clear in
+ * all three. */
+static const u32 sdr_phy_band[][5] = {
+	{ 0x830000d4, 0x01f00000, 0x01300000, 0x00c00000, 0x00c00000 },	/* chain 0 CSD */
+	{ 0x830100d4, 0x01f00000, 0x01300000, 0x00c00000, 0x00c00000 },	/* chain 1 CSD */
+	{ 0x8300016c, 0x00000200, 0, 0x00000200, 0x00000200 },
+	{ 0x8301016c, 0x00000200, 0, 0x00000200, 0x00000200 },
+	{ 0x83081000, 0x10000000, 0, 0x10000000, 0x10000000 },		/* chain 0 band bit */
+	{ 0x830a0004, 0x10000000, 0x10000000, 0, 0 },
+	{ 0x830a0050, 0x00000004, 0x00000004, 0, 0 },
+	{ 0x830ad464, 0x00010000, 0, 0x00010000, 0x00010000 },
+	{ 0x830ad468, 0x00010000, 0, 0x00010000, 0x00010000 },
+	/* 6 GHz only: the vendor also changes 0x83081034, 0x83081160, 0x83081164 and twelve 0x830a00xx words,
+	 * but in SDR mode those read 0 or a live value and keep no write; this one does. Written only when
+	 * entering 6 GHz; leaving it puts back the value from before the first write (the undo log), so 2.4
+	 * and 5 GHz keep the SDR-mode state they always ran on. SDR_PHY_6G_ROW is its index. */
+	{ 0x830a0080, 0x000000b0, 0x00000020, 0x00000020, 0x00000090 },
 };
+
+#define SDR_PHY_6G_ROW 9
 
 int sdr_rf_band_of(u64 hz)
 {
@@ -197,7 +208,7 @@ int sdr_rf_stock_band(struct mt7921_sdr *s)
  * then the exact synthesizer word for hz. */
 int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 {
-	int b = sdr_rf_band_of(hz), ch = 0, lo, i, j;
+	int b = sdr_rf_band_of(hz), ch = 0, lo, i, j, k;
 	const struct sdr_band *bd;
 	s64 khz = div_u64(hz, 1000);
 	u32 word;
@@ -214,9 +225,16 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 		}
 		for (i = 0; i < bd->nband && !s->err; i++)
 			sdr_rf_wr(s, bd->band[i].port, bd->band[i].addr, bd->band[i].val);
-		for (j = 0; j < ARRAY_SIZE(sdr_phy_band) && !s->err; j++)
-			sdr_phy_upd(s, sdr_phy_band[j][0], sdr_phy_band[j][1],
-				    sdr_phy_band[j][bd->phy5g ? 3 : 2]);
+		for (j = 0; j < ARRAY_SIZE(sdr_phy_band) && !s->err; j++) {
+			if (j < SDR_PHY_6G_ROW || bd->phy == 2) {
+				sdr_phy_upd(s, sdr_phy_band[j][0], sdr_phy_band[j][1],
+					    sdr_phy_band[j][2 + bd->phy]);
+				continue;
+			}
+			for (k = 0; k < s->nundo; k++)	/* leaving 6 GHz: the word from before */
+				if (s->undo[k].kind == SDR_UNDO_MCU && s->undo[k].addr == sdr_phy_band[j][0])
+					sdr_mcu_op(s, sdr_phy_band[j][0], ~0u, s->undo[k].val);
+		}
 		dev_info(s->dev->mt76.dev, "sdr: %s band state: %d registers (err %d)\n",
 			 bd->name, i, s->err);
 	}
@@ -265,10 +283,9 @@ static const u32 sdr_wide_extras[SDR_WIDE_EXTRAS][2] = {
 
 /* Rate = 320 MHz >> tap divider (3/2/1/0 = 40/80/160/320 MSps). Filter width code w
  * (0..3 = 20/40/80/160 MHz) goes to the analog filter on both ports and the digital class.
- * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain, with the
- * zero runs); 2 = mode 0x11, SEL 0x0e (both chains, words alternate chain 0 / chain 1, before the
- * digital gain, no zero runs), its own rate field RATE0 [17:16] = divider - 1 so each chain runs at
- * rate (FINDINGS "Two chains at once"). */
+ * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain); 2 = mode
+ * 0x11, SEL 0x0e (both chains, words alternate chain 0 / chain 1, before the digital gain), its own
+ * rate field RATE0 [17:16] = divider - 1 so each chain runs at rate (FINDINGS "Two chains at once"). */
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 {
 	int div = rate == 40 ? 3 : rate == 80 ? 2 : rate == 160 ? 1 : rate == 320 ? 0 : -1;

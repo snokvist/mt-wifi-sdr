@@ -98,6 +98,8 @@ static const u32 sdr_capture_ops[][3] = {
 	{ 0x83090008, 0, 0x3840 },
 	{ 0x830ad440, 0xff, 0x80000013 },	/* source: dense ADC samples */
 	{ 0x830ad448, 0x0fffffff, 0x008c0400 },	/* tap 4 = chain 0, divider 3 = 40 MSps */
+	{ 0x83000124, 0x0f000000, 0 },		/* chain 0 CSD [27:24] 0xf -> 0: no blanking at packet
+						 * detect on tap 4 (FINDINGS "What blanks taps 4/5") */
 	{ 0x830a1000, ~0u, 0x04090100 },
 	{ 0x830a1004, 0xff, 0x10 },
 	{ 0x830a1008, ~0u, 0 },

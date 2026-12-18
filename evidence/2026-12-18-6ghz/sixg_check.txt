@@ -1,0 +1,44 @@
+5190 chain 0: 1.00 s, floor  -48.2 dBFS, frames>=20us   206, L-STF   206 (100 %), beacon bin 10 of 9.8 intervals, beacon SNR median  24.2 dB, busy  2.2 %, zero samples 9443
+    lines: 5178.802 MHz +11.2 dB, 5185.034 MHz +12.6 dB, 5185.060 MHz +13.8 dB, 5185.073 MHz +12.0 dB, 5185.086 MHz +12.2 dB
+5190 chain 1: 1.00 s, floor  -44.9 dBFS, frames>=20us   216, L-STF   215 (100 %), beacon bin 10 of 9.8 intervals, beacon SNR median  22.2 dB, busy  2.4 %, zero samples 4339
+    lines: 5181.328 MHz +11.1 dB, 5186.277 MHz +11.3 dB, 5186.328 MHz +11.6 dB, 5186.355 MHz +11.8 dB, 5187.534 MHz +11.3 dB
+5200 chain 0: 1.00 s, floor  -48.4 dBFS, frames>=20us   348, L-STF   348 (100 %), beacon bin 10 of 9.8 intervals, beacon SNR median  21.0 dB, busy  2.2 %, zero samples 9554
+    lines: 5185.030 MHz +10.2 dB, 5185.044 MHz +10.8 dB, 5185.058 MHz +12.1 dB, 5195.060 MHz +10.6 dB, 5205.056 MHz +12.0 dB
+5200 chain 1: 1.00 s, floor  -45.2 dBFS, frames>=20us   348, L-STF   348 (100 %), beacon bin 10 of 9.8 intervals, beacon SNR median  19.2 dB, busy  2.5 %, zero samples 4619
+    lines: 5186.328 MHz +11.0 dB, 5186.353 MHz +11.2 dB, 5187.542 MHz +11.8 dB, 5205.057 MHz +11.8 dB, 5215.057 MHz +11.1 dB
+5935 chain 0: 1.00 s, floor  -49.8 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 14032
+    lines: none > 10 dB
+5935 chain 1: 1.00 s, floor  -47.2 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.3 %, zero samples 7566
+    lines: none > 10 dB
+5945 chain 0: 1.00 s, floor  -46.2 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 6104
+    lines: none > 10 dB
+5945 chain 1: 1.00 s, floor  -43.4 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.1 %, zero samples 3022
+    lines: none > 10 dB
+6085 chain 0: 1.00 s, floor  -44.4 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 4249
+    lines: 6080.000 MHz +17.7 dB
+6085 chain 1: 1.00 s, floor  -38.1 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 979
+    lines: 6080.000 MHz +23.0 dB
+6095 chain 0: 1.00 s, floor  -45.1 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 4752
+    lines: 6080.000 MHz +18.0 dB
+6095 chain 1: 1.00 s, floor  -38.7 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 1125
+    lines: 6080.000 MHz +23.0 dB
+6235 chain 0: 1.00 s, floor  -52.0 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 22992
+    lines: 6240.000 MHz +20.3 dB
+6235 chain 1: 1.00 s, floor  -39.9 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 1473
+    lines: 6240.000 MHz +11.3 dB
+6245 chain 0: 1.00 s, floor  -51.9 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 22658
+    lines: 6240.000 MHz +20.4 dB
+6245 chain 1: 1.00 s, floor  -39.5 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 1336
+    lines: 6240.000 MHz +11.2 dB
+6380 chain 0: 1.00 s, floor  -53.6 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 33580
+    lines: none > 10 dB
+6380 chain 1: 1.00 s, floor  -40.2 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 1562
+    lines: none > 10 dB
+6390 chain 0: 1.00 s, floor  -53.8 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 35161
+    lines: 6400.000 MHz +20.3 dB
+6390 chain 1: 1.00 s, floor  -40.6 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 1702
+    lines: 6400.000 MHz +15.8 dB
+6175 chain 0: 1.00 s, floor  -46.9 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 7406
+    lines: none > 10 dB
+6175 chain 1: 1.00 s, floor  -37.8 dBFS, frames>=20us     0, L-STF     0 (  0 %), beacon bin 0 of 9.8 intervals, beacon SNR median   nan dB, busy  0.0 %, zero samples 878
+    lines: none > 10 dB

@@ -33,3 +33,12 @@
   thresholds on both chains. Tap 5 not fixed cleanly. Not in the driver yet (needs the owner's OK to
   load a changed module). sdr-down: 316 rf, 289 mcu restored, 0 failed; Wi-Fi and BT back.
   Evidence `evidence/2026-12-18-gain/`.
+
+## 2026-12-18 — Zero-run fix in the driver, 6 GHz
+- Owner OK to load changed modules. `sdr_capture_ops` clears chain 0 CSD `+0x124` [27:24]: 60 s clean at
+  40 and 80 MS/s, both taps, control by debugfs confirms. Evidence `evidence/2026-12-18-gain/`.
+- 6 GHz: `iw reg set NL` (the AP's country; resets at reboot) so monitor mode keeps 6 GHz; A-die and PHY
+  readback; `gen_tables.py` band `6g`; driver band 5925-6440 MHz; Soapy range. Tuning shown by the 40 MHz
+  comb; no 6 GHz transmitter in range. Regenerated tables raise chain 1 ~5.5 dB on 2.4/5 GHz (vendor
+  values for 27 registers), same SNR. sdr-down: 343 rf, 35 mcu restored, 0 failed; stock modules back,
+  Wi-Fi and BT up. Evidence `evidence/2026-12-18-6ghz/`.
