@@ -4,6 +4,7 @@
 
 #include <linux/debugfs.h>
 #include <linux/fs.h>
+#include <linux/poll.h>
 #include <linux/seq_file.h>
 #include <linux/uaccess.h>
 #include <linux/vmalloc.h>
@@ -568,6 +569,17 @@ static ssize_t sdr_fread(struct file *f, char __user *buf, size_t count, loff_t 
 	return ret ? ret : n;
 }
 
+/* Readable: samples wait, or read() returns at once because no stream runs. */
+static __poll_t sdr_fpoll(struct file *f, poll_table *wait)
+{
+	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
+	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
+
+	poll_wait(f, &r->ring_wq, wait);
+	return smp_load_acquire(&r->ring_head) != r->ring_tail || !smp_load_acquire(&s->streaming) ?
+	       EPOLLIN | EPOLLRDNORM : 0;
+}
+
 static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 {
 	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
@@ -675,6 +687,7 @@ static const struct file_operations sdr_fops = {
 	.open = sdr_fopen,
 	.release = sdr_frelease,
 	.read = sdr_fread,
+	.poll = sdr_fpoll,
 	.unlocked_ioctl = sdr_fioctl,
 	.llseek = noop_llseek,
 };
