@@ -315,3 +315,13 @@ Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good en
     play; mt_tone.py goes on restoring when one register fails. sdr-down.sh switches Bluetooth back on if it was on.
 91. On the card: edge cases 31 of 31 (s16/dplay-edge.txt), tone off 5, 2, 5.3 MS/s 7 s each with correct sums, never under 18429 words;
     bench 25.0, 25.0 dB at 5 MS/s and 28.7, 28.6 at 4 (s16/bench-2.txt: as before the cleanup); sdr_check.py PASS.
+
+92. MT7921_SDR_TX: one transmit burst as a driver call (int16 I/Q; the driver starts the tone, checks A-die 0x1a4, feeds DPLAY with re-arming,
+    and always puts the registers back and pulses RST_CTRL). Only with mt7921e.sdr_tx=1 (SDR_TX=1 tools/sdr-up.sh), 5805 MHz, lowest power,
+    at most 8 s. On the card: refused when not enabled, at another frequency, out of range, over 8 s, while streaming. Sender killed 1 s
+    into a burst: carrier last seen 2 ms after SIGKILL, then back at the level from before (tx_kill.py).
+93. Against mt_tone.py (s17/bench-3.txt, 3 s bursts): tx 25.0, 25.0, normal priority 25.0, 24.9; mt_tone 25.0, 25.0 dB; 4 MS/s 27.8, 28.3.
+    Lowest ring level at normal priority 8189 words once, else 18429.
+94. TX drops seen in mid burst, for the first time with re-arming on (drops.py, s17/drops.txt): burst 2 (tx) 12 gaps, 123 ms, all in its
+    first 0.17 s; burst 5 (mt_tone) 46 gaps, 402 ms, in its first ~2 s; the other six none. The gaps end at a re-arm (within 0.02 ms):
+    re-arming cures them. They start anywhere in the 13 ms cycle, often ~3.3 ms after a re-arm, so re-arming isn't simply the trigger.

@@ -1,6 +1,7 @@
 # mt-wifi-sdr: link benchmark for the TX path. Numbered frames that carry everything needed to check them, so a recording alone
 # gives signal quality, bit errors per modulation and lost frames.
 #   bench.py gen OUT.npy SECS [RATE]   ready DC words for mt_tone.py --play-npy / air_sweep.py npy=OUT.npy
+#   bench.py gen OUT.cs16 SECS [RATE]  int16 I/Q for tools/sdr_tx.py / air_sweep.py tx=OUT.cs16
 #   bench.py eval OUTDIR [JSON]        every bench burst of an air_sweep.py recording (bus 8: needs a gapless receiver)
 #   bench.py sim                       the receiver against theory: known noise, and a 20 us dropout every 65536 samples
 # Frame: 5000 symbols at RATE/2 (RRC 0.25; 10000 samples, 2 ms at 5 MS/s) = 256 QPSK preamble, 64 BPSK header (frame number + CRC,
@@ -102,7 +103,9 @@ def simjob(a):
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     if sys.argv[1] == 'gen':
-        rate = float(sys.argv[4]) if len(sys.argv) > 4 else 5e6; x = wave(int(float(sys.argv[3]) * rate / 2 / N)); i = np.round(-1024 + x.real).astype(int); q = np.round(-2 + 0.96 * x.imag + 0.01 * x.real).astype(int); np.save(sys.argv[2], ((i & 0xfff) | (q & 0xfff) << 16).astype('<u4'))
+        rate = float(sys.argv[4]) if len(sys.argv) > 4 else 5e6; x = wave(int(float(sys.argv[3]) * rate / 2 / N))
+        if sys.argv[2].endswith('.cs16'): np.round(np.stack([x.real, x.imag], 1) * 63.99).astype('<i2').tofile(sys.argv[2]); sys.exit()
+        i = np.round(-1024 + x.real).astype(int); q = np.round(-2 + 0.96 * x.imag + 0.01 * x.real).astype(int); np.save(sys.argv[2], ((i & 0xfff) | (q & 0xfff) << 16).astype('<u4'))
     if sys.argv[1] == 'eval':
         with ProcessPoolExecutor(4) as ex: R = [report(n + (f' ({g} gaps)' if g else ''), F, s, f, r) for n, F, s, g, f, r in ex.map(job, [(c, sys.argv[2]) for c in json.load(open(sys.argv[2] + '/bursts.json')) if 'bench' in c['name']])]
         if len(sys.argv) > 3: json.dump(R, open(sys.argv[3], 'w'), indent=1, default=float)

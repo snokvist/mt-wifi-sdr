@@ -178,3 +178,7 @@
 
 ## 2026-12-18 — TX: review and cleanup
 - An independent review found the streaming path sound, two ways to hang the card through debugfs, and half the program superseded. Those experiments are removed and the bugs fixed (results.txt 90); all tests pass on the card and the link is as good as before.
+
+## 2026-12-18 — TX: one burst as a driver call
+- `MT7921_SDR_TX` replaces the root-only script: limits enforced, transmitter always switched off again, same link quality.
+- The PHY's own TX drops caught in mid burst: each gap ends at the next re-arm. Trigger still unknown.

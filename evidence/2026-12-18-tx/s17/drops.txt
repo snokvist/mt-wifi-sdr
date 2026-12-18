@@ -1,0 +1,14 @@
+0 bench5 tx: on air 3.000 of 3.000 s; 107 short dips, on one 13.108 ms grid: 100 %; 0 longer gaps, 0 ms in all
+1 bench5: on air 3.000 of 3.000 s; 109 short dips, on one 13.108 ms grid: 100 %; 0 longer gaps, 0 ms in all
+2 bench5 tx nort: on air 3.000 of 3.000 s; 93 short dips, on one 13.108 ms grid: 100 %; 12 longer gaps, 123 ms in all
+   gap starts, ms from the nearest re-arm: +2.16 +4.56 +0.38 +5.16 +2.83 +5.26 +3.28 +3.55 +3.32 +0.03 +3.79 +0.45
+   gap ends:   +0.01 +0.01 +0.01 +0.01 +0.01 +0.02 +0.01 +0.02 +0.02 +0.02 +0.02 +0.02
+   lengths in re-arm periods: 0.84 0.65 0.97 0.61 0.79 0.60 0.75 0.73 0.75 1.00 0.71 0.97
+3 bench4 tx: on air 3.000 of 3.000 s; 65 short dips, on one 16.384 ms grid: 100 %; 0 longer gaps, 0 ms in all
+4 bench5 tx: on air 3.000 of 3.000 s; 100 short dips, on one 13.108 ms grid: 100 %; 0 longer gaps, 0 ms in all
+5 bench5: on air 3.000 of 3.000 s; 87 short dips, on one 13.108 ms grid: 100 %; 46 longer gaps, 402 ms in all
+   gap starts, ms from the nearest re-arm: +5.36 -3.36 -0.42 +0.89 -2.03 +3.43 -4.47 +3.29 -5.33 +3.43 +2.00 -3.69 +3.34 -4.73 +1.30 -3.33 +3.34 -0.43 +0.19 +0.08 +5.22 +1.19 +6.13 +0.68 +3.27 +0.75 +3.29 -2.40 +3.47 +2.87 +3.79 +3.22 +1.57 -5.41 +3.31 -4.21 +3.35 -5.28 +0.83 +2.65
+   gap ends:   +0.01 +0.01 +0.02 +0.02 +0.01 +0.01 +0.01 +0.01 +0.02 +0.02 +0.01 +0.01 +0.01 +0.02 +0.02 +0.01 +0.01 +0.01 +0.01 +0.01 +0.01 +0.01 +0.01 +0.02 +0.01 +0.01 +0.01 +0.01 +0.00 +0.02 +0.01 +0.01 +0.01 +0.00 +0.00 +0.01 +0.01 +0.01 +0.01 +0.00
+   lengths in re-arm periods: 1.59 0.26 0.03 0.93 0.16 0.74 0.34 0.75 0.41 0.74 0.85 0.28 0.75 0.36 0.90 0.25 0.75 0.03 0.99 1.99 0.60 0.91 0.53 0.95 0.75 0.94 0.75 0.18 0.74 0.78 0.71 0.75 0.88 0.41 0.75 0.32 0.75 0.40 0.94 0.80
+6 bench5 tx nort: on air 3.000 of 3.000 s; 101 short dips, on one 13.108 ms grid: 100 %; 0 longer gaps, 0 ms in all
+7 bench4 tx: on air 3.000 of 3.000 s; 80 short dips, on one 16.384 ms grid: 100 %; 0 longer gaps, 0 ms in all

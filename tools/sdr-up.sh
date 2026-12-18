@@ -3,6 +3,7 @@
 # Copyright (c) 2026 unstablerobotgf
 # Switch the MT7922 from WiFi to SDR mode: Bluetooth off, mt7921e reloaded with sdr=1.
 #   tools/sdr-up.sh [MODULE_DIR]     (default: build/mt76/mt7921; run as root)
+# SDR_TX=1 in the environment also allows transmit bursts: 5805 MHz, lowest power, at most 8 s (owner-approved tests only).
 # /dev/mt7921_sdr appears once the radio is up. tools/sdr-down.sh undoes it.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,7 +23,7 @@ if lsmod | grep -q '^btusb '; then echo "btusb still loaded"; exit 1; fi
 
 rmmod mt7921e mt7921_common || exit 1	# not modprobe -r: keep mt76 and mt792x-lib loaded
 insmod "$mods/mt7921-common.ko" sdr=1 || exit 1
-insmod "$mods/mt7921e.ko" || exit 1
+insmod "$mods/mt7921e.ko" ${SDR_TX:+sdr_tx=1} || exit 1	# SDR_TX=1: allow transmit bursts (MT7921_SDR_TX)
 for _ in $(seq 60); do [ -e /dev/mt7921_sdr ] && break; sleep 0.5; done
 if [ -e /dev/mt7921_sdr ]; then
 	echo "SDR up: /dev/mt7921_sdr"
