@@ -79,3 +79,11 @@
   IDAC null is ~60 dB below the CW, stepping 6.7 dB per 6 codes. Both receivers linear and noise-limited;
   8812BU +6.5 dB C/N0 over chain 0, +10-13 over chain 1, at a few cm from the source (geometry not separated).
   Lock taken and released; bus 8 reset; lab files untouched.
+
+## 2026-12-18 — TX: tone generator
+- Others: mt7921-re (tone generator, DC word as a slow DAC, no IQ playback, "collapse" at 0.35 s), nullcon 2026
+  MtkWifiRev (raw I/Q TX is future work). Fable review blocked by safeguards; owner said go ahead without it.
+- SDR mode, mt7921-re's TxTone writes through debugfs phy: a carrier at 5805 MHz (9 bursts of 4 s, chain 0,
+  power 0, all registers restored). The level holds; the synthesizer drifts down 1.4-1.75 MHz in 4 s; reloading
+  the word doesn't help; DC 0 = DC 64 (LO leak). A-die synth block matches the stock RX capture.
+- Lock taken and released, peers notified; sdr-down: 315 rf, 39 mcu restored; wlp2s0 and hci0 back.

@@ -259,3 +259,30 @@ codes in I adds ~6.7 dB, a ladder with no attenuator. (An 8812BU only receiving 
 - To split noise figure from geometry: the same burst with the two receivers' antennas at the same distance
   from the source (a USB extension), or with them swapped.
 
+
+## TX: the tone generator, 2026-12-18 (`evidence/2026-12-18-tx/`)
+
+Owner OK: radiated, 5805 MHz only, chain 0, tone power 0, 4 s bursts, every register read first and written
+back (`mt_tone.py`); two RTL8812BUs receive at 5800 MHz (`tx_watch.py`). The PHY writes are the vendor
+firmware's TxTone sequence as github.com/n0p/mt7921-re decompiled it for the MT7921 (unlicensed, AI-assisted,
+unverified there). No IQ playback path is known on this family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists
+"TX of raw I/Q" as future work).
+
+- **It transmits.** Replayed through our MCU program (`0x83x0c000`, `0x830ad4d0/d8`, `0x83x0c508`, `0x8308fc00/08/0c`,
+  `0x83x0d008` low half, `0x8308/9000 4/8`, `0x8308/9fc20`, load pulse, GO), a carrier at 5805 MHz, +57..+66 dB
+  on both receivers, near full scale at 8812BU gain 10-30 from a few cm. Stock values on this die match
+  mt7921-re's (`0xc0c80806`, `0x01010101`, `0x1c10`; our `d008` also has bit 16, kept).
+- **The DC word is not the carrier here.** DC 0,0 and 64,64 give the same level: what radiates is mostly the TX LO
+  leak (no TX calibration has run in SDR mode). The DAC use of `0x8308fc08` is untested until the leak is nulled.
+- **No collapse, but the synthesizer runs away.** The level holds (-13..-17 dBFS at gain 0); the frequency falls
+  0.3-0.7 MHz in the first 0.25 s and 1.4-1.75 MHz by 4 s, slowing like a heating curve. After the tone the RX
+  LO leak comes back ~0.7-0.9 MHz low and recovers. Re-loading the same word (`0xc68` LOAD) every 0.25 s
+  changes nothing; `0xdac` only mirrors the word. mt7921-re's "collapse 0.35 s in" may be this drift leaving a
+  narrow capture window.
+- **The synthesizer block matches the vendor's RX state** (A-die port 1 `0xc00`-`0xcb8`, except the word's last
+  bit); the capture's port numbers are swapped against our bridge. What holds the frequency under TX is
+  something the vendor does then (recalibration, temperature tracking, or TX-only synthesizer settings).
+- **The MT7922's own RX LO radiates** at the tuned frequency (-36..-42 dBFS at an 8812BU a few cm away, gain 30),
+  and goes when the synthesizer is parked elsewhere.
+- Next: the vendor's own single tone under the stock firmware (a `TEST_CTRL` hook beside `mt76-adie-read.patch`),
+  reading whether it drifts, and the A-die/PHY state tone-on against tone-off.

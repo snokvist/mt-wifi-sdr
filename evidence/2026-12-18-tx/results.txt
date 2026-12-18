@@ -1,0 +1,34 @@
+MT7922 TX, 2026-12-18. Owner OK: radiated, 5805 MHz only, chain 0, tone power field 0, bursts 4 s (script cap 8 s),
+every register read first and written back. Receivers: two RTL8812BUs at 5800 MHz, 20 MS/s, receive only
+(bus 1 port 1 gapped, bus 8 port 1). Card ~cm from both. Times from tone-on.
+
+1. First burst, DC 64,64, 8812BU gain 30 (tx1.json): a carrier at 5805 MHz, +57..+66 dB over the background on
+   both receivers, -7.8 / -6.5 dBFS (near full scale). All 17 registers read back restored.
+2. The line seen after the burst: the MT7922's own receive LO. With no tone writes (--dry-run) a line near 5805
+   stays before/during/after (-26 / -39 dBFS); line5805.py: synth parked unchanged -36.4 dBFS, parked at
+   2437 MHz -67.4 (gone, floor -68), parked at 5805 -41.7. Not a stuck transmitter.
+3. DC ladder 0/32/64/128 at gain 10 (tx-dc*.json): still clipping (-3 dBFS), and the fixed +-10 kHz trace
+   window lost the carrier after 0.25-1 s; the "lines only during the burst" spread 5803.96-5805.05 MHz.
+   These traces are superseded by 4.
+4. Gain 0, strongest-line tracker (tx-g0-*.json), DC 0,0 (bus 1 / bus 8, kHz from 5805 and dBFS per 0.25 s):
+     -0.25  -5/-47 (RX LO)     +59/-63
+     +0.00  -5/-5.5            +59/-8.4
+     +0.25  -427/-15.2         -288/-15.6
+     +1.00  -940/-13.6         -869/-16.4
+     +2.00  -1230/-13.5        -1152/-16.5
+     +3.75  -1450/-13.6        -1379/-17.1
+     +4.25  -654/-58 (RX LO)   -667/-71     after tone-off: the RX LO comes back low and recovers
+     +4.75  -291/-55           -242/-69
+   DC 64,64: the same level (-13.x / -16.x) and the same drift, to -1750 kHz at 3.75 s.
+   => no collapse: the level holds; the synthesizer drifts down 0.3-0.7 MHz in 0.25 s, 1.4-1.75 MHz by 4 s,
+      slowing like a heating curve, and the RX LO after the burst is displaced the same way.
+   => the DC word at 64 (and 0) makes no visible difference: the carrier is mostly the TX LO leak (no TX LO
+      calibration has run in SDR mode).
+5. Synthesizer during the tone (tx-synthpoll*.json; mt_tone.py --poll 0.25 [--reload]): port 1 0xdac, 0xd7c and
+   0xc68 never change (0741999a, 50200000, 0741999a; 0xdac mirrors the word, not a measurement). Re-loading
+   the 5805 word (0xc68 LOAD) every 0.25 s: the same drift (-1606 / -1538 kHz at 4 s).
+6. A-die in SDR mode at 5805 (adie-sdr-5805.txt) against the stock RX capture
+   (evidence/2026-12-17-5ghz/adie-scan.tar.xz, 5805.a/.b): the capture's port numbers are swapped against
+   our bridge's (capture port 0 = our port 1). 117 stable registers differ: gain/AGC 0x250-0x268, filter width
+   0x160, and blocks that look like calibration results (0x56c-0x62c, 0xbb0-0xbf8, 0xd60-0xddc, 0xfcc-0xfd4).
+   The synthesizer block (port 1 0xc00-0xcb8) matches except the word's last bit (rounding).

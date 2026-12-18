@@ -1,0 +1,132 @@
+# mt-wifi-sdr evidence (FINDINGS "TX"). One lowest-power CW burst from the MT7922's tone generator, in SDR mode.
+# Owner OK 2026-12-18: radiated, 5805 MHz (channel 161) only, bursts <= 8 s, chain 0, lowest power.
+# The PHY writes are the vendor firmware's TxTone sequence as github.com/n0p/mt7921-re decompiled it (MT7921,
+# unverified there); every register's value from before is read first and written back, in reverse order, when the
+# burst ends, on SIGINT/SIGTERM, on any error, and from a SIGALRM backstop (the driver's undo log also restores them
+# at sdr-down). The synthesizer is left at 5805 MHz by a START/STOP of the capture before the tone.
+# usage: sudo python3 -I mt_tone.py [--dc I,Q] [--power P] [--hold S] [--extra NAME,...]
+#   --dc: the tone's DC I/Q word, 12-bit signed each (default 64,64: ~24 dB under the vendor's 1024)
+#   --power: tone power field 0x83x0c508 [23:16] (default 0); --hold: seconds, at most 8
+#   --extra contitx: also the ContiTx block (0x830ac0xx / 0x8308b0xx) mt7921-re's contitx.sh writes
+import argparse, fcntl, os, signal, struct, sys, time
+START, STOP, CHAIN = 0x40085301, 0x5302, 0x40045306
+FREQ_MHZ = 5805                      # the only frequency this tool transmits on
+PHY = '/sys/kernel/debug/mt7921_sdr/phy'
+ap = argparse.ArgumentParser()
+ap.add_argument('--dc', default='64,64')
+ap.add_argument('--power', type=int, default=0)
+ap.add_argument('--hold', type=float, default=4.0)
+ap.add_argument('--extra', default='')
+ap.add_argument('--dry-run', action='store_true')
+ap.add_argument('--poll', type=float, default=0, help='read the synthesizer (port 1 0xdac, 0xd7c, 0xc68) every POLL s')
+ap.add_argument('--reload', action='store_true', help='at each poll, also re-load the 5805 MHz synthesizer word (0xc68 LOAD)')
+a = ap.parse_args()
+if not 0 < a.hold <= 8:
+    sys.exit('hold must be in (0, 8] s')
+di, dq = map(int, a.dc.split(','))
+if max(abs(di), abs(dq)) > 2047 or not 0 <= a.power <= 255:
+    sys.exit('dc must be 12-bit signed, power 0..255')
+dcw = (di & 0xfff) | ((dq & 0xfff) << 16)
+
+
+def rd(addr):
+    with open(PHY, 'w') as f:
+        f.write(f'{addr:x} 0 0')
+    return int(open(PHY).read().split()[1], 16)
+
+
+RF = '/sys/kernel/debug/mt7921_sdr/rf'
+WORD = round(FREQ_MHZ * 1e6 * 2 ** 21 / 100e6)                 # 5 GHz law: f * 2^21 / 100 MHz
+
+
+def rfrd(reg):
+    with open(RF, 'w') as f:
+        f.write(f'1 {reg:x}')
+    return int(open(RF).read().split()[1], 16)
+
+
+def wr(addr, clear, set_):
+    if a.dry_run:
+        print(f'  would write {addr:08x} clear {clear:08x} set {set_:08x}')
+        return
+    with open(PHY, 'w') as f:
+        f.write(f'{addr:x} {clear:x} {set_:x}')
+
+
+# (addr, clear, set) in the vendor's order; chain 0 only (mask 1): chain 1's d008 stays at its "not in mask" value
+SEQ = [
+    (0x8300c000, 0xffffffff, 0x00274027), (0x8301c000, 0xffffffff, 0x00274027),
+    (0x830ad4d0, 0xffffffff, 1 << 24 | 0x101f1f01), (0x830ad4d8, 0xffffffff, 1 << 24 | 0x101f1f00),
+    (0x8300c508, 0x00ff0000, 0x80008000 | a.power << 16), (0x8301c508, 0x00ff0000, 0x80008000 | a.power << 16),
+    (0x8308fc08, 0xffffffff, dcw),
+    (0x8308fc0c, 0xffffffff, 0x10122),
+    (0x8308fc00, 0xffffffff, 1 << 31 | 1 << 23 | 3 << 16),        # on, FREQ 0 (bin 0), not yet GO
+    (0x8300d008, 0xffff, 0x1dd0), (0x8301d008, 0xffff, 0x1d90),
+    (0x83080004, 0xffffffff, 0xffffff), (0x83080008, 0xffffffff, 0xffffff),
+    (0x83090004, 0xffffffff, 0xffffff), (0x83090008, 0xffffffff, 0xffffff),
+    (0x8308fc20, 0xffffffff, 1), (0x8309fc20, 0xffffffff, 1),
+    (0x8308fc0c, 0, 1), (0x8308fc0c, 1, 0),                          # load pulse
+    (0x8308fc00, 0, 1 << 30),                                         # GO
+]
+if 'contitx' in a.extra.split(','):
+    SEQ = [(0x830ac004, 0xffffffff, 0x16011400), (0x8308b000, 0xffffffff, 0x44000000), (0x830ac058, 0xffffffff, 1),
+           (0x8308b004, 0xffffffff, 0x30000000), (0x830ac054, 0xffffffff, 0x10)] + SEQ
+addrs = list(dict.fromkeys(x[0] for x in SEQ))
+
+restored = False
+before = {}
+
+
+def restore(*_):
+    global restored
+    if restored:
+        return
+    restored = True
+    signal.alarm(0)
+    for ad in reversed(addrs):
+        if ad in before:
+            wr(ad, 0xffffffff, before[ad])
+    bad = [f'{ad:08x}' for ad in addrs if ad in before and not a.dry_run and rd(ad) != before[ad]]
+    print(f'{time.time():.3f} restored {len(before)} registers' + (f', MISMATCH {bad}' if bad else ''), flush=True)
+
+
+def stop(signum, _):
+    restore()
+    sys.exit(f'signal {signum}: stopped')
+
+
+fd = os.open('/dev/mt7921_sdr', os.O_RDONLY)
+fcntl.ioctl(fd, CHAIN, struct.pack('<I', 0))
+fcntl.ioctl(fd, START, struct.pack('<II', 40, FREQ_MHZ))        # tune the synthesizer to 5805 MHz
+time.sleep(0.05)
+fcntl.ioctl(fd, STOP)
+while os.read(fd, 4 << 20):
+    pass
+os.close(fd)
+for ad in addrs:
+    before[ad] = rd(ad)
+print('before: ' + ' '.join(f'{ad:08x}={v:08x}' for ad, v in before.items()), flush=True)
+signal.signal(signal.SIGINT, stop)
+signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGALRM, stop)
+signal.alarm(int(a.hold) + 3)                                     # backstop
+try:
+    for ad, c, s in SEQ:
+        wr(ad, c, s)
+    t_on = time.time()
+    print(f'{t_on:.3f} tone on: dc {di},{dq} power {a.power} at {FREQ_MHZ} MHz, extra {a.extra or "none"}; '
+          f'fc00 {rd(0x8308fc00):08x} fc08 {rd(0x8308fc08):08x} d008 {rd(0x8300d008):08x}', flush=True)
+    if a.poll > 0:
+        log = []
+        while time.time() < t_on + a.hold:
+            if a.reload and not a.dry_run:
+                with open(RF, 'w') as f:
+                    f.write(f'1 c68 {0x80000000 | WORD:x}')
+            log.append((time.time() - t_on, rfrd(0xdac), rfrd(0xd7c), rfrd(0xc68)))
+            time.sleep(a.poll)
+        for t, dac, d7c, c68 in log:
+            print(f'  {t:5.2f} s: dac {dac:08x} d7c {d7c:08x} c68 {c68:08x}', flush=True)
+    else:
+        time.sleep(a.hold)
+finally:
+    restore()
