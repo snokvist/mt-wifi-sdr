@@ -26,6 +26,7 @@ program cannot disagree.
 | `+0x320` | `MB_LIMIT` | host | Stream packet limit, 0 = until stopped |
 | `+0x324` | `MB_GUARD` | host | Stream poll guard, microseconds |
 | `+0x340` | `MB_RESULT` | program | Eight stream result words ([streaming.md](streaming.md#stream-results-0x340)) |
+| `+0x360` | `MB_DAC` | both | Command 3 (owner-approved TX tests): host `+0` phase step, `+4` amp, `+8` I0, `+12` Q0, `+16` period (1/256 us, 0 free-running), `+20` count, `+24` max us, `+28` stop; program `+32` played, `+36` elapsed us, `+40` end (1 count, 2 stop, 3 deadline) |
 
 An op with `clear = set = 0` is a pure read: the program never writes the address. An op with
 `clear = ~0` is a plain write of `set`.

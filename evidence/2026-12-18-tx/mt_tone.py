@@ -18,6 +18,7 @@ ap.add_argument('--power', type=int, default=0)
 ap.add_argument('--hold', type=float, default=4.0)
 ap.add_argument('--extra', default='')
 ap.add_argument('--dry-run', action='store_true')
+ap.add_argument('--dac', default='', help='STEP AMP I0 Q0 PERIOD COUNT: the program plays it (debugfs dac) for the hold')
 ap.add_argument('--dc-seq', default='', help='during the hold, write these DC words in turn ("I,Q;I,Q;..."), --dc-step s each')
 ap.add_argument('--dc-step', type=float, default=0.5)
 ap.add_argument('--poll', type=float, default=0, help='read the synthesizer (port 1 0xdac, 0xd7c, 0xc68) every POLL s')
@@ -124,7 +125,17 @@ try:
     t_on = time.time()
     print(f'{t_on:.3f} tone on: dc {di},{dq} power {a.power} at {FREQ_MHZ} MHz, extra {a.extra or "none"}; '
           f'fc00 {rd(0x8308fc00):08x} fc08 {rd(0x8308fc08):08x} d008 {rd(0x8300d008):08x}', flush=True)
-    if a.dc_seq:
+    if a.dac and not a.dry_run:
+        stp, amp, i0, q0, per, cnt = a.dac.split()
+        t0 = time.time()
+        try:
+            with open('/sys/kernel/debug/mt7921_sdr/dac', 'w') as f:
+                f.write(f'{stp} {amp} {i0} {q0} {per} {cnt} {int(a.hold * 1e6)}')
+        finally:
+            played, us, end = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
+            print(f'{time.time():.3f} dac: {played} samples in {us} us = {played / max(us, 1):.4f} MS/s, end {end} '
+                  f'(1 count, 2 stop, 3 deadline); wall {time.time() - t0:.3f} s', flush=True)
+    elif a.dc_seq:
         seq = [tuple(map(int, x.split(','))) for x in a.dc_seq.split(';')]
         if max(max(abs(i), abs(q)) for i, q in seq) > 2047:
             raise SystemExit('dc-seq words must be 12-bit signed')

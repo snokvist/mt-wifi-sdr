@@ -69,3 +69,17 @@ Session 3 (same day, owner: "continue with 1-2 autonomously"):
     -39..-44 / +24..+20 kHz, bus 1 -3.9..-4.5, bus 8 -4.4..-5.3 dBFS; after STOPTEST at the floor. bus 8 also showed a
     line at 5794.71 MHz (+37 dB) in the 2 s run only.
 16. Stock driver back; 5805 quiet (line5805.py -65.8 dBFS = floor at gain 30); wlp2s0 and hci0 up.
+
+Session 4 (owner: go ahead with the on-chip DAC loop):
+17. Program command 3 (firmware/sdr_fw.S `dac`, 2560 code bytes), debugfs `dac` (driver/sdr_stream.c). ILM data read
+    check first (debugfs phy 0x91b800/804/9fc): 7ff57fff 7fa67fd8 7ff57fd8 = the table.
+18. mt_tone.py --dc -1024,0 --dac "STEP 512 -1024 0 PERIOD 100000000", 5805 MHz, receivers at gain 0, XO bus1 -41 / bus8 +22 kHz:
+    s4-dac-d1: period 1024 (250 kS/s), step 0.4 turn (+100 kHz), 3 s: 750016 samples / 3000062 us, end deadline.
+      bus1 +100 -14.3, -100 -47.7, 0 -47.4 dBFS; bus8 -18.2, -51.9, -62.1; ZOH copies at -150 / +350 kHz.
+      Line drifts +63 -> +59 kHz over 3 s on bus1 (the usual ~4 kHz creep).
+    s4-dac-d2: free-running, step 1/16: 5829248 / 2000010 us = 2.9146 MS/s, line at +182 kHz, +-45.5 kHz spurs ~21 dB down.
+    s4-dac-d3: period 128 (2 MS/s asked): 1.6126 MS/s reached (the loop can't pace faster), line at +201.6 kHz.
+    s4-dac-d4: period 256 (1 MS/s), step 1/4 (+250 kHz), 4 s: 4000064 / 4000065 us. bus1 +250 -13.1, -250 -44.3, 0 -46.7,
+      -750 -22.2, +1250 -27.2, +-15.6 kHz -54.7 / -53.4 dBFS; bus8 -15.9, -47.6, -58.5, -26.1, -31.5, -55.5 / -50.8.
+19. rx_sanity.py after: rms 228/224, 0% zero words; sdr_check.py PASS (40/80 MS/s no drops, 160 gapped, retune, gain).
+    sdr-down: 5805 quiet (-67.9 dBFS at gain 30), wlp2s0 and hci0 up.

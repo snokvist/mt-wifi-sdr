@@ -7,6 +7,10 @@
  * Commands (host writes MB_CMD, waits for MB_DONE to increment):
  *   1 OPS     apply up to 20 {addr, clear, set} read-modify-writes; clear == set == 0 reads only
  *   2 STREAM  run ICAP circularly and DMA 8 KiB of samples per MCU event until 'STOP'
+ *   3 DAC     write null + amp * exp(j phase) into the TX tone's DC word (0x8308fc08) per sample, paced by
+ *             TIMER or free-running, until the count, the host's stop word or the deadline (at most 8 s);
+ *             then TX off by itself: null word, tone and tone path off, RST_CTRL pulse (FINDINGS "TX").
+ *             The host starts the tone first (owner-approved TX tests only).
  */
 .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
 .equ BOOT_MAGIC, 0x41495242
@@ -32,6 +36,14 @@
 .equ SVARS, 0x02043000        /* stream variables, see below */
 .equ DCOUNT, 4
 .equ PKT, 0x2000              /* 8 KiB payload = 2048 ring units */
+.equ TONE_CTL, 0x8308fc00     /* TX tone generator: on, GO */
+.equ TONE_DC, 0x8308fc08      /* DC I/Q word: I [11:0], Q [27:16], 12-bit two's complement */
+.equ TONE_EN0, 0x8308fc20     /* tone path enable, chain 0 / 1 */
+.equ TONE_EN1, 0x8309fc20
+.equ RST_CTRL, 0x83080014     /* 0x38048 then 0 turns the TX path off (FINDINGS "TX") */
+.equ RST_TXOFF, 0x00038048
+.equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start us, +20 max us */
+.equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
 
 /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
 .equ MB_MAGIC, 0x00
@@ -49,6 +61,10 @@
 .equ MB_LIMIT, 0x320
 .equ MB_GUARD, 0x324
 .equ MB_RESULT, 0x340
+.equ MB_DAC, 0x360            /* host: +0 phase step (2^32 = one turn per sample), +4 amp (<= 2047), +8 I0,
+                               * +12 Q0, +16 period (1/256 us; 0 = free-running), +20 count, +24 max us,
+                               * +28 stop (nonzero ends it); program: +32 played, +36 elapsed us, +40 end
+                               * (1 count, 2 stop, 3 deadline) */
 
 /* SVARS: +0 produced units, +4 last CR9, +8 consumed units, +12 last poll time, +16 max poll
  * gap us, +20 max backlog, +24 gaps, +28 limit, +32 guard us, +36 nonce, +40 end state,
@@ -144,6 +160,8 @@ wait_cmd:
     beq $r0, $r1, ops
     movi $r1, 2
     beq $r0, $r1, stream
+    movi $r1, 3
+    beq $r0, $r1, dac
     j wait_cmd
 
 command_done:
@@ -453,4 +471,142 @@ stream_publish:
     lwi $r0, [$r8 + 0]
     swi $r0, [$fp + MB_RESULT + 28]
     j command_done
+
+    /* Command 3: one sample per pass: cos/sin from a 256-entry Q15 table at phase [31:24], times amp,
+     * plus the null (I0, Q0), into TONE_DC. Pacing keeps a 24.8 fixed-point deadline in 1/256 us against
+     * TIMER << 8. Every 64 samples: the host's stop word and the deadline. r4 samples left, r5 next
+     * deadline, r6 phase, r7 step, r8 DVARS, r9 TONE_DC, r10 TIMER, r15 table. */
+dac:
+    movi $r0, 0xfc
+    swi $r0, [$fp + MB_PHASE]
+    load32 $r8, DVARS
+    load32 $r9, TONE_DC
+    load32 $r10, TIMER
+    sethi $r15, hi20(dac_cos)
+    ori $r15, $r15, lo12(dac_cos)
+    lwi $r0, [$fp + MB_DAC + 4]
+    swi $r0, [$r8 + 0]
+    lwi $r0, [$fp + MB_DAC + 8]
+    swi $r0, [$r8 + 4]
+    lwi $r0, [$fp + MB_DAC + 12]
+    swi $r0, [$r8 + 8]
+    lwi $r0, [$fp + MB_DAC + 16]
+    swi $r0, [$r8 + 12]
+    lwi $r0, [$fp + MB_DAC + 24]
+    load32 $r1, DAC_MAXUS
+    slt $r2, $r1, $r0
+    beqz $r2, 1f
+    move $r0, $r1
+1:
+    swi $r0, [$r8 + 20]
+    lwi $r7, [$fp + MB_DAC + 0]
+    lwi $r4, [$fp + MB_DAC + 20]
+    movi $r6, 0
+    lwi $r0, [$r10]
+    swi $r0, [$r8 + 16]
+    slli $r5, $r0, 8
+    movi $r3, 1
+    beqz $r4, dac_end
+dac_loop:
+    srli $r1, $r6, 24
+    slli $r2, $r1, 1
+    add $r2, $r15, $r2
+    lhsi $r0, [$r2 + 0]           /* cos */
+    addi $r1, $r1, 192
+    andi $r1, $r1, 255
+    slli $r1, $r1, 1
+    add $r1, $r15, $r1
+    lhsi $r1, [$r1 + 0]           /* sin = cos(phase + 3/4 turn) */
+    lwi $r2, [$r8 + 0]
+    mul $r0, $r0, $r2
+    mul $r1, $r1, $r2
+    srai $r0, $r0, 15
+    srai $r1, $r1, 15
+    lwi $r2, [$r8 + 4]
+    add $r0, $r0, $r2
+    lwi $r2, [$r8 + 8]
+    add $r1, $r1, $r2
+    andi $r0, $r0, 0xfff
+    andi $r1, $r1, 0xfff
+    slli $r1, $r1, 16
+    or $r0, $r0, $r1
+    swi $r0, [$r9]
+    add $r6, $r6, $r7
+    addi $r4, $r4, -1
+    movi $r3, 1
+    beqz $r4, dac_end
+    andi $r0, $r4, 63
+    bnez $r0, 2f
+    lwi $r0, [$fp + MB_DAC + 28]
+    movi $r3, 2
+    bnez $r0, dac_end
+    lwi $r0, [$r10]
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    movi $r3, 3
+    beqz $r0, dac_end
+2:
+    lwi $r0, [$r8 + 12]
+    beqz $r0, dac_loop
+    add $r5, $r5, $r0
+3:
+    lwi $r1, [$r10]
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, 3b
+    j dac_loop
+dac_end:
+    /* TX off by the program itself, whatever the host does next */
+    lwi $r0, [$r8 + 4]
+    andi $r0, $r0, 0xfff
+    lwi $r1, [$r8 + 8]
+    andi $r1, $r1, 0xfff
+    slli $r1, $r1, 16
+    or $r0, $r0, $r1
+    swi $r0, [$r9]
+    movi $r0, 0
+    load32 $r1, TONE_CTL
+    swi $r0, [$r1]
+    load32 $r1, TONE_EN0
+    swi $r0, [$r1]
+    load32 $r1, TONE_EN1
+    swi $r0, [$r1]
+    dsb
+    load32 $r1, RST_CTRL
+    load32 $r2, RST_TXOFF
+    swi $r2, [$r1]
+    dsb
+    swi $r0, [$r1]
+    dsb
+    lwi $r0, [$r10]
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    swi $r0, [$fp + MB_DAC + 36]
+    lwi $r0, [$fp + MB_DAC + 20]
+    sub $r0, $r0, $r4
+    swi $r0, [$fp + MB_DAC + 32]
+    swi $r3, [$fp + MB_DAC + 40]
+    j command_done
     .size _start, .-_start
+
+    .align 2
+dac_cos:                          /* round(32767 * cos(2 pi k / 256)) */
+    .hword 32767, 32757, 32728, 32678, 32609, 32521, 32412, 32285, 32137, 31971, 31785, 31580, 31356, 31113, 30852, 30571
+    .hword 30273, 29956, 29621, 29268, 28898, 28510, 28105, 27683, 27245, 26790, 26319, 25832, 25329, 24811, 24279, 23731
+    .hword 23170, 22594, 22005, 21403, 20787, 20159, 19519, 18868, 18204, 17530, 16846, 16151, 15446, 14732, 14010, 13279
+    .hword 12539, 11793, 11039, 10278, 9512, 8739, 7962, 7179, 6393, 5602, 4808, 4011, 3212, 2410, 1608, 804
+    .hword 0, -804, -1608, -2410, -3212, -4011, -4808, -5602, -6393, -7179, -7962, -8739, -9512, -10278, -11039, -11793
+    .hword -12539, -13279, -14010, -14732, -15446, -16151, -16846, -17530, -18204, -18868, -19519, -20159, -20787, -21403, -22005, -22594
+    .hword -23170, -23731, -24279, -24811, -25329, -25832, -26319, -26790, -27245, -27683, -28105, -28510, -28898, -29268, -29621, -29956
+    .hword -30273, -30571, -30852, -31113, -31356, -31580, -31785, -31971, -32137, -32285, -32412, -32521, -32609, -32678, -32728, -32757
+    .hword -32767, -32757, -32728, -32678, -32609, -32521, -32412, -32285, -32137, -31971, -31785, -31580, -31356, -31113, -30852, -30571
+    .hword -30273, -29956, -29621, -29268, -28898, -28510, -28105, -27683, -27245, -26790, -26319, -25832, -25329, -24811, -24279, -23731
+    .hword -23170, -22594, -22005, -21403, -20787, -20159, -19519, -18868, -18204, -17530, -16846, -16151, -15446, -14732, -14010, -13279
+    .hword -12539, -11793, -11039, -10278, -9512, -8739, -7962, -7179, -6393, -5602, -4808, -4011, -3212, -2410, -1608, -804
+    .hword 0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793
+    .hword 12539, 13279, 14010, 14732, 15446, 16151, 16846, 17530, 18204, 18868, 19519, 20159, 20787, 21403, 22005, 22594
+    .hword 23170, 23731, 24279, 24811, 25329, 25832, 26319, 26790, 27245, 27683, 28105, 28510, 28898, 29268, 29621, 29956
+    .hword 30273, 30571, 30852, 31113, 31356, 31580, 31785, 31971, 32137, 32285, 32412, 32521, 32609, 32678, 32728, 32757
+

@@ -303,6 +303,85 @@ static const struct file_operations sdr_dbg_rf_fops = {
 	.llseek = default_llseek,
 };
 
+/* dac: the program's command 3 (firmware/sdr_fw.S): after the host has started the TX tone (debugfs phy),
+ * write "STEP AMP I0 Q0 PERIOD COUNT MAXUS" (decimal): null + AMP * exp(j phase) into the tone's DC word,
+ * phase += STEP (2^32 = one turn) per sample, PERIOD in 1/256 us (0 = free-running), at most COUNT samples
+ * and MAXUS us (the program caps it at 8 s). Blocks until the program is done; a signal sets the program's
+ * stop word. Whatever ends it, the program then turns TX off itself (null word, tone off, RST_CTRL pulse).
+ * Read: "played elapsed_us end" (end 1 count, 2 stop, 3 deadline). */
+static u32 sdr_dac_res[3];
+
+static ssize_t sdr_dbg_dac_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
+{
+	char buf[48];
+	int len = scnprintf(buf, sizeof(buf), "%u %u %u\n", sdr_dac_res[0], sdr_dac_res[1], sdr_dac_res[2]);
+
+	return simple_read_from_buffer(ub, n, pos, buf, len);
+}
+
+static ssize_t sdr_dbg_dac_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
+{
+	struct mt7921_sdr *s = f->private_data;
+	struct mt792x_dev *dev = s->dev;
+	u32 mb = SDR_MAILBOX, step, period, count, maxus, done;
+	int amp, i0, q0, i;
+	unsigned long end;
+	bool stopped = false;
+	char buf[96] = {};
+	ssize_t ret = n;
+
+	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+		return -EINVAL;
+	if (sscanf(buf, "%u %d %d %d %u %u %u", &step, &amp, &i0, &q0, &period, &count, &maxus) != 7 ||
+	    amp < 0 || abs(i0) + amp > 2047 || abs(q0) + amp > 2047 || !count || !maxus || maxus > 8000000)
+		return -EINVAL;
+	mutex_lock(&s->lock);
+	if (!s->up || s->streaming) {
+		mutex_unlock(&s->lock);
+		return -EBUSY;
+	}
+	s->err = 0;
+	mt76_wr(dev, mb + SDR_MB_DAC + 0, step);
+	mt76_wr(dev, mb + SDR_MB_DAC + 4, amp);
+	mt76_wr(dev, mb + SDR_MB_DAC + 8, i0);
+	mt76_wr(dev, mb + SDR_MB_DAC + 12, q0);
+	mt76_wr(dev, mb + SDR_MB_DAC + 16, period);
+	mt76_wr(dev, mb + SDR_MB_DAC + 20, count);
+	mt76_wr(dev, mb + SDR_MB_DAC + 24, maxus);
+	mt76_wr(dev, mb + SDR_MB_DAC + 28, 0);
+	for (i = 0; i < 3; i++)
+		mt76_wr(dev, mb + SDR_MB_DAC + 32 + 4 * i, 0);
+	done = mt76_rr(dev, mb + SDR_MB_DONE);
+	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_DAC);
+	end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
+	for (;;) {
+		if (mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 &&
+		    mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY)
+			break;
+		if (!stopped && signal_pending(current)) {
+			mt76_wr(dev, mb + SDR_MB_DAC + 28, 1);
+			stopped = true;
+		}
+		if (time_after(jiffies, end)) {
+			dev_err(dev->mt76.dev, "sdr: dac command not done (phase %#x)\n",
+				mt76_rr(dev, mb + SDR_MB_PHASE));
+			s->err = -EIO;
+			ret = -EIO;
+			break;
+		}
+		usleep_range(500, 1000);
+	}
+	for (i = 0; i < 3; i++)
+		sdr_dac_res[i] = mt76_rr(dev, mb + SDR_MB_DAC + 32 + 4 * i);
+	mutex_unlock(&s->lock);
+	return ret;
+}
+
+static const struct file_operations sdr_dbg_dac_fops = {
+	.owner = THIS_MODULE, .open = simple_open, .read = sdr_dbg_dac_read, .write = sdr_dbg_dac_write,
+	.llseek = default_llseek,
+};
+
 int sdr_service_setup(struct mt7921_sdr *s)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
@@ -332,6 +411,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	sdr_dbg = debugfs_create_dir("mt7921_sdr", NULL);
 	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
+	debugfs_create_file("dac", 0600, sdr_dbg, s, &sdr_dbg_dac_fops);
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
 	return 0;
 }

@@ -19,6 +19,7 @@
 #define SDR_MAX_OPS		20
 #define SDR_CMD_OPS		1
 #define SDR_CMD_STREAM		2
+#define SDR_CMD_DAC		3	/* owner-approved TX tests only: see sdr_dbg_dac_write() */
 
 /* Identity gate: the A-die revision and 40 MHz crystal trim the stock tables were taken on. */
 #define SDR_DIE_ID		0x79228a00	/* TOP 0x02c */

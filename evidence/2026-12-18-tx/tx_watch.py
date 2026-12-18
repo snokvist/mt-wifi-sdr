@@ -96,6 +96,13 @@ for name in RXS:
             j = np.flatnonzero(keep)[np.argmax(P[keep])]
             tr.append((round(float(t - t_on), 2), round(float((fr[j] - FT / 1e6) * 1e3)), round(float(10 * np.log10(P[j - 4:j + 5].sum())), 1)))
     print('   strongest line from tone-on (s: kHz from 5805, dBFS): ' + ' '.join(f'{t:+.2f}:{f:+d}/{v}' for t, f, v in tr))
+    if os.environ.get('EXPECT'):                                     # levels at given kHz offsets from 5805 (+- 3 bins)
+        out = []
+        for khz in map(float, os.environ['EXPECT'].split(',')):
+            j = int(np.argmin(np.abs(fr - (FT / 1e6 + (khz + float(os.environ.get('XO_' + name, 0))) / 1e3))))  # XO_bus1: crystal offset, kHz
+            jj = j - 3 + int(np.argmax(p_on[j - 3:j + 4]))
+            out.append(f'{khz:+g} kHz: {fr[jj]:.4f} MHz {10*np.log10(p_on[jj]*fs/nb):.1f} dBFS (off {10*np.log10(p_off[jj]*fs/nb):.1f})')
+        print('   expected: ' + '; '.join(out))
     res[name] = dict(trace=tr, tone_on=float(10*np.log10(p_on[kt]*fs/nb)), tone_off=float(10*np.log10(p_off[kt]*fs/nb)))
     os.remove(pre + '.u64')
 json.dump(dict(args=TONE_ARGS, t_on=t_on, t_off=t_off, res=res), open(os.path.join(OUT, 'tx_watch.json'), 'w'))

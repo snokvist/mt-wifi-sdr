@@ -105,3 +105,10 @@
 - DC word = I/Q DAC with a (+1024, 0) offset; DC (-1024, 0) nulls the carrier by ~47 dB.
 - Vendor single tone radiates only after CHNL_FREQ = 5805000; then it matches ours. Power 0..0x10 without it: nothing.
 - Lock taken/released, peers notified; stock driver, wlp2s0 and hci0 back.
+
+## 2026-12-18 — TX: on-chip DAC (program command 3)
+- `dac` in sdr_fw.S: NCO from a 256-entry Q15 table into the tone's DC word, paced (1/256 us) or free-running, ends on
+  count / host stop / its own 8 s cap, then TX off by itself (RST_CTRL pulse). debugfs `dac`; `mt_tone.py --dac`.
+- 250 kS/s and 1 MS/s paced exactly; 2.91 MS/s free-running; paced max 1.61 MS/s. SSB line, image -31..-34 dB,
+  carrier -33..-44 dB, ZOH copies as sinc predicts. sdr_check PASS on the new program.
+- Lock taken/released, peers notified; wlp2s0 and hci0 back. Previous modules kept in ~/.cache/mt-tx/ko-before-dac.

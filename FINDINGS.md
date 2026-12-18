@@ -301,5 +301,16 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 - Side notes: a fresh SDR bring-up tuned to 5805 radiates nothing visible there; the line first taken for "the RX
   LO leak" was the leftover TX. An 8812BU at gain 0 a few cm away sees the tone at -4 dBFS (close to clipping).
   `mcu_rr` reads in stock mode take ~5.6 ms each; SDR-mode debugfs reads ~85 us.
-- Next: a paced DAC loop in our MCU program around the (-1024, 0) null (mt7921-re reached ~1.45 MS/s through a debug
-  call), and the RST_CTRL pulse as the program's own TX-off.
+- **On-chip DAC (program command 3, debugfs `dac`).** The program writes null + amp * exp(j phase) into the DC word
+  from a 256-entry Q15 table (data loads from ILM work), paced by the 1 MHz timer in 1/256 us steps or free-running,
+  until a sample count, the host's stop word or a deadline it caps at 8 s itself; then it turns TX off on its own
+  (null word, tone and tone path off, RST_CTRL pulse). `mt_tone.py --dac`; amp 512 around (-1024, 0), 5805 MHz:
+  - 250 kS/s paced, +100 kHz: exactly 750016 samples in 3.000 s; the line at +100 kHz (-14 dBFS), image -33 dB,
+    carrier -33..-44 dB; zero-order-hold copies at f -/+ 250 kHz nearly as strong (no reconstruction filter).
+  - 1 MS/s paced, +250 kHz: 4000064 samples in 4.000 s; image -31 dB, carrier -34..-43 dB, copies at -750 / +1250 kHz
+    -9 / -14 dB (sinc: -9.5 / -14), spurs from the every-64-samples check at +-15.6 kHz -41 dB.
+  - Free-running: 2.91 MS/s (mt7921-re: 1.45 through a debug call), with +-45.5 kHz (rate / 64) spurs ~21 dB down
+    from the uneven check. Paced tops out at 1.61 MS/s: the timer read per sample (~280 ns) is the cost.
+  - `sdr_check.py` passes on the new program; 5805 quiet after every run.
+- Next: host-fed samples (a sample ring the program plays from) for real modulation; pacing without a timer read
+  per sample for 2+ MS/s.
