@@ -15,6 +15,7 @@
  *             cycles on $PFMC0 over 100000 us of TIMER. Results MB_RESULT +0..+16. MB_PHASE names the step.
  *   6 BENCH   cycles for MB_DAC+8 x 16 unrolled ops on the address at MB_DAC+0: op (+4) 0 store (+12 value),
  *             1 load, 2 store + dsb, 3 store + 8 ALU, 4 lmw x4 (16 words), 5 store + DLM load, 6 store + SYSRAM load; result MB_RESULT+0 (0: no cycle counter). Host-checked addresses only.
+ *   8 DPLAY   PLAY from a ring in data RAM (RING_D) that the host fills through the download agent
  *   7 COPY    copy MB_DAC+4 words (<= 4096) from MB_DAC+0 into the PLAY ring for the host to read
  *   4 PLAY    like DAC, but each sample is a ready DC word from a 4096-word ring in SYSRAM (RING_SYS) that
  *             the host keeps filling; ends also on underrun. Same TX off at the end.
@@ -52,6 +53,8 @@
 .equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start (us or cycles), +20 max,
                                * +24 late resyncs (PLAY), +28 late16, +32 worst, +36 TIMER start (elapsed) */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
+.equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
+.equ RING_D_END, 0x0205c000
 .equ RING_SYS, 0x00403c00     /* PLAY ring: 4096 words, host BAR0 0x83c00 (SYSRAM found unused in SDR mode) */
 
 /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
@@ -181,6 +184,8 @@ wait_cmd:
     beq $r0, $r1, bench
     movi $r1, 7
     beq $r0, $r1, copy
+    movi $r1, 8
+    beq $r0, $r1, dplay
     j wait_cmd
 
 command_done:
@@ -926,6 +931,122 @@ pli_end:                          /* r10 is the next segment's start; fetch word
 6:
     lwi $lp, [$r8 + 48]
     j pli_make
+    /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
+     * store is on the bus; the host fills the ring through the download agent and then raises the written count
+     * (MB_DAC+44, bit 31 = stop). Blocks of 4096 (a sixth of the ring; each boundary costs ~50 cycles once): inside a block the DC word is the only store. Between blocks the
+     * arithmetic runs under the last DC store, then one SYSRAM store (played, +48) and one SYSRAM load (written).
+     * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
+     * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
+     * lp sum of the words played (+76, the host checks it). DVARS as PLAY, +68 count. */
+dplay:
+    movi $r0, 0xf8
+    swi $r0, [$fp + MB_PHASE]
+    load32 $r8, DVARS
+    load32 $r9, TONE_DC
+    load32 $r10, TIMER
+    movi $r2, 0
+    swi $r2, [$r8 + 24]
+    swi $r2, [$r8 + 28]
+    swi $r2, [$r8 + 32]
+    swi $r2, [$fp + MB_DAC + 76]
+    lwi $r0, [$fp + MB_DAC + 8]
+    swi $r0, [$r8 + 4]
+    lwi $r0, [$fp + MB_DAC + 12]
+    swi $r0, [$r8 + 8]
+    lwi $r0, [$r10]
+    swi $r0, [$r8 + 36]
+    lwi $r4, [$fp + MB_DAC + 20]
+    mfsr $r0, $MSC_CFG
+    andi $r0, $r0, 4
+    movi $r3, 5
+    beqz $r0, dac_end
+    movi $r3, 1
+    beqz $r4, dac_end
+    move $r6, $r4
+    swi $r4, [$r8 + 68]
+    movi $r0, 1
+    mtsr $r0, $PFM_CTL
+    isb
+    lwi $r0, [$fp + MB_DAC + 24]
+    load32 $r1, DAC_MAXUS
+    slt $r2, $r1, $r0
+    beqz $r2, 1f
+    move $r0, $r1
+1:
+    slli $r0, $r0, 7
+    swi $r0, [$r8 + 20]
+    lwi $r10, [$fp + MB_DAC + 16]
+    load32 $r3, RING_D
+    movi $r7, 0
+    movi $r15, 0
+    movi $lp, 0
+    mfsr $r5, $PFMC0
+    swi $r5, [$r8 + 16]
+    addi $r5, $r5, 256
+    slli $r5, $r5, 8
+dp_block:
+    load32 $r0, RING_D_END
+    bne $r3, $r0, 1f
+    load32 $r3, RING_D
+1:
+    mfsr $r0, $PFMC0
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    beqz $r0, dp_deadline
+    movi $r4, 4096
+    slt $r0, $r6, $r4
+    beqz $r0, 1f
+    move $r4, $r6
+1:
+    lwi $r1, [$r8 + 68]           /* played = count - left */
+    sub $r1, $r1, $r6
+    swi $r1, [$fp + MB_DAC + 48]
+    lwi $r0, [$fp + MB_DAC + 44]
+    bltz $r0, dp_stop
+    sub $r0, $r0, $r1             /* ready */
+    slt $r0, $r0, $r4
+    bnez $r0, dp_underrun
+    sub $r6, $r6, $r4
+dp_loop:
+    lwi.bi $r2, [$r3], 4
+    add $lp, $lp, $r2
+3:
+    mfsr $r1, $PFMC0
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, 3b
+    swi $r2, [$r9]
+    add $r5, $r5, $r10
+    slti $r0, $r1, 4096
+    add $r15, $r15, $r0
+    slt $r0, $r7, $r1
+    beqz $r0, 1f
+    move $r7, $r1
+1:
+    addi $r4, $r4, -1
+    bnez $r4, dp_loop
+    bnez $r6, dp_block
+    movi $r3, 1
+    j dp_exit
+dp_deadline:
+    movi $r3, 3
+    j dp_exit
+dp_stop:
+    movi $r3, 2
+    j dp_exit
+dp_underrun:
+    movi $r3, 4
+dp_exit:
+    move $r4, $r6                 /* left, for dac_end */
+    swi $r7, [$r8 + 32]
+    lwi $r0, [$fp + MB_DAC + 20]
+    sub $r0, $r0, $r6
+    sub $r0, $r0, $r15
+    swi $r0, [$r8 + 28]
+    swi $lp, [$fp + MB_DAC + 76]
+    j dac_end
     /* Command 7: let the host see memory it can't map (data RAM): copy it into the PLAY ring */
 copy:
     lwi $r0, [$fp + MB_DAC + 0]

@@ -24,6 +24,10 @@
 #define SDR_CMD_PROBE		5	/* core registers, cycle counter: sdr_dbg_probe_write() */
 #define SDR_CMD_BENCH		6	/* bus access timing: sdr_dbg_bench_write() */
 #define SDR_CMD_COPY		7	/* data RAM -> PLAY ring: sdr_dbg_copy_write() */
+#define SDR_CMD_DPLAY		8	/* PLAY from data RAM, filled through the PDA: sdr_dplay() */
+#define SDR_DPLAY_RING		0x02044000	/* RING_D */
+#define SDR_DPLAY_WORDS		24576
+#define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides SDR_DPLAY_WORDS */
 #define SDR_PLAY_RING		0x00083c00	/* BAR0 offset of SYSRAM 0x00403c00 (RING_SYS) */
 #define SDR_PLAY_WORDS		4096
 

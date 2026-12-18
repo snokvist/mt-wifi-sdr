@@ -22,7 +22,7 @@ ap.add_argument('--chain0-only', action='store_true', help='leave out every chai
 ap.add_argument('--dac', default='', help='STEP AMP I0 Q0 PERIOD COUNT: the program plays it (debugfs dac) for the hold')
 ap.add_argument('--play', default='', help='host-fed samples (debugfs play) for the hold: ssb:F or fm:FC:FM:DEV (Hz)')
 ap.add_argument('--play-rate', type=float, default=1e6)
-ap.add_argument('--play-clock', choices=('timer', 'cycles'), default='timer', help='pace on the 1 MHz TIMER or the 128 MHz cycle counter')
+ap.add_argument('--play-clock', choices=('timer', 'cycles', 'dram'), default='timer', help='pace on the 1 MHz TIMER or the 128 MHz cycle counter')
 ap.add_argument('--play-npy', default='', help='play this .npy of ready DC words instead of --play (needs --play x)')
 ap.add_argument('--play-amp', type=int, default=512)
 ap.add_argument('--dc-seq', default='', help='during the hold, write these DC words in turn ("I,Q;I,Q;..."), --dc-step s each')
@@ -156,8 +156,8 @@ try:
             if max(np.abs(i).max(), np.abs(q).max()) > 2047:
                 raise SystemExit('play: samples exceed 12 bits')
             words = ((i & 0xfff) | (q & 0xfff) << 16).astype('<u4')
-        if a.play_clock == 'cycles':
-            hdr = np.array([0x43594c50, round(128e6 * 256 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
+        if a.play_clock in ('cycles', 'dram'):                # dram: ring in data RAM, filled by the PDA
+            hdr = np.array([0x44594c50 if a.play_clock == 'dram' else 0x43594c50, round(128e6 * 256 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
         else:
             hdr = np.array([0x59414c50, round(256e6 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
         t0 = time.time()
@@ -167,8 +167,8 @@ try:
             os.write(fdp, hdr.tobytes() + words.tobytes())
         finally:
             os.close(fdp)
-            played, us, end, late, late16, worst = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
-            extra = f', {late16} samples 16+ cycles late, worst {worst / 256 / 128:.3f} us' if a.play_clock == 'cycles' else ''
+            played, us, end, late, late16, worst, *_ = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
+            extra = f', {late16} samples 16+ cycles late, worst {worst / 256 / 128:.3f} us' if a.play_clock != 'timer' else ''
             print(f'{time.time():.3f} play {a.play} ({a.play_clock}): {played} of {n} samples in {us} us = '
                   f'{played / max(us, 1):.4f} MS/s, end {end} (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), '
                   f'{late} late resyncs{extra}; wall {time.time() - t0:.3f} s', flush=True)

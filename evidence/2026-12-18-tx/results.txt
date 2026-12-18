@@ -167,3 +167,24 @@ Session 8 (owner: try the open ideas, target 5-10 MS/s; no RF this round, all to
 44. Re-arming every 4 KB without waiting for 0x25: PDA error (0x808 = 0x0c), FWDL ring full (-ENOMEM after 473 us),
     then the ROM wrote 0xdead0003 (WF bus death). sdr-down: 26 MCU undo entries failed, stock probe "driver own
     failed", Bluetooth gone from USB; a PCI bus reset didn't help. Cold boot needed. pda now waits for 0x25.
+
+Session 9 (after the cold boot; nothing was radiated except two ~0.2 s bare null words at 5805 in item 50):
+45. The guard committed in c572329 was wrong: right after a send the status still reads the previous 0x25. Correct:
+    FWDL ring consumed (DMA index = CPU index), then status 0x25. Single transfers: status [31:8] counts the bytes left.
+46. pda_ramp.py with that wait: 1232 laps of 64 KB, ~11000 re-arms, 0 wrong words, 122-157 MB/s.
+47. DPLAY (command 8, header 'PLYD'), 96 KB ring in data RAM, random words, tone off, sum of all words checked:
+    first version (8 KB transfers, 256-sample blocks) 5 MS/s for 7 s: 35000000 words, sum OK, but 36% late, worst 23.7 us.
+48. bench_dma.py: while the PDA writes, a DC store takes ~34 cycles instead of 21.6 (data RAM load 1.13 -> 1.32; ILM as
+    target no better). mrrs_sweep.py: PCIe read request 512/256/128 B makes no difference (restored).
+49. One PDA arm per 8 KB, sent as 256-byte messages spaced to 1.25 x the play rate, blocks of 4096 samples, 0.5 s each:
+    2 / 3 / 4 / 5 / 5.3 MS/s: 0 / 0.024 / 0.049 / 0.098 / 0.106 % later than 125 ns, worst 86 / 281 / 336 / 391 / 398 ns,
+    sums OK. Loop mode ('PLYL', one ring repeated, no transfers): the same, to 5.9 MS/s (0.149 %, worst 422 ns).
+50. First RF attempt at 5 MS/s (tone, QPSK): no samples played. mt_tone.py tunes with a short receive stream, and the
+    program's stream code clears RX enable (bit 2) of MCU DMA0 GLO_CFG 0x54000208 for good, so the PDA got nothing: ring
+    82/85. The "5.8998 MS/s" mt_tone.py printed was the previous run's stored result.
+51. sdr-down with those 3 messages pending: undo fine (0 failed), Bluetooth back, but the stock driver's commands are never
+    consumed (WM ring 2/0, "Failed to get patch semaphore"). PCI bus reset, and WFDMA held in reset across a WFSYS
+    reset: both ran, neither helped. Cold boot needed.
+52. Written, builds, NOT yet run: RX enable switched on before PDA use, PDA blocked after a failure, results zeroed per
+    run, pending messages drained at unload, sdr-down.sh fails when Wi-Fi doesn't return. qpsk.py's demodulator is checked on
+    simulated captures only (15/25 dB: EVM 18.1/5.8 %, expected 17.8/5.6).

@@ -187,5 +187,17 @@ off USB, and a PCI bus reset doesn't help.
 **Cause (inferred).** The PDA was re-pointed while still writing the previous chunk; it went to an error state,
 the host's FWDL ring filled, and the ROM took an exception.
 
-**Fix.** Wait for `0x54000808` [7:0] = `0x25` (done; `0x28`/`0x2a` while writing) before every re-arm
-(`sdr_dbg_pda_write()`). Recovery: cold boot. Status: crash verified, fix untested.
+**Fix.** Wait until the host's FWDL ring is consumed, then for `0x54000808` [7:0] = `0x25`, before every re-arm
+(`sdr_pda_idle()`). The status alone isn't enough: just after a send it still shows the previous transfer's `0x25`.
+Recovery: cold boot. Status: verified (11000 re-arms, no error).
+
+## Download messages pending at unload
+
+**Symptom.** After a receive stream the PDA takes no data: the FWDL ring stops (82/85). Unloading then restores every
+register and Bluetooth returns, but the stock driver logs "Failed to get patch semaphore": its commands are never read.
+
+**Cause.** The stream code clears RX enable (bit 2) in MCU DMA0 GLO_CFG `0x54000208` and leaves it off (verified). The
+messages stay in the PCIe DMA, which neither a WFSYS nor a PCI bus reset clears (inferred).
+
+**Fix.** `sdr_pda_idle()` switches bit 2 on when the engine is idle; `sdr_pda_drain()` empties the ring at unload.
+Recovery: cold boot. Status: fix untested.

@@ -15,7 +15,7 @@ else:
 hdr = np.array(hdr + [int(secs * 1e6) + 100000, int(w[0])], '<u4')
 fd = os.open('/sys/kernel/debug/mt7921_sdr/play', os.O_WRONLY)
 os.write(fd, hdr.tobytes() + w.tobytes()); os.close(fd)
-played, us, end, rs, l16, worst = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
+played, us, end, rs, l16, worst, *_ = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
 print(f'{clock:6s} x{1 << sh} {rate / 1e6:5.3f} MS/s: {played} of {n << sh} in {us} us = {played / max(us, 1):.4f} MS/s, end {end}, '
       f'resyncs {rs}, 16+ cycles late {l16} ({l16 / max(played, 1) * 100:.2f}%), worst {worst / 256 / 128 * 1000:.0f} ns')
 if trace:

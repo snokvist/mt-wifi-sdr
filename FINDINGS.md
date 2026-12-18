@@ -363,11 +363,13 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
   engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
-- **The download agent (PDA) writes host data into the MCU's data RAM**: set its address/length
-  (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image. 4-16 KB landed exact in
-  `0x02044000`-`0x0205bfff`. This is the route to arbitrary I/Q near 5.9 MS/s: the loop reads data RAM for free.
-  **Hazard:** re-arming while it is busy (`0x54000808` [7:0] not `0x25`) errored it and crashed the ROM into WF
-  bus death; recovery needed a cold boot.
+- **Arbitrary 12-bit I/Q at 5 MS/s, tone off** (DPLAY, command 8; on air not shown yet). The download agent (PDA) writes
+  host data into the MCU's data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program
+  image (122-157 MB/s). The loop reads a 96 KB ring there for free. 5 MS/s: every word played (sum checked), 0.1 %
+  of samples more than 125 ns late, worst 0.39 us; 5.3 MS/s the same, loop mode to 5.9. A transfer slows DC stores
+  from 21.6 to ~34 cycles, so data goes in 256-byte messages spaced to 1.25 x the play rate.
+  **Hazards, each cost a cold boot:** re-arming before the FWDL ring is consumed *and* `0x54000808` [7:0] is `0x25`;
+  and unloading with messages pending. A receive stream leaves this DMA direction off (`0x54000208` bit 2).
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
   1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
   256 precomputed DC words in DLM for a

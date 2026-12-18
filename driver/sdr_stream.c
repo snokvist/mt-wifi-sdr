@@ -308,16 +308,16 @@ static const struct file_operations sdr_dbg_rf_fops = {
  * phase += STEP (2^32 = one turn) per sample, PERIOD in 1/256 us (0 = free-running), at most COUNT samples
  * and MAXUS us (the program caps it at 8 s). Blocks until the program is done; a signal sets the program's
  * stop word. Whatever ends it, the program then turns TX off itself (null word, tone off, RST_CTRL pulse).
- * Read: "played elapsed end resyncs late16 worst" (end 1 count, 2 stop, 3 deadline, 4 underrun, 5 no cycle
+ * Read: "played elapsed end resyncs late16 worst sum" (end 1 count, 2 stop, 3 deadline, 4 underrun, 5 no cycle
  * counter; elapsed in us, resyncs: 16+ us late; with PLYC late16: samples 16+ cycles late, worst in 1/256 cycle). */
-static u32 sdr_dac_res[6];
+static u32 sdr_dac_res[7];
 #define SDR_DAC_MAX_PERIOD	(256 * 1000)	/* 1 ms: the program checks stop and deadline every 64 samples */
 
 static ssize_t sdr_dbg_dac_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
 {
-	char buf[80];
-	int len = scnprintf(buf, sizeof(buf), "%u %u %u %u %u %u\n", sdr_dac_res[0], sdr_dac_res[1], sdr_dac_res[2],
-			    sdr_dac_res[3], sdr_dac_res[4], sdr_dac_res[5]);
+	char buf[96];
+	int len = scnprintf(buf, sizeof(buf), "%u %u %u %u %u %u %u\n", sdr_dac_res[0], sdr_dac_res[1], sdr_dac_res[2],
+			    sdr_dac_res[3], sdr_dac_res[4], sdr_dac_res[5], sdr_dac_res[6]);
 
 	return simple_read_from_buffer(ub, n, pos, buf, len);
 }
@@ -345,6 +345,7 @@ static ssize_t sdr_dbg_dac_write(struct file *f, const char __user *ub, size_t n
 		return -EBUSY;
 	}
 	s->err = 0;
+	memset(sdr_dac_res, 0, sizeof(sdr_dac_res));
 	mt76_wr(dev, mb + SDR_MB_DAC + 0, step);
 	mt76_wr(dev, mb + SDR_MB_DAC + 4, amp);
 	mt76_wr(dev, mb + SDR_MB_DAC + 8, i0);
@@ -387,6 +388,151 @@ static ssize_t sdr_dbg_dac_write(struct file *f, const char __user *ub, size_t n
 	return ret;
 }
 
+static bool sdr_pda_bad;
+
+/* The PDA may be re-armed only when the last FW_SCATTER is through. Its status (0x54000808 [7:0]: 0x25 done) alone
+ * isn't enough: just after a send it still shows the previous chunk's 0x25. So first the host's FWDL ring must be
+ * consumed, then the status read done. Re-arming too early crashed the ROM into WF bus death (2026-12-18). */
+static int sdr_pda_idle(struct mt792x_dev *dev)
+{
+	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
+	ktime_t end = ktime_add_ms(ktime_get(), 20);
+	u32 idx, st, glo;
+
+	if (sdr_pda_bad)
+		return -EIO;
+	/* The program's stream switches this DMA's host -> device direction off (bit 2) and leaves it off. Callers hold
+	 * the lock with no stream running, so switch it on again; never while the engine is busy (bits 1, 3). */
+	glo = mt76_rr(dev, 0x54000208);
+	if (!(glo & BIT(2))) {
+		if (glo & (BIT(1) | BIT(3))) {
+			dev_err(dev->mt76.dev, "sdr: pda: DMA off but busy (%08x)\n", glo);
+			sdr_pda_bad = true;
+			return -EIO;
+		}
+		mt76_wr(dev, 0x54000208, glo | BIT(2));
+	}
+
+	do {
+		idx = readl(&q->regs->dma_idx);
+		st = mt76_rr(dev, 0x54000808);
+		if (idx == q->head && (st & 0xff) == 0x25)
+			return 0;
+		udelay(1);
+	} while (ktime_before(ktime_get(), end));
+	dev_err(dev->mt76.dev, "sdr: pda not idle: ring %u/%u status %08x\n", idx, q->head, st);
+	sdr_pda_bad = true;	/* hands off until the modules are reloaded (sdr-down) */
+	return -ETIMEDOUT;
+}
+
+/* Before the modules go: never leave download messages half sent. They stay in the PCIe DMA, survive the WFSYS and PCI
+ * bus resets, and the next driver's commands are never read ("Failed to get patch semaphore"; cold boot). Unlike
+ * sdr_pda_idle() this switches the direction on even if the engine reads busy: there is nothing left to lose. */
+static void sdr_pda_drain(struct mt792x_dev *dev)
+{
+	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
+	u32 idx = readl(&q->regs->dma_idx);
+	int i;
+
+	if (idx == q->head)
+		return;
+	dev_warn(dev->mt76.dev, "sdr: pda: draining, ring %u/%u\n", idx, q->head);
+	mt76_wr(dev, 0x54000208, mt76_rr(dev, 0x54000208) | BIT(2));
+	for (i = 0; i < 200 && (idx = readl(&q->regs->dma_idx)) != q->head; i++)
+		usleep_range(500, 1000);
+	dev_warn(dev->mt76.dev, "sdr: pda: %s, ring %u/%u status %08x\n", idx == q->head ? "drained" : "STUCK",
+		 idx, q->head, mt76_rr(dev, 0x54000808));
+}
+
+/* Host -> data RAM: aim the PDA once and send LEN bytes as messages of PIECE bytes, one every GAP ns (0: back to back).
+ * Waits for the last transfer first and for this one after, so on return the words are in place. */
+static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 len, u32 piece, u32 gap)
+{
+	ktime_t next = ktime_get();
+	int err = sdr_pda_idle(dev);
+
+	if (err)
+		return err;
+	mt76_wr(dev, 0x54000800, addr);
+	mt76_wr(dev, 0x54000804, len);
+	while (len) {
+		u32 n = min(len, piece);
+
+		while (gap && ktime_before(ktime_get(), next))
+			cpu_relax();
+		next = ktime_add_ns(ktime_get(), gap);
+		err = mt76_mcu_send_firmware(&dev->mt76, MCU_CMD(FW_SCATTER), data, n);
+		if (err) {
+			sdr_pda_bad = true;	/* armed but not fed */
+			return err;
+		}
+		data += n;
+		len -= n;
+	}
+	return sdr_pda_idle(dev);
+}
+
+/* Words per message while DPLAY streams: one slows the program's DC stores (21.6 -> ~34 cycles), so its length sets how
+ * far the program falls behind. Messages are spaced to 1.25 x the play rate. debugfs dplay_chunk. */
+static u32 sdr_dplay_chunk = 64;
+
+/* DPLAY (program command 8), header 'PLYD', otherwise as 'PLYC': the ring is in data RAM, where reading it costs the
+ * program no bus time. LOOP: the buffer is exactly one ring and repeats until LOOP samples are out, without any
+ * transfer while it plays (header 'PLYL'). Called with the lock held, the null, period, count and limit already in the mailbox. */
+static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32 maxus, u32 *buf, u32 loop)
+{
+	struct mt792x_dev *dev = s->dev;
+	u32 mb = SDR_MAILBOX, wr = 0, done = mt76_rr(dev, mb + SDR_MB_DONE), k;
+	u32 chunk = clamp_t(u32, sdr_dplay_chunk, 16, SDR_DPLAY_CHUNK);
+	/* ns per message: chunk samples x period (1/256 cycle of 7.8125 ns) / 1.25 */
+	u32 gap = div_u64((u64)chunk * mt76_rr(dev, mb + SDR_MB_DAC + 16) * 25, 1024);
+	bool started = false, stopped = false;
+	unsigned long end = jiffies + msecs_to_jiffies(maxus / 1000 + 1000);
+	int err, ret = 0;
+
+	for (;;) {
+		if (started && mt76_rr(dev, mb + SDR_MB_DONE) == done + 1 &&
+		    mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY)
+			return ret;
+		if (time_after(jiffies, end)) {
+			mt76_wr(dev, mb + SDR_MB_DAC + 44, BIT(31));
+			dev_err(dev->mt76.dev, "sdr: dplay not done (phase %#x): stop set, TX may be on until sdr-down\n",
+				mt76_rr(dev, mb + SDR_MB_PHASE));
+			s->err = -EIO;
+			return -EIO;
+		}
+		if (started && !stopped && (ret || signal_pending(current))) {
+			mt76_wr(dev, mb + SDR_MB_DAC + 44, BIT(31));
+			stopped = true;
+		}
+		k = min_t(u32, count - wr, SDR_DPLAY_CHUNK);
+		if (!stopped && k && wr - mt76_rr(dev, mb + SDR_MB_DAC + 48) + k <= SDR_DPLAY_WORDS) {
+			if (copy_from_user(buf, src + wr, k * 4))
+				err = -EFAULT;
+			else
+				err = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * (wr % SDR_DPLAY_WORDS), buf, k * 4,
+						   started ? chunk * 4 : k * 4, started ? gap : 0);
+			if (err) {
+				ret = err;
+				if (!started)
+					return ret;
+				continue;
+			}
+			wr += k;
+			mt76_wr(dev, mb + SDR_MB_DAC + 44, wr);
+			continue;
+		}
+		if (!started) {			/* the ring is full, or holds everything */
+			if (loop)
+				mt76_wr(dev, mb + SDR_MB_DAC + 44, loop);
+			mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_DPLAY);
+			started = true;
+			continue;
+		}
+		usleep_range(50, 100);
+	}
+}
+
 /* play: the program's command 4. After the host has started the TX tone, write one buffer: a header
  * { 0x59414c50 'PLAY', PERIOD (1/256 us, 0 = free-running), MAXUS, NULL } (u32 LE) and then the samples as
  * ready DC words (I [11:0], Q [27:16]). The ring (SDR_PLAY_RING) is primed, the command started, and the
@@ -400,7 +546,8 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 	u32 mb = SDR_MAILBOX, hdr[4], count, wr = 0, done;
 	const u32 __user *src = (const u32 __user *)(ub + sizeof(hdr));
 	unsigned long end;
-	bool stopped = false, cyc, trace;
+	bool stopped = false, cyc, trace, dram, loop;
+	u32 total = 0;
 	u32 interp;
 	ssize_t ret = n;
 	u32 *buf;
@@ -414,7 +561,11 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 	interp = (hdr[0] & 0x00ffffff) == 0x00494c50 && ((hdr[0] >> 24) & 0x7f) >= 1 && ((hdr[0] >> 24) & 0x7f) <= 3 ?
 		 (hdr[0] >> 24) & 0x7f : 0;
 	trace = interp && (hdr[0] >> 31);	/* +0x80 in s: lateness of the first 4096 outputs, left in the ring */
-	cyc = hdr[0] == 0x43594c50 || interp;
+	loop = hdr[0] == 0x4c594c50;	/* 'PLYL': one data RAM ring (24576 words), repeated for MAXUS - 100 ms */
+	dram = hdr[0] == 0x44594c50 || loop;	/* 'PLYD': as 'PLYC', ring in data RAM */
+	if (loop && (count != SDR_DPLAY_WORDS || hdr[2] <= 100000))
+		return -EINVAL;
+	cyc = hdr[0] == 0x43594c50 || interp || dram;
 	if ((hdr[0] != 0x59414c50 && !cyc) || hdr[1] > SDR_DAC_MAX_PERIOD * (cyc ? 128 : 1) || (cyc && !hdr[1]) ||
 	    !hdr[2] || hdr[2] > 8000000)
 		return -EINVAL;
@@ -427,6 +578,23 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 		goto out;
 	}
 	s->err = 0;
+	memset(sdr_dac_res, 0, sizeof(sdr_dac_res));
+	if (dram) {
+		mt76_wr(dev, mb + SDR_MB_DAC + 8, sign_extend32(hdr[3] & 0xfff, 11));
+		mt76_wr(dev, mb + SDR_MB_DAC + 12, sign_extend32((hdr[3] >> 16) & 0xfff, 11));
+		if (loop)
+			total = div_u64((u64)(hdr[2] - 100000) * 128 * 256, hdr[1]);
+		mt76_wr(dev, mb + SDR_MB_DAC + 16, hdr[1]);
+		mt76_wr(dev, mb + SDR_MB_DAC + 20, loop ? total : count);
+		mt76_wr(dev, mb + SDR_MB_DAC + 24, hdr[2]);
+		mt76_wr(dev, mb + SDR_MB_DAC + 44, 0);
+		mt76_wr(dev, mb + SDR_MB_DAC + 48, 0);
+		mt76_wr(dev, mb + SDR_MB_DAC + 72, 0);
+		i = sdr_dplay(s, src, count, hdr[2], buf, total);
+		if (i)
+			ret = i;
+		goto results;
+	}
 	/* prime the ring */
 	wr = min_t(u32, count, SDR_PLAY_WORDS);
 	if (copy_from_user(buf, src, wr * 4)) {
@@ -496,11 +664,13 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 		}
 		usleep_range(100, 200);
 	}
+results:
 	for (i = 0; i < 3; i++)
 		sdr_dac_res[i] = mt76_rr(dev, mb + SDR_MB_DAC + 32 + 4 * i);
 	sdr_dac_res[3] = mt76_rr(dev, mb + SDR_MB_DAC + 52);
 	sdr_dac_res[4] = mt76_rr(dev, mb + SDR_MB_DAC + 60);
 	sdr_dac_res[5] = mt76_rr(dev, mb + SDR_MB_DAC + 64);
+	sdr_dac_res[6] = mt76_rr(dev, mb + SDR_MB_DAC + 76);
 out:
 	mutex_unlock(&s->lock);
 	kfree(buf);
@@ -578,7 +748,8 @@ static ssize_t sdr_dbg_bench_write(struct file *f, const char __user *ub, size_t
 {
 	struct mt7921_sdr *s = f->private_data;
 	struct mt792x_dev *dev = s->dev;
-	u32 mb = SDR_MAILBOX, done, addr, op, iters, val = 0;
+	u32 mb = SDR_MAILBOX, done, addr, op, iters, val = 0, dma = 0;
+	void *junk = NULL;
 	unsigned long end;
 	ssize_t ret = n;
 	char buf[64];
@@ -586,11 +757,20 @@ static ssize_t sdr_dbg_bench_write(struct file *f, const char __user *ub, size_t
 	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
 		return -EINVAL;
 	buf[n] = 0;
-	if (sscanf(buf, "%x %u %u %x", &addr, &op, &iters, &val) < 3 || op > 10 || !iters || iters > 65536)
+	if (sscanf(buf, "%x %u %u %x %x", &addr, &op, &iters, &val, &dma) < 3 || op > 10 || !iters || iters > 65536)
 		return -EINVAL;
 	if (!(((addr == 0x8308fc08 || addr == 0x02043140) && op != 4) || addr == 0x00403c00 || addr == 0x02043200 ||
+	      ((addr == 0x02044000 || addr == 0x0204c000 || addr == 0x02054000 || addr == 0x00930000) && op == 1) ||
 	      ((addr == 0x89020068) && (op == 1 || op == 4))))
 		return -EPERM;
+	/* DMA: keep the PDA writing 4 KB there meanwhile (the DPLAY ring, or ILM far past the program) */
+	if (dma && dma != 0x02044000 && dma != 0x0204c000 && dma != 0x02054000 && dma != 0x00930000)
+		return -EPERM;
+	if (dma) {
+		junk = kzalloc(4096, GFP_KERNEL);
+		if (!junk)
+			return -ENOMEM;
+	}
 	mutex_lock(&s->lock);
 	if (!s->up || s->streaming || s->err) {
 		ret = -EBUSY;
@@ -610,11 +790,18 @@ static ssize_t sdr_dbg_bench_write(struct file *f, const char __user *ub, size_t
 			ret = -EIO;
 			goto out;
 		}
-		usleep_range(500, 1000);
+		if (dma && sdr_pda_send(dev, dma, junk, 4096, 4096, 0)) {
+			s->err = -EIO;
+			ret = -EIO;
+			goto out;
+		}
+		if (!dma)
+			usleep_range(500, 1000);
 	}
 	sdr_bench_res = mt76_rr(dev, mb + SDR_MB_RESULT);
 out:
 	mutex_unlock(&s->lock);
+	kfree(junk);
 	return ret;
 }
 
@@ -685,6 +872,9 @@ static ssize_t sdr_dbg_pda_write(struct file *f, const char __user *ub, size_t n
 	u32 addr, len, seed, *pat, i, reps = 1, chunk = 0, k;
 	char buf[64];
 	ssize_t ret = n;
+	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
+	static struct { u32 idx, st; s64 ns; } tr[200];
+	u32 nt = 0;
 	ktime_t t0;
 	int err = 0;
 
@@ -706,28 +896,31 @@ static ssize_t sdr_dbg_pda_write(struct file *f, const char __user *ub, size_t n
 		ret = -EBUSY;
 		goto out;
 	}
-	dev_info(dev->mt76.dev, "sdr: pda before: %08x %08x %08x %08x %08x %08x\n", mt76_rr(dev, 0x54000800),
+	dev_info(dev->mt76.dev, "sdr: pda before (glo %08x): %08x %08x %08x %08x %08x %08x\n", mt76_rr(dev, 0x54000208), mt76_rr(dev, 0x54000800),
 		 mt76_rr(dev, 0x54000804), mt76_rr(dev, 0x54000808), mt76_rr(dev, 0x5400080c),
 		 mt76_rr(dev, 0x54000814), mt76_rr(dev, 0x54000820));
 	t0 = ktime_get();
 	for (i = 0; i < reps && !err; i++)
 		for (k = 0; k < len && !err; k += chunk) {	/* REPS x the buffer, CHUNK bytes per arm + scatter */
-			/* Never re-arm a busy PDA: 0x54000808 [7:0] reads 0x28/0x2a while it writes and 0x25 when done.
-			 * Re-arming mid-transfer put it in error (0x0c), filled the FWDL ring and crashed the ROM into
-			 * WF bus death (0xdead0003; cold boot needed), 2026-12-18. */
-			u32 st, w;
-
-			for (w = 0; w < 2000 && ((st = mt76_rr(dev, 0x54000808)) & 0xff) != 0x25; w++)
-				udelay(5);
-			if ((st & 0xff) != 0x25) {
-				dev_err(dev->mt76.dev, "sdr: pda busy (%08x), stopping\n", st);
-				err = -ETIMEDOUT;
+			err = sdr_pda_idle(dev);
+			if (err)
 				break;
-			}
 			mt76_wr(dev, 0x54000800, addr + k);
 			mt76_wr(dev, 0x54000804, chunk);
 			err = mt76_mcu_send_firmware(&dev->mt76, MCU_CMD(FW_SCATTER), (u8 *)pat + k, chunk);
+			if (reps == 1 && chunk == len)	/* single transfer: how ring and status move */
+				for (nt = 0; nt < ARRAY_SIZE(tr); nt++) {
+					tr[nt].idx = readl(&q->regs->dma_idx);
+					tr[nt].st = mt76_rr(dev, 0x54000808);
+					tr[nt].ns = ktime_to_ns(ktime_sub(ktime_get(), t0));
+				}
 		}
+	if (!err)
+		err = sdr_pda_idle(dev);
+	for (i = 0; i < nt; i++)
+		if (!i || tr[i].idx != tr[i - 1].idx || tr[i].st != tr[i - 1].st)
+			dev_info(dev->mt76.dev, "sdr: pda t %lld ns ring %u/%u status %08x\n", tr[i].ns,
+				 tr[i].idx, q->head, tr[i].st);
 	dev_info(dev->mt76.dev, "sdr: pda %u x %u bytes in %u-byte chunks: %lld us\n", reps, len, chunk,
 		 ktime_us_delta(ktime_get(), t0));
 	dev_info(dev->mt76.dev, "sdr: pda after (send %d): %08x %08x %08x %08x %08x %08x\n", err,
@@ -784,6 +977,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
 	debugfs_create_file("dac", 0600, sdr_dbg, s, &sdr_dbg_dac_fops);
+	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
 	debugfs_create_file("play", 0200, sdr_dbg, s, &sdr_dbg_play_fops);
 	debugfs_create_file("probe", 0600, sdr_dbg, s, &sdr_dbg_probe_fops);
 	debugfs_create_file("bench", 0600, sdr_dbg, s, &sdr_dbg_bench_fops);
@@ -807,6 +1001,7 @@ void mt7921e_sdr_shutdown(struct mt792x_dev *dev)
 	misc_deregister(&s->misc);
 	mutex_lock(&s->lock);
 	sdr_stream_stop(s);
+	sdr_pda_drain(dev);
 	s->up = false;
 	ring = r->ring;
 	WRITE_ONCE(r->ring, NULL);

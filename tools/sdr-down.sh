@@ -17,11 +17,14 @@ rmmod mt7921e mt7921_common || { echo "rmmod failed (is /dev/mt7921_sdr still op
 dmesg | grep -E 'sdr: (undo|stream stopped)' | tail -2 | sed -E 's/^.*sdr: //'
 modprobe mt7921e
 for _ in $(seq 60); do wifi_if >/dev/null && break; sleep 0.5; done
+ret=0
 if ifc=$(wifi_if); then
 	echo "WiFi back: $ifc"
 	command -v nmcli >/dev/null && nmcli device set "$ifc" managed yes
 else
-	echo "WiFi interface did not come back; see dmesg"
+	echo "WiFi interface did not come back; see dmesg (don't run sdr-up.sh now)"
+	ret=1
 fi
 modprobe btusb
 rfkill unblock bluetooth
+exit $ret

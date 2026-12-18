@@ -135,3 +135,8 @@
 - Interpolating PLAY runs 4.5 MS/s (tone off). Opus research: no TX playback engine anywhere public.
 - The PDA writes host data into data RAM (verified). Re-arming it while busy crashed the ROM (WF bus death):
   stock driver and Bluetooth need a cold boot. pda now waits for done. Owner told.
+
+## 2026-12-18 — TX: 5 MS/s arbitrary I/Q with the tone off; card down again
+- PDA completion test corrected; 11000 re-arms clean. DPLAY: 5 MS/s, every word checked, 0.1 % late.
+- First RF attempt sent no samples: a receive stream leaves the PDA's DMA direction off. Unloading with messages pending
+  wedged the PCIe DMA; bus reset and a joint WFDMA/WFSYS reset didn't help: cold boot needed. Fixes built, not run.

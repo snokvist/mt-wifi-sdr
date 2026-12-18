@@ -26,7 +26,7 @@ program cannot disagree.
 | `+0x320` | `MB_LIMIT` | host | Stream packet limit, 0 = until stopped |
 | `+0x324` | `MB_GUARD` | host | Stream poll guard, microseconds |
 | `+0x340` | `MB_RESULT` | program | Eight stream result words ([streaming.md](streaming.md#stream-results-0x340)) |
-| `+0x360` | `MB_DAC` | both | Command 3 (owner-approved TX tests): host `+0` phase step, `+4` amp, `+8` I0, `+12` Q0, `+16` period (1/256 us, 0 free-running), `+20` count, `+24` max us, `+28` stop; program `+32` played, `+36` elapsed us, `+40` end (1 count, 2 stop, 3 deadline, 4 underrun), `+52` late resyncs, `+60` samples 16+ cycles late, `+64` worst lateness (1/256 cycle; both cycle-paced only), end 5 = no cycle counter; command 4 (PLAY) also: host `+56` clock (0 TIMER, 1 `$PFMC0`, set by the driver from the `PLYC` header), host `+44` samples written, program `+48` samples played (every 64). Command 5 (PROBE): host `+0` stage; results in `MB_RESULT` `+0` `$CPU_VER`, `+4` `$PSW`, `+8` `$MSC_CFG`, `+12` cycles per 100 ms, `+16` `$PFM_CTL`. PLAY's ring: SYSRAM `0x00403c00`, 4096 words (BAR0 `0x83c00`) |
+| `+0x360` | `MB_DAC` | both | Command 3 (owner-approved TX tests): host `+0` phase step, `+4` amp, `+8` I0, `+12` Q0, `+16` period (1/256 us, 0 free-running), `+20` count, `+24` max us, `+28` stop; program `+32` played, `+36` elapsed us, `+40` end (1 count, 2 stop, 3 deadline, 4 underrun), `+52` late resyncs, `+60` samples 16+ cycles late, `+64` worst lateness (1/256 cycle; both cycle-paced only), end 5 = no cycle counter; command 4 (PLAY) also: host `+56` clock (0 TIMER, 1 `$PFMC0`, set by the driver from the `PLYC` header), host `+44` samples written, program `+48` samples played (every 64). Command 5 (PROBE): host `+0` stage; results in `MB_RESULT` `+0` `$CPU_VER`, `+4` `$PSW`, `+8` `$MSC_CFG`, `+12` cycles per 100 ms, `+16` `$PFM_CTL`. Command 8 (DPLAY): as PLAY on `$PFMC0`, `+44` bit 31 = stop, `+76` sum of the words played, ring in data RAM `0x02044000`, 24576 words. PLAY's ring: SYSRAM `0x00403c00`, 4096 words (BAR0 `0x83c00`) |
 
 An op with `clear = set = 0` is a pure read: the program never writes the address. An op with
 `clear = ~0` is a plain write of `set`.
@@ -111,7 +111,8 @@ them gives an 8-bit or otherwise denser sample format.
 | `0x54000110` | DMA error status (reported in stream results) |
 | `0x54000120` | `MT_WFDMA_DUMMY_CR`: stop flag, `0x53544f50` "STOP" |
 | `0x54000204` | Interrupt mask (program writes 0) |
-| `0x54000208` | GLO_CFG: bit 0 TX enable, bit 2 RX enable, bits 1/3 busy |
+| `0x54000208` | GLO_CFG: bit 0 TX enable, bit 2 RX enable (needed by the PDA; a stream leaves it off), bits 1/3 busy |
+| `0x54000800`, `804`, `808` | PDA: address, length, status ([7:0] `0x25` done, [31:8] bytes left) |
 | `0x5400020c` | Reset DMA index (bit 0 = TX0) |
 | `0x54000300..0c` | TX0: base, count, CPU index, DMA index |
 | `0x54000808` | PDA download status: `0x25` after a complete image |
