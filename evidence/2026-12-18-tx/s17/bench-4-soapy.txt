@@ -1,0 +1,13 @@
+bench5 tx nort: 1479 of 1480 frames; SNR 24.1 dB (5-95 %: 19.9-24.5); bit errors 4: 1.2e-04, 16: 4.0e-04, 64: 3.1e-03, 256: 1.7e-02; frames without one 95/73/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +22.9 kHz; over the 65536-sample re-arm cycle: SNR 24.0 dB typical, 448 samples 6 dB worse (from 61248) with 9 % of the bit errors; error by frequency, low to high (dB): -1.1 -0.5 -0.6 +0.0 +2.8 -0.8 -0.4 -1.0
+bench5-f tx nort: 1474 of 1480 frames; SNR 24.2 dB (5-95 %: 20.1-24.6); bit errors 4: 1.1e-04, 16: 4.0e-04, 64: 3.1e-03, 256: 1.6e-02; frames without one 95/74/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +0.0 kHz; over the 65536-sample re-arm cycle: SNR 24.1 dB typical, 448 samples 6 dB worse (from 61248) with 10 % of the bit errors; error by frequency, low to high (dB): -1.0 -0.4 -0.6 -0.0 +2.6 -0.7 -0.3 -0.9
+bench5 tx nort: 1474 of 1480 frames; SNR 24.2 dB (5-95 %: 20.1-24.6); bit errors 4: 1.1e-04, 16: 4.0e-04, 64: 3.0e-03, 256: 1.6e-02; frames without one 95/73/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +0.0 kHz; over the 65536-sample re-arm cycle: SNR 24.1 dB typical, 448 samples 6 dB worse (from 61248) with 10 % of the bit errors; error by frequency, low to high (dB): -1.0 -0.4 -0.6 -0.0 +2.6 -0.7 -0.3 -0.9
+bench5-f tx nort: 1475 of 1480 frames; SNR 24.2 dB (5-95 %: 20.1-24.6); bit errors 4: 1.2e-04, 16: 4.0e-04, 64: 3.0e-03, 256: 1.6e-02; frames without one 95/73/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +0.0 kHz; over the 65536-sample re-arm cycle: SNR 24.2 dB typical, 448 samples 6 dB worse (from 61248) with 10 % of the bit errors; error by frequency, low to high (dB): -1.0 -0.4 -0.5 -0.0 +2.5 -0.6 -0.3 -0.9
+ 0 bench5 tx nort         level  121.0 dB, gap before   69.4 dB, end 1, 3.000 s
+ 1 bench5-f tx nort       level  120.9 dB, gap before   69.3 dB, end 1, 3.000 s
+ 2 bench5 tx nort         level  120.6 dB, gap before   69.4 dB, end 1, 3.000 s
+ 3 bench5-f tx nort       level  120.4 dB, gap before   69.3 dB, end 1, 3.000 s
+0 of 4 bursts silent; ended early: 0

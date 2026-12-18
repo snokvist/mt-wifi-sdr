@@ -325,3 +325,5 @@ Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good en
 94. TX drops seen in mid burst, for the first time with re-arming on (drops.py, s17/drops.txt): burst 2 (tx) 12 gaps, 123 ms, all in its
     first 0.17 s; burst 5 (mt_tone) 46 gaps, 402 ms, in its first ~2 s; the other six none. The gaps end at a re-arm (within 0.02 ms):
     re-arming cures them. They start anywhere in the 13 ms cycle, often ~3.3 ms after a re-arm, so re-arming isn't simply the trigger.
+95. Through wifi-sdr's SoapySDR TX channel (s17/bench-4-soapy.txt): CS16 24.1, 24.2 dB, CF32 24.2, 24.2 at 5 MS/s, 4 of 4 on air, no gaps.
+    0.8 dB under item 93, not compared in one run. soapy_mix.py: TX, RX, TX after RX and all refusals on one open device: pass.
