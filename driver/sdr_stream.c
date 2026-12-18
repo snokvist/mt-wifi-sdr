@@ -773,7 +773,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
 	u8 *ring;
-	int ret;
+	int ret, i;
 
 	init_waitqueue_head(&r->ring_wq);
 	ring = vzalloc(SDR_RING_SIZE);
@@ -793,6 +793,11 @@ int sdr_service_setup(struct mt7921_sdr *s)
 		vfree(ring);
 		return ret;
 	}
+	/* The receive threads refill the card's event ring. At normal priority and under CPU load they ran late, and the
+	 * card's program stood still for 1-2.5 ms and lost samples (most likely on a full ring). Until the module goes. */
+	mt76_for_each_q_rx(&s->dev->mt76, i)
+		if (s->dev->mt76.napi[i].thread)
+			sched_set_fifo(s->dev->mt76.napi[i].thread);
 	sdr_svc = s;
 	s->up = true;
 	sdr_dbg = debugfs_create_dir("mt7921_sdr", NULL);
