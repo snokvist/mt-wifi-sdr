@@ -98,6 +98,7 @@ copies the payload into the 64 MiB ring. If the ring has no room for a whole pay
 payload is dropped and counted (`drops` in `MT7921_SDR_INFO`); partial payloads are never
 written.
 
+The receive NAPI threads run at real-time priority (`sdr_service_setup`): late ones cost samples.
 The ring is single-producer (NAPI context) and single-consumer (`read()`), with free-running
 32-bit head and tail byte counters published with acquire/release ordering.
 

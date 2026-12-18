@@ -260,6 +260,11 @@ codes in I adds ~6.7 dB, a ladder with no attenuator. (An 8812BU only receiving 
   from the source (a USB extension), or with them swapped.
 
 
+## Sample gaps on a busy PC, 2026-12-18 (`evidence/2026-12-18-gaps/`)
+- The host's receive threads came late at normal priority, the card's program stood still for up to 2.6 ms and samples were lost. With
+  8 compilers running 12 of 12 ten-second streams had such a pause, with the threads at real-time priority (set at setup) 0 of 11. Not
+  from retuning or the card's interrupts. Earlier "0 gaps" runs were on a quiet PC.
+
 ## TX: the tone generator, 2026-12-18 (`evidence/2026-12-18-tx/`, `results.txt`)
 
 Owner OK: radiated, 5805 MHz only, chain 0, tone power 0, bursts of at most 8 s; two RTL8812BUs receive at
