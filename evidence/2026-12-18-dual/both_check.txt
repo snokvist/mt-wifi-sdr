@@ -1,0 +1,6 @@
+chain 2, 40 MS/s each, 60 s: 320.0 MB/s, drops 0, seq gaps 0, device gaps 0, INFO.rate 40 chain 2 (first print read the wrong field; rechecked: INFO.chain 2); 1 s: zero runs >= 8 words: chain 0 0, chain 1 0
+  floors LNA 4: chain 0 42.1, chain 1 40.2
+  floors chain 0 LNA 0, chain 1 LNA 4: chain 0 20.4, chain 1 40.0
+chain 2, 80 MS/s each, 5 s: 372.8 MB/s (of 640: gapped), device gaps 5549
+chain 2 at 320: [Errno 22] Invalid argument
+back to chain 0: 160.0 MB/s, INFO.chain 0, zero runs 2316

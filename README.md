@@ -1,7 +1,8 @@
 > **mt-wifi-sdr** is a private fork of [zrgravity/mt7922-sdr](https://github.com/zrgravity/mt7922-sdr)
 > (imported at `ae3e810`). Additions: Ubuntu 7.0 support (`driver/mt76-sdr-ubuntu-7.0.patch`,
 > `MT76_PATCH`), `tools/nds32-binutils.sh`, **5 GHz (5150-5850 MHz)** on A-die tables read from our own
-> die (`driver/sdr_tables.h`), chain 1 by ICAP tap, and work toward a benchmark against
+> die (`driver/sdr_tables.h`), **both chains at once** (`MT7921_SDR_CHAIN` 2: 40 MS/s each, continuous,
+> no zero runs) or either alone, SoapySDR channels 0, 1 or both, and a benchmark against
 > [wifi-sdr](https://github.com/snokvist/wifi-sdr). See STATUS.md and FINDINGS.md. The text below is
 > upstream's and still describes 2.4 GHz only.
 

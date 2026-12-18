@@ -264,15 +264,19 @@ static const u32 sdr_wide_extras[SDR_WIDE_EXTRAS][2] = {
 };
 
 /* Rate = 320 MHz >> tap divider (3/2/1/0 = 40/80/160/320 MSps). Filter width code w
- * (0..3 = 20/40/80/160 MHz) goes to the analog filter on both ports and the digital class. */
+ * (0..3 = 20/40/80/160 MHz) goes to the analog filter on both ports and the digital class.
+ * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain, with the
+ * zero runs); 2 = mode 0x11, SEL 0x0e (both chains, words alternate chain 0 / chain 1, before the
+ * digital gain, no zero runs), its own rate field RATE0 [17:16] = divider - 1 so each chain runs at
+ * rate (FINDINGS "Two chains at once"). */
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 {
 	int div = rate == 40 ? 3 : rate == 80 ? 2 : rate == 160 ? 1 : rate == 320 ? 0 : -1;
 	u32 w = div == 3 ? 1 : div == 2 ? 2 : 3;
-	bool wide = div <= 1;
+	bool wide = div <= 1, both = s->chain == 2;
 	int i;
 
-	if (div < 0)
+	if (div < 0 || (both && div == 0))
 		return -EINVAL;
 	s->err = 0;
 	sdr_rf_upd(s, 0, 0x160, 0xc0000000, w << 30);
@@ -280,6 +284,9 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 	sdr_phy_upd(s, 0x83081000, 0x0f000000, w << 24);
 	sdr_phy_upd(s, 0x83091000, 0x0f000000, w << 24);
 	sdr_phy_upd(s, 0x830ad448, 0x000c0000, div << 18);
+	sdr_phy_upd(s, 0x830ad440, 0xff, both ? 0x11 : 0x13);
+	sdr_phy_upd(s, 0x830ad448, 0x00a3ffff, both ? 0x00200000 | (div - 1) << 16 | 0x0e :
+						  0x00800000 | (4 + s->chain) << 8);
 	if (wide != s->wide) {
 		for (i = 0; i < SDR_WIDE_EXTRAS && !s->err; i++) {
 			u32 a = sdr_wide_extras[i][0];

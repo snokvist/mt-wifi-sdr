@@ -1,0 +1,11 @@
+d1 tap4: quiet even/odd corr 0.150, loud median 0.905 over 5332 blocks, phase spread 0.50 rad
+d1 tap5: quiet even/odd corr 0.080, loud median 0.870 over 1835 blocks, phase spread 0.22 rad
+d0 sel 0c: quiet even/odd corr 0.546, loud median 0.621 over 518 blocks, phase spread 7.87 rad
+d0 sel 0e: quiet even/odd corr 0.550, loud median 0.990 over 11698 blocks, phase spread 1.75 rad
+d0 sel 04: quiet even/odd corr 0.294, loud median nan over 0 blocks, phase spread nan rad
+/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_corr.py:24: RuntimeWarning: invalid value encountered in divide
+  per = np.abs(c[loud]) / np.sqrt(pe[loud] * po[loud]) if loud.any() else np.array([np.nan])
+/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_corr.py:23: RuntimeWarning: invalid value encountered in scalar divide
+  r = lambda s: np.abs(c[s].sum()) / np.sqrt(pe[s].sum() * po[s].sum()) if s.any() else float('nan')
+d0 sel 13: quiet even/odd corr nan, loud median nan over 2013 blocks, phase spread 0.00 rad
+d0 sel 14: quiet even/odd corr nan, loud median nan over 2198 blocks, phase spread 0.00 rad

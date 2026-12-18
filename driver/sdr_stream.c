@@ -15,7 +15,7 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
 	struct mt792x_dev *dev = s->dev;
-	u32 mb = SDR_MAILBOX;
+	u32 mb = SDR_MAILBOX, wr;
 	int ret;
 
 	if (s->streaming)
@@ -31,8 +31,10 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 	r->ring_drops = 0;
 	mt76_wr(dev, SDR_STOPREG, 0);
 	mt76_wr(dev, mb + SDR_MB_LIMIT, 0);	/* until STOP */
-	/* Poll guard: past it the program can't prove ICAP didn't lap the DMA; ~half a ring. */
-	mt76_wr(dev, mb + SDR_MB_GUARD, rate == 40 ? 750 : rate == 80 ? 375 : rate == 160 ? 190 : 95);
+	/* Poll guard: past it the program can't prove ICAP didn't lap the DMA; ~half a ring (us at
+	 * the word rate, twice the sample rate with both chains). */
+	wr = rate * (s->chain == 2 ? 2 : 1);
+	mt76_wr(dev, mb + SDR_MB_GUARD, wr == 40 ? 750 : wr == 80 ? 375 : wr == 160 ? 190 : wr == 320 ? 95 : 48);
 	s->done0 = mt76_rr(dev, mb + SDR_MB_DONE);
 	smp_store_release(&s->streaming, true);
 	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_STREAM);
@@ -187,20 +189,15 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		if (chain > 1) {
+		if (chain > 2 || (chain == 2 && s->rate == 320)) {
 			ret = -EINVAL;
 			break;
 		}
 		was = s->streaming;
 		if (was)
 			ret = sdr_stream_stop(s);
-		if (!ret) {
-			s->err = 0;
-			sdr_phy_upd(s, 0x830ad448, 0xf00, (4 + chain) << 8);
-			ret = s->err;
-		}
 		if (!ret)
-			s->chain = chain;
+			s->chain = chain;	/* the route is written by sdr_rf_rate() at START */
 		if (was && !ret)
 			ret = sdr_stream_start(s, s->rate, s->hz);
 		break;

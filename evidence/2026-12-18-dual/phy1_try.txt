@@ -1,0 +1,23 @@
++0x50: was 00000000, writable 0000000f
++0x54: was 00000000, writable 00ffffff
++0x58: was 00000000, writable 00000000
++0x5c: was 00000000, writable 00000000
+sel 13 alone: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 002f0014: even  41.6 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 002f0013: even  41.6 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 018f0500: even  41.6 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 008f0500: even  41.6 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 002f0005: even  41.8 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 11 mux 002f0018: even  41.6 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 002f0014: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 002f0013: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 018f0500: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 008f0500: even  41.9 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 002f0005: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 13 mux 002f0018: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 002f0014: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 002f0013: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 018f0500: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 008f0500: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 002f0005: even  41.7 odd -30.0 dB, odd zero 100.0 %
+PHY1 mode 14 mux 002f0018: even  41.7 odd -30.0 dB, odd zero 100.0 %

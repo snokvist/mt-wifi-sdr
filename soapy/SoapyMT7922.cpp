@@ -42,7 +42,7 @@ public:
 
 	std::string getDriverKey() const override { return "mt7922"; }
 	std::string getHardwareKey() const override { return "MT7922 ICAP"; }
-	size_t getNumChannels(const int dir) const override { return dir == SOAPY_SDR_RX ? 2 : 0; }	// one at a time
+	size_t getNumChannels(const int dir) const override { return dir == SOAPY_SDR_RX ? 2 : 0; }	// 0, 1, or both
 
 	std::vector<std::string> getStreamFormats(const int, const size_t) const override
 	{
@@ -61,8 +61,11 @@ public:
 
 		if (dir != SOAPY_SDR_RX)
 			throw std::runtime_error("mt7922: RX only");
-		if (channels.size() > 1 || chain > 1)
-			throw std::runtime_error("mt7922: one channel at a time, 0 or 1 (no tap carries both chains)");
+		if (channels.size() == 2 && channels[0] == 0 && channels[1] == 1)
+			chain = 2;	// both: the driver interleaves chain 0, chain 1 words
+		else if (channels.size() > 1 || chain > 1)
+			throw std::runtime_error("mt7922: channels [0], [1] or [0, 1]");
+		nch = chain == 2 ? 2 : 1;
 		if (::ioctl(fd, MT7921_SDR_CHAIN, &chain) < 0)
 			throw std::runtime_error(std::string("mt7922: CHAIN: ") + strerror(errno));
 		if (format != SOAPY_SDR_CS16 && format != SOAPY_SDR_CF32)
@@ -94,24 +97,26 @@ public:
 		size_t want = std::min(numElems, getStreamMTU(nullptr));
 
 		(void)timeoutUs;	// read() blocks until a packet lands (one every 51 us at 40 MSps)
-		raw.resize(want);
-		ssize_t n = ::read(fd, raw.data(), want * 4);
+		raw.resize(want * nch);
+		ssize_t n = ::read(fd, raw.data(), want * nch * 4);	// whole 8 KiB packets: pairs stay aligned
 		if (n < 0)
 			return errno == EINTR ? SOAPY_SDR_TIMEOUT : SOAPY_SDR_STREAM_ERROR;
 		if (n == 0)
 			return SOAPY_SDR_TIMEOUT;
-		size_t got = n / 4;
-		if (cf32) {
-			float *o = static_cast<float *>(buffs[0]);
-			for (size_t k = 0; k < got; k++) {
-				o[2 * k] = sx(raw[k] >> 16) * (1.0f / 8192);
-				o[2 * k + 1] = sx(raw[k]) * (1.0f / 8192);
-			}
-		} else {
-			int16_t *o = static_cast<int16_t *>(buffs[0]);
-			for (size_t k = 0; k < got; k++) {
-				o[2 * k] = (int16_t)(sx(raw[k] >> 16) * 4);
-				o[2 * k + 1] = (int16_t)(sx(raw[k]) * 4);
+		size_t got = n / 4 / nch;
+		for (size_t c = 0; c < nch; c++) {
+			if (cf32) {
+				float *o = static_cast<float *>(buffs[c]);
+				for (size_t k = 0; k < got; k++) {
+					o[2 * k] = sx(raw[k * nch + c] >> 16) * (1.0f / 8192);
+					o[2 * k + 1] = sx(raw[k * nch + c]) * (1.0f / 8192);
+				}
+			} else {
+				int16_t *o = static_cast<int16_t *>(buffs[c]);
+				for (size_t k = 0; k < got; k++) {
+					o[2 * k] = (int16_t)(sx(raw[k * nch + c] >> 16) * 4);
+					o[2 * k + 1] = (int16_t)(sx(raw[k * nch + c]) * 4);
+				}
 			}
 		}
 		return (int)got;
@@ -261,6 +266,7 @@ private:
 
 	int fd = -1;
 	bool streaming = false, cf32 = false;
+	size_t nch = 1;
 	double rate = 40e6, freq = 2437e6;
 	struct mt7921_sdr_gain gain = {0, 4, 9, 16};	// AGC; manual starts at LNA 4, LPF 9, DIG +16
 	std::vector<uint32_t> raw;

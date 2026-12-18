@@ -19,7 +19,7 @@ struct mt7921_sdr_info {
 	__u32 seq_gaps;		/* events missing between the device and the ring */
 	__u32 dev_gaps;		/* device overruns: ICAP lapped the DMA and the stream restarted */
 	__u32 bad_len, streaming, rate_msps, freq_mhz;
-	__u32 chain;		/* 0 or 1, as MT7921_SDR_CHAIN set it */
+	__u32 chain;		/* 0, 1 or 2 (both), as MT7921_SDR_CHAIN set it */
 };
 
 /* manual = 0 hands gain back to the PHY's AGC. Steps are approximate (measured). */
@@ -38,8 +38,10 @@ struct mt7921_sdr_gain {
 /* Centre frequency in Hz, 2390..2500 or 5150..5850 MHz; retunes a running stream without stopping it,
  * except across bands, where it stops and restarts it (a PHY write). */
 #define MT7921_SDR_TUNE		_IOW('S', 5, __u64)
-/* Antenna chain 0 or 1 (capture tap 4 or 5). One chain at a time: no tap carries both. Stops and
- * restarts a running stream around the change. Gain applies to both chains. */
+/* 0 or 1: one antenna chain (capture tap 4 or 5, after the digital gain; ~1.3 us zero runs before
+ * frames). 2: both chains, words alternating chain 0, chain 1, each at rate_msps, taken before the
+ * digital gain (digital has no effect) and without the zero runs; 40 MSps each is 320 MB/s
+ * (continuous), 80 is gapped, 320 is refused. Applied at START: stops and restarts a running stream. */
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 
 #endif

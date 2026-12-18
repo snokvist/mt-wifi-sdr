@@ -20,3 +20,8 @@
   `tools/bench_run.py`, `tools/bench_compare.py`. Side by side at 5190 and 2422 MHz; 60 s runs.
 - Author's 2.4 GHz state vs ours, alternating at 2437: ours better (`evidence/2026-12-18-bench/tables_ab.py`).
 - `MT7921_SDR_CHAIN` ioctl, INFO.chain, Soapy channels 0/1. Evidence `evidence/2026-12-18-bench/`.
+
+## 2026-12-18 — Both chains at once
+- From w1700k's MT7996 capture-mux notes: domain 0 (mode 0x11) runs here; SEL0 0x0e interleaves chain 0 /
+  chain 1, RATE0 sets the word rate, no zero runs. `MT7921_SDR_CHAIN` 2, Soapy [0, 1]. 60 s at 40 MS/s
+  each clean. Bench correction: chain 1 is near the 8812BU at 5 GHz. Evidence `evidence/2026-12-18-dual/`.

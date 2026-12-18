@@ -1,0 +1,6 @@
+d1 tap4: quiet even/odd corr 0.041, loud median 0.020 over 1574 blocks, phase spread 26.16 rad
+d1 tap5: quiet even/odd corr 0.017, loud median 0.028 over 2927 blocks, phase spread 32.15 rad
+d0 sel 0c: quiet even/odd corr 0.417, loud median nan over 0 blocks, phase spread nan rad
+d0 sel 0e: quiet even/odd corr 0.424, loud median nan over 0 blocks, phase spread nan rad
+d0 sel 04: quiet even/odd corr 0.259, loud median nan over 0 blocks, phase spread nan rad
+d0 sel 06: quiet even/odd corr nan, loud median nan over 0 blocks, phase spread nan rad

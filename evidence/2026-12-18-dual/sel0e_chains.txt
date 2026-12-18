@@ -1,0 +1,3 @@
+d1 tap4: LNA4  54.1/ 54.1, LNA0 both  32.3/ 32.3, LNA0 ch0  32.4/ 32.4, LNA0 ch1  32.6/ 32.6
+d1 tap5: LNA4  52.0/ 52.0, LNA0 both  31.5/ 31.4, LNA0 ch0  52.0/ 51.9, LNA0 ch1  31.6/ 31.6
+d0 sel 0e: LNA4  42.0/ 39.9, LNA0 both  20.3/ 19.4, LNA0 ch0  20.4/ 39.8, LNA0 ch1  20.4/ 19.5

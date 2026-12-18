@@ -1,0 +1,6 @@
+CSD +0xc4: LNA 4 f4444403, LNA 0 f4404003
+domain1 tap4: even/odd floors: both  39.1/ 39.1 (10803/10875 values), ch1 clk off  39.1/ 39.1 (11440/11444 values), ch0 clk off  39.1/ 39.1 (12141/12235 values)
+sel 0c: even/odd floors: both  42.3/ 37.1 (11242/14977 values), ch1 clk off  42.3/ 37.1 (11398/15187 values), ch0 clk off  42.4/ 37.2 (11077/14460 values)
+sel 0e: even/odd floors: both  27.0/ 26.8 (11452/15541 values), ch1 clk off  27.1/ 27.0 (12595/21250 values), ch0 clk off  27.0/ 26.8 (11727/14302 values)
+sel 13: even/odd floors: both  37.2/-30.0 (14530/1 values), ch1 clk off  37.1/-30.0 (14407/1 values), ch0 clk off  37.1/-30.0 (14661/1 values)
+sel 14: even/odd floors: both  26.8/-30.0 (14800/1 values), ch1 clk off  26.8/-30.0 (14500/1 values), ch0 clk off  26.8/-30.0 (14600/1 values)

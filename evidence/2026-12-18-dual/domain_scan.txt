@@ -1,0 +1,284 @@
+mode 11 act 21 sel 00:  40.0 Mw/s, zero  50.4 %, mod4  73.6 -30.0  73.6 -30.0, spread 103.6 
+mode 11 act 21 sel 01:  40.0 Mw/s, zero  50.3 %, mod4  74.3 -30.0  74.3 -30.0, spread 104.3 same as before
+mode 11 act 21 sel 02:  40.0 Mw/s, zero 100.0 %, mod4 -30.0 -30.0 -30.0 -30.0, spread  0.0 
+mode 11 act 21 sel 03:  40.0 Mw/s, zero 100.0 %, mod4 -30.0 -30.0 -30.0 -30.0, spread  0.0 same as before
+mode 11 act 21 sel 04:  40.0 Mw/s, zero   0.5 %, mod4  73.7  74.3  73.7  74.3, spread  0.6 
+mode 11 act 21 sel 05:  40.0 Mw/s, zero 100.0 %, mod4 -30.0 -30.0 -30.0 -30.0, spread  0.0 same as before
+mode 11 act 21 sel 06:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 
+mode 11 act 21 sel 07:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 08:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 09:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 0a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 0b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 0c:  40.0 Mw/s, zero   0.6 %, mod4  42.3  37.5  42.3  37.5, spread  4.8 
+mode 11 act 21 sel 0d:  40.0 Mw/s, zero 100.0 %, mod4 -30.0 -30.0 -30.0 -30.0, spread  0.0 same as before
+mode 11 act 21 sel 0e:  40.0 Mw/s, zero   0.1 %, mod4  27.1  26.9  27.2  27.0, spread  0.2 
+mode 11 act 21 sel 0f:  40.0 Mw/s, zero 100.0 %, mod4 -30.0 -30.0 -30.0 -30.0, spread  0.0 same as before
+mode 11 act 21 sel 10:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 11:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 12:  40.0 Mw/s, zero  50.3 %, mod4  74.3 -30.0  74.3 -30.0, spread 104.3 same as before
+mode 11 act 21 sel 13:  40.0 Mw/s, zero  50.3 %, mod4  37.5 -30.0  37.5 -30.0, spread 67.5 
+mode 11 act 21 sel 14:  40.0 Mw/s, zero  50.0 %, mod4  26.8 -30.0  26.8 -30.0, spread 56.8 
+mode 11 act 21 sel 15:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 16:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 17:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 18:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 19:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 1f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 20:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 21:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 22:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 23:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 24:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 25:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 26:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 27:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 28:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 29:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 2f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 30:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 31:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 32:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 33:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 34:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 35:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 36:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 37:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 38:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 39:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 3f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 40:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 41:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 42:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 43:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 44:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 45:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 46:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 47:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 48:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 49:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 4f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 50:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 51:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 52:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 53:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 54:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 55:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 56:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 57:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 58:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 59:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 5f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 60:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 61:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 62:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 63:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 64:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 65:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 66:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 67:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 68:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 69:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 6f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 70:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 71:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 72:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 73:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 74:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 75:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 76:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 77:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 78:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 79:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 7f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 80:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 81:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 82:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 83:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 84:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 85:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 86:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 87:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 88:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 89:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 8f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 90:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 91:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 92:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 93:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 94:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 95:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 96:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 97:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 98:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 99:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9a:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9b:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9c:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9d:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9e:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel 9f:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel a9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel aa:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ab:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ac:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ad:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ae:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel af:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel b9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ba:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel bb:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel bc:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel bd:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel be:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel bf:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel c9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ca:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel cb:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel cc:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel cd:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ce:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel cf:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel d9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel da:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel db:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel dc:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel dd:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel de:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel df:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel e9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ea:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel eb:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ec:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ed:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ee:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ef:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f0:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f1:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f2:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f3:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f4:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f5:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f6:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f7:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f8:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel f9:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel fa:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel fb:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel fc:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel fd:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel fe:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+mode 11 act 21 sel ff:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
+Exception ignored while finalizing file <_io.TextIOWrapper name='/sys/kernel/debug/mt7921_sdr/phy' mode='w' encoding='UTF-8'>:
+Traceback (most recent call last):
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
+    open(P, 'w').write(f'{a:x} {c:x} {s:x}')
+OSError: [Errno 16] Device or resource busy
+Exception ignored while finalizing file <_io.TextIOWrapper name='/sys/kernel/debug/mt7921_sdr/phy' mode='w' encoding='UTF-8'>:
+Traceback (most recent call last):
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
+    open(P, 'w').write(f'{a:x} {c:x} {s:x}')
+OSError: [Errno 16] Device or resource busy
+Traceback (most recent call last):
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 34, in cap
+    b += os.read(fd, 4 << 20)
+         ~~~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 37, in <module>
+    main()
+    ~~~~^^
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 23, in main
+    w = L.cap(fd, 0.15)
+  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 38, in cap
+    signal.setitimer(signal.ITIMER_REAL, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

@@ -1,0 +1,8 @@
+START 40, RATE0 3: mux 002f000e,  40.0 Mw/s, even/odd floor  42.1/ 40.1
+START 40, RATE0 2: mux 002e000e,  80.0 Mw/s, even/odd floor  42.0/ 40.0
+START 40, RATE0 1: mux 002d000e,  93.2 Mw/s, even/odd floor  41.7/ 39.8
+START 80, RATE0 3: mux 002b000e,  40.0 Mw/s, even/odd floor  46.7/ 43.4
+START 80, RATE0 2: mux 002a000e,  80.0 Mw/s, even/odd floor  46.7/ 43.5
+START 80, RATE0 1: mux 0029000e,  93.2 Mw/s, even/odd floor  46.7/ 43.5
+tap4 START 40:  40.0 Mw/s
+tap4 START 80:  80.0 Mw/s

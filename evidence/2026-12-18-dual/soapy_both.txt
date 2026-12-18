@@ -1,0 +1,3 @@
+channels 2
+both channels, 1 s of python reads: 40000480 samples per channel; floors -46.1 / -47.9 dBFS
+strong blocks 53772, chain 0 - chain 1 correlation in them 0.12

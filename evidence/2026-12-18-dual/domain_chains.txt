@@ -1,0 +1,8 @@
+CSD +0xc4: LNA 4 f4444403, LNA 0 f4404003
+domain1 tap4: even/odd floors: both  39.1/ 39.1, ch1 LNA0  39.1/ 39.1, ch0 LNA0  39.1/ 39.1
+sel 04: even/odd floors: both  73.6/ 74.2, ch1 LNA0  73.7/ 74.8, ch0 LNA0  73.7/ 74.3
+sel 06: even/odd floors: both  76.1/ 73.3, ch1 LNA0  76.1/ 73.3, ch0 LNA0  76.1/ 73.3
+sel 0c: even/odd floors: both  42.3/ 37.1, ch1 LNA0  42.3/ 36.8, ch0 LNA0  42.2/ 37.1
+sel 0e: even/odd floors: both  27.1/ 26.9, ch1 LNA0  27.1/ 17.3, ch0 LNA0  27.1/ 26.8
+sel 13: even/odd floors: both  37.2/-30.0, ch1 LNA0  36.9/-30.0, ch0 LNA0  37.2/-30.0
+sel 14: even/odd floors: both  26.8/-30.0, ch1 LNA0  17.3/-30.0, ch0 LNA0  26.8/-30.0
