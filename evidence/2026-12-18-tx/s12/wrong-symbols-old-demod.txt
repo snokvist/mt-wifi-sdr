@@ -1,0 +1,21 @@
+dram:5:32:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 11.7% (18.6 dB), range 7.6-19.2%; 19 of 204480 symbols wrong, in 17 stretches
+dram:5:32:qpsk         bus1: no contiguous stretch
+dram:5:16:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 11.9% (18.5 dB), range 8.0-16.5%; 13 of 204480 symbols wrong, in 13 stretches
+dram:5:16:qpsk         bus1: no contiguous stretch
+dram:5:8:qpsk          bus8: 40 stretches of 4.1 ms: EVM median 10.3% (19.7 dB), range 5.5-17.2%; 19 of 204480 symbols wrong, in 18 stretches
+dram:5:8:qpsk          bus1: no contiguous stretch
+loop:5:32:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 9.7% (20.2 dB), range 3.8-17.0%; 18 of 204480 symbols wrong, in 18 stretches
+loop:5:32:qpsk         bus1: no contiguous stretch
+dram:5:8:qpsk          bus8: 40 stretches of 4.1 ms: EVM median 10.6% (19.5 dB), range 5.4-17.5%; 20 of 204480 symbols wrong, in 18 stretches
+dram:5:8:qpsk          bus1: no contiguous stretch
+dram:5:16:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 9.6% (20.4 dB), range 8.2-18.0%; 12 of 204480 symbols wrong, in 11 stretches
+dram:5:16:qpsk         bus1: no contiguous stretch
+dram:5:32:qpsk         bus8: 40 stretches of 4.1 ms: EVM median 11.9% (18.5 dB), range 7.8-17.6%; 17 of 204480 symbols wrong, in 15 stretches
+dram:5:32:qpsk         bus1: no contiguous stretch
+   wrong symbols by place in the 2048-symbol block: 18 of 19 within 16 symbols from 0 (even spread: 0.1)
+   wrong symbols by place in the 2048-symbol block: 13 of 13 within 16 symbols from 0 (even spread: 0.1)
+   wrong symbols by place in the 2048-symbol block: 19 of 19 within 16 symbols from 0 (even spread: 0.1)
+   wrong symbols by place in the 2048-symbol block: 18 of 18 within 16 symbols from 0 (even spread: 0.1)
+   wrong symbols by place in the 2048-symbol block: 20 of 20 within 16 symbols from 0 (even spread: 0.2)
+   wrong symbols by place in the 2048-symbol block: 12 of 12 within 16 symbols from 0 (even spread: 0.1)
+   wrong symbols by place in the 2048-symbol block: 17 of 17 within 16 symbols from 0 (even spread: 0.1)

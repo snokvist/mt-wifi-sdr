@@ -55,6 +55,7 @@
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
 .equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
 .equ RING_D_END, 0x0205c000
+.equ DP_TAG, 0x4000            /* DPLAY: spare bit of a ring word, set by the host on odd laps */
 .equ RING_SYS, 0x00403c00     /* PLAY ring: 4096 words, host BAR0 0x83c00 (SYSRAM found unused in SDR mode) */
 
 /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
@@ -112,6 +113,7 @@
     /* DPLAY: one sample outside its loop (registers as there), r6 counted per sample */
     .macro dp_sample
     lwi.bi $r2, [$r3], 4
+    bitci $r2, $r2, DP_TAG
     add $lp, $lp, $r2
 .Lwait\@:
     mfsr $r1, $PFMC0
@@ -951,11 +953,14 @@ pli_end:                          /* r10 is the next segment's start; fetch word
     lwi $lp, [$r8 + 48]
     j pli_make
     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
-     * store is on the bus; the host fills the ring through the download agent and then raises the written count
-     * (MB_DAC+44, bit 31 = stop). Blocks of 4096, a sixth of the ring. The block's
-     * work (pointer wrap, time limit, SYSRAM store of the played count, SYSRAM load of the written count, check) is
-     * spread over its first 8 samples: done at once it put a few samples ~0.4 us late, and every wrong QPSK symbol sat
-     * there. Those 8 are played before the check, so each check asks for 16 words more than a block.
+     * store is on the bus; the host fills the ring through the download agent;
+     * a word's bit 14 is its lap's parity, so the program sees in data RAM whether the next words are there. Blocks of
+     * 4096, a sixth of the ring. The block's work (pointer wrap, time limit, SYSRAM store of the played count, check) is
+     * spread over its first 8 samples and loads nothing from SYSRAM: such a load waits behind the DC stores and put one
+     * or two samples a block ~0.1-0.3 us late, where the wrong QPSK symbols sat. The 8 are played before the check, so
+     * it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
+     * +44: the tag bit, or 0 to repeat one ring. (Not +72: dac_end copies from the address there, so it must be 0;
+     * the tag there hung the program, 2026-12-18.)
      * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
      * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
      * lp sum of the words played (+76, the host checks it). DVARS as PLAY, +68 count. */
@@ -998,6 +1003,10 @@ dplay:
     swi $r0, [$r8 + 20]
     lwi $r10, [$fp + MB_DAC + 16]
     load32 $r3, RING_D
+    movi $r0, 0
+    swi $r0, [$r8 + 72]           /* the tag of this lap's words */
+    lwi $r0, [$fp + MB_DAC + 44]
+    swi $r0, [$r8 + 76]
     movi $r7, 0
     movi $r15, 0
     movi $lp, 0
@@ -1009,6 +1018,10 @@ dp_block:
     load32 $r0, RING_D_END
     bne $r3, $r0, 1f
     load32 $r3, RING_D
+    lwi $r0, [$r8 + 72]           /* a new lap: the other tag */
+    lwi $r1, [$r8 + 76]
+    xor $r0, $r0, $r1
+    swi $r0, [$r8 + 72]
 1:
     slti $r0, $r6, 16
     bnez $r0, dp_tail
@@ -1026,20 +1039,29 @@ dp_block:
     swi $r1, [$fp + MB_DAC + 48]
     dp_sample
     dp_sample
-    lwi $r4, [$fp + MB_DAC + 44]  /* written */
-    dp_sample
-    bltz $r4, dp_stop
-    dp_sample
-    lwi $r1, [$r8 + 68]
-    sub $r1, $r1, $r6
-    sub $r4, $r4, $r1             /* ready */
-    movi $r1, (4096 + 16)
+    movi $r1, (4096 + 16 - 5)     /* the last word that must be there: 5 of this block are out */
     slt $r0, $r6, $r1
     beqz $r0, 1f
     move $r1, $r6
 1:
-    slt $r0, $r4, $r1
-    bnez $r0, dp_underrun
+    slli $r1, $r1, 2
+    add $r4, $r3, $r1
+    addi $r4, $r4, -4
+    dp_sample
+    lwi $r1, [$r8 + 72]
+    load32 $r0, RING_D_END
+    slt $r0, $r4, $r0
+    bnez $r0, 1f
+    load32 $r0, (RING_D_END - RING_D)
+    sub $r4, $r4, $r0
+    lwi $r0, [$r8 + 76]
+    xor $r1, $r1, $r0
+1:
+    lwi $r4, [$r4]
+    xor $r4, $r4, $r1
+    dp_sample
+    andi $r4, $r4, DP_TAG
+    bnez $r4, dp_underrun
     dp_sample
     movi $r4, (4096 - 8)
     slt $r0, $r6, $r4
@@ -1055,22 +1077,22 @@ dp_tail:                          /* the last < 16 samples: everything at once *
     lwi $r1, [$r8 + 20]
     slt $r0, $r0, $r1
     beqz $r0, dp_deadline
-    movi $r4, 4096
-    slt $r0, $r6, $r4
-    beqz $r0, 1f
-    move $r4, $r6
-1:
     lwi $r1, [$r8 + 68]           /* played = count - left */
     sub $r1, $r1, $r6
     swi $r1, [$fp + MB_DAC + 48]
-    lwi $r0, [$fp + MB_DAC + 44]
-    bltz $r0, dp_stop
-    sub $r0, $r0, $r1             /* ready */
-    slt $r0, $r0, $r4
+    slli $r0, $r6, 2
+    add $r0, $r3, $r0
+    addi $r0, $r0, -4
+    lwi $r0, [$r0]
+    lwi $r1, [$r8 + 72]
+    xor $r0, $r0, $r1
+    andi $r0, $r0, DP_TAG
     bnez $r0, dp_underrun
-    sub $r6, $r6, $r4
+    move $r4, $r6
+    movi $r6, 0
 dp_loop:
     lwi.bi $r2, [$r3], 4
+    bitci $r2, $r2, DP_TAG
     add $lp, $lp, $r2
 3:
     mfsr $r1, $PFMC0
@@ -1092,9 +1114,6 @@ dp_loop:
     j dp_exit
 dp_deadline:
     movi $r3, 3
-    j dp_exit
-dp_stop:
-    movi $r3, 2
     j dp_exit
 dp_underrun:
     movi $r3, 4

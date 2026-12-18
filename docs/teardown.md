@@ -68,4 +68,5 @@ place the stock driver and Bluetooth return immediately after `sdr-down.sh`.
 | `stream did not stop: grant may still be held` | The program stopped answering during a stream | Teardown continues; MCU undo entries will fail. Reboot to be sure the A-die is clean |
 | Undo reports failed entries | Some registers kept SDR values | A cold boot resets them |
 | `ROM patch present or semaphore busy` on `sdr-up.sh` | Vendor patch still resident | Run `sdr-down.sh` and `sdr-up.sh` again, or cold boot |
+| `driver own failed` when the stock driver loads | The program hung the WF bus (a load from an unmapped address) | Rebinding, a PCI bus reset and a WFSYS reset don't help: cold boot |
 | WiFi interface does not return | Stock firmware load failed | Check `dmesg`; a cold boot recovers |

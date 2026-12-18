@@ -49,6 +49,9 @@ above loaded without `sdr=1`; Wi-Fi goes to monitor mode while it runs), then `t
 
 ## Tools
 
+- `tools/fw_emu.py`: runs the assembled DPLAY on the PC and stops on any access outside its memory. Run it after every
+  change to `firmware/sdr_fw.S`, before `sdr-up.sh`: a stray load hangs the card until a cold boot.
+
 - `tools/band_check.py MHZ...`: floor, frames, OFDM preambles and the beacon grid per centre frequency.
 - SDR mode: `/sys/kernel/debug/mt7921_sdr/phy` ("ADDR CLEAR SET", not while streaming) and `rf`
   ("PORT REG [VALUE]") for experiments; writes are undone at `sdr-down.sh`. `dac` plays an NCO into the TX tone's

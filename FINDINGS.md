@@ -363,19 +363,24 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
   engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
-- **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 0 of
-  204480 symbols wrong; 5.3 MS/s: 32 of 216760. EVM with the level tracked, two receivers: 8.4-9.1 % streamed at 5 MS/s, 4.4-5.6 %
-  for one 96 KB waveform repeated; at 4 MS/s 6.1-6.4 and 4.2-4.6 %. The download agent (PDA) writes the
+- **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 12-33 of
+  ~204000 symbols wrong (one earlier run had 0; seven later ones didn't). EVM with the level tracked, two receivers: 6.3-6.7 %
+  streamed at 5 MS/s with 32-byte messages, 4.4-5.6 % for one 96 KB waveform repeated. **B/W NTSC video as FM** streamed the same
+  way locks and shows a moving picture (`vid.py`; `s12/video-5805.png`). The download agent (PDA) writes the
   samples into data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image
   (122-157 MB/s); the loop reads its 96 KB ring there for free.
   - Message size decides the quality: a transfer slows DC stores from 21.6 to ~34 cycles and they queue on the bus, so
-    the output runs late without the program noticing. 256-byte messages: 100 ns rms, 37.5 % EVM; 128: 16 ns; 64 underrun.
-  - The program's work between 4096-sample blocks caused the last wrong symbols; spread over 8 samples it no longer does to 5 MS/s.
+    the output runs late without the program noticing. 256-byte messages: 37.5 % EVM; 64 and 128: 8.3-9.5 %;
+    32: 6.3-6.7 %. Messages this small need the driver's own descriptors (one register write each).
+  - The wrong symbols sit within 16 symbols of a 4096-sample block start, also without transfers. Suspect: the block's one SYSRAM
+    load, which waits behind the DC stores. A version without it (lap tags in the words) is built, not yet run on the card.
   - The large EVM swings (3.5-18 %) are not the transmitter: broadband noise locked to the 50 Hz mains, there with the MT7922 in
     Wi-Fi mode and from 5200 to 5800 MHz, switches the 8812BUs' gain by 7-16 % every cycle. Use `evm.py`, which tracks the level.
-  - What streaming adds (~7 % at 5 MS/s) comes with the transfers; the repeated waveform's error is mostly the same at each place of
+  - What streaming adds comes with the transfers; the repeated waveform's error is mostly the same at each place of
     the pattern.
   - The PDA never finishes a 4-byte transfer: pad to 128 bytes.
+  - A program that reads an unmapped address hangs the WF bus: cold boot (2026-12-18, a mailbox word used twice). Run
+    `tools/fw_emu.py` before loading a changed DPLAY.
   - **Hazards, each cost a cold boot:** re-arming before the FWDL ring is consumed *and* `0x54000808` [7:0] is `0x25`;
     and unloading with messages pending. A receive stream leaves this DMA direction off (`0x54000208` bit 2).
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the

@@ -149,3 +149,8 @@
 ## 2026-12-18 — TX: what moves the EVM
 - Mains-locked (50 Hz) broadband noise switches the 8812BUs' gain; it is there without the MT7922. Not a transmitter fault.
 - With the level tracked: 4.4-5.6 % from data RAM, 8.4-9.1 % streamed at 5 MS/s. The transfers are the next thing to improve.
+
+## 2026-12-18 — TX: 32-byte messages, FM video, a hang
+- Own descriptors: 32-byte messages at 5 MS/s, EVM 6.3-6.7 % (was 8.3-9.1 %). Streamed B/W FM video decodes.
+- Correction: the zero symbol errors were one run; it is 12-33 of ~204000, at block starts.
+- A DPLAY without SYSRAM loads hung the card (a mailbox word used twice): cold boot needed. Fixed, emulated on the PC, not run.

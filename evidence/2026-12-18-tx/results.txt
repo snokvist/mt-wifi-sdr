@@ -223,3 +223,17 @@ Session 11, EVM (files s11/; loop = repeated from data RAM, stream = from the PC
     8.9 %; loop 4: 4.6 / 4.2 %; stream 4: 6.1 / 6.4 %. Before tracking bus 8 gave 9.1-11.9 %. Receiver noise: 0.2-0.3 %.
 65. Streamed at 5 MS/s the worst 5 % of symbols hold 55 % of the error (loop 26-36 %, noise alone 20 %): short bursts of error.
     The first 64 symbols of a 2048-symbol block: 10-11 % at 5 MS/s, 5-6 % at 4.
+
+Session 12, small messages, video (files s12/; nine 2 s bursts at 5805 MHz, power 0):
+66. The driver writes its own FWDL descriptors into one coherent buffer (one register write per message). Tone off: 128, 64 and
+    32-byte messages at 4, 5 and 5.3 MS/s, 64-byte for 3 s, all sums OK; 64-byte ones used to underrun.
+67. QPSK at 5 MS/s, two bursts each, level-tracked EVM bus 8 / bus 1: 128 B 8.3, 8.4 / 9.0, 9.0 %; 64 B 9.0, 9.2 / 9.5, 9.5 %;
+    32 B 6.3, 6.7 / 6.7, 6.7 %; repeated from data RAM (one burst) 4.4 / 5.2 %.
+68. Correction to 60: 12-33 of ~204000 symbols are wrong in every burst (evm.py; qpsk.py's demodulator: 12-20 on bus 8), all but one
+    within 16 symbols of a block start, the repeated waveform included. The 0 of 204480 in 60 was one run.
+69. B/W NTSC as FM (vid.py: 2 MHz sync to white, 2 MHz video), streamed, decoded with fpvDROID's decoder: lock 96.5 % with the
+    sync tip on the carrier, 95.4 % with 30 IRE on it; the second picture is much cleaner. Simulated: 97 % for six settings.
+70. DPLAY without its SYSRAM load (bit 14 of a ring word = parity of its lap): the first version put the tag in mailbox +72, which
+    dac_end takes as an address to copy from. Load from 0x4000, program hung, tone off. The stock driver then says "driver own
+    failed"; rebind, PCI bus reset and a WFSYS reset didn't help. Fixed (+44) and built; tools/fw_emu.py passes 27 cases and
+    catches the broken version. Not run on the card.

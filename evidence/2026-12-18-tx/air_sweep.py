@@ -1,5 +1,5 @@
 # mt-wifi-sdr evidence (FINDINGS "TX"): several short bursts in one recording (both 8812BUs), one per playback setup.
-#   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk ...
+#   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk|vidA|vidB ...
 # Stops at the first driver error (an underrun, end 4, is only reported). Writes OUTDIR/bursts.json for air_eval.py.
 import json, os, re, subprocess, sys, threading, time
 import numpy as np
@@ -11,6 +11,9 @@ for c in sys.argv[5:]:                                      # make every wavefor
     f = f'{OUT}/w-{kind}-{rate:.0f}.npy'
     if kind == 'qpsk':
         subprocess.run([sys.executable, '-I', HERE + '/qpsk.py', 'gen', f, str(HOLD)], check=True, env=dict(os.environ, QFS=str(rate))); ftone = 0
+    elif kind.startswith('vid'):                            # vidA: sync tip on the carrier, vidB: 30 IRE on it (vid.py)
+        subprocess.run([sys.executable, '-I', HERE + '/vid.py', 'gen', f, str(HOLD), str(rate), kind[3:]], check=True,
+                       env=dict(os.environ, ZERO='-40' if kind == 'vidA' else '30')); ftone = 0
     else:
         k = round(1e6 * 24576 / rate); ftone = k * rate / 24576     # whole periods per ring, so a loop has no seam
         x = 512 * np.exp(2j * np.pi * k * (np.arange(int(rate * HOLD)) % 24576) / 24576)

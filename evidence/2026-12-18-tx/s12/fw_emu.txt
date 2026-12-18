@@ -1,0 +1,29 @@
+ok   1 samples: end 1, played 1, words OK, sum OK
+ok   7 samples: end 1, played 7, words OK, sum OK
+ok   8 samples: end 1, played 8, words OK, sum OK
+ok   15 samples: end 1, played 15, words OK, sum OK
+ok   16 samples: end 1, played 16, words OK, sum OK
+ok   17 samples: end 1, played 17, words OK, sum OK
+ok   4095 samples: end 1, played 4095, words OK, sum OK
+ok   4096 samples: end 1, played 4096, words OK, sum OK
+ok   4097 samples: end 1, played 4097, words OK, sum OK
+ok   4103 samples: end 1, played 4103, words OK, sum OK
+ok   4111 samples: end 1, played 4111, words OK, sum OK
+ok   4112 samples: end 1, played 4112, words OK, sum OK
+ok   4113 samples: end 1, played 4113, words OK, sum OK
+ok   8200 samples: end 1, played 8200, words OK, sum OK
+ok   24575 samples: end 1, played 24575, words OK, sum OK
+ok   24576 samples: end 1, played 24576, words OK, sum OK
+ok   24577 samples: end 1, played 24577, words OK, sum OK
+ok   24592 samples: end 1, played 24592, words OK, sum OK
+ok   49152 samples: end 1, played 49152, words OK, sum OK
+ok   49153 samples: end 1, played 49153, words OK, sum OK
+ok   61440 samples: end 1, played 61440, words OK, sum OK
+ok   100003 samples: end 1, played 100003, words OK, sum OK
+ok   feed stops at 40960 of 100000: end 4, played 36871, words OK, sum OK
+ok   feed stops at 49152, two whole laps: end 4, played 45063, words OK, sum OK
+ok   time limit 5 ms: end 3, played 20481, words OK, sum OK
+ok   one ring repeated: end 1, played 60000, words OK, sum OK
+ok   one ring repeated, host stops it: end 4, played 20487, words OK, sum OK
+ok   the 2026-12-18 hang is caught: load from 00004000 at 91cf18
+all pass

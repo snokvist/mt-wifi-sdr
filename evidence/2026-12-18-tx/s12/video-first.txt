@@ -1,0 +1,7 @@
+==> /home/snokvist/.cache/mt-tx/a1/vidA.txt <==
+[fpvdroid I] video: acquired, sync low end, tip 0.07 blank 0.63 MHz, line 63.550 us -> NTSC, score 1.00
+{"frames":110,"fields":111,"lines":28952,"locked":27953,"lock_recent":0.965,"line_us":63.5554,"tip_mhz":0.023,"blank_mhz":0.595,"std":"NTSC","colour":0,"burst_err":1.273}
+
+==> /home/snokvist/.cache/mt-tx/a1/vidB.txt <==
+[fpvdroid I] video: acquired, sync low end, tip -0.99 blank -0.37 MHz, line 63.550 us -> NTSC, score 0.99
+{"frames":110,"fields":111,"lines":28952,"locked":27733,"lock_recent":0.954,"line_us":63.5555,"tip_mhz":-0.976,"blank_mhz":-0.405,"std":"NTSC","colour":0,"burst_err":1.022}

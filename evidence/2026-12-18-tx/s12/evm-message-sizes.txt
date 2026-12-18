@@ -1,0 +1,42 @@
+dram:5:32:qpsk     bus8: EVM old  11.8 % (7.6-19.2), phase tracked 11.8 %, level tracked too 8.3 % (7.6-10.1), wrong 15 of 204480
+     parts: tone-off noise 0.4 %, timing 2.8 % (10 ns), level swing per stretch 23 %, same at each pattern place 2.9 %; worst 5 % of symbols hold 57 % (noise alone: 20)
+     phase drift per stretch 12 deg (max 22); EVM over the 2048-symbol block: first 64 10.6 %, rest 6.2-9.3 %; over time in one stretch (64 symbols) 6.9-13.0 %
+dram:5:32:qpsk     bus1: EVM old   9.4 % (6.2-19.5), phase tracked 9.3 %, level tracked too 9.0 % (6.0-11.7), wrong 18 of 201600
+     parts: tone-off noise 0.3 %, timing 2.7 % (10 ns), level swing per stretch 4 %, same at each pattern place 4.7 %; worst 5 % of symbols hold 53 % (noise alone: 20)
+     phase drift per stretch 6 deg (max 16); EVM over the 2048-symbol block: first 64 10.7 %, rest 6.3-9.6 %; over time in one stretch (64 symbols) 6.3-12.8 %
+dram:5:16:qpsk     bus8: EVM old  12.1 % (8.2-19.6), phase tracked 12.1 %, level tracked too 9.0 % (8.2-10.4), wrong 18 of 204480
+     parts: tone-off noise 0.5 %, timing 2.7 % (11 ns), level swing per stretch 23 %, same at each pattern place 3.3 %; worst 5 % of symbols hold 54 % (noise alone: 20)
+     phase drift per stretch 11 deg (max 20); EVM over the 2048-symbol block: first 64 11.0 %, rest 6.3-10.1 %; over time in one stretch (64 symbols) 4.4-12.1 %
+dram:5:16:qpsk     bus1: EVM old   9.8 % (7.1-14.6), phase tracked 9.8 %, level tracked too 9.5 % (7.0-12.3), wrong 20 of 201600
+     parts: tone-off noise 0.3 %, timing 2.7 % (10 ns), level swing per stretch 4 %, same at each pattern place 4.1 %; worst 5 % of symbols hold 53 % (noise alone: 20)
+     phase drift per stretch 6 deg (max 15); EVM over the 2048-symbol block: first 64 11.1 %, rest 6.8-10.4 %; over time in one stretch (64 symbols) 7.7-12.9 %
+dram:5:8:qpsk      bus8: EVM old  10.5 % (5.5-16.6), phase tracked 10.5 %, level tracked too 6.3 % (5.5-8.1), wrong 17 of 204480
+     parts: tone-off noise 0.5 %, timing 1.6 % (7 ns), level swing per stretch 23 %, same at each pattern place 2.8 %; worst 5 % of symbols hold 41 % (noise alone: 20)
+     phase drift per stretch 10 deg (max 18); EVM over the 2048-symbol block: first 64 11.2 %, rest 5.6-6.8 %; over time in one stretch (64 symbols) 3.8-7.6 %
+dram:5:8:qpsk      bus1: EVM old   7.1 % (5.4-11.7), phase tracked 6.9 %, level tracked too 6.7 % (5.4-10.5), wrong 21 of 201600
+     parts: tone-off noise 0.3 %, timing 1.1 % (6 ns), level swing per stretch 3 %, same at each pattern place 4.1 %; worst 5 % of symbols hold 39 % (noise alone: 20)
+     phase drift per stretch 5 deg (max 15); EVM over the 2048-symbol block: first 64 12.0 %, rest 6.0-6.9 %; over time in one stretch (64 symbols) 5.1-7.3 %
+loop:5:32:qpsk     bus8: EVM old   9.5 % (4.0-17.6), phase tracked 9.5 %, level tracked too 4.4 % (3.8-6.8), wrong 17 of 204480
+     parts: tone-off noise 0.5 %, timing 0.0 % (4 ns), level swing per stretch 23 %, same at each pattern place 3.9 %; worst 5 % of symbols hold 36 % (noise alone: 20)
+     phase drift per stretch 10 deg (max 21); EVM over the 2048-symbol block: first 64 10.2 %, rest 4.6-5.2 %; over time in one stretch (64 symbols) 3.2-7.3 %
+loop:5:32:qpsk     bus1: EVM old   5.7 % (4.5-9.5), phase tracked 5.7 %, level tracked too 5.2 % (4.4-7.5), wrong 19 of 201600
+     parts: tone-off noise 0.3 %, timing 0.0 % (3 ns), level swing per stretch 3 %, same at each pattern place 4.9 %; worst 5 % of symbols hold 28 % (noise alone: 20)
+     phase drift per stretch 5 deg (max 13); EVM over the 2048-symbol block: first 64 10.6 %, rest 4.8-5.5 %; over time in one stretch (64 symbols) 4.4-5.1 %
+dram:5:8:qpsk      bus8: EVM old  10.9 % (5.4-17.6), phase tracked 10.9 %, level tracked too 6.7 % (5.3-8.1), wrong 17 of 204480
+     parts: tone-off noise 0.5 %, timing 1.6 % (7 ns), level swing per stretch 23 %, same at each pattern place 2.9 %; worst 5 % of symbols hold 42 % (noise alone: 20)
+     phase drift per stretch 11 deg (max 20); EVM over the 2048-symbol block: first 64 11.9 %, rest 5.9-6.9 %; over time in one stretch (64 symbols) 4.6-10.1 %
+dram:5:8:qpsk      bus1: EVM old   7.1 % (5.4-12.9), phase tracked 7.0 %, level tracked too 6.7 % (5.3-12.0), wrong 33 of 201600
+     parts: tone-off noise 0.3 %, timing 1.1 % (6 ns), level swing per stretch 3 %, same at each pattern place 4.1 %; worst 5 % of symbols hold 40 % (noise alone: 20)
+     phase drift per stretch 7 deg (max 14); EVM over the 2048-symbol block: first 64 12.4 %, rest 6.1-6.9 %; over time in one stretch (64 symbols) 4.9-8.5 %
+dram:5:16:qpsk     bus8: EVM old  12.3 % (8.4-18.1), phase tracked 12.3 %, level tracked too 9.2 % (8.3-10.7), wrong 12 of 204480
+     parts: tone-off noise 0.5 %, timing 2.7 % (11 ns), level swing per stretch 23 %, same at each pattern place 3.0 %; worst 5 % of symbols hold 54 % (noise alone: 20)
+     phase drift per stretch 12 deg (max 25); EVM over the 2048-symbol block: first 64 11.0 %, rest 6.9-10.0 %; over time in one stretch (64 symbols) 4.9-12.0 %
+dram:5:16:qpsk     bus1: EVM old   9.8 % (6.8-15.9), phase tracked 9.8 %, level tracked too 9.5 % (6.8-17.0), wrong 24 of 201600
+     parts: tone-off noise 0.3 %, timing 2.7 % (10 ns), level swing per stretch 4 %, same at each pattern place 4.3 %; worst 5 % of symbols hold 53 % (noise alone: 20)
+     phase drift per stretch 6 deg (max 15); EVM over the 2048-symbol block: first 64 11.3 %, rest 7.1-10.3 %; over time in one stretch (64 symbols) 7.1-12.8 %
+dram:5:32:qpsk     bus8: EVM old  11.8 % (7.7-18.3), phase tracked 11.8 %, level tracked too 8.4 % (7.5-10.0), wrong 20 of 204480
+     parts: tone-off noise 0.5 %, timing 2.8 % (10 ns), level swing per stretch 23 %, same at each pattern place 2.5 %; worst 5 % of symbols hold 57 % (noise alone: 20)
+     phase drift per stretch 11 deg (max 18); EVM over the 2048-symbol block: first 64 10.6 %, rest 6.0-9.4 %; over time in one stretch (64 symbols) 4.3-11.2 %
+dram:5:32:qpsk     bus1: EVM old   9.2 % (6.8-12.5), phase tracked 9.3 %, level tracked too 9.0 % (6.7-14.7), wrong 24 of 201600
+     parts: tone-off noise 0.3 %, timing 2.8 % (10 ns), level swing per stretch 4 %, same at each pattern place 4.0 %; worst 5 % of symbols hold 57 % (noise alone: 20)
+     phase drift per stretch 6 deg (max 14); EVM over the 2048-symbol block: first 64 10.9 %, rest 6.6-10.1 %; over time in one stretch (64 symbols) 6.3-12.4 %
