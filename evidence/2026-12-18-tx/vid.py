@@ -3,7 +3,8 @@
 #   vid.py sim IN.npy RATE OUT.cs16 SNR_DB    what a 20 MS/s receiver would see: samples held, noise; carrier at +5 MHz
 #   vid.py cut OUTDIR/PREFIX T0 SECS OUT.cs16 a piece of an air_sweep.py recording (u64) for the decoder
 # Levels: ZERO is the IRE value on the carrier (-40: sync tip, as analog goggles need on the 8812BU), DEV the frequency span
-# sync tip to white (Hz), BW the video low-pass (Hz).
+# -40 to 100 IRE (Hz), BW the video low-pass (Hz). SYNC: the sync tip (IRE, default -40). HALF=0: two equal fields of 262 lines
+# without half-line pulses (no equalising pulses, vertical sync of 3 whole lines), as game consoles send it.
 import json, os, sys
 import numpy as np
 H, OV = 63.5555556e-6, 4
@@ -20,16 +21,17 @@ def gen(secs, rate, label, zero, dev, bw):
     from PIL import ImageDraw, ImageFont
     from scipy.signal import firwin, lfilter
     r = true(rate); hi = r * OV; n = int(secs * rate) * OV; base = card(label); ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 50)
-    b = firwin(41, bw, fs=hi); st = np.ones(40) * 0.0; out = np.empty(n // OV, '<u4'); ph = 0.0; F = 525 * H; k0 = 0; f = 0; st = None
+    b = firwin(41, bw, fs=hi); st = np.ones(40) * 0.0; out = np.empty(n // OV, '<u4'); ph = 0.0; tip = float(os.environ.get('SYNC', -40)); half = os.environ.get('HALF', '1') != '0'; F = (525 if half else 524) * H; k0 = 0; f = 0; st = None
     while k0 < n:
         k1 = min(n, int(np.ceil((f + 1) * F * hi))); t = np.arange(k0, k1) / hi - f * F
         im = base.copy(); d = ImageDraw.Draw(im); d.text((40, 350), f'{f:04d}', font=ft, fill=255); x = 200 + (f * 6) % 360; d.ellipse([x, 345, x + 60, 405], fill=255)
         pic = np.asarray(im, np.float32) * (92.5 / 255) + 7.5
         hl = np.minimum((t / (H / 2)).astype(int), 1049); y = t - hl * (H / 2); ln = hl // 2; u = t - ln * H; fh = hl % 525
         v = np.zeros(len(t), np.float32)                                      # blanking
-        row = np.where((ln >= 20) & (ln < 262), 2 * (ln - 20), np.where(ln >= 283, 2 * (ln - 283) + 1, -1)); col = (u - 10.7e-6) / 51.4e-6 * 639
+        row = np.where((ln >= 20) & (ln < 262), 2 * (ln - 20), np.where(ln >= 283, 2 * (ln - 283) + 1, -1)) if half else np.where(ln % 262 >= 20, 2 * (ln % 262 - 20), -1); col = (u - 10.7e-6) / 51.4e-6 * 639
         m = (row >= 0) & (row < 484) & (col >= 0) & (col <= 639); v[m] = pic[row[m], (col[m] + 0.5).astype(int)]
-        v[(fh >= 18) & (u < 4.7e-6)] = -40; v[((fh < 6) | ((fh >= 12) & (fh < 18))) & (y < 2.3e-6)] = -40; v[(fh >= 6) & (fh < 12) & (y < 27.1e-6)] = -40
+        if half: v[(fh >= 18) & (u < 4.7e-6)] = tip; v[((fh < 6) | ((fh >= 12) & (fh < 18))) & (y < 2.3e-6)] = tip; v[(fh >= 6) & (fh < 12) & (y < 27.1e-6)] = tip
+        else: v[u < np.where((ln % 262 >= 3) & (ln % 262 < 6), H - 4.7e-6, 4.7e-6)] = tip
         if st is None: st = np.zeros(40)
         v, st = lfilter(b, 1, v, zi=st); p = ph + np.cumsum(2 * np.pi * (v - zero) * dev / 140 / hi); ph = p[-1] % (2 * np.pi)
         z = 512 * np.exp(1j * p[(-k0) % OV::OV]); a = (k0 + OV - 1) // OV

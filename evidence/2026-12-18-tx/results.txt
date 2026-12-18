@@ -269,7 +269,7 @@ Session 15, after the cold boot (files s13/; 5805 MHz, power 0, seven-second vid
 80. Tuning with TUNE works. Feeding at SCHED_FIFO 60, tone off: 2 of 2 runs, never under 18429 words.
 81. Videos 9-12, twice each, all on air for 7 s, none dry. In both runs of video 10 the feeder's sleep woke late (2.3 and 1.0 ms; ring
     down to 6141 words = 1.2 ms). Both had the feeder on CPU 4, which serves the USB 3 8812BU's interrupts; the other six on CPUs 2, 8.
-82. Tone off, both 8812BUs recording, FIFO 60, feeder pinned (feeder_load.sh CPU=busy|quiet, quiet_cpu.py; order busy, quiet, quiet,
+82. Tone off, only the USB 3 8812BU recording (the other was unplugged; first noted wrongly as both), FIFO 60, feeder pinned (feeder_load.sh CPU=busy|quiet, quiet_cpu.py; order busy, quiet, quiet,
     busy, 4 runs each): CPU 4: 2 of 8 ran dry, sleep up to 1.5, 1.6, 3.9 and 30.6 ms late. Quiet CPU (7, then 6): 0 of 8, never under
     18429 words, sleep at most 0.12 ms. mt_tone.py now pins itself with quiet_cpu.py; that line has not run with the tone on yet.
 83. HDZero goggles, their own recording (goggles_eval.py, goggles-eval.txt, goggles-9-12.png), both passes alike:
@@ -279,3 +279,9 @@ Session 15, after the cold boot (files s13/; 5805 MHz, power 0, seven-second vid
      12 (30)                      rolls and tears, never held
     The misses of 9 and 10 are at their starts. Older recordings on the same card: 1 (-40 / 2.0 MHz) and 2 (-40 / 1.5) locked, 4
     (30 / 2.0) rolled; 3 and 5-8 were not recorded. Our receiver ranks them the other way round (12 cleanest, receiver-9-12.png).
+84. The goggles put the whole picture 12 of 960 columns (~0.7 us) sideways now and then (goggles_jump.py, s13/goggles-jump.txt): two
+    places only, kept for 14 fields or for 2 (+ a multiple of 16) as a rule, in videos 1, 2, 9, 10. Their older recordings of the
+    8812BU's B/W video (262 equal lines) often show the same 2 / 14 rhythm, so neither the MT7922 nor interlacing causes it alone.
+    The re-arming dips repeat every 11 fields, not 16. What the goggles decide it on is unknown.
+85. Made for that, not sent yet (vid.py, all -15 IRE on the carrier): 13 span 2.4 MHz; 14 span 2.7; 15 span 2.4, sync tip -60 IRE;
+    16 span 2.4, no half-line pulses, 2 x 262 lines. All lock in the simulation (25 dB), which doesn't predict the goggles.

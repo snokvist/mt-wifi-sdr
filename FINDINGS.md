@@ -387,6 +387,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     quiet CPU 0 of 8, sleep at most 0.12 ms. `mt_tone.py` now picks a quiet CPU (`quiet_cpu.py`) and feeds at SCHED_FIFO 60.
   - HDZero goggles lock to the streamed FM video with the sync tip (-40 IRE) or -15 IRE on the carrier; at 5 IRE the brightness
     jumps, at 30 IRE the picture rolls. The offline decoder locks to all of them and likes 30 IRE best, so it can't choose.
+  - The goggles also move the whole picture ~0.7 us sideways at times, on a 16-field rhythm. They do it with the 8812BU's video
+    too, so it is their decoder's choice; whether another sync makes it stay is open (results.txt 84, 85).
   - A short receive stream before a playback killed the WF bus once (`0xdead0003`, cold boot), in ~6200 stream starts; cause
     unknown. The TX tools now tune without a stream.
   - What streaming adds comes with the transfers; the repeated waveform's error is mostly the same at each place of

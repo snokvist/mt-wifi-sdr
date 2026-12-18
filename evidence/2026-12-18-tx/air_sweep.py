@@ -1,10 +1,10 @@
 # mt-wifi-sdr evidence (FINDINGS "TX"): several short bursts in one recording (both 8812BUs), one per playback setup.
 #   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk|vidA|vidB|npy=FILE[:nort][:r0][:nc] ...
-# Stops at the first driver error (an underrun, end 4, is only reported). Writes OUTDIR/bursts.json for air_eval.py.
+# BUSES=8 (default 1,8): the receivers to record with. Stops at the first driver error (an underrun, end 4, is only reported). Writes OUTDIR/bursts.json for air_eval.py.
 import json, os, re, signal, subprocess, sys, threading, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); RXT, OUT, SECS, HOLD = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
-D = '/sys/kernel/debug/mt7921_sdr/'
+D = '/sys/kernel/debug/mt7921_sdr/'; BUSES = os.environ.get('BUSES', '1,8').split(',')
 cfg = []
 for c in sys.argv[5:]:                                      # make every waveform before anything is on
     clk, rate, chunk, kind = c.split(':')[:4]; rate = float(rate) * 1e6; n = 24576 if clk == 'loop' else int(rate * HOLD)
@@ -27,13 +27,14 @@ def reader(name, p):
     for ln in p.stdout:
         if '"streaming"' in ln: ok.add(name)
 for name, ex in (('bus1', ['--bus', '1', '--port', '1', '--gapped']), ('bus8', ['--bus', '8', '--port', '1'])):
+    if name[3:] not in BUSES: continue
     p = subprocess.Popen([RXT, '--pid', '0xb812', *ex, '--freq', '5800000000', '--rate', '2', '--gain', '0', '--seconds', SECS,
                           '--rec', f'{OUT}/{name}', '--rec-format', 'u64'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     threading.Thread(target=reader, args=(name, p), daemon=True).start(); procs.append(p)
 t0 = time.monotonic()
-while len(ok) < 2 and time.monotonic() - t0 < 15 and all(p.poll() is None for p in procs): time.sleep(0.05)
+while len(ok) < len(BUSES) and time.monotonic() - t0 < 15 and all(p.poll() is None for p in procs): time.sleep(0.05)
 done, rc = [], 0
-if len(ok) < 2: print('receivers not streaming:', ok); rc = 1
+if len(ok) < len(BUSES): print('receivers not streaming:', ok); rc = 1
 for c in cfg if not rc else []:
     if any(p.poll() is not None for p in procs): print('recording over before', c['name']); rc = 1; break
     open(D + 'dplay_chunk', 'w').write(str(c['chunk']))
