@@ -18,6 +18,7 @@ ap.add_argument('--power', type=int, default=0)
 ap.add_argument('--hold', type=float, default=4.0)
 ap.add_argument('--extra', default='')
 ap.add_argument('--dry-run', action='store_true')
+ap.add_argument('--chain0-only', action='store_true', help='leave out every chain-1 write (0x8301xxxx, 0x8309xxxx)')
 ap.add_argument('--dac', default='', help='STEP AMP I0 Q0 PERIOD COUNT: the program plays it (debugfs dac) for the hold')
 ap.add_argument('--play', default='', help='host-fed samples (debugfs play) for the hold: ssb:F or fm:FC:FM:DEV (Hz)')
 ap.add_argument('--play-rate', type=float, default=1e6)
@@ -78,6 +79,8 @@ SEQ = [
 if 'contitx' in a.extra.split(','):
     SEQ = [(0x830ac004, 0xffffffff, 0x16011400), (0x8308b000, 0xffffffff, 0x44000000), (0x830ac058, 0xffffffff, 1),
            (0x8308b004, 0xffffffff, 0x30000000), (0x830ac054, 0xffffffff, 0x10)] + SEQ
+if a.chain0_only:
+    SEQ = [x for x in SEQ if (x[0] >> 16) not in (0x8301, 0x8309)]
 addrs = list(dict.fromkeys(x[0] for x in SEQ))
 RST = 0x83080014
 

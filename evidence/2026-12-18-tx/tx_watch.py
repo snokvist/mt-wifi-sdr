@@ -104,5 +104,6 @@ for name in RXS:
             out.append(f'{khz:+g} kHz: {fr[jj]:.4f} MHz {10*np.log10(p_on[jj]*fs/nb):.1f} dBFS (off {10*np.log10(p_off[jj]*fs/nb):.1f})')
         print('   expected: ' + '; '.join(out))
     res[name] = dict(trace=tr, tone_on=float(10*np.log10(p_on[kt]*fs/nb)), tone_off=float(10*np.log10(p_off[kt]*fs/nb)))
-    os.remove(pre + '.u64')
+    if not os.environ.get('KEEP'):
+        os.remove(pre + '.u64')
 json.dump(dict(args=TONE_ARGS, t_on=t_on, t_off=t_off, res=res), open(os.path.join(OUT, 'tx_watch.json'), 'w'))

@@ -326,10 +326,23 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     symmetric within 0.5 dB (`s5-play-p2.json`).
   - **I/Q pre-correction** (host side, Q' = (1+alpha) Q + beta I) in one burst of 0.3 s segments (`iq_sweep.py`):
     alpha -0.04, beta +0.01 takes the image from -33 to -53..-56 dBc; the null at (-1024, -2) takes the carrier to
-    -47..-49 dBc on bus 8 (one DC count is ~-54 dBc at amp 512). Bus 1 reads ~16 dB more at the carrier
-    frequency in every run, DAC runs too, which a real carrier wouldn't do: taken as a bus-1 artefact, unexplained.
-  - Spurs at +-rate/64 (+-15.6 kHz at 1 MS/s) remain after moving the check out of the release path: -42 / -47 dBc
-    on bus 1, -29 / -35 on bus 8 (the two disagree; open).
+    -47..-49 dBc on bus 8 (one DC count is ~-54 dBc at amp 512).
+  - **No playback spur; the ±rate/64 "spurs" were the analysis** (session 6, `fine_psd.py`: contiguous banks stitched
+    into 65536-point Blackman-Harris FFTs, 305 Hz bins, aligned on the line per FFT). The old reading took the max of
+    ±3 Hann bins around an assumed crystal offset that had drifted ~2 kHz, so it read the line's own skirt (bus 8
+    "-29 dBc" was the line at +9.8 kHz). Aligned, bus 8 shows the same skirt on a plain carrier (no DAC), the on-chip
+    NCO and host-fed play within ~1 dB: -34 dBc at ±2 kHz, -50 at ±10, humps ~-49 at ±16, -53 at ±28, -55 at ±39 kHz,
+    and discrete lines at ±1.83 kHz -34 dBc. Bus 1 (single-bank FFTs) has no humps (-55..-60 dBc at 15-50 kHz): the
+    humps are bus 8's receiver. Tones at +50/+100/+200/+400 kHz in one burst: ±15.625 kHz stays -49/-49/-49/-47 dBc
+    (a timing glitch would rise 18 dB) and only 2-6 dB over controls at ±12/±19 kHz. Any real playback spur is under
+    that skirt. Whether the ±1.83 kHz lines are the synthesizer or bus 8 is open (bus 1 can't resolve them).
+  - **The carrier is a real leak with two components, not a bus-1 artefact.** Its absolute level doesn't change as
+    the tone steps 512/256/128 (bus 8 -60.8/-60.2/-60.3, bus 1 -46.3/-46.1/-46.0 dBFS) while the tone falls 6 dB a
+    step, so no receiver product. A null grid (DC ±16/±32 on I and Q, 0.5 s each) puts the I null at -1024 for both
+    receivers but the Q null at ~-2 for bus 8 and ~-10 for bus 1 (equal readings at -2/-18 and +14/-34): one source
+    nulls at the same word everywhere, so two paths mix differently at the two positions; the best null depends on
+    where the receiver is. Leaving every chain-1 write out (`mt_tone.py --chain0-only`) changes nothing (all points
+    within 0.5 dB): chain 1 isn't the second source, and the chain-1 side of the sequence doesn't radiate measurably.
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
   1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
   a cycle counter for finer pacing (Andes `$PFMC0`, unverified on this core), 256 precomputed DC words in DLM for a

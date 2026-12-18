@@ -28,7 +28,9 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    is cancelled (-47 dB). The vendor's own single tone (stock mode, `driver/mt76-test-ctrl.patch`) matches it once the
    test-mode channel is set. **On-chip DAC** (program command 3, debugfs `dac`): 1 MS/s paced and 2.9 MS/s
    free-running SSB tones; **host-fed samples** (command 4, debugfs `play`, ring in SYSRAM `0x403c00`): 1 MS/s for 7 s
-   without underrun, FM matching Bessel theory; with I/Q pre-correction image -54 dBc, carrier -48 dBc.
+   without underrun, FM matching Bessel theory; with I/Q pre-correction image -54 dBc, carrier -48 dBc (a leak with
+   two paths: the best null depends on the receiver's position). No playback spur above the receivers' skirt.
+   Next: pacing above 1 MS/s (cycle-counter probe: ask first, a trap would hang the program).
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

@@ -101,3 +101,18 @@ Session 5 (owner: go ahead with host-fed samples and faster pacing, Opus agents 
 24. s5-play-p5 corrected ssb +100k 1 MS/s 3 s: bus1 image -55.7 dBc, carrier -31 dBc (bus-1 artefact?), +-15.6 kHz -42/-47;
     bus8 image -53.3, carrier -47.2, +-15.6 kHz -35/-29 dBc; ZOH copies -900/+1100 kHz -20/-22 dBc.
 25. rx_sanity after: 0% zero words; sdr-down, 5805 quiet (-67.2 dBFS), wlp2s0 and hci0 up.
+
+Session 6 (owner: follow-up tests for the open items, reviewers from several angles):
+26. Two Opus reviewers (read-only): measurement artefacts, firmware timing. The measurement one showed the ±3-bin Hann
+    max search around an assumed crystal offset reads the line's leakage (simulated); fine_psd.py does it properly.
+27. s6-f0 (corrected SSB +100k, play), s6-f1 (plain carrier, dc 0,0), s6-f2 (dac NCO +100k): bus 8 aligned 65536-pt
+    shapes identical within ~1 dB (±2 kHz -34, ±10 -50, ±16 -49, ±28 -53, ±39 -55 dBc; lines ±1.83 kHz -34 dBc).
+    bus 1 (8192-pt): smooth, -55..-60 dBc (carrier) / -50..-57 (play) at 15-50 kHz, about -61 dBFS absolute both.
+28. s6-f3 amp 512/256/128 (1 s each): carrier bus 8 -60.8/-60.2/-60.3, bus 1 -46.3/-46.1/-46.0 dBFS; tone -13.4/-19.6/
+    -25.6 (bus 8), -10.1/-15.9/-21.9 (bus 1).
+29. s6-n-both / s6-n-c0 null grids (steps files): bus 8 null (-1024, ~-2) at -60.5 dBFS, bus 1 null (-1024, ~-10);
+    with and without the chain-1 writes every point within 0.5 dB.
+30. s6-f4 tones +50/+100/+200/+400 kHz: ±15.625 kHz -49.2/-48.9/-48.9/-46.9 dBc; controls ±12 -55/-56/-54/-54, ±19
+    -51/-51/-52/-51 dBc. No timing spur above the skirt.
+31. Not run: the cycle-counter probe (mfsr $CPU_VER/$PSW/$MSC_CFG, then $PFMC0 only if MSC_CFG bit 2): a trap would hang
+    the program; needs the owner's OK first (CLAUDE.md: tell the owner before risking a reboot).

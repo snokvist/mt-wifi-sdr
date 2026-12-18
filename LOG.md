@@ -118,3 +118,9 @@
 - 1 MS/s for up to 7 s without underrun, 1.5 MS/s at 6 MB/s; FM at the J0 null matches Bessel theory.
 - Opus review (read-only) fixes applied: loop order, period cap, stop on timeout, late resyncs. I/Q pre-correction:
   image -33 -> -54 dBc, carrier -48 dBc. Lock taken/released, peers notified; wlp2s0 and hci0 back.
+
+## 2026-12-18 — TX follow-ups: spurs, the carrier, pacing
+- Two Opus reviewers (measurement, firmware timing). fine_psd.py: stitched, aligned 65536-pt FFTs.
+- The ±rate/64 spurs were analysis leakage plus bus 8's own skirt humps: identical on a plain carrier; flat with
+  tone frequency. The carrier is a real leak with two paths (different Q nulls at the two receivers), not from
+  chain 1 (--chain0-only identical). Cycle-counter probe prepared by a reviewer, not run (owner first).
