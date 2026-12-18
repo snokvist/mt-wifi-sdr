@@ -306,3 +306,12 @@ Session 16, link benchmark (bench.py; owner 2026-12-18: goggles video is good en
       5.3 MS/s  23.8, 23.8 dB          4.2e-3 x 2
     At most 2 of ~1500 frames lost. Repeats within 0.1 dB at 5 and 5.3, 0.8 at 4. Re-arming costs no typical SNR; 448 of 65536 samples
     are 6 dB worse and hold 9-23 % of the bit errors (all of QPSK's). Without it TX stayed off once in three: keep it.
+
+90. Independent review of the TX code, then the cleanup: program commands 3-7 (DAC, PLAY with PLI, PROBE, BENCH, COPY) and debugfs dac, probe,
+    bench, copy, pda are gone (sdr_fw.S 1443 -> 730 lines, sdr_stream.c 1142 -> 688); results are read from "play". Older scripts here
+    that need them run with the driver at faf3024. Fixed: copy / pda could be aimed at unmapped memory (removed); DPLAY takes 50 kS/s to
+    5.85 MS/s only (slower: the 8 s limit came up to a block late; faster: it fell behind without end); after a command timeout nothing
+    more is sent to the program; a run that fails to start no longer shows the last one's result; dplay_rearm goes back to 0 after each
+    play; mt_tone.py goes on restoring when one register fails. sdr-down.sh switches Bluetooth back on if it was on.
+91. On the card: edge cases 31 of 31 (s16/dplay-edge.txt), tone off 5, 2, 5.3 MS/s 7 s each with correct sums, never under 18429 words;
+    bench 25.0, 25.0 dB at 5 MS/s and 28.7, 28.6 at 4 (s16/bench-2.txt: as before the cleanup); sdr_check.py PASS.

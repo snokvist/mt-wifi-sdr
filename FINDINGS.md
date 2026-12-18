@@ -356,7 +356,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   TIMER clock's uneven steps put lines at the wanted ±500 kHz (-28 dBc) and ±5.8 kHz (-29 dBc); the cycle clock
   leaves nothing above the receiver's skirt, ±rate/64 at -61 dBc. 2 MS/s is as clean, image -57 dBc, carrier
   -54 dBc, zero-order-hold copies at ±rate where sinc puts them (-26 dBc at 2 MS/s).
-- **Toward 5-10 MS/s: what the bus allows** (BENCH, command 6, 128 MHz cycles). A store to the DC word takes
+- **Toward 5-10 MS/s: what the bus allows** (BENCH, command 6 at `faf3024`, 128 MHz cycles). A store to the DC word takes
   21.6 cycles (168 ns) whatever the PHY was last set to; data RAM loads and ALU work run alongside it, but a SYSRAM
   load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s, 10 MS/s is out of
   reach for any MCU loop, and samples fed through SYSRAM cost a load each (arbitrary 12-bit I/Q ~3.2-3.5 MS/s).

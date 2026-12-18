@@ -19,17 +19,10 @@
 #define SDR_MAX_OPS		20
 #define SDR_CMD_OPS		1
 #define SDR_CMD_STREAM		2
-#define SDR_CMD_DAC		3	/* owner-approved TX tests only: see sdr_dbg_dac_write() */
-#define SDR_CMD_PLAY		4	/* the same, samples from the host: sdr_dbg_play_write() */
-#define SDR_CMD_PROBE		5	/* core registers, cycle counter: sdr_dbg_probe_write() */
-#define SDR_CMD_BENCH		6	/* bus access timing: sdr_dbg_bench_write() */
-#define SDR_CMD_COPY		7	/* data RAM -> PLAY ring: sdr_dbg_copy_write() */
-#define SDR_CMD_DPLAY		8	/* PLAY from data RAM, filled through the PDA: sdr_dplay() */
+#define SDR_CMD_DPLAY		8	/* owner-approved TX tests only: sdr_dplay(); 3..7 are gone */
 #define SDR_DPLAY_RING		0x02044000	/* RING_D */
 #define SDR_DPLAY_WORDS		24576
 #define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides SDR_DPLAY_WORDS */
-#define SDR_PLAY_RING		0x00083c00	/* BAR0 offset of SYSRAM 0x00403c00 (RING_SYS) */
-#define SDR_PLAY_WORDS		4096
 
 /* Identity gate: the A-die revision and 40 MHz crystal trim the stock tables were taken on. */
 #define SDR_DIE_ID		0x79228a00	/* TOP 0x02c */
@@ -49,6 +42,7 @@ struct sdr_undo {
 struct mt7921_sdr {
 	struct mt792x_dev *dev;
 	int err;			/* first failure; every later register access is skipped */
+	bool dead;			/* a command timed out: the program may still be busy, send it no more (sdr-down) */
 	bool quiet;			/* no readback or log line per A-die write */
 
 	struct sdr_undo undo[SDR_UNDO_MAX];	/* first "before" of every register written */

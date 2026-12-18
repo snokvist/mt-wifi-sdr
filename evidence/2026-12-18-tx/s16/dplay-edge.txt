@@ -1,0 +1,31 @@
+ok   1 samples: played 1, 5 us, end 1, worst 23 ns, sum OK
+ok   7 samples: played 7, 6 us, end 1, worst 23 ns, sum OK
+ok   8 samples: played 8, 6 us, end 1, worst 23 ns, sum OK
+ok   15 samples: played 15, 8 us, end 1, worst 23 ns, sum OK
+ok   16 samples: played 16, 9 us, end 1, worst 23 ns, sum OK
+ok   17 samples: played 17, 8 us, end 1, worst 31 ns, sum OK
+ok   4095 samples: played 4095, 1028 us, end 1, worst 39 ns, sum OK
+ok   4096 samples: played 4096, 1028 us, end 1, worst 39 ns, sum OK
+ok   4097 samples: played 4097, 1029 us, end 1, worst 211 ns, sum OK
+ok   4103 samples: played 4103, 1030 us, end 1, worst 211 ns, sum OK
+ok   4104 samples: played 4104, 1030 us, end 1, worst 211 ns, sum OK
+ok   4111 samples: played 4111, 1032 us, end 1, worst 211 ns, sum OK
+ok   4112 samples: played 4112, 1033 us, end 1, worst 31 ns, sum OK
+ok   4113 samples: played 4113, 1033 us, end 1, worst 47 ns, sum OK
+ok   8192 samples: played 8192, 2053 us, end 1, worst 47 ns, sum OK
+ok   8200 samples: played 8200, 2054 us, end 1, worst 227 ns, sum OK
+ok   24575 samples: played 24575, 6148 us, end 1, worst 47 ns, sum OK
+ok   24576 samples: played 24576, 6148 us, end 1, worst 47 ns, sum OK
+ok   24577 samples: played 24577, 6149 us, end 1, worst 281 ns, sum OK
+ok   24592 samples: played 24592, 6152 us, end 1, worst 55 ns, sum OK
+ok   49153 samples: played 49153, 12293 us, end 1, worst 281 ns, sum OK
+ok   100003 samples: played 100003, 25005 us, end 1, worst 78 ns, sum OK
+ok   time limit 20 ms: played 20481, 20484 us, end 3, worst 31 ns, sum OK
+ok   feed stops half way: played 1044487, 261126 us, end 2, worst 78 ns, sum OK
+ok   signal, streaming: played 1216519, 304134 us, end 2, worst 78 ns, sum OK
+ok   signal, repeated ring: played 1200135, 300038 us, end 2, worst 16055 ns, sum OK
+ok   refused: too fast
+ok   refused: too slow
+ok   refused: over 8 s
+ok   refused: old header
+ok   normal run after it: played 100000, 25004 us, end 1, worst 78 ns, sum OK

@@ -19,6 +19,8 @@ bool sdr_cmd(struct mt7921_sdr *s, u32 cmd, unsigned int ms)
 	unsigned long end = jiffies + msecs_to_jiffies(ms);
 	unsigned int polls = 0;
 
+	if (s->dead)
+		return false;
 	mt76_wr(dev, mb + SDR_MB_CMD, cmd);
 	for (;;) {
 		/* Under the ICAP grant a SYSRAM read returns a stale bus value; the canary,
@@ -40,6 +42,7 @@ bool sdr_cmd(struct mt7921_sdr *s, u32 cmd, unsigned int ms)
 		else
 			msleep(10);
 	}
+	s->dead = true;
 	dev_err(dev->mt76.dev, "sdr: command %u not done (state %#x, phase %#x, canary %s)\n",
 		cmd, mt76_rr(dev, mb + SDR_MB_STATE), mt76_rr(dev, mb + SDR_MB_PHASE),
 		mt76_rr(dev, mb + SDR_MB_CANARY) == SDR_CANARY ? "ok" : "lost");

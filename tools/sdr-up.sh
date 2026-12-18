@@ -15,6 +15,7 @@ for ko in mt7921-common.ko mt7921e.ko; do
 done
 
 # Bluetooth shares the connectivity subsystem (TOP, CONN_INFRA) with WiFi: keep it out of the way.
+rm -f /run/mt7922-bt-on; bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && touch /run/mt7922-bt-on	# for sdr-down.sh
 rfkill block bluetooth; sleep 1
 rmmod btusb btmtk 2>/dev/null; sleep 1
 if lsmod | grep -q '^btusb '; then echo "btusb still loaded"; exit 1; fi

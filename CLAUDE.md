@@ -54,10 +54,10 @@ above loaded without `sdr=1`; Wi-Fi goes to monitor mode while it runs), then `t
 
 - `tools/band_check.py MHZ...`: floor, frames, OFDM preambles and the beacon grid per centre frequency.
 - SDR mode: `/sys/kernel/debug/mt7921_sdr/phy` ("ADDR CLEAR SET", not while streaming) and `rf`
-  ("PORT REG [VALUE]") for experiments; writes are undone at `sdr-down.sh`. `dac` plays an NCO into the TX tone's
-  DC word (program command 3), `play` plays host samples from a SYSRAM ring (command 4); owner-approved TX tests only,
-  via `evidence/2026-12-18-tx/mt_tone.py --dac / --play` (`--play-clock cycles`: paced on the 128 MHz `$PFMC0`);
-  `probe` (command 5) reads the core's config registers and times the cycle counter (no RF).
+  ("PORT REG [VALUE]") for experiments; writes are undone at `sdr-down.sh`. `play` streams host samples
+  into the TX tone's DC word (program command 8; read it for the result, `dplay_stat` for the ring's margin); owner-approved TX tests
+  only, via `evidence/2026-12-18-tx/mt_tone.py --play`. `evidence/2026-12-18-tx/bench.py` measures the link. Older scripts there that
+  need `dac`, `bench`, `probe`, `copy` or `pda` run with the driver at `faf3024`.
 - Stock mode with the readback build: `/sys/kernel/debug/ieee80211/phy*/mt76/adie` and `mcu_rr`.
 
 Check `modinfo -F vermagic build/mt76/mt7921/mt7921e.ko` against `uname -r`. After a kernel update, get

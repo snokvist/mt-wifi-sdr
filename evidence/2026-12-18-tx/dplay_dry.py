@@ -18,7 +18,7 @@ for r in sys.argv[2:]:
     fd = os.open('/sys/kernel/debug/mt7921_sdr/play', os.O_WRONLY)
     try: os.write(fd, hdr.tobytes() + w.astype('<u4').tobytes())
     finally: os.close(fd)
-    played, us, end, _, late, worst, tot = map(int, open('/sys/kernel/debug/mt7921_sdr/dac').read().split())
+    played, us, end, late, worst, tot = map(int, open('/sys/kernel/debug/mt7921_sdr/play').read().split())
     ok = tot == (int(w.sum(dtype=np.uint64)) * (played // len(w)) + int(w[:played % len(w)].sum(dtype=np.uint64))) & 0xffffffff
     print(f'{"loop " if LOOP else ""}{rate / 1e6:5.2f} MS/s: {played} of {n} in {us} us = {played / max(us, 1):.4f} MS/s, end {end}, 16+ cycles late {late} '
           f'({late / max(played, 1) * 100:.3f}%), worst {worst / 32.768:.0f} ns, sum {"OK" if ok else "WRONG"}', flush=True)

@@ -30,16 +30,16 @@ for x, op, args in re.findall(r'^[ \t]*([0-9a-f]+):[ \t]+(\S+)[ \t]*(.*)$', dis,
             except ValueError: t.append(p)
     prog[int(x, 16)] = (op, t); order.append(int(x, 16))
 nxt = dict(zip(order, order[1:]))
-code = [x for x in order if sym['dplay'] <= x < sym['dac_cos']]
+code = [x for x in order if x >= sym['dplay']][:-1]      # DPLAY and its end are last in the program
 assert all(nxt[x] - x in (2, 4) for x in code), 'the disassembly has a gap: an instruction was not parsed'
 MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
 DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
 TAG = 0x4000
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb72=0, rearm=0):
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0):
     """feed: words the host delivers (default all). stop_at: cycle at which the host stops. Returns end, played, output."""
     arms = []; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
-           DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 72: mb72, MB + equ['MB_DONE']: 7}
+           DAC + 44: 0 if loop else TAG, DAC + 48: 0, MB + equ['MB_DONE']: 7}
     for i in range(WORDS): mem[R0 + 4 * i] = random.getrandbits(32) & ~TAG | (TAG if random.random() < 0.5 else 0)   # a former run's words
     r = {f'r{i}': random.getrandbits(32) for i in (*range(11), 15)}; r.update(fp=MB, lp=0, gp=0, sp=0)
     avail = len(src) if feed is None else feed; wr = 0; out = []; cyc = 1000; stopped = False; pc = sym['dplay']; steps = 0; period = mem[DAC + 16] / 256
@@ -70,7 +70,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb
         steps += 1; cyc += 1
         if steps > 60 * count + 200000 and not loop or steps > 60000000: raise Bad('does not end')
         if steps % 4096 == 0: host()
-        op, t = prog[pc]; to = nxt[pc]
+        op, t = prog[pc]; to = nxt.get(pc)                  # (none after the program's last jump)
         if op in ('movi', 'movi55'): r[t[0]] = t[1] & M32
         elif op == 'mov55': r[t[0]] = r[t[1]]
         elif op == 'sethi': r[t[0]] = t[1] << 12 & M32
@@ -123,6 +123,4 @@ case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000
 case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e6, maxus=5000)
 case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
 case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)
-try: play(W(5000), 5000, 5e6, mb72=TAG); bad += 1; print('FAIL the 2026-12-18 hang is not caught')
-except Bad as e: print(f'ok   the 2026-12-18 hang is caught: {e}')
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

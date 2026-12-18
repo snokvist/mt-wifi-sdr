@@ -35,6 +35,7 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    The core's 128 MHz cycle counter ($PFMC0, found by command 5 PROBE) paces PLAY cleanly at any rate up to
    2 MS/s (`--play-clock cycles`). DC-word stores cap at ~5.9 MS/s (BENCH); interpolation runs the DAC at 4.5 MS/s.
    DPLAY (data RAM ring fed by the download agent) streams arbitrary I/Q at 5 MS/s on air (QPSK: 0-1 of ~204000 symbols wrong, EVM 5-6 %) and B/W FM video, 7 s at a time.
+   DPLAY is the only TX command left; the DAC, PLAY and BENCH experiments above are at `faf3024` (results.txt 90).
    The EVM swings were mains-locked noise at the receivers. The PHY switches TX off by itself now and then (trigger unknown); DPLAY re-arms it every 13 ms. Open: that trigger, and a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 

@@ -45,7 +45,7 @@ for c in cfg if not rc else []:
     if r.returncode or not a or not b or b[4] not in '14' or 'restored' not in r.stdout or 'MISMATCH' in r.stdout:
         print(c['name'], 'FAILED:', r.stdout[-400:], r.stderr[-400:]); rc = 1; break
     c.update(t0=float(a[1]), us=int(b[3]), t1=float(b[1]), played=int(b[2]), end=int(b[4]), log=r.stdout); done.append(c)
-    print(f"{c['name']:22s} played {c['played']} in {c['us']} us, end {c['end']}", re.sub(r'.*resyncs, |; wall.*', '', b[5]), '; ring ' + ' '.join(re.findall(r'feeder: (low .*)', r.stdout)), flush=True)
+    print(f"{c['name']:22s} played {c['played']} in {c['us']} us, end {c['end']}", re.sub(r'.*counter\), |; wall.*', '', b[5]), '; ring ' + ' '.join(re.findall(r'feeder: (low .*)', r.stdout)), flush=True)
     time.sleep(0.1)
 for p in procs:                                             # the bursts are over: no need to wait for SECONDS
     if p.poll() is None: p.send_signal(signal.SIGINT)

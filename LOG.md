@@ -175,3 +175,6 @@
 
 ## 2026-12-18 — TX: our own link benchmark
 - `bench.py` replaces judging by eye: 4 MS/s 28 dB, 5 MS/s 24.7 dB, 5.3 MS/s 23.8 dB; re-arming every 13 ms costs 1 % of the samples and is needed.
+
+## 2026-12-18 — TX: review and cleanup
+- An independent review found the streaming path sound, two ways to hang the card through debugfs, and half the program superseded. Those experiments are removed and the bugs fixed (results.txt 90); all tests pass on the card and the link is as good as before.
