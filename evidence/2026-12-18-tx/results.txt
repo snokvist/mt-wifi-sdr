@@ -32,3 +32,21 @@ every register read first and written back. Receivers: two RTL8812BUs at 5800 MH
    our bridge's (capture port 0 = our port 1). 117 stable registers differ: gain/AGC 0x250-0x268, filter width
    0x160, and blocks that look like calibration results (0x56c-0x62c, 0xbb0-0xbf8, 0xd60-0xddc, 0xfcc-0xfd4).
    The synthesizer block (port 1 0xc00-0xcb8) matches except the word's last bit (rounding).
+
+Session 2 (same day):
+7. Vendor single tone, stock mode (readback build + driver/mt76-test-ctrl.patch, sdr=0, monitor at 5805 HT20;
+   vendor_tone.py, TEST_CTRL action 1 func 1 value 15, power 0, antenna 0): bursts of 1, 2, 1 s with both 8812BUs
+   at gain 0: no new line within +-10 MHz (5805 bin -97 / -90 dBFS on/off alike). PHY during the tone (0.2 s in):
+   fc00 c0830000, fc08 0c000c00, fc0c 00000120, c000 00274027, c508 80008000, d008 1dd0, 83080004/08 00ffffff,
+   d4d0 131f1f01, d4d8 101f1f00; before it (test mode): c000 802741a0, d008 1d00, 83080004/08 3800. Queries in
+   test mode: chnl_freq 0, power 0, antenna 0, temp 0x003a0048 then 0x00380047. fw_debug 1: no log lines.
+   mcu_rr reads take ~5.6 ms per register (784 in 4.4 s).
+8. vco_step.py (fresh SDR bring-up, tuned to 5805, receive only): no line at 5805 at all; the strongest within
+   +-5 MHz is the 8812BU's own DC (-4.95 MHz, -53 dBFS) at every band-code step. The test needs a line to watch,
+   so it is inconclusive; what it shows is that a fresh SDR mode doesn't radiate at 5805. (The 30 s u64
+   recording filled /tmp; record under the home disk.)
+9. Persistence (tx-persist.json): a 1 s mt_tone.py burst at DC 64, registers restored, then 15 s watched: a
+   steady carrier at 5805 (-47 dBFS bus 1, -62.5 bus 8, gain 0; nothing before the burst). sdr-down ended it
+   (line5805.py after: -67.1 dBFS = floor at gain 30).
+10. State after tone vs clean (state-*.txt, both at 5805 in SDR mode, A-die both ports + PHY ranges): 111 differ;
+   see FINDINGS "Correction".

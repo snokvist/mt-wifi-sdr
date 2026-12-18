@@ -1,0 +1,111 @@
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c	2026-12-18 13:53:36.445917719 +0100
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c	2026-12-18 13:53:36.446705341 +0100
+@@ -2,6 +2,7 @@
+ /* Copyright (C) 2020 MediaTek Inc. */
+ 
+ #include "mt7921.h"
++#include "mcu.h"
+ 
+ static int
+ mt7921_reg_set(void *data, u64 val)
+@@ -343,6 +344,92 @@
+ 	.release = single_release,
+ };
+ 
++/* mt-wifi-sdr: the vendor firmware's RF test command (MCU_CE_CMD(TEST_CTRL), as mt7921/testmode.c sends it,
++ * which this kernel builds without: CONFIG_NL80211_TESTMODE is off). Write "ACTION PARAM0 PARAM1"; read
++ * "ret param0 param1" of the last command. Allowlist, for an owner-approved single-tone test only:
++ *   action 0 (switch mode): param0 0 normal, 1 test mode;
++ *   action 1 (set): RF_AT_FUNCID_COMMAND (1) with STOPTEST (0) or SINGLE_TONE (15) only; POWER (2) <= 0x10;
++ *     ANTENNA (5) <= 1; CHNL_FREQ (18); SET_TONE_* (96..100); SET_TX_PATH (113) <= 3;
++ *   action 2 (query): any function. STARTTX, CW and every other command are refused. */
++static int mt7921_tc_ret;
++static u32 mt7921_tc_p0, mt7921_tc_p1;
++
++static int mt7921_tc_show(struct seq_file *s, void *data)
++{
++	seq_printf(s, "%d %08x %08x\n", mt7921_tc_ret, mt7921_tc_p0, mt7921_tc_p1);
++	return 0;
++}
++
++static int mt7921_tc_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, mt7921_tc_show, inode->i_private);
++}
++
++static bool mt7921_tc_allowed(u32 act, u32 p0, u32 p1)
++{
++	if (act == 0)
++		return p0 <= 1;
++	if (act == 2)
++		return true;
++	if (act != 1)
++		return false;
++	switch (p0) {
++	case 1:		return p1 == 0 || p1 == 15;
++	case 2:		return p1 <= 0x10;
++	case 5:		return p1 <= 1;
++	case 18:	return true;
++	case 96 ... 100: return true;
++	case 113:	return p1 <= 3;
++	}
++	return false;
++}
++
++static ssize_t mt7921_tc_write(struct file *file, const char __user *ubuf,
++			       size_t count, loff_t *ppos)
++{
++	struct mt792x_dev *dev = ((struct seq_file *)file->private_data)->private;
++	struct mt7921_rftest_cmd cmd = {};
++	struct mt7921_rftest_evt *evt;
++	struct sk_buff *skb = NULL;
++	char buf[48] = {};
++	u32 act, p0, p1;
++	int ret;
++
++	if (count >= sizeof(buf) || copy_from_user(buf, ubuf, count))
++		return -EINVAL;
++	if (sscanf(buf, "%i %i %i", &act, &p0, &p1) != 3 || !mt7921_tc_allowed(act, p0, p1))
++		return -EINVAL;
++	cmd.action = act;
++	cmd.param0 = cpu_to_le32(p0);
++	cmd.param1 = cpu_to_le32(p1);
++	mt792x_mutex_acquire(dev);
++	if (act == 2) {
++		ret = mt76_mcu_send_and_get_msg(&dev->mt76, MCU_CE_CMD(TEST_CTRL), &cmd,
++						sizeof(cmd), true, &skb);
++		if (!ret && skb && skb->len >= sizeof(*evt)) {
++			evt = (struct mt7921_rftest_evt *)skb->data;
++			mt7921_tc_p0 = le32_to_cpu(evt->param0);
++			mt7921_tc_p1 = le32_to_cpu(evt->param1);
++		}
++		dev_kfree_skb(skb);
++	} else {
++		ret = mt76_mcu_send_msg(&dev->mt76, MCU_CE_CMD(TEST_CTRL), &cmd, sizeof(cmd), false);
++		mt7921_tc_p0 = mt7921_tc_p1 = 0;
++	}
++	mt792x_mutex_release(dev);
++	mt7921_tc_ret = ret;
++	return ret ? ret : count;
++}
++
++static const struct file_operations fops_tc = {
++	.owner = THIS_MODULE,
++	.open = mt7921_tc_open,
++	.read = seq_read,
++	.write = mt7921_tc_write,
++	.llseek = seq_lseek,
++	.release = single_release,
++};
++
+ int mt7921_init_debugfs(struct mt792x_dev *dev)
+ {
+ 	struct dentry *dir;
+@@ -374,6 +461,7 @@
+ 	if (mt76_is_mmio(&dev->mt76)) {
+ 		debugfs_create_file("adie", 0400, dir, dev, &fops_adie);
+ 		debugfs_create_file("mcu_rr", 0600, dir, dev, &fops_rr);
++		debugfs_create_file("test_ctrl", 0600, dir, dev, &fops_tc);
+ 	}
+ 	if (mt76_is_sdio(&dev->mt76))
+ 		debugfs_create_devm_seqfile(dev->mt76.dev, "sched-quota", dir,

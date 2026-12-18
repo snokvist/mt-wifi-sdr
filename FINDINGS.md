@@ -282,7 +282,25 @@ unverified there). No IQ playback path is known on this family (mt7921-re; MtkWi
 - **The synthesizer block matches the vendor's RX state** (A-die port 1 `0xc00`-`0xcb8`, except the word's last
   bit); the capture's port numbers are swapped against our bridge. What holds the frequency under TX is
   something the vendor does then (recalibration, temperature tracking, or TX-only synthesizer settings).
-- **The MT7922's own RX LO radiates** at the tuned frequency (-36..-42 dBFS at an 8812BU a few cm away, gain 30),
-  and goes when the synthesizer is parked elsewhere.
-- Next: the vendor's own single tone under the stock firmware (a `TEST_CTRL` hook beside `mt76-adie-read.patch`),
-  reading whether it drifts, and the A-die/PHY state tone-on against tone-off.
+- **Correction (same day): the restore does not turn TX off.** The steady line first taken for the RX LO leak
+  appears only after a tone: a fresh SDR bring-up tuned to 5805 shows nothing there (`vco_step.py`, strongest
+  line the 8812BU's own DC), and after a 1 s tone with all 17 registers read back restored a carrier stays at
+  5805 (-47 / -62.5 dBFS at gain 0, 40-55 dB under the tone) for the 15 s watched (`tx-persist.json`). It follows
+  the synthesizer (gone when parked at 2437) and drifted after long bursts like the tone. `sdr-down` ends it
+  (5805 quiet again: `line5805.py`). In the first session it ran from the first burst to `sdr-down`, ~10 min.
+  111 A-die/PHY registers differ between a clean bring-up at 5805 and the state after a tone
+  (`state-clean-5805.txt`, `state-after-tone-5805.txt`); TX-looking ones change the same way on both ports
+  (`0x5f0` `0x00810701`->`0x00ad0701`, `0x5f4` `0x88000010`->`0x8800ff10`, `0x5f8` 0->`0x06010000`, `0x5fc`,
+  `0x620`), others look like calibration readbacks (`0xbb0`-`0xbf8`, `0xd60`-`0xddc`, `0xfcc`-`0xfd4`); PHY
+  `0x83x0d00c` too. Which one holds TX on is open. The earlier "synthesizer matches the vendor's RX state"
+  diff used an after-tone SDR dump; the synthesizer block itself is unaffected.
+- **The vendor firmware's own single tone** (stock mode, `driver/mt76-test-ctrl.patch`: TEST_CTRL through
+  debugfs `test_ctrl`, allowlisted; MediaTek `rftest.h`: `RF_AT_FUNCID_COMMAND` 1, `SINGLE_TONE` 15 =
+  mt7921-re's dispatcher id, `STOPTEST` 0, `POWER` 2; `vendor_tone.py`) at power 0 in monitor mode at 5805:
+  the PHY goes to exactly the sequence we replay (`fc00` `0xc0830000`, `fc08` `0x0c000c00`, `c000`
+  `0x00274027`, `c508` `0x80008000`, `d008` `0x1dd0`, `0x8308000[48]` `0xffffff`, `d4d0` `0x131f1f01`), but
+  nothing radiates down to ~-90 dBFS at gain 0 (three bursts, 1-2 s). Test-mode queries: channel 0, power 0,
+  antenna 0, temperature sensor `0x003a0048` / `0x00380047`. No firmware log lines with fw_debug 1. So the
+  PHY sequence alone doesn't switch the TX front end on in the vendor's monitor mode; in SDR mode it is on.
+- Next: find what holds TX on after a tone (restore the after-tone differences group by group while watching the
+  carrier) and make it part of the stop; then the drift. Until then every tone burst must end with `sdr-down`.

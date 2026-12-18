@@ -25,7 +25,9 @@ is the default) and its Bluetooth (USB `0e8d:0616`). `tools/sdr-up.sh` takes bot
 ## Writing to the chip
 
 - RX only, except owner-approved TX tests (`evidence/2026-12-18-tx/mt_tone.py`: 5805 MHz, chain 0, lowest
-  power, bursts of at most 8 s, the 8812bu lock taken). RAM only: no efuse, no flash.
+  power, bursts of at most 8 s, the 8812bu lock taken). **Its register restore leaves a weak carrier on**
+  (FINDINGS "Correction"): run `sdr-down.sh` right after the last burst and check 5805 is quiet
+  (`evidence/2026-12-18-tx/line5805.py`). RAM only: no efuse, no flash.
 - Every A-die, TOP or PHY write goes through the driver's undo log (`sdr_rf.c`), so `rmmod` puts it back.
 - State read from the vendor firmware is read with the vendor firmware running, read-only.
 - Tables come from this die. The upstream 2.4 GHz tables come from the author's die; keep them as the

@@ -2,7 +2,7 @@
 # port 1, 20 MS/s) record at 5800 MHz through wsdr::Receiver while mt_tone.py runs one MT7922 burst at 5805 MHz.
 # Per receiver: the spectrum while the tone is on against before and after it; the tone at +5 MHz, and every
 # line that is there only during the burst (in case the carrier is somewhere else).
-# usage: sudo python3 -I tx_watch.py RXTEST OUTDIR GAIN812 -- [mt_tone.py args]
+# usage: sudo [TONE=vendor_tone.py] python3 -I tx_watch.py RXTEST OUTDIR GAIN812 -- [tone script args]
 import json, os, subprocess, sys, time
 import numpy as np
 RXT, OUT, G = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -31,7 +31,7 @@ def psd_of(w, idx, nb, fs, t0, t1):
 procs = {}
 for name, extra in RXS.items():
     procs[name] = subprocess.Popen([RXT, '--pid', '0xb812', *extra, '--freq', f'{FC:.0f}', '--rate', '2', '--gain', G,
-                                    '--seconds', '24', '--rec', os.path.join(OUT, name), '--rec-format', 'u64'],
+                                    '--seconds', os.environ.get('RXSECS', '24'), '--rec', os.path.join(OUT, name), '--rec-format', 'u64'],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 import threading
 ok = set()
@@ -51,7 +51,7 @@ while time.monotonic() - t0 < 15 and len(ok) < 2:
 if len(ok) < 2:
     print('receivers not streaming:', ok)
 time.sleep(2.0)                                                     # tone-off reference
-tone = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'mt_tone.py'), *TONE_ARGS], capture_output=True, text=True,
+tone = subprocess.run([sys.executable, '-I', os.path.join(HERE, os.environ.get('TONE', 'mt_tone.py')), *TONE_ARGS], capture_output=True, text=True,
                       timeout=40)
 print(tone.stdout.strip()); print(tone.stderr.strip()) if tone.stderr.strip() else None
 t_on = t_off = None
@@ -88,7 +88,7 @@ for name in RXS:
     print('   lines only during the burst (MHz: +dB over off): ' + ', '.join(f'{fr[i]:.3f}: +{d[i]:.1f}' for i in sorted(top) if d[i] > 6))
     tr = []                                     # strongest line every 0.25 s (receiver DC +-30 kHz left out): kHz from 5805, dBFS
     keep = band & (np.abs(fr - meta['centre_hz'] / 1e6) > 0.03)
-    for t in np.arange(t_on - 0.5, t_off + 0.75, 0.25):
+    for t in np.arange(t_on - 0.5, t_off + float(os.environ.get('AFTER', '0.75')), 0.25 if os.environ.get('AFTER') is None else 1.0):
         sel = np.flatnonzero((idx['t'] >= t) & (idx['t'] < t + 0.25) & ((idx['fl'] & 1) == 0))[:60]
         if len(sel):
             x = np.stack([s12(w[k]) + 1j * s12(w[k] >> 12) for k in sel]) * np.hanning(nb)

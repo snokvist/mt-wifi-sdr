@@ -87,3 +87,12 @@
   power 0, all registers restored). The level holds; the synthesizer drifts down 1.4-1.75 MHz in 4 s; reloading
   the word doesn't help; DC 0 = DC 64 (LO leak). A-die synth block matches the stock RX capture.
 - Lock taken and released, peers notified; sdr-down: 315 rf, 39 mcu restored; wlp2s0 and hci0 back.
+
+## 2026-12-18 — TX: vendor single tone, and a leak the restore leaves on
+- MediaTek rftest.h IDs (SINGLE_TONE 15, matching mt7921-re). `driver/mt76-test-ctrl.patch`: allowlisted
+  TEST_CTRL in debugfs. Stock mode, monitor at 5805: the vendor tone sets our PHY sequence but radiates nothing
+  at power 0.
+- The "RX LO leak" was a carrier our restore leaves on after a tone; it ran ~10 min in the first session until
+  sdr-down. Confirmed with a 1 s burst + 15 s watch; sdr-down ends it. CLAUDE.md now says sdr-down after bursts.
+- /tmp (14 GB tmpfs) filled with a 3 GB recording; cleared my scratch. Lock taken/released, peers notified;
+  wlp2s0 and hci0 back, stock mt7921e loaded.
