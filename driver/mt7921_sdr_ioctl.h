@@ -39,8 +39,8 @@ struct mt7921_sdr_gain {
  * except across bands, where it stops and restarts it (a PHY write). */
 #define MT7921_SDR_TUNE		_IOW('S', 5, __u64)
 /* 0 or 1: one antenna chain (capture tap 4 or 5, after the digital gain; ~1.3 us zero runs before
- * frames). 2: both chains, words alternating chain 0, chain 1, each at rate_msps, taken before the
- * digital gain (digital has no effect) and without the zero runs; 40 MSps each is 320 MB/s
+ * frames). 2: both chains, words alternating chain 0, chain 1, each at rate_msps, taken at another
+ * point (~12 dB below tap 4 at digital +12, likely before the digital gain), without the zero runs; 40 MSps each is 320 MB/s
  * (continuous), 80 is gapped, 320 is refused. Applied at START: stops and restarts a running stream. */
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 

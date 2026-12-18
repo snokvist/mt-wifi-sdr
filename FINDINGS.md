@@ -87,8 +87,8 @@ zeroes every sample, `+0x448` [15:12] set gives a constant word, and the tap we 
 - **No zero runs:** 0 runs of >= 8 zero words per second at SEL0 0x0e, against tap 4 at
   40 MS/s (1665 and 2316 per second in two captures). In alternating 3 s captures chain 0 caught 1.7-2x the L-STF of tap 4 at 2437 MHz
   (98/68/94 against 48/37/56) (`dual_vs_tap4.txt`). So the blanking sits after this point.
-- **Before the digital gain:** floors ~12 dB lower than tap 4 at DIG +12, and the digital setting has no
-  effect here (LNA and LPF do).
+- **Likely before the digital gain:** floors ~12 dB lower than tap 4 at DIG +12. Not tested directly:
+  whether the digital setting acts here (the LNA does).
 - Other domain-0 SELs: 0x13 and 0x14 are one chain each (0x14 = chain 1) in the even words with the odd
   words zero; 0x0c is live but barely moves; the rest stall, are zero or are constant (`domain_scan.txt`,
   run stopped after mode 0x11). Not found: a lane mux (`+0x468` has only bits 1-2 and 16-31 writable, no
