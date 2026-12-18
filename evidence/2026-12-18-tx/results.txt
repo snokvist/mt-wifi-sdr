@@ -237,3 +237,15 @@ Session 12, small messages, video (files s12/; nine 2 s bursts at 5805 MHz, powe
     dac_end takes as an address to copy from. Load from 0x4000, program hung, tone off. The stock driver then says "driver own
     failed"; rebind, PCI bus reset and a WFSYS reset didn't help. Fixed (+44) and built; tools/fw_emu.py passes 27 cases and
     catches the broken version. Not run on the card.
+
+Session 13, after the cold boot (files s12/watch-*, rearm-*, cutoffs, videos; 5805 MHz, power 0):
+71. DPLAY with lap tags, tone off: no sample 16+ cycles late at 4 MS/s, 0.002 % at 5 (was 0.067 %); dplay_edge.py 27 cases ok.
+72. On air, wrong symbols bus 8 / bus 1: stream 5 MS/s 0/0 and 0/1, loop 5: 0/1 and 0/0, stream 4: 0/0, 5.3: 0/0 (ran dry after
+    0.45 s), loop 5.8: 20/22. EVM stream 5: 5.0 / 5.9-6.0 %, loop 5: 3.2 / 4.4 %. A third stream burst at 5 was silent.
+73. Silent or cut: 3 of 49 bursts, all register values as in good ones; cut 3.3 ms, 0.4 ms and 282 ms after the carrier came on.
+74. mt_tone.py --revive / --watch (the carrier watched live): see FINDINGS. Vendor d4d0/d4d8 values: 8 drops in 20 bursts, ours 17
+    in 21, in clusters, so no clear difference. No 50 Hz noise at the time, and drops all the same.
+75. Re-arming in DPLAY: three 7 s bursts each with and without; 31-43 and 0 wrong of 204480 (one without was silent throughout).
+    60 starts of 0.3 s: one was off before playing, with re-arming, and came back after 9.8 ms.
+76. Four 7 s videos (zero on the carrier / span: 5: -40 IRE / 2.0 MHz, 6: -40 / 2.4, 7: -15 / 2.0, 8: 30 / 2.0): lock 95.6-96.6 %;
+    8 ran dry after 3.5 s. mt_tone.py's full restart when TX is off before playing has not been needed yet, so it is untested.

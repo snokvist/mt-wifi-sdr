@@ -529,6 +529,8 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
  * far the program falls behind (it can't see it: the stores queue behind it on the bus). Messages are spaced to 1.25 x
  * the play rate. QPSK EVM at 5 MS/s: 16 or 32 words 8.3-9.5 %, 8 words 6.3-6.7 %. debugfs dplay_chunk. */
 static u32 sdr_dplay_chunk = 8;
+/* blocks of 4096 samples between two re-arms of the TX path by the program; 0 (default): never. debugfs dplay_rearm */
+static u32 sdr_dplay_rearm;
 #define SDR_DPLAY_TAG	BIT(14)	/* spare bit of a ring word: the parity of its lap, how the program sees it is new */
 
 /* DPLAY (program command 8), header 'PLYD', otherwise as 'PLYC': the ring is in data RAM, where reading it costs the
@@ -650,6 +652,7 @@ static ssize_t sdr_dbg_play_write(struct file *f, const char __user *ub, size_t 
 		mt76_wr(dev, mb + SDR_MB_DAC + 16, hdr[1]);
 		mt76_wr(dev, mb + SDR_MB_DAC + 20, loop ? total : count);
 		mt76_wr(dev, mb + SDR_MB_DAC + 24, hdr[2]);
+		mt76_wr(dev, mb + SDR_MB_DAC + 0, sdr_dplay_rearm);
 		mt76_wr(dev, mb + SDR_MB_DAC + 48, 0);
 		mt76_wr(dev, mb + SDR_MB_DAC + 44, loop ? 0 : SDR_DPLAY_TAG);
 		mt76_wr(dev, mb + SDR_MB_DAC + 72, 0);	/* dac_end copies from a nonzero address here */
@@ -1041,6 +1044,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
 	debugfs_create_file("dac", 0600, sdr_dbg, s, &sdr_dbg_dac_fops);
 	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
 	debugfs_create_file("play", 0200, sdr_dbg, s, &sdr_dbg_play_fops);
 	debugfs_create_file("probe", 0600, sdr_dbg, s, &sdr_dbg_probe_fops);
 	debugfs_create_file("bench", 0600, sdr_dbg, s, &sdr_dbg_bench_fops);

@@ -1,0 +1,15 @@
+7 s bursts, :r0 = no re-arming (burst 5 silent throughout: its own median hides it here, see evm)
+ 0 dram:5:8:qpsk            7.00 s, end 1: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 32 % of the power, below half for 18 us
+ 1 dram:5:8:qpsk:r0         7.00 s, end 1: 1 drops, off 0.2 ms in all [(np.float64(6.979), np.float64(0.25))]; folded over 65536 samples: lowest 99 % of the power, below half for 0 us
+ 2 dram:5:8:qpsk            7.00 s, end 1: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 35 % of the power, below half for 18 us
+ 3 dram:5:8:qpsk:r0         7.00 s, end 1: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 99 % of the power, below half for 0 us
+ 4 dram:5:8:qpsk            7.00 s, end 1: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 47 % of the power, below half for 8 us
+ 5 dram:5:8:qpsk:r0         7.00 s, end 1: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 99 % of the power, below half for 0 us
+dram:5:8:qpsk      bus8: EVM old   5.4 % (5.1-8.9), phase tracked 5.4 %, level tracked too 5.3 % (5.1-8.3), wrong 43 of 204480
+dram:5:8:qpsk:r0   bus8: EVM old   5.4 % (5.1-5.6), phase tracked 5.4 %, level tracked too 5.3 % (5.0-5.6), wrong 0 of 204480
+dram:5:8:qpsk      bus8: EVM old   5.4 % (5.2-9.0), phase tracked 5.3 %, level tracked too 5.3 % (5.1-8.2), wrong 40 of 204480
+dram:5:8:qpsk:r0   bus8: EVM old   5.4 % (5.2-5.7), phase tracked 5.3 %, level tracked too 5.3 % (5.0-5.6), wrong 0 of 204480
+dram:5:8:qpsk      bus8: EVM old   5.6 % (5.3-9.0), phase tracked 5.4 %, level tracked too 5.4 % (5.0-8.0), wrong 31 of 204480
+dram:5:8:qpsk:r0   bus8: EVM old  99.7 % (99.5-99.8), phase tracked 99.6 %, level tracked too 30005.6 % (5.1-1810576.0), wrong 133775 of 204480
+failed start:
+last 1.5 s: 2.6644 off 826.2 ms; 3.4906 ON 346.5 ms; 3.8371 off 205.2 ms; 4.0423 ON 27.0 ms; 4.0694 off 10.2 ms; 4.0796 ON 3.7 ms; 4.0833 off 8.6 ms; 4.0919 ON 3.3 ms; 4.0952 off 7.0 ms; 4.1021 ON 3.3 ms; 4.1054 off 7.0 ms; 4.1124 ON 3.3 ms; 4.1157 off 7.0 ms; 4.1226 ON 3.7 ms; 4.1263 off 17.2 ms; 4.1435 ON 8.6 ms; 4.1521 off 12.3 ms

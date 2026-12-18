@@ -1,0 +1,102 @@
+ours: 21 bursts, 17 drops, s after the start: [0.342, 0.613, 0.825, 0.892, 0.934, 1.003, 1.036, 1.086, 1.122, 1.141, 1.352, 1.385, 1.466, 1.478, 1.493, 1.532, 1.549]
+vendor: 20 bursts, 8 drops, s after the start: [0.352, 0.368, 0.338, 1.015, 1.326, 1.414, 1.686, 1.7]
+brought back by: {'d4d0/d4d8 toggle alone': 22, 'd4d0/d4d8 back + start': 3}
+  rf160: carrier on {'20000000': 1, '60000000': 36}; off {'60000000': 29}
+  rf18c: carrier on {'c3f83f3f': 1, 'c3f93f3f': 36}; off {'c1f93f3f': 29}   SEPARATES
+  rf1a4: carrier on {'000001f4': 37}; off {'000001d4': 29}   SEPARATES
+  rf250: carrier on {'01f823c5': 37}; off {'0003fbcb': 29}   SEPARATES
+  rf254: carrier on {'2998785c': 37}; off {'19980450': 6, '199c0450': 23}   SEPARATES
+  rf5f0: carrier on {'00ad0701': 37}; off {'00850701': 29}   SEPARATES
+toggling d4 on a live carrier (ours): 21 times, carrier below half for 445.5 us (max 596.8); carrier level 54.9 dB
+toggling d4 on a live carrier (vendor): 20 times, carrier below half for 442.4 us (max 460.2); carrier level 54.9 dB
+values ours
+values vendor
+1797616294.6314 EVENT 0: carrier off 0.352 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=19980450 rf5f0=00850701
+1797616294.6368 EVENT 0: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+values ours
+values vendor
+1797616298.8742 EVENT 1: carrier off 0.368 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=19980450 rf5f0=00850701
+1797616298.8793 EVENT 1: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+1797616319.9781 EVENT 2: carrier off 0.338 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616319.9833 EVENT 2: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+1797616350.2460 EVENT 3: carrier off 1.015 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616350.2510 EVENT 3: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616350.5566 EVENT 4: carrier off 1.326 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616350.5617 EVENT 4: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616350.6454 EVENT 5: carrier off 1.414 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616350.6506 EVENT 5: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616350.9175 EVENT 6: carrier off 1.686 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616350.9228 EVENT 6: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616350.9310 EVENT 7: carrier off 1.700 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616351.0111 EVENT 7: tried ['d4d0/d4d8 toggle alone', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+values vendor
+values ours
+1797616377.0478 EVENT 8: carrier off 0.342 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.0529 EVENT 8: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.3183 EVENT 9: carrier off 0.613 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=19980450 rf5f0=00850701
+1797616377.3991 EVENT 9: tried ['d4d0/d4d8 toggle alone', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616377.5301 EVENT 10: carrier off 0.825 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.5353 EVENT 10: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.5975 EVENT 11: carrier off 0.892 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.6028 EVENT 11: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.6392 EVENT 12: carrier off 0.934 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.6445 EVENT 12: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.7081 EVENT 13: carrier off 1.003 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.7140 EVENT 13: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.7416 EVENT 14: carrier off 1.036 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.7468 EVENT 14: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.7919 EVENT 15: carrier off 1.086 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.7972 EVENT 15: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.8277 EVENT 16: carrier off 1.122 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.8329 EVENT 16: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616377.8463 EVENT 17: carrier off 1.141 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616377.9272 EVENT 17: tried ['d4d0/d4d8 toggle alone', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616378.0578 EVENT 18: carrier off 1.352 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.0631 EVENT 18: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.0905 EVENT 19: carrier off 1.385 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.0959 EVENT 19: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.1715 EVENT 20: carrier off 1.466 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.1767 EVENT 20: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.1835 EVENT 21: carrier off 1.478 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.1887 EVENT 21: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.1984 EVENT 22: carrier off 1.493 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.2037 EVENT 22: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.2378 EVENT 23: carrier off 1.532 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616378.2430 EVENT 23: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616378.2548 EVENT 24: carrier off 1.549 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=19980450 rf5f0=00850701
+1797616378.2600 EVENT 24: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone

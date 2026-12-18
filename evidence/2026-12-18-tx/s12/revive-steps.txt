@@ -1,0 +1,109 @@
+carrier level 130 dB, floor 56 dB; 10 bursts, 61.6 s of carrier
+  OFF at    2.290 s,    1.8 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at    3.508 s,    2.1 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   4.1 ms after "step whole start"
+  OFF at    4.726 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at    5.945 s,    1.8 ms after "step whole start", level then 130 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at    7.162 s,    1.8 ms after "step whole start", level then 130 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at    8.380 s,    1.8 ms after "step whole start", level then 130 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at    9.993 s,    1.7 ms after "step whole start", level then 130 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   11.212 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   12.431 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   13.651 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   14.869 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   16.089 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   17.694 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   18.912 s,    2.0 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   20.129 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   21.347 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   22.565 s,    2.0 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.1 ms after "step whole start"
+  OFF at   23.783 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   25.401 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   25.915 s,  105.7 ms after "step load", level then 57 dB
+   back after  5967.9 ms,  -0.8 ms after "tone on"
+  OFF at   33.101 s,    1.9 ms after "step whole start", level then 130 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   34.321 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   35.541 s,    2.1 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.1 ms after "step whole start"
+  OFF at   36.761 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   36.966 s,    0.1 ms after "step GO", level then 129 dB
+   back after     0.4 ms,   0.5 ms after "step GO"
+  OFF at   37.981 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   39.200 s,    2.1 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.5 ms after "step whole start"
+  OFF at   40.807 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   42.026 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   43.246 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   44.464 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   45.683 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   46.902 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.4 ms after "step whole start"
+  OFF at   56.213 s,    2.0 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.1 ms after "step whole start"
+  OFF at   57.433 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   58.653 s,    2.1 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.1 ms after "step whole start"
+  OFF at   59.872 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   61.090 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   62.309 s,    2.2 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.3 ms after "step whole start"
+  OFF at   63.915 s,    1.7 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   65.133 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+  OFF at   65.337 s,    0.0 ms after "step GO", level then 129 dB
+   back after     0.4 ms,   0.4 ms after "step GO"
+  OFF at   66.352 s,    2.1 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.2 ms after "step whole start"
+  OFF at   67.571 s,    1.7 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   68.789 s,    1.7 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   70.008 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   3.9 ms after "step whole start"
+  OFF at   71.622 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   72.840 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.4 ms after "step whole start"
+  OFF at   74.061 s,    1.9 ms after "step whole start", level then 129 dB
+   back after     2.0 ms,   4.0 ms after "step whole start"
+  OFF at   75.280 s,    1.7 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   76.091 s,   -0.0 ms after "step d008", level then 129 dB
+   back after     0.4 ms,   0.4 ms after "step d008"
+  OFF at   76.499 s,    1.7 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.2 ms after "step whole start"
+  OFF at   77.717 s,    1.8 ms after "step whole start", level then 129 dB
+   back after     2.5 ms,   4.3 ms after "step whole start"
+53 times off; back after: {'step whole start': np.int64(0), 'tone on': np.int64(1), 'step GO': np.int64(0), 'step d008': np.int64(0)}
+registers that changed on their own: none

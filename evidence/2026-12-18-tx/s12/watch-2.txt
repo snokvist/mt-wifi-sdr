@@ -1,0 +1,62 @@
+transmitter off (gap): rest [4.1 4.6] dB (50 / 99 %)
+carrier on, 0.19 s from all bursts: rest 50 / 90 / 99 / 99.9 %: [11.3 12.2 23.2 24.1] dB
+event 0: rest in the 1.5 ms before the cut, 0.1 ms steps: 12 11 11 11 11 12 11 11 11 11 12 11 11 11 26 | after: 7 6 7 7 7 7 6 7 6 7 7 7   carrier 55 -> -10
+event 1: rest in the 1.5 ms before the cut, 0.1 ms steps: 11 11 12 11 11 11 11 11 11 12 11 11 11 11 26 | after: 7 7 7 7 7 6 6 7 7 7 7 7   carrier 55 -> -10
+event 2: rest in the 1.5 ms before the cut, 0.1 ms steps: 11 12 12 11 11 11 12 11 11 11 11 12 11 11 26 | after: 7 7 7 7 7 7 7 7 7 7 7 7   carrier 55 -> -10
+event 3: edge not found
+event 4: rest in the 1.5 ms before the cut, 0.1 ms steps: 11 11 12 11 11 11 12 11 11 11 12 12 11 11 26 | after: 6 6 6 6 6 7 7 7 6 7 7 6   carrier 55 -> -11
+event 5: rest in the 1.5 ms before the cut, 0.1 ms steps: 12 12 11 11 11 11 11 11 11 11 12 11 11 11 26 | after: 7 6 7 6 7 6 6 7 7 6 7 6   carrier 55 -> -11
+83081028 / 83080c60 at each start and event:
+on:1(+0)/06 on:2(+1)/01 on:4(+2)/03 on:6(+2)/00 on:8(+2)/05 on:a(+2)/01 on:b(+1)/00 on:c(+1)/00 on:d(+1)/01 on:d(+0)/04 on:d(+0)/01 on:d(+0)/02 on:e(+1)/06 on:10(+2)/07 on:11(+1)/07 on:12(+1)/02 on:14(+2)/05 on:16(+2)/05 on:18(+2)/07 on:1b(+3)/06 on:1d(+2)/04 on:1f(+2)/02 on:21(+2)/00 on:23(+2)/05 on:24(+1)/02 E0:25(+1)/02 on:25(+0)/05 E1:26(+1)/05 E2:27(+1)/00 on:29(+2)/00 on:2b(+2)/07 on:2d(+2)/01 on:2e(+1)/04 on:2f(+1)/07 on:31(+2)/02 on:33(+2)/04 on:35(+2)/01 on:37(+2)/05 on:3a(+3)/01 on:3c(+2)/01 on:3e(+2)/00 on:40(+2)/00 off:42(+2)/05 E3:42(+0)/05 E4:43(+1)/01 E5:44(+1)/04
+1797616058.1943 status on  8308102c=03190000 83081028=00010000 83080c60=06000000; carrier seen 40 ms after the start: True
+1797616060.1999 status on  8308102c=0bde0000 83081028=00020000 83080c60=01000000; carrier seen 36 ms after the start: True
+1797616062.2171 status on  8308102c=24990000 83081028=00040000 83080c60=03000000; carrier seen 45 ms after the start: True
+1797616064.2495 status on  8308102c=26860000 83081028=00060000 83080c60=00000000; carrier seen 67 ms after the start: True
+1797616066.2260 status on  8308102c=33320000 83081028=00080000 83080c60=05000000; carrier seen 36 ms after the start: True
+1797616068.2713 status on  8308102c=52500000 83081028=000a0000 83080c60=01000000; carrier seen 70 ms after the start: True
+1797616070.2569 status on  8308102c=59840000 83081028=000b0000 83080c60=00000000; carrier seen 44 ms after the start: True
+1797616072.2645 status on  8308102c=6ef40000 83081028=000c0000 83080c60=00000000; carrier seen 41 ms after the start: True
+1797616074.2684 status on  8308102c=91850000 83081028=000d0000 83080c60=01000000; carrier seen 38 ms after the start: True
+1797616076.2862 status on  8308102c=af670000 83081028=000d0000 83080c60=04000000; carrier seen 48 ms after the start: True
+1797616078.2936 status on  8308102c=d2d20000 83081028=000d0000 83080c60=01000000; carrier seen 45 ms after the start: True
+1797616080.3316 status on  8308102c=f6380000 83081028=000d0000 83080c60=02000000; carrier seen 72 ms after the start: True
+1797616082.3148 status on  8308102c=ffff0000 83081028=000e0000 83080c60=06000000; carrier seen 43 ms after the start: True
+1797616084.3252 status on  8308102c=ffff0000 83081028=00100000 83080c60=07000000; carrier seen 44 ms after the start: True
+1797616086.3756 status on  8308102c=ffff0000 83081028=00110000 83080c60=07000000; carrier seen 81 ms after the start: True
+1797616088.3474 status on  8308102c=ffff0000 83081028=00120000 83080c60=02000000; carrier seen 41 ms after the start: True
+1797616090.3589 status on  8308102c=ffff0000 83081028=00140000 83080c60=05000000; carrier seen 38 ms after the start: True
+1797616092.3753 status on  8308102c=ffff0000 83081028=00160000 83080c60=05000000; carrier seen 41 ms after the start: True
+1797616094.3844 status on  8308102c=ffff0000 83081028=00180000 83080c60=07000000; carrier seen 38 ms after the start: True
+1797616096.4163 status on  8308102c=ffff0000 83081028=001b0000 83080c60=06000000; carrier seen 57 ms after the start: True
+1797616098.4488 status on  8308102c=ffff0000 83081028=001d0000 83080c60=04000000; carrier seen 77 ms after the start: True
+1797616100.4640 status on  8308102c=ffff0000 83081028=001f0000 83080c60=02000000; carrier seen 76 ms after the start: True
+1797616102.4457 status on  8308102c=ffff0000 83081028=00210000 83080c60=00000000; carrier seen 45 ms after the start: True
+1797616104.4565 status on  8308102c=ffff0000 83081028=00230000 83080c60=05000000; carrier seen 42 ms after the start: True
+1797616106.4620 status on  8308102c=ffff0000 83081028=00240000 83080c60=02000000; carrier seen 37 ms after the start: True
+1797616106.8274 EVENT 0: carrier off 0.402 s after the start, status 8308102c=ffff0000 83081028=00250000 83080c60=02000000
+1797616107.0618 EVENT 0: tried ['tone block off + start', 'd008 back + start', 'c000 back + start', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616108.4788 status on  8308102c=ffff0000 83081028=00250000 83080c60=05000000; carrier seen 42 ms after the start: True
+1797616109.0542 EVENT 1: carrier off 0.617 s after the start, status 8308102c=ffff0000 83081028=00260000 83080c60=05000000
+1797616109.2140 EVENT 1: tried ['d008 back + start', 'c000 back + start', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616109.9478 EVENT 2: carrier off 1.511 s after the start, status 8308102c=ffff0000 83081028=00270000 83080c60=00000000
+1797616110.0321 EVENT 2: tried ['c000 back + start', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616110.4809 status on  8308102c=ffff0000 83081028=00290000 83080c60=00000000; carrier seen 37 ms after the start: True
+1797616112.4936 status on  8308102c=ffff0000 83081028=002b0000 83080c60=07000000; carrier seen 43 ms after the start: True
+1797616114.5024 status on  8308102c=ffff0000 83081028=002d0000 83080c60=01000000; carrier seen 42 ms after the start: True
+1797616116.5098 status on  8308102c=ffff0000 83081028=002e0000 83080c60=04000000; carrier seen 39 ms after the start: True
+1797616118.5241 status on  8308102c=ffff0000 83081028=002f0000 83080c60=07000000; carrier seen 39 ms after the start: True
+1797616120.5434 status on  8308102c=ffff0000 83081028=00310000 83080c60=02000000; carrier seen 38 ms after the start: True
+1797616122.5567 status on  8308102c=ffff0000 83081028=00330000 83080c60=04000000; carrier seen 37 ms after the start: True
+1797616124.5672 status on  8308102c=ffff0000 83081028=00350000 83080c60=01000000; carrier seen 39 ms after the start: True
+1797616126.6016 status on  8308102c=ffff0000 83081028=00370000 83080c60=05000000; carrier seen 65 ms after the start: True
+1797616128.5919 status on  8308102c=ffff0000 83081028=003a0000 83080c60=01000000; carrier seen 43 ms after the start: True
+1797616130.6063 status on  8308102c=ffff0000 83081028=003c0000 83080c60=01000000; carrier seen 45 ms after the start: True
+1797616132.6145 status on  8308102c=ffff0000 83081028=003e0000 83080c60=00000000; carrier seen 42 ms after the start: True
+1797616134.6502 status on  8308102c=ffff0000 83081028=00400000 83080c60=00000000; carrier seen 69 ms after the start: True
+1797616136.9714 status off 8308102c=ffff0000 83081028=00420000 83080c60=05000000; carrier seen 379 ms after the start: False
+1797616136.9719 EVENT 3: carrier off 0.379 s after the start, status 8308102c=ffff0000 83081028=00420000 83080c60=05000000
+1797616136.9810 EVENT 3: tried ['d4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616137.2609 EVENT 4: carrier off 0.668 s after the start, status 8308102c=ffff0000 83081028=00430000 83080c60=01000000
+1797616137.7990 EVENT 4: tried ['c508 back + start', 'masks back + start', 'path off + start', 'registers back + start', 'tone block off + start', 'd008 back + start', 'c000 back + start', 'd4d0/d4d8 back + start'], back after: d4d0/d4d8 back + start
+1797616138.4089 EVENT 5: carrier off 1.816 s after the start, status 8308102c=ffff0000 83081028=00440000 83080c60=04000000
+1797616138.5613 EVENT 5: tried ['masks back + start', 'path off + start'], back after: None

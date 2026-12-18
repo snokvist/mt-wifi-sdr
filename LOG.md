@@ -154,3 +154,8 @@
 - Own descriptors: 32-byte messages at 5 MS/s, EVM 6.3-6.7 % (was 8.3-9.1 %). Streamed B/W FM video decodes.
 - Correction: the zero symbol errors were one run; it is 12-33 of ~204000, at block starts.
 - A DPLAY without SYSRAM loads hung the card (a mailbox word used twice): cold boot needed. Fixed, emulated on the PC, not run.
+
+## 2026-12-18 — TX: block-start errors gone, silent bursts understood in part
+- Lap tags instead of a SYSRAM load: 0-1 wrong symbols per burst at 5 MS/s.
+- The PHY switches TX off by itself now and then. Cure found (`0x830ad4d0/d8` toggled), built into DPLAY; trigger unknown.
+- 7 s FM videos decode; the feeder ran dry once at 5 MS/s.

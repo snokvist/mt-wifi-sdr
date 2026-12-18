@@ -55,6 +55,7 @@
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
 .equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
 .equ RING_D_END, 0x0205c000
+.equ TX_ARM, 0x830ad4d0       /* +0, +8: back to 01010101 and on again restarts a TX path that went off by itself */
 .equ DP_TAG, 0x4000            /* DPLAY: spare bit of a ring word, set by the host on odd laps */
 .equ RING_SYS, 0x00403c00     /* PLAY ring: 4096 words, host BAR0 0x83c00 (SYSRAM found unused in SDR mode) */
 
@@ -961,6 +962,7 @@ pli_end:                          /* r10 is the next segment's start; fetch word
      * it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
      * +44: the tag bit, or 0 to repeat one ring. (Not +72: dac_end copies from the address there, so it must be 0;
      * the tag there hung the program, 2026-12-18.)
+     * +0: blocks between two re-arms of the TX path (TX_ARM): now and then the PHY switches it off by itself.
      * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
      * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
      * lp sum of the words played (+76, the host checks it). DVARS as PLAY, +68 count. */
@@ -1007,6 +1009,9 @@ dplay:
     swi $r0, [$r8 + 72]           /* the tag of this lap's words */
     lwi $r0, [$fp + MB_DAC + 44]
     swi $r0, [$r8 + 76]
+    lwi $r0, [$fp + MB_DAC + 0]   /* re-arm TX every so many blocks; 0: never */
+    swi $r0, [$r8 + 80]
+    swi $r0, [$r8 + 84]
     movi $r7, 0
     movi $r15, 0
     movi $lp, 0
@@ -1063,6 +1068,22 @@ dp_block:
     andi $r4, $r4, DP_TAG
     bnez $r4, dp_underrun
     dp_sample
+    lwi $r0, [$r8 + 80]
+    beqz $r0, 1f
+    addi $r0, $r0, -1
+    swi $r0, [$r8 + 80]
+    bnez $r0, 1f
+    lwi $r0, [$r8 + 84]
+    swi $r0, [$r8 + 80]
+    load32 $r1, TX_ARM
+    load32 $r0, 0x01010101
+    swi $r0, [$r1]
+    swi $r0, [$r1 + 8]
+    load32 $r0, 0x111f1f01
+    swi $r0, [$r1]
+    load32 $r0, 0x111f1f00
+    swi $r0, [$r1 + 8]
+1:
     movi $r4, (4096 - 8)
     slt $r0, $r6, $r4
     beqz $r0, 1f

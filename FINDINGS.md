@@ -363,19 +363,26 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
   engine (two Opus research passes; the MT7922 firmware is encrypted, the MT7961 one shows only capture).
-- **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 12-33 of
-  ~204000 symbols wrong (one earlier run had 0; seven later ones didn't). EVM with the level tracked, two receivers: 6.3-6.7 %
-  streamed at 5 MS/s with 32-byte messages, 4.4-5.6 % for one 96 KB waveform repeated. **B/W NTSC video as FM** streamed the same
+- **Arbitrary 12-bit I/Q at 5 MS/s on air** (DPLAY, command 8), streamed from the PC: QPSK at 2.5 Msym/s, 0-1 of
+  ~204000 symbols wrong per burst (four streamed bursts, 2 and 7 s; two of them on both receivers), EVM with the level tracked
+  5.0-6.0 %, 3.2-4.4 % for one 96 KB waveform repeated. With the TX path re-armed every 13 ms (below): 31-43 wrong. **B/W NTSC video as FM** streamed the same
   way locks and shows a moving picture (`vid.py`; `s12/video-5805.png`). The download agent (PDA) writes the
   samples into data RAM: set address/length (`0x54000800`/`804`) and send `FW_SCATTER`, as for the program image
   (122-157 MB/s); the loop reads its 96 KB ring there for free.
   - Message size decides the quality: a transfer slows DC stores from 21.6 to ~34 cycles and they queue on the bus, so
     the output runs late without the program noticing. 256-byte messages: 37.5 % EVM; 64 and 128: 8.3-9.5 %;
     32: 6.3-6.7 %. Messages this small need the driver's own descriptors (one register write each).
-  - The wrong symbols sit within 16 symbols of a 4096-sample block start, also without transfers. Suspect: the block's one SYSRAM
-    load, which waits behind the DC stores. A version without it (lap tags in the words) is built, not yet run on the card.
+  - Wrong symbols at each 4096-sample block start came from the block's one SYSRAM load, which waits behind the DC stores. The host
+    now tags each word with its lap's parity and the program reads only data RAM: gone at 4-5.3 MS/s, ~20 of 237000 left at 5.8.
   - The large EVM swings (3.5-18 %) are not the transmitter: broadband noise locked to the 50 Hz mains, there with the MT7922 in
     Wi-Fi mode and from 5200 to 5800 MHz, switches the 8812BUs' gain by 7-16 % every cycle. Use `evm.py`, which tracks the level.
+  - **The PHY now and then switches the tone's TX path off by itself**, within 0.4 ms, most often soon after the start but also in mid
+    burst, in clusters; 3 of the first 49 bursts were silent or cut short. Not the beacons, not the mains noise, not the vendor's `d4d0`
+    values; trigger unknown. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
+    Writing `0x830ad4d0/d8` back and on again brought it back 22 of 25 times; repeating the start or RST_CTRL alone doesn't. DPLAY
+    does it every 16 blocks (debugfs `dplay_rearm`): an 18-22 us dip. One naturally silent start came back after 9.8 ms.
+  - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. Real-time priority looked better (0 of 8
+    against 1 of 8), too few to tell.
   - What streaming adds comes with the transfers; the repeated waveform's error is mostly the same at each place of
     the pattern.
   - The PDA never finishes a 4-byte transfer: pad to 128 bytes.

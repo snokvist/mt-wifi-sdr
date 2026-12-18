@@ -1,0 +1,8 @@
+ 0 video 5                  7.00 s, end 1, before playing on: 1 drops, off 0.5 ms in all [(6.989, 0.45)]; folded over 65536 samples: lowest 29 % of the power, below half for 22 us
+ 1 video 6                  7.00 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 38 % of the power, below half for 20 us
+ 2 video 7                  7.00 s, end 1, before playing on: 1 drops, off 0.9 ms in all [(6.989, 0.92)]; folded over 65536 samples: lowest 47 % of the power, below half for 8 us
+ 3 video 8                  3.54 s, end 4, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 25 % of the power, below half for 20 us
+5: {"frames":409,"fields":410,"lines":107624,"locked":103917,"lock_recent":0.966,"line_us":63.5552,"tip_mhz":0.027,"blank_mhz":0.599,"std":"NTSC","colour":0,"burst_err":1.070}
+6: {"frames":409,"fields":410,"lines":107624,"locked":103916,"lock_recent":0.966,"line_us":63.5552,"tip_mhz":0.033,"blank_mhz":0.720,"std":"NTSC","colour":0,"burst_err":1.433}
+7: {"frames":409,"fields":410,"lines":107624,"locked":103911,"lock_recent":0.966,"line_us":63.5554,"tip_mhz":-0.318,"blank_mhz":0.254,"std":"NTSC","colour":0,"burst_err":1.133}
+8: {"frames":201,"fields":202,"lines":53140,"locked":50767,"lock_recent":0.956,"line_us":63.5551,"tip_mhz":-0.959,"blank_mhz":-0.386,"std":"NTSC","colour":0,"burst_err":1.258}

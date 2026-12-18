@@ -1,0 +1,38 @@
+6 dumps with the carrier on, 1 with it off
+  83080058 mask 00010080: on 00000000, off 00010080   (values on ['001c7f68', '0042bf6b', '0fee8021', '0fee8069'], off ['0fcd7fa5'])
+  83080064 mask 00011020: on 00001020, off 00010000   (values on ['04003fff', '68003fff'], off ['68012fdf'])
+  83081834 mask 00100000: on 00000000, off 00100000   (values on ['054a0000', '10600000', '180a0000', '54010000'], off ['63510000'])
+3 registers separate on from off
+v5: 43.7 s, carrier on 41.2 s; gaps usable for the mains phase: 7; noise in gaps 10/90 %: [36.5 36.9] dB
+50 Hz part of the noise per gap (dB): [0.0, 0.1, 0.0, 0.0, 0.1, 0.0, 0.0]
+  drop at   7.9573 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  29.3126 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  35.4808 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  35.7773 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  35.9830 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  36.2824 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  36.3184 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  36.4229 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at  37.8278 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+9 drops, phase concentration nan (1: always the same place; chance of this by luck: nan)
+r5: 9.7 s, carrier on 3.5 s; gaps usable for the mains phase: 12; noise in gaps 10/90 %: [36.5 37. ] dB
+50 Hz part of the noise per gap (dB): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  drop at   9.5842 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at   9.6092 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at   9.6338 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at   9.6600 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+  drop at   9.6842 s:   nan ms into the mains cycle (0 = noise at its peak), next gap 0.00 s away
+5 drops, phase concentration nan (1: always the same place; chance of this by luck: nan)
+last 1.5 s: 8.2207 off 192.5 ms; 8.4132 ON 344.5 ms; 8.7577 off 207.3 ms; 8.9649 ON 341.6 ms; 9.3065 off 274.0 ms; 9.5805 ON 3.7 ms; 9.5842 off 21.3 ms; 9.6055 ON 3.7 ms; 9.6092 off 20.9 ms; 9.6301 ON 3.7 ms; 9.6338 off 22.1 ms; 9.6559 ON 4.1 ms; 9.6600 off 20.9 ms; 9.6809 ON 3.3 ms; 9.6842 off 36.5 ms
+1797616472.6791 EVENT 0: carrier off 5.963 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616472.6845 EVENT 0: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616472.9760 EVENT 1: carrier off 6.259 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616472.9812 EVENT 1: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616473.1830 EVENT 2: carrier off 6.466 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616473.1881 EVENT 2: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616473.4807 EVENT 3: carrier off 6.764 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616473.4859 EVENT 3: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616473.5170 EVENT 4: carrier off 6.800 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616473.5221 EVENT 4: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone
+1797616475.0263 EVENT 5: carrier off 1.195 s after the start, status rf160=60000000 rf18c=c1f93f3f rf1a4=000001d4 rf250=0003fbcb rf254=199c0450 rf5f0=00850701
+1797616475.8577 EVENT 5: tried ['d4d0/d4d8 toggle alone'], back after: d4d0/d4d8 toggle alone

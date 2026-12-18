@@ -33,12 +33,12 @@ nxt = dict(zip(order, order[1:]))
 code = [x for x in order if sym['dplay'] <= x < sym['dac_cos']]
 assert all(nxt[x] - x in (2, 4) for x in code), 'the disassembly has a gap: an instruction was not parsed'
 MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
-DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')}
+DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
 TAG = 0x4000
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb72=0):
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb72=0, rearm=0):
     """feed: words the host delivers (default all). stop_at: cycle at which the host stops. Returns end, played, output."""
-    mem = {DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
+    arms = []; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
            DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 72: mb72, MB + equ['MB_DONE']: 7}
     for i in range(WORDS): mem[R0 + 4 * i] = random.getrandbits(32) & ~TAG | (TAG if random.random() < 0.5 else 0)   # a former run's words
     r = {f'r{i}': random.getrandbits(32) for i in (*range(11), 15)}; r.update(fp=MB, lp=0, gp=0, sp=0)
@@ -62,6 +62,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb
     def store(ad, v):
         nonlocal cyc
         if ad == DC: cyc += 21; out.append(v)
+        if equ['TX_ARM'] <= ad <= equ['TX_ARM'] + 8: cyc += 21; arms.append((ad - equ['TX_ARM'], v))
         if not (ad & 3) and (ad in REGS or MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160): mem[ad] = v; return
         raise Bad(f'store to {ad:08x} at {pc:x}')
     host()
@@ -99,6 +100,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, mb
         pc = to
     if mem[MB + equ['MB_DONE']] != 8: raise Bad('MB_DONE not raised once')
     if out[-1] != 0x0ffe0c00: raise Bad('the null was not written last')
+    n = (len(out) - 1) // 4096 // rearm if rearm else 0                # whole groups of blocks; the last may be cut short
+    if arms[:] != [(0, 0x01010101), (8, 0x01010101), (0, 0x111f1f01), (8, 0x111f1f00)] * (len(arms) // 4) or abs(len(arms) // 4 - n) > 1: raise Bad(f'{len(arms)} re-arm writes, {n} re-arms expected')
     return mem[DAC + 40], mem[DAC + 32], out[:-1], mem[DAC + 76], cyc
 bad = 0
 def case(name, want, *args, **kw):
@@ -115,6 +118,8 @@ for n in (1, 7, 8, 15, 16, 17, 4095, 4096, 4097, 4103, 4111, 4112, 4113, 8200, 2
     case(f'{n} samples', lambda e, p, n=n: e == 1 and p == n, W(n), n, 5e6)
 case('feed stops at 40960 of 100000', lambda e, p: e == 4 and 40960 - 4096 - 16 <= p <= 40960, W(100000), 100000, 5e6, feed=40960)
 case('feed stops at 49152, two whole laps', lambda e, p: e == 4 and p <= 49152, W(100000), 100000, 5e6, feed=49152)
+case('re-arm every 4 blocks', lambda e, p: e == 1 and p == 100003, W(100003), 100003, 5e6, rearm=4)
+case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True, rearm=1)
 case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e6, maxus=5000)
 case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
 case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)

@@ -1,0 +1,60 @@
+ 0 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+ 1 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+ 2 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+ 3 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+ 4 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+ 5 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+ 6 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+ 7 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+ 8 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+ 9 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+10 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+11 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+12 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+13 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+14 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+15 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+16 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+17 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+18 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+19 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+20 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+21 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+22 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+23 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+24 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+25 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+26 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+27 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+28 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+29 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+30 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+31 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+32 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+33 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+34 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+35 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+36 dram:5:8:qpsk:nc         0.30 s, end 1, before playing OFF: 1 drops, off 9.8 ms in all [(0.0, 9.79)]; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+37 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+38 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+39 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+40 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+41 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+42 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+43 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 91 % of the power, below half for 0 us
+44 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+45 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+46 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+47 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+48 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+49 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+50 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 20 us
+51 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+52 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+53 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+54 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+55 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 89 % of the power, below half for 0 us
+56 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+57 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us
+58 dram:5:8:qpsk:nc         0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 0 % of the power, below half for 22 us
+59 dram:5:8:qpsk:r0:nc      0.30 s, end 1, before playing on: 0 drops, off 0.0 ms in all []; folded over 65536 samples: lowest 90 % of the power, below half for 0 us

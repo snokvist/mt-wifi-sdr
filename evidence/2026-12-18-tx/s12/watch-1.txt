@@ -1,0 +1,24 @@
+11264 registers read twice with the carrier on, 11247 steady
+event 0: 1.04 s after the start; tried ['RST pulse + start', 'synthesizer reload', 'registers back + start']; back after: registers back + start; 67 of 11264 registers differ from carrier-on: 8308f0b4 0c335110->0b935110, 83080058 0ffdbe13->0fd6005d, 83080c60 00000000->06000000, 830ad9b0 3ff80000->3e9c3fd0, 83081028 00000000->00050000, 8308102c 01490000->ffff0000, rf1 160 20000000->60000000, rf1 18c c3f83f3f->c1f93f3f, rf1 1a4 000001f4->000001d4, rf1 250 01f823c5->0003fbcb, rf1 254 2998785c->19980450, rf1 258 900c0407->880c0075, rf1 25c 00826ce4->001a6ce5, rf1 260 16900007->16900075, rf1 264 0042302d->0083b02d, rf1 268 008e03d4->06ae03d4, rf1 56c 00001370->000013b2, rf1 570 136b1363->136b137d, rf1 5f0 00ad0701->00850701, rf1 620 0d810010->09810003, rf1 bb0 27740904->68750905, rf1 bb4 47770e0e->58870e0e, rf1 bbc 10000004->10000000, rf1 bc0 00400700->00400800, rf1 bc4 06020000->07020000
+event 1: 0.33 s after the start; tried ['synthesizer reload', 'registers back + start']; back after: registers back + start; 69 of 11264 registers differ from carrier-on: 8308f0b4 0c335110->0b335110, 8308f120 0000003a->0000002a, 83080058 0ffdbe13->00267fe1, 83080c60 00000000->02000000, 8300d00c 05060000->07080000, 830ad9b0 3ff80000->01903f8c, 83081028 00000000->000f0000, 8308102c 01490000->ffff0000, rf1 160 20000000->60000000, rf1 18c c3f83f3f->c1f93f3f, rf1 1a4 000001f4->000001d4, rf1 250 01f823c5->0003fbcb, rf1 254 2998785c->19980450, rf1 258 900c0407->880c008a, rf1 25c 00826ce4->00226ce5, rf1 260 16900007->1690008a, rf1 264 0042302d->0083302d, rf1 268 008e03d4->06ae03d4, rf1 56c 00001370->000013c4, rf1 570 136b1363->136b137d, rf1 5f0 00ad0701->00850701, rf1 620 0d810010->0d810004, rf1 bb0 27740904->68750905, rf1 bb4 47770e0e->58870e0e, rf1 bbc 10000004->10000000
+event 2: 1.04 s after the start; tried ['registers back + start']; back after: registers back + start; 56 of 11264 registers differ from carrier-on: 8308f0b4 0c335110->0b535110, 83080058 0ffdbe13->001cbfe3, 83080c60 00000000->05000000, 8300d00c 05060000->07080000, 830ad9b0 3ff80000->3f14011c, 83081028 00000000->00140000, 8308102c 01490000->ffff0000, rf1 160 20000000->60000000, rf1 18c c3f83f3f->c1f93f3f, rf1 1a4 000001f4->000001d4, rf1 250 01f823c5->0003fbcb, rf1 254 2998785c->19980450, rf1 258 900c0407->880c0050, rf1 25c 00826ce4->006a6ce4, rf1 260 16900007->16900050, rf1 264 0042302d->0083302d, rf1 268 008e03d4->048e03d4, rf1 56c 00001370->000013bf, rf1 570 136b1363->136b13b6, rf1 5f0 00ad0701->00850701, rf1 620 0d810010->0d81000d, rf1 bb0 27740904->67740904, rf1 bc8 00700000->00700100, rf1 bcc b8002d8a->b8102d8a, rf1 bd4 425a0e10->425a1e10
+differ in every event: ['83080058', '83080c60', '83081028', '8308102c', '8308f0b4', '830ad9b0', 'rf0 160', 'rf0 18c', 'rf0 1a4', 'rf0 250', 'rf0 254', 'rf0 258', 'rf0 25c', 'rf0 260', 'rf0 264', 'rf0 268', 'rf0 56c', 'rf0 570', 'rf0 5f0', 'rf0 620', 'rf0 bb0', 'rf0 bc8', 'rf0 bcc', 'rf0 bd4', 'rf0 bd8', 'rf0 bdc', 'rf0 bf8', 'rf0 db0', 'rf0 dd8', 'rf0 ddc', 'rf1 160', 'rf1 18c', 'rf1 1a4', 'rf1 250', 'rf1 254', 'rf1 258', 'rf1 25c', 'rf1 260', 'rf1 264', 'rf1 268', 'rf1 56c', 'rf1 570', 'rf1 5f0', 'rf1 620', 'rf1 bb0', 'rf1 bc8', 'rf1 bcc', 'rf1 bd4', 'rf1 bd8', 'rf1 bdc', 'rf1 bf8', 'rf1 d9c', 'rf1 db0', 'rf1 dd8', 'rf1 ddc']
+1797615905.0628 carrier seen 39 ms after the start: True
+1797615912.0793 carrier seen 44 ms after the start: True
+1797615919.0877 carrier seen 39 ms after the start: True
+1797615927.0966 carrier seen 1039 ms after the start: False
+1797615927.0968 EVENT 0: carrier off
+1797615928.3220 EVENT 0: tried ['RST pulse + start', 'synthesizer reload', 'registers back + start'], back after: registers back + start
+1797615933.1139 carrier seen 44 ms after the start: True
+1797615940.1543 carrier seen 68 ms after the start: True
+1797615947.1330 carrier seen 39 ms after the start: True
+1797615954.1417 carrier seen 37 ms after the start: True
+1797615961.1563 carrier seen 38 ms after the start: True
+1797615961.4507 EVENT 1: carrier off
+1797615962.5257 EVENT 1: tried ['synthesizer reload', 'registers back + start'], back after: registers back + start
+1797615968.1663 carrier seen 37 ms after the start: True
+1797615975.1775 carrier seen 38 ms after the start: True
+1797615982.1917 carrier seen 37 ms after the start: True
+1797615990.2020 carrier seen 1037 ms after the start: False
+1797615990.2022 EVENT 2: carrier off
+1797615991.1336 EVENT 2: tried ['registers back + start'], back after: registers back + start

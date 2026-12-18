@@ -1,0 +1,10 @@
+a2: 9 bursts, 17.3 s with the carrier on; 250 other signals seen in 24.8 s of gaps
+   phases in the 102.4 ms cycle with most signals: 76-77 ms: 206, 77-78 ms: 31, 96-97 ms: 2, 84-85 ms: 1, 85-86 ms: 1 (even spread: 2.4)
+   CUT in burst 4 dram:5:8:qpsk: 3.3 ms after the carrier came on, -116.9 ms from the first sample; at 7.8 ms of the cycle; gap signals within 1 ms of that phase: 0; comes back by itself: False
+r1: 24 bursts, 8.1 s with the carrier on; 67 other signals seen in 6.7 s of gaps
+   phases in the 102.4 ms cycle with most signals: 78-79 ms: 56, 100-101 ms: 2, 89-90 ms: 1, 90-91 ms: 1, 69-70 ms: 1 (even spread: 0.7)
+   CUT in burst 10 dram:5:8:qpsk: 0.4 ms after the carrier came on, -49.1 ms from the first sample; at 93.7 ms of the cycle; gap signals within 1 ms of that phase: 0; comes back by itself: False
+r2: 16 bursts, 16.6 s with the carrier on; 72 other signals seen in 6.9 s of gaps
+   phases in the 102.4 ms cycle with most signals: 79-80 ms: 59, 96-97 ms: 2, 74-75 ms: 1, 86-87 ms: 1, 75-76 ms: 1 (even spread: 0.7)
+   CUT in burst 9 dram:5.3:8:qpsk:rt: 281.8 ms after the carrier came on, +204.3 ms from the first sample; at 55.2 ms of the cycle; gap signals within 1 ms of that phase: 0; comes back by itself: False
+   CUT in burst 10 dram:5.3:8:qpsk: 568.5 ms after the carrier came on, +500.3 ms from the first sample; at 87.6 ms of the cycle; gap signals within 1 ms of that phase: 0; comes back by itself: False
