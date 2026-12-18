@@ -1,0 +1,96 @@
+1797618082.119 TX status 000001f4, full restarts so far 0
+1797618082.119 play start
+1797618089.319 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1782 samples 16+ cycles late, worst 0.228 us; wall 7.200 s
+feeder: low 18429 words at 242629 us
+feeder: check        max    22742 ns at  1872574 us cpu  2 switches 0+0, total 69544 us
+feeder: copy         max    30618 ns at  2725569 us cpu  2 switches 0+0, total 23708 us
+feeder: idle before  max    22061 ns at  1235571 us cpu  2 switches 0+0, total 80777 us
+feeder: arm          max    26660 ns at   877577 us cpu  2 switches 0+0, total 62729 us
+feeder: queue        max    59933 ns at  4474593 us cpu  2 switches 0+0, total 649063 us
+feeder: pace         max    41538 ns at  2227591 us cpu  2 switches 0+0, total 5465563 us
+feeder: idle after   max    25749 ns at  2010965 us cpu  2 switches 0+0, total 171111 us
+feeder: sleep        max   124003 ns at   300784 us cpu  2 switches 1+0, total 478329 us
+1797618089.750 TX status 000001f4, full restarts so far 0
+1797618089.750 play start
+1797618096.964 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1783 samples 16+ cycles late, worst 0.228 us; wall 7.214 s
+feeder: low 6141 words at 5082890 us
+feeder: check        max    19327 ns at  4783927 us cpu  4 switches 0+0, total 63159 us
+feeder: copy         max    30407 ns at  2987391 us cpu  4 switches 0+0, total 24033 us
+feeder: idle before  max    29606 ns at  4975686 us cpu  4 switches 0+0, total 85875 us
+feeder: arm          max    42791 ns at  3471822 us cpu  4 switches 0+0, total 66210 us
+feeder: queue        max   112451 ns at  2279884 us cpu  4 switches 0+0, total 698181 us
+feeder: pace         max   196018 ns at  5071978 us cpu  4 switches 0+1, total 5705851 us
+feeder: idle after   max    34304 ns at  5553934 us cpu  4 switches 0+0, total 177110 us
+feeder: sleep        max  2322930 ns at  5081058 us cpu  4 switches 1+0, total 180357 us
+1797618097.381 TX status 000001f4, full restarts so far 0
+1797618097.381 play start
+1797618104.544 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1818 samples 16+ cycles late, worst 0.236 us; wall 7.163 s
+feeder: low 18429 words at 649046 us
+feeder: check        max    12594 ns at   822153 us cpu  8 switches 0+0, total 70251 us
+feeder: copy         max    30637 ns at   647885 us cpu  8 switches 0+0, total 23645 us
+feeder: idle before  max    19767 ns at  5411875 us cpu  2 switches 0+0, total 80674 us
+feeder: arm          max    18785 ns at   488384 us cpu  8 switches 0+0, total 62328 us
+feeder: queue        max    60683 ns at  4356900 us cpu  2 switches 0+0, total 659444 us
+feeder: pace         max    32431 ns at  2648889 us cpu  2 switches 0+0, total 5431076 us
+feeder: idle after   max    29275 ns at  5352882 us cpu  2 switches 0+0, total 169463 us
+feeder: sleep        max   120536 ns at  4500436 us cpu  2 switches 1+0, total 503920 us
+1797618104.993 TX status 000001f4, full restarts so far 0
+1797618104.993 play start
+1797618112.183 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1811 samples 16+ cycles late, worst 0.228 us; wall 7.190 s
+feeder: low 18429 words at 173734 us
+feeder: check        max    19166 ns at  4863106 us cpu  2 switches 0+0, total 70316 us
+feeder: copy         max    22352 ns at  4543108 us cpu  2 switches 0+0, total 23364 us
+feeder: idle before  max    13054 ns at  1103649 us cpu  2 switches 0+0, total 80601 us
+feeder: arm          max    35737 ns at  5862122 us cpu  2 switches 0+0, total 62261 us
+feeder: queue        max    51206 ns at  6562135 us cpu  2 switches 0+0, total 650885 us
+feeder: pace         max    35316 ns at  5122124 us cpu  2 switches 0+0, total 5434766 us
+feeder: idle after   max    26690 ns at  6653856 us cpu  2 switches 0+0, total 169297 us
+feeder: sleep        max   123512 ns at  5862065 us cpu  2 switches 1+0, total 509337 us
+1797618112.469 TX status 000001f4, full restarts so far 0
+1797618112.469 play start
+1797618119.644 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1790 samples 16+ cycles late, worst 0.228 us; wall 7.174 s
+feeder: low 18429 words at 590859 us
+feeder: check        max    22152 ns at  4267745 us cpu  2 switches 0+0, total 69559 us
+feeder: copy         max    19757 ns at  2188767 us cpu  2 switches 0+0, total 23456 us
+feeder: idle before  max    13034 ns at  3193211 us cpu  2 switches 0+0, total 80665 us
+feeder: arm          max    24045 ns at  2919747 us cpu  2 switches 0+0, total 62430 us
+feeder: queue        max    55914 ns at  5933766 us cpu  2 switches 0+0, total 638420 us
+feeder: pace         max    36769 ns at  3190763 us cpu  2 switches 0+0, total 5472043 us
+feeder: idle after   max    35917 ns at  6287759 us cpu  2 switches 0+0, total 171438 us
+feeder: sleep        max   127409 ns at  6774756 us cpu  2 switches 1+0, total 482769 us
+1797618119.936 TX status 000001f4, full restarts so far 0
+1797618119.936 play start
+1797618127.122 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1836 samples 16+ cycles late, worst 0.236 us; wall 7.186 s
+feeder: low 16381 words at 1926189 us
+feeder: check        max    22923 ns at  1234403 us cpu  4 switches 0+0, total 62790 us
+feeder: copy         max    33158 ns at  5925242 us cpu  4 switches 0+0, total 26390 us
+feeder: idle before  max    29822 ns at  6410181 us cpu  4 switches 0+0, total 86065 us
+feeder: arm          max    30514 ns at  6988088 us cpu  4 switches 0+0, total 66505 us
+feeder: queue        max   163597 ns at  1856506 us cpu  4 switches 0+1, total 682558 us
+feeder: pace         max    69350 ns at   605402 us cpu  4 switches 0+0, total 5739623 us
+feeder: idle after   max    36755 ns at  6635368 us cpu  4 switches 0+0, total 178425 us
+feeder: sleep        max   992872 ns at  5353306 us cpu  4 switches 1+0, total 158140 us
+1797618127.404 TX status 000001f4, full restarts so far 0
+1797618127.404 play start
+1797618134.565 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1785 samples 16+ cycles late, worst 0.228 us; wall 7.161 s
+feeder: low 18429 words at 218040 us
+feeder: check        max    15758 ns at  2557904 us cpu  8 switches 0+0, total 70334 us
+feeder: copy         max    19535 ns at  4343021 us cpu  8 switches 0+0, total 23238 us
+feeder: idle before  max    16640 ns at  3663903 us cpu  8 switches 0+0, total 80787 us
+feeder: arm          max    12723 ns at   551382 us cpu  8 switches 0+0, total 62326 us
+feeder: queue        max    49037 ns at   987922 us cpu  8 switches 0+0, total 657821 us
+feeder: pace         max    44289 ns at   491933 us cpu  8 switches 0+0, total 5430611 us
+feeder: idle after   max    31576 ns at  3756913 us cpu  8 switches 0+0, total 169564 us
+feeder: sleep        max   120665 ns at  2479787 us cpu  8 switches 1+0, total 505369 us
+1797618134.843 TX status 000001f4, full restarts so far 0
+1797618134.843 play start
+1797618142.014 play x (dram): 35000000 of 35000000 samples in 7000432 us = 4.9997 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 1791 samples 16+ cycles late, worst 0.228 us; wall 7.170 s
+feeder: low 18429 words at 33609 us
+feeder: check        max    17361 ns at  2184507 us cpu  2 switches 0+0, total 69671 us
+feeder: copy         max    11992 ns at  1032686 us cpu  2 switches 0+0, total 23318 us
+feeder: idle before  max    13354 ns at  4930513 us cpu  2 switches 0+0, total 80870 us
+feeder: arm          max    23832 ns at  2166513 us cpu  2 switches 0+0, total 62623 us
+feeder: queue        max    56152 ns at  6208520 us cpu  2 switches 0+0, total 641421 us
+feeder: pace         max    37317 ns at  5524538 us cpu  2 switches 0+0, total 5468251 us
+feeder: idle after   max    39831 ns at  1368520 us cpu  2 switches 0+0, total 171780 us
+feeder: sleep        max   120036 ns at  3854512 us cpu  2 switches 1+0, total 482295 us

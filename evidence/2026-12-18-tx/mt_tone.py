@@ -31,7 +31,7 @@ ap.add_argument('--poll', type=float, default=0, help='read the synthesizer (por
 ap.add_argument('--reload', action='store_true', help='at each poll, also re-load the 5805 MHz synthesizer word (0xc68 LOAD)')
 ap.add_argument('--revive', type=float, default=0, help='every S seconds repeat one step of the start, in turn: which one brings a carrier back that went off?')
 ap.add_argument('--rearm', type=int, default=16, help='dram, loop: the program re-arms the TX path every so many blocks of 4096 samples (0: never)')
-ap.add_argument('--no-rt', action='store_true', help='feed the samples at normal priority (a preempted feeder runs the ring dry)')
+ap.add_argument('--no-rt', action='store_true', help='feed the samples at normal priority on any CPU')
 ap.add_argument('--no-check', action='store_true', help='play even if the TX path has gone off before playing')
 ap.add_argument('--d4', choices=('ours', 'vendor'), default='ours', help='0x830ad4d0/d8 as written since the first tone, or as read in the vendor test mode')
 ap.add_argument('--watch', default='', help='DIR: watch the carrier live in DIR/bus8.u64 (8812BU recording); when it goes off, dump registers and try remedies')
@@ -182,6 +182,10 @@ try:
             hdr = np.array([0x59414c50, round(256e6 / a.play_rate), int(a.hold * 1e6) + 100000, dcw], '<u4')
         if a.play_clock in ('dram', 'loop'):
             open('/sys/kernel/debug/mt7921_sdr/dplay_rearm', 'w').write(str(a.rearm))
+        if not a.no_rt:
+            import subprocess
+            cpu = int(subprocess.run([sys.executable, '-I', os.path.dirname(os.path.abspath(__file__)) + '/quiet_cpu.py'], capture_output=True, text=True, check=True).stdout.split()[0])
+            os.sched_setaffinity(0, {cpu}); print(f'feeder on cpu {cpu}', flush=True)
         ensure_on()
         t0 = time.time()
         fdp = os.open('/sys/kernel/debug/mt7921_sdr/play', os.O_WRONLY)

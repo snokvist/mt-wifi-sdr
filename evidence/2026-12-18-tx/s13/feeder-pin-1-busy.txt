@@ -1,0 +1,45 @@
+/home/snokvist/.cache/mt-tx/load/log1:0
+/home/snokvist/.cache/mt-tx/load/log8:15
+feeder on cpu 4 (busy)
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 757 (0.002%), worst 152 ns, sum OK
+   low 14333 words at 4176922 us
+   check        max    27341 ns at  5340535 us cpu  4 switches 0+0, total 63513 us
+   copy         max    83596 ns at  3496578 us cpu  4 switches 0+0, total 22730 us
+   idle before  max    22702 ns at  6495930 us cpu  4 switches 0+0, total 85618 us
+   arm          max    20508 ns at  4508528 us cpu  4 switches 0+0, total 66545 us
+   queue        max   133719 ns at  4060614 us cpu  4 switches 0+1, total 693473 us
+   pace         max   113942 ns at  5468613 us cpu  4 switches 0+1, total 5698326 us
+   idle after   max    34264 ns at  1244535 us cpu  4 switches 0+1, total 178933 us
+   sleep        max  1502374 ns at  4176519 us cpu  4 switches 1+0, total 191572 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 736 (0.002%), worst 152 ns, sum OK
+   low 14333 words at 6389782 us
+   check        max    21260 ns at  5208901 us cpu  4 switches 0+0, total 64419 us
+   copy         max    30386 ns at  6774779 us cpu  4 switches 0+0, total 23631 us
+   idle before  max    26789 ns at   639917 us cpu  4 switches 0+0, total 85809 us
+   arm          max    26078 ns at  1743942 us cpu  4 switches 0+0, total 66822 us
+   queue        max    96771 ns at   412953 us cpu  4 switches 0+1, total 681283 us
+   pace         max   146713 ns at  6181037 us cpu  4 switches 0+1, total 5696745 us
+   idle after   max    31648 ns at  1208586 us cpu  4 switches 0+0, total 177753 us
+   sleep        max  1510551 ns at  6389379 us cpu  4 switches 1+0, total 204222 us
+ 5.00 MS/s: 23257095 of 35000000 in 4651708 us = 4.9997 MS/s, end 4, 16+ cycles late 496 (0.002%), worst 144 ns, sum OK
+   low 16381 words at 1910568 us
+   check        max    23083 ns at  3592708 us cpu  4 switches 0+0, total 40823 us
+   copy         max    28933 ns at  4600323 us cpu  4 switches 0+0, total 16872 us
+   idle before  max    22743 ns at  2872566 us cpu  4 switches 0+0, total 55994 us
+   arm          max    33533 ns at   992636 us cpu  4 switches 0+1, total 43260 us
+   queue        max   103853 ns at   864718 us cpu  4 switches 0+1, total 457060 us
+   pace         max    71964 ns at  2848686 us cpu  4 switches 0+1, total 3819291 us
+   idle after   max    65032 ns at  4000679 us cpu  4 switches 0+0, total 118357 us
+   sleep        max 30600900 ns at  4679157 us cpu  4 switches 1+0, total 127495 us
+ 5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 799 (0.002%), worst 152 ns, sum OK
+   low 16381 words at 3612063 us
+   check        max    45863 ns at  5071237 us cpu  4 switches 0+0, total 61784 us
+   copy         max    24615 ns at  2210760 us cpu  4 switches 0+0, total 31834 us
+   idle before  max    33550 ns at  2594235 us cpu  4 switches 0+0, total 85235 us
+   arm          max    20467 ns at  4954850 us cpu  4 switches 0+0, total 65877 us
+   queue        max    92978 ns at  1634271 us cpu  4 switches 0+1, total 679345 us
+   pace         max   186288 ns at  6242378 us cpu  4 switches 0+0, total 5782663 us
+   idle after   max    37147 ns at  5610220 us cpu  4 switches 0+0, total 179907 us
+   sleep        max   882050 ns at  3612059 us cpu  4 switches 1+0, total 113723 us
+rc 0
+7.1G	/home/snokvist/.cache/mt-tx/load

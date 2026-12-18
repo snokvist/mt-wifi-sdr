@@ -1,0 +1,8 @@
+ 10a: held  96.1 % of 384 frames, match median 0.94; shift 5-95 %: lines 0..0, columns 0..6; bend median 0, 95 % 0; grey 5-95 %: 73-75, frame to frame 0.2
+  9a: held 100.0 % of 234 frames, match median 0.92; shift 5-95 %: lines 0..0, columns 0..6; bend median 0, 95 % 0; grey 5-95 %: 70-70, frame to frame 0.2
+ 11a: held  57.4 % of 378 frames, match median 0.87; shift 5-95 %: lines 0..4, columns 6..10; bend median 0, 95 % 4; grey 5-95 %: 47-108, frame to frame 54.2
+ 12a: held   0.0 % of 378 frames, match median 0.59; shift 5-95 %: lines -174..152, columns -2..40; bend median 178, 95 % 348; grey 5-95 %: 6-127, frame to frame 52.6
+  9b: held  95.3 % of 384 frames, match median 0.89; shift 5-95 %: lines 0..0, columns 0..6; bend median 0, 95 % 0; grey 5-95 %: 69-86, frame to frame 0.3
+ 10b: held  97.8 % of 372 frames, match median 0.94; shift 5-95 %: lines 0..0, columns 0..6; bend median 0, 95 % 0; grey 5-95 %: 72-74, frame to frame 0.2
+ 11b: held  51.1 % of 378 frames, match median 0.87; shift 5-95 %: lines 0..4, columns 6..10; bend median 0, 95 % 4; grey 5-95 %: 39-110, frame to frame 52.9
+ 12b: held   0.0 % of 378 frames, match median 0.59; shift 5-95 %: lines -174..152, columns -6..38; bend median 178, 95 % 354; grey 5-95 %: 7-134, frame to frame 52.7

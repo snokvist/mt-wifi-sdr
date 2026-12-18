@@ -264,3 +264,18 @@ Session 14, the feeder (files s13/; tone off throughout, nothing transmitted):
 79. Changed, NOT yet run on the card: mt_tone.py tunes with the TUNE call instead of a receive stream, and feeds at SCHED_FIFO 60
     (--no-rt: not); dplay_dry.py makes the stream only with STREAM=1. Videos 9-12 (zero at -40, -15, 5, 30 IRE, span 2.0 MHz):
     simulated at 20 dB, all lock 97.4 %.
+
+Session 15, after the cold boot (files s13/; 5805 MHz, power 0, seven-second videos at 5 MS/s):
+80. Tuning with TUNE works. Feeding at SCHED_FIFO 60, tone off: 2 of 2 runs, never under 18429 words.
+81. Videos 9-12, twice each, all on air for 7 s, none dry. In both runs of video 10 the feeder's sleep woke late (2.3 and 1.0 ms; ring
+    down to 6141 words = 1.2 ms). Both had the feeder on CPU 4, which serves the USB 3 8812BU's interrupts; the other six on CPUs 2, 8.
+82. Tone off, both 8812BUs recording, FIFO 60, feeder pinned (feeder_load.sh CPU=busy|quiet, quiet_cpu.py; order busy, quiet, quiet,
+    busy, 4 runs each): CPU 4: 2 of 8 ran dry, sleep up to 1.5, 1.6, 3.9 and 30.6 ms late. Quiet CPU (7, then 6): 0 of 8, never under
+    18429 words, sleep at most 0.12 ms. mt_tone.py now pins itself with quiet_cpu.py; that line has not run with the tone on yet.
+83. HDZero goggles, their own recording (goggles_eval.py, goggles-eval.txt, goggles-9-12.png), both passes alike:
+      9 (-40 IRE on the carrier)  held 100 / 95 % of frames, grey steady (0.2-0.3 levels frame to frame)
+     10 (-15)                     held 96 / 98 %, steady, a little less noise and more contrast than 9
+     11 (5)                       stays locked, but the brightness jumps (53 levels frame to frame) and the picture bends slightly
+     12 (30)                      rolls and tears, never held
+    The misses of 9 and 10 are at their starts. Older recordings on the same card: 1 (-40 / 2.0 MHz) and 2 (-40 / 1.5) locked, 4
+    (30 / 2.0) rolled; 3 and 5-8 were not recorded. Our receiver ranks them the other way round (12 cleanest, receiver-9-12.png).

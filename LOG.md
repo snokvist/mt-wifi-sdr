@@ -164,3 +164,7 @@
 - The driver reports the feeder's margin and stalls (`dplay_stat`). 18 runs of 7 s: never under 3.3 ms of samples, longest stall 0.83 ms (preempted).
 - A short receive stream before a playback killed the WF bus (cause unknown, cold boot). The TX tools no longer make one.
 - The feeder now runs at real-time priority. Both changes not run yet.
+
+## 2026-12-18 — TX: the feeder's dry runs explained, goggles lock
+- The feeder ran dry when it shared a CPU with the USB 3 receiver's interrupts (2 of 8 against 0 of 8 on a quiet CPU). It now picks a quiet one.
+- HDZero goggles hold the picture with -40 or -15 IRE on the carrier, not with 30 IRE.
