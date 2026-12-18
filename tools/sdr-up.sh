@@ -21,9 +21,16 @@ rfkill block bluetooth; sleep 1
 rmmod btusb btmtk 2>/dev/null; sleep 1
 if lsmod | grep -q '^btusb '; then echo "btusb still loaded"; exit 1; fi
 
+mac=	# the card's permanent address, so programs can tell cards apart in SDR mode
+for n in /sys/bus/pci/drivers/mt7921e/*/net/*; do
+	[ -e "$n/address" ] || continue
+	mac=$(ip link show dev "${n##*/}" | sed -n 's/.*permaddr \([0-9a-f:]*\).*/\1/p')
+	mac=${mac:-$(cat "$n/address")}
+	break
+done
 rmmod mt7921e mt7921_common || exit 1	# not modprobe -r: keep mt76 and mt792x-lib loaded
 insmod "$mods/mt7921-common.ko" sdr=1 || exit 1
-insmod "$mods/mt7921e.ko" ${SDR_TX:+sdr_tx=1} || exit 1	# SDR_TX=1: allow transmit bursts (MT7921_SDR_TX)
+insmod "$mods/mt7921e.ko" ${mac:+sdr_mac=$mac} ${SDR_TX:+sdr_tx=1} || exit 1	# SDR_TX=1: allow transmit bursts (MT7921_SDR_TX)
 for _ in $(seq 60); do [ -e /dev/mt7921_sdr ] && break; sleep 0.5; done
 if [ -e /dev/mt7921_sdr ]; then
 	echo "SDR up: /dev/mt7921_sdr"

@@ -751,6 +751,11 @@ static const struct file_operations sdr_dbg_rf_fops = {
 	.llseek = default_llseek,
 };
 
+/* The card's MAC address, for programs to tell cards apart: there is no Wi-Fi interface to ask in SDR mode. Only passed through. */
+static char *sdr_mac = "";
+module_param(sdr_mac, charp, 0444);
+MODULE_PARM_DESC(sdr_mac, "SDR mode: the card's MAC address, set by tools/sdr-up.sh");
+
 int sdr_service_setup(struct mt7921_sdr *s)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;

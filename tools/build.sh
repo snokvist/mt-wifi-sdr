@@ -28,6 +28,6 @@ cp "$here"/driver/{sdr.h,sdr_internal.h,sdr_rx.c,sdr_mcu.c,sdr_rf.c,sdr_stream.c
 python3 "$here/firmware/build_fw.py" "$here/firmware/sdr_fw.S" "$out/mt7921/sdr_fw.h" \
 	--cross "${NDS32_CROSS:-nds32le-elf-}" ${NDS32_AS:+--as "$NDS32_AS"} \
 	${NDS32_LD:+--ld "$NDS32_LD"} ${NDS32_OBJCOPY:+--objcopy "$NDS32_OBJCOPY"}
-make -C "$kdir" M="$out/mt7921" modules KBUILD_MODPOST_WARN=1 ${KMAKE_ARGS:-} -j"$(nproc)"
+make -C "$kdir" M="$out/mt7921" modules KBUILD_MODPOST_WARN=1 ${KMAKE_ARGS:-} -j"${JOBS:-$(nproc)}"
 sync	# a power loss right after a build has left zero-length .ko files
 ls -l "$out/mt7921/mt7921-common.ko" "$out/mt7921/mt7921e.ko"
