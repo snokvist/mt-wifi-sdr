@@ -83,3 +83,21 @@ Session 4 (owner: go ahead with the on-chip DAC loop):
       -750 -22.2, +1250 -27.2, +-15.6 kHz -54.7 / -53.4 dBFS; bus8 -15.9, -47.6, -58.5, -26.1, -31.5, -55.5 / -50.8.
 19. rx_sanity.py after: rms 228/224, 0% zero words; sdr_check.py PASS (40/80 MS/s no drops, 160 gapped, retune, gain).
     sdr-down: 5805 quiet (-67.9 dBFS at gain 30), wlp2s0 and hci0 up.
+
+Session 5 (owner: go ahead with host-fed samples and faster pacing, Opus agents for angles):
+20. SYSRAM map (receive only, BAR0 reads): 0x400000-0x407fff RAM (first 2 KiB structured, then high-entropy leftovers),
+    0x408000-0x40ffff reads 0 and ignores writes (host and MCU). Pattern in 0x403c00-0x407bff (sysram_fill.py) unchanged
+    after rx_sanity, 20 ops, 30 s idle and sdr_check.py; MCU reads 5a5a0000 f89179b1 33bd964f = the pattern.
+21. PLAY (command 4) with mt_tone.py --play, null (-1024, 0), amp 512:
+    s5-play-p1 ssb +100 kHz 1 MS/s 3 s: 3000000 in 3000000 us, end count. bus1 -19.8 / image -52.6 / carrier -50.6;
+      bus8 -21.5 / -54.6 / -55.2 dBFS.
+    s5-play-p2 fm 200k/20k/48.1k: bus1 J0 -60.9, J1 -25.1/-25.4, J2 -26.2/-26.7, J3 -32.8/-33.5; bus8 -62.9, -28.2/-27.9,
+      -30.6/-30.1, -36.3/-37.7 dBFS.
+    s5-play-p3 the same 7 s: 7000000 in 7000000 us, end count. s5-play-p4 ssb +300k at 1.5 MS/s 3 s: 4500000 in 3005861 us.
+22. Opus review applied: play loop stores first after the wait, check + next load in the slack; >16 us late resyncs the
+    deadline (counted, 0 in every run since); period capped at 1 ms; host timeout sets the stop word.
+23. iq_sweep.py (bus 8): s5-iq1 coarse alpha/beta: best alpha -0.04 (-46.5 dBc image); s5-iq2 fine: alpha -0.04 beta +0.01
+    image -53.0..-54.2 dBc, null steps of 4-8 counts worse; s5-iq3: null (-1024, -2) carrier -49.1 dBc.
+24. s5-play-p5 corrected ssb +100k 1 MS/s 3 s: bus1 image -55.7 dBc, carrier -31 dBc (bus-1 artefact?), +-15.6 kHz -42/-47;
+    bus8 image -53.3, carrier -47.2, +-15.6 kHz -35/-29 dBc; ZOH copies -900/+1100 kHz -20/-22 dBc.
+25. rx_sanity after: 0% zero words; sdr-down, 5805 quiet (-67.2 dBFS), wlp2s0 and hci0 up.

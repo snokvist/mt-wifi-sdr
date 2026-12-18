@@ -11,6 +11,8 @@
  *             TIMER or free-running, until the count, the host's stop word or the deadline (at most 8 s);
  *             then TX off by itself: null word, tone and tone path off, RST_CTRL pulse (FINDINGS "TX").
  *             The host starts the tone first (owner-approved TX tests only).
+ *   4 PLAY    like DAC, but each sample is a ready DC word from a 4096-word ring in SYSRAM (RING_SYS) that
+ *             the host keeps filling; ends also on underrun. Same TX off at the end.
  */
 .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
 .equ BOOT_MAGIC, 0x41495242
@@ -42,8 +44,10 @@
 .equ TONE_EN1, 0x8309fc20
 .equ RST_CTRL, 0x83080014     /* 0x38048 then 0 turns the TX path off (FINDINGS "TX") */
 .equ RST_TXOFF, 0x00038048
-.equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start us, +20 max us */
+.equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start us, +20 max us,
+                               * +24 late resyncs (PLAY) */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
+.equ RING_SYS, 0x00403c00     /* PLAY ring: 4096 words, host BAR0 0x83c00 (SYSRAM found unused in SDR mode) */
 
 /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
 .equ MB_MAGIC, 0x00
@@ -64,7 +68,8 @@
 .equ MB_DAC, 0x360            /* host: +0 phase step (2^32 = one turn per sample), +4 amp (<= 2047), +8 I0,
                                * +12 Q0, +16 period (1/256 us; 0 = free-running), +20 count, +24 max us,
                                * +28 stop (nonzero ends it); program: +32 played, +36 elapsed us, +40 end
-                               * (1 count, 2 stop, 3 deadline) */
+                               * (1 count, 2 stop, 3 deadline, 4 underrun); PLAY: +44 samples written (host),
+                               * +48 samples played (program, every 64), +52 late resyncs */
 
 /* SVARS: +0 produced units, +4 last CR9, +8 consumed units, +12 last poll time, +16 max poll
  * gap us, +20 max backlog, +24 gaps, +28 limit, +32 guard us, +36 nonce, +40 end state,
@@ -162,6 +167,8 @@ wait_cmd:
     beq $r0, $r1, stream
     movi $r1, 3
     beq $r0, $r1, dac
+    movi $r1, 4
+    beq $r0, $r1, play
     j wait_cmd
 
 command_done:
@@ -499,6 +506,8 @@ dac:
     move $r0, $r1
 1:
     swi $r0, [$r8 + 20]
+    movi $r0, 0
+    swi $r0, [$r8 + 24]
     lwi $r7, [$fp + MB_DAC + 0]
     lwi $r4, [$fp + MB_DAC + 20]
     movi $r6, 0
@@ -557,6 +566,92 @@ dac_loop:
     sub $r1, $r1, $r5
     bltz $r1, 3b
     j dac_loop
+    /* Command 4: sample k is ring[k & 4095], a ready DC word. Before every 64th sample: publish k, read the host's
+     * written count, stop word, deadline; fewer than 64 ready (and more than that still to play) is an underrun.
+     * r4 samples left, r5 next deadline, r6 k, r7 ring, r8 DVARS, r9 TONE_DC, r10 TIMER, r15 written count. */
+play:
+    movi $r0, 0xfb
+    swi $r0, [$fp + MB_PHASE]
+    load32 $r8, DVARS
+    load32 $r9, TONE_DC
+    load32 $r10, TIMER
+    load32 $r7, RING_SYS
+    lwi $r0, [$fp + MB_DAC + 8]
+    swi $r0, [$r8 + 4]
+    lwi $r0, [$fp + MB_DAC + 12]
+    swi $r0, [$r8 + 8]
+    lwi $r0, [$fp + MB_DAC + 16]
+    swi $r0, [$r8 + 12]
+    lwi $r0, [$fp + MB_DAC + 24]
+    load32 $r1, DAC_MAXUS
+    slt $r2, $r1, $r0
+    beqz $r2, 1f
+    move $r0, $r1
+1:
+    swi $r0, [$r8 + 20]
+    lwi $r4, [$fp + MB_DAC + 20]
+    movi $r6, 0
+    lwi $r0, [$r10]
+    swi $r0, [$r8 + 16]
+    slli $r5, $r0, 8
+    movi $r3, 1
+    beqz $r4, dac_end
+    lwi $r15, [$fp + MB_DAC + 44]
+    movi $r2, 0
+    swi $r2, [$r8 + 24]
+    j play_check
+    /* Paced: wait, then the store is the first thing after the release; the every-64 check and the next
+     * sample's load fill the slack after it. More than 16 us late: resync the deadline and count it. */
+play_wait:
+    lwi $r0, [$r8 + 12]
+    beqz $r0, 5f
+3:
+    lwi $r1, [$r10]
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, 3b
+5:
+    swi $r2, [$r9]
+    add $r5, $r5, $r0
+    beqz $r0, 6f
+    slti $r3, $r1, 4096
+    bnez $r3, 6f
+    add $r5, $r5, $r1
+    lwi $r3, [$r8 + 24]
+    addi $r3, $r3, 1
+    swi $r3, [$r8 + 24]
+6:
+    addi $r6, $r6, 1
+    addi $r4, $r4, -1
+    movi $r3, 1
+    beqz $r4, dac_end
+    andi $r0, $r6, 63
+    bnez $r0, play_load
+play_check:
+    swi $r6, [$fp + MB_DAC + 48]
+    lwi $r15, [$fp + MB_DAC + 44]
+    lwi $r0, [$fp + MB_DAC + 28]
+    movi $r3, 2
+    bnez $r0, dac_end
+    lwi $r0, [$r10]
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    movi $r3, 3
+    beqz $r0, dac_end
+    sub $r0, $r15, $r6            /* ready */
+    slti $r1, $r0, 64
+    beqz $r1, play_load
+    slt $r1, $r0, $r4             /* fewer than 64 ready and fewer than left: underrun */
+    movi $r3, 4
+    bnez $r1, dac_end
+play_load:
+    andi $r0, $r6, 0xfff
+    slli $r0, $r0, 2
+    add $r0, $r7, $r0
+    lwi $r2, [$r0]
+    j play_wait
 dac_end:
     /* TX off by the program itself, whatever the host does next */
     lwi $r0, [$r8 + 4]
@@ -588,6 +683,8 @@ dac_end:
     sub $r0, $r0, $r4
     swi $r0, [$fp + MB_DAC + 32]
     swi $r3, [$fp + MB_DAC + 40]
+    lwi $r0, [$r8 + 24]
+    swi $r0, [$fp + MB_DAC + 52]
     j command_done
     .size _start, .-_start
 

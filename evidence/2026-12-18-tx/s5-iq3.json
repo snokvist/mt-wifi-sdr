@@ -1,0 +1,155 @@
+[
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.9,
+  "image": -53.6,
+  "carrier": -45.6
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": -1.0,
+  "dQ": -3.0,
+  "wanted": -20.4,
+  "image": -53.0,
+  "carrier": -46.2
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": -1.0,
+  "dQ": -2.0,
+  "wanted": -20.4,
+  "image": -53.5,
+  "carrier": -48.5
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": -1.0,
+  "dQ": -1.0,
+  "wanted": -20.4,
+  "image": -53.4,
+  "carrier": -48.2
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": -1.0,
+  "dQ": 0.0,
+  "wanted": -20.7,
+  "image": -53.0,
+  "carrier": -45.8
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": -1.0,
+  "dQ": 1.0,
+  "wanted": -20.6,
+  "image": -53.1,
+  "carrier": -43.6
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": -3.0,
+  "wanted": -20.7,
+  "image": -53.3,
+  "carrier": -47.3
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": -2.0,
+  "wanted": -20.7,
+  "image": -53.7,
+  "carrier": -49.1
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": -1.0,
+  "wanted": -20.9,
+  "image": -53.8,
+  "carrier": -47.9
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -21.0,
+  "image": -53.9,
+  "carrier": -45.9
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": 1.0,
+  "wanted": -20.9,
+  "image": -53.8,
+  "carrier": -42.8
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 1.0,
+  "dQ": -3.0,
+  "wanted": -21.0,
+  "image": -53.1,
+  "carrier": -46.0
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 1.0,
+  "dQ": -2.0,
+  "wanted": -20.9,
+  "image": -52.8,
+  "carrier": -47.4
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 1.0,
+  "dQ": -1.0,
+  "wanted": -21.0,
+  "image": -52.7,
+  "carrier": -46.1
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 1.0,
+  "dQ": 0.0,
+  "wanted": -21.1,
+  "image": -53.0,
+  "carrier": -44.5
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 1.0,
+  "dQ": 1.0,
+  "wanted": -21.1,
+  "image": -52.5,
+  "carrier": -42.3
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.01,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -21.0,
+  "image": -53.4,
+  "carrier": -45.4
+ }
+]

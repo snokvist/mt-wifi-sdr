@@ -1,0 +1,182 @@
+[
+ {
+  "alpha": 0.0,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.2,
+  "image": -33.5,
+  "carrier": -46.7
+ },
+ {
+  "alpha": -0.08,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.2,
+  "image": -33.7,
+  "carrier": -46.5
+ },
+ {
+  "alpha": -0.06,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -39.7,
+  "carrier": -47.2
+ },
+ {
+  "alpha": -0.04,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -46.5,
+  "carrier": -46.7
+ },
+ {
+  "alpha": -0.02,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.8,
+  "image": -37.8,
+  "carrier": -46.7
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -21.1,
+  "image": -32.7,
+  "carrier": -46.3
+ },
+ {
+  "alpha": 0.02,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -21.5,
+  "image": -29.7,
+  "carrier": -45.9
+ },
+ {
+  "alpha": 0.04,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -21.0,
+  "image": -28.2,
+  "carrier": -46.1
+ },
+ {
+  "alpha": 0.06,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -26.2,
+  "carrier": -45.9
+ },
+ {
+  "alpha": 0.08,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.2,
+  "image": -24.7,
+  "carrier": -46.3
+ },
+ {
+  "alpha": 0.0,
+  "beta": -0.08,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -26.1,
+  "carrier": -46.5
+ },
+ {
+  "alpha": 0.0,
+  "beta": -0.06,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.4,
+  "image": -27.8,
+  "carrier": -46.4
+ },
+ {
+  "alpha": 0.0,
+  "beta": -0.04,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -29.7,
+  "carrier": -46.3
+ },
+ {
+  "alpha": 0.0,
+  "beta": -0.02,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -31.8,
+  "carrier": -46.1
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.5,
+  "image": -32.9,
+  "carrier": -46.1
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.02,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.7,
+  "image": -32.9,
+  "carrier": -45.1
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.04,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.8,
+  "image": -31.3,
+  "carrier": -45.1
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.06,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.7,
+  "image": -29.2,
+  "carrier": -45.6
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.08,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.8,
+  "image": -27.2,
+  "carrier": -45.1
+ },
+ {
+  "alpha": 0.0,
+  "beta": 0.0,
+  "dI": 0.0,
+  "dQ": 0.0,
+  "wanted": -20.8,
+  "image": -32.9,
+  "carrier": -45.5
+ }
+]

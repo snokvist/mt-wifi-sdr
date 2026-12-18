@@ -112,3 +112,9 @@
 - 250 kS/s and 1 MS/s paced exactly; 2.91 MS/s free-running; paced max 1.61 MS/s. SSB line, image -31..-34 dB,
   carrier -33..-44 dB, ZOH copies as sinc predicts. sdr_check PASS on the new program.
 - Lock taken/released, peers notified; wlp2s0 and hci0 back. Previous modules kept in ~/.cache/mt-tx/ko-before-dac.
+
+## 2026-12-18 — TX: host-fed samples (program command 4), I/Q correction
+- SYSRAM ring at 0x403c00 (4096 words), found unused and checked; debugfs `play` feeds it over BAR0.
+- 1 MS/s for up to 7 s without underrun, 1.5 MS/s at 6 MB/s; FM at the J0 null matches Bessel theory.
+- Opus review (read-only) fixes applied: loop order, period cap, stop on timeout, late resyncs. I/Q pre-correction:
+  image -33 -> -54 dBc, carrier -48 dBc. Lock taken/released, peers notified; wlp2s0 and hci0 back.

@@ -312,5 +312,26 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   - Free-running: 2.91 MS/s (mt7921-re: 1.45 through a debug call), with +-45.5 kHz (rate / 64) spurs ~21 dB down
     from the uneven check. Paced tops out at 1.61 MS/s: the timer read per sample (~280 ns) is the cost.
   - `sdr_check.py` passes on the new program; 5805 quiet after every run.
-- Next: host-fed samples (a sample ring the program plays from) for real modulation; pacing without a timer read
-  per sample for 2+ MS/s.
+- **Host-fed samples (program command 4 PLAY, debugfs `play`).** Where a ring can live: of the 64 KiB SYSRAM window
+  (`0x00400000`, BAR0 `0x80000`) only the lower 32 KiB is RAM (`0x408000`+ reads 0 and ignores writes). Its first
+  2 KiB has structure; `0x400800`-`0x407bff` is high-entropy leftover (no strings or zeros) that nothing touched in
+  SDR mode. A pattern in `0x403c00`-`0x407bff` survived 20 ops, a capture, `sdr_check.py` and 30 s idle, and the MCU
+  reads what the host wrote (`sysram_fill.py`), so the ring is there: 4096 ready DC words. The driver primes it,
+  starts the command and refills it with `__iowrite32_copy` as the program publishes its position (every 64
+  samples); fewer than 64 ready ends it as an underrun, and the program turns TX off itself as for `dac`.
+  - 1 MS/s: 3 / 7 s of samples played exactly (3000000 in 3.000000 s, 7000000 in 7.000000 s), no underrun;
+    1.5 MS/s (period 171/256 us): 4.5 M samples in 3.006 s, no underrun (6 MB/s of MMIO).
+  - **Arbitrary modulation works:** FM at +200 kHz, 20 kHz tone, 48.1 kHz deviation (index 2.405, the J0 null):
+    carrier 35-36 dB under J1, J1-J2 1.2 / 2.3 dB (theory 1.6), J1-J3 7.9 / 9.0 dB (theory 8.3), sidebands
+    symmetric within 0.5 dB (`s5-play-p2.json`).
+  - **I/Q pre-correction** (host side, Q' = (1+alpha) Q + beta I) in one burst of 0.3 s segments (`iq_sweep.py`):
+    alpha -0.04, beta +0.01 takes the image from -33 to -53..-56 dBc; the null at (-1024, -2) takes the carrier to
+    -47..-49 dBc on bus 8 (one DC count is ~-54 dBc at amp 512). Bus 1 reads ~16 dB more at the carrier
+    frequency in every run, DAC runs too, which a real carrier wouldn't do: taken as a bus-1 artefact, unexplained.
+  - Spurs at +-rate/64 (+-15.6 kHz at 1 MS/s) remain after moving the check out of the release path: -42 / -47 dBc
+    on bus 1, -29 / -35 on bus 8 (the two disagree; open).
+- An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
+  1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
+  a cycle counter for finer pacing (Andes `$PFMC0`, unverified on this core), 256 precomputed DC words in DLM for a
+  ~6-instruction `dac` loop, FSK/FM by feeding the NCO step instead of I/Q, MCU-side interpolation against the
+  zero-order-hold copies, and the tone generator's own frequency bins (`fc00` [15:8]).
