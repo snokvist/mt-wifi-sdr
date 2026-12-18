@@ -260,47 +260,46 @@ codes in I adds ~6.7 dB, a ladder with no attenuator. (An 8812BU only receiving 
   from the source (a USB extension), or with them swapped.
 
 
-## TX: the tone generator, 2026-12-18 (`evidence/2026-12-18-tx/`)
+## TX: the tone generator, 2026-12-18 (`evidence/2026-12-18-tx/`, `results.txt`)
 
-Owner OK: radiated, 5805 MHz only, chain 0, tone power 0, 4 s bursts, every register read first and written
-back (`mt_tone.py`); two RTL8812BUs receive at 5800 MHz (`tx_watch.py`). The PHY writes are the vendor
-firmware's TxTone sequence as github.com/n0p/mt7921-re decompiled it for the MT7921 (unlicensed, AI-assisted,
-unverified there). No IQ playback path is known on this family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists
-"TX of raw I/Q" as future work).
+Owner OK: radiated, 5805 MHz only, chain 0, tone power 0, bursts of at most 8 s; two RTL8812BUs receive at
+5800 MHz (`tx_watch.py`). The PHY writes are the vendor firmware's TxTone sequence as github.com/n0p/mt7921-re
+decompiled it for the MT7921 (unlicensed, AI-assisted, unverified there). No IQ playback path is known on this
+family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as future work).
 
-- **It transmits.** Replayed through our MCU program (`0x83x0c000`, `0x830ad4d0/d8`, `0x83x0c508`, `0x8308fc00/08/0c`,
-  `0x83x0d008` low half, `0x8308/9000 4/8`, `0x8308/9fc20`, load pulse, GO), a carrier at 5805 MHz, +57..+66 dB
-  on both receivers, near full scale at 8812BU gain 10-30 from a few cm. Stock values on this die match
+- **It transmits from SDR mode.** `mt_tone.py` replays the sequence through our MCU program (`0x83x0c000`,
+  `0x830ad4d0/d8`, `0x83x0c508`, `0x8308fc00/08/0c`, `0x83x0d008` low half, `0x8308/9000 4/8`, `0x8308/9fc20`, load
+  pulse, GO): a carrier at 5805 MHz, -4 dBFS on an 8812BU at gain 0 a few cm away. Stock values on this die match
   mt7921-re's (`0xc0c80806`, `0x01010101`, `0x1c10`; our `d008` also has bit 16, kept).
-- **The DC word is not the carrier here.** DC 0,0 and 64,64 give the same level: what radiates is mostly the TX LO
-  leak (no TX calibration has run in SDR mode). The DAC use of `0x8308fc08` is untested until the leak is nulled.
-- **No collapse, but the synthesizer runs away.** The level holds (-13..-17 dBFS at gain 0); the frequency falls
-  0.3-0.7 MHz in the first 0.25 s and 1.4-1.75 MHz by 4 s, slowing like a heating curve. After the tone the RX
-  LO leak comes back ~0.7-0.9 MHz low and recovers. Re-loading the same word (`0xc68` LOAD) every 0.25 s
-  changes nothing; `0xdac` only mirrors the word. mt7921-re's "collapse 0.35 s in" may be this drift leaving a
-  narrow capture window.
-- **The synthesizer block matches the vendor's RX state** (A-die port 1 `0xc00`-`0xcb8`, except the word's last
-  bit); the capture's port numbers are swapped against our bridge. What holds the frequency under TX is
-  something the vendor does then (recalibration, temperature tracking, or TX-only synthesizer settings).
-- **Correction (same day): the restore does not turn TX off.** The steady line first taken for the RX LO leak
-  appears only after a tone: a fresh SDR bring-up tuned to 5805 shows nothing there (`vco_step.py`, strongest
-  line the 8812BU's own DC), and after a 1 s tone with all 17 registers read back restored a carrier stays at
-  5805 (-47 / -62.5 dBFS at gain 0, 40-55 dB under the tone) for the 15 s watched (`tx-persist.json`). It follows
-  the synthesizer (gone when parked at 2437) and drifted after long bursts like the tone. `sdr-down` ends it
-  (5805 quiet again: `line5805.py`). In the first session it ran from the first burst to `sdr-down`, ~10 min.
-  111 A-die/PHY registers differ between a clean bring-up at 5805 and the state after a tone
-  (`state-clean-5805.txt`, `state-after-tone-5805.txt`); TX-looking ones change the same way on both ports
-  (`0x5f0` `0x00810701`->`0x00ad0701`, `0x5f4` `0x88000010`->`0x8800ff10`, `0x5f8` 0->`0x06010000`, `0x5fc`,
-  `0x620`), others look like calibration readbacks (`0xbb0`-`0xbf8`, `0xd60`-`0xddc`, `0xfcc`-`0xfd4`); PHY
-  `0x83x0d00c` too. Which one holds TX on is open. The earlier "synthesizer matches the vendor's RX state"
-  diff used an after-tone SDR dump; the synthesizer block itself is unaffected.
-- **The vendor firmware's own single tone** (stock mode, `driver/mt76-test-ctrl.patch`: TEST_CTRL through
-  debugfs `test_ctrl`, allowlisted; MediaTek `rftest.h`: `RF_AT_FUNCID_COMMAND` 1, `SINGLE_TONE` 15 =
-  mt7921-re's dispatcher id, `STOPTEST` 0, `POWER` 2; `vendor_tone.py`) at power 0 in monitor mode at 5805:
-  the PHY goes to exactly the sequence we replay (`fc00` `0xc0830000`, `fc08` `0x0c000c00`, `c000`
-  `0x00274027`, `c508` `0x80008000`, `d008` `0x1dd0`, `0x8308000[48]` `0xffffff`, `d4d0` `0x131f1f01`), but
-  nothing radiates down to ~-90 dBFS at gain 0 (three bursts, 1-2 s). Test-mode queries: channel 0, power 0,
-  antenna 0, temperature sensor `0x003a0048` / `0x00380047`. No firmware log lines with fw_debug 1. So the
-  PHY sequence alone doesn't switch the TX front end on in the vendor's monitor mode; in SDR mode it is on.
-- Next: find what holds TX on after a tone (restore the after-tone differences group by group while watching the
-  carrier) and make it part of the stop; then the drift. Until then every tone burst must end with `sdr-down`.
+- **Stopping needs a PHY reset.** Writing the 17 registers back (all read back right) leaves the TX path on: a
+  carrier 40-55 dB under the tone stays until `sdr-down` (`tx-persist.json`). Writing back every other register that
+  changed (A-die both ports, 20 PHY pages, 74 registers; `leak-bisect-*.json`) doesn't end it: most of them are live
+  TX status and change back at once (`0x83x80c60` -> `0x06000000`, `0x8300d0f0`, `0x830ad9a4..b0`, A-die `0x5f0`-`0x620`,
+  gain block). The vendor's stop values and toggling the tone block don't either. **`RST_CTRL` `0x83080014` =
+  `0x38048`, then 0** (mt7921-re's ContiTx stop) does (`leak_actions.json`: -63 -> -79 dBFS = before the tone;
+  `0x83090014` after it changes nothing more). `mt_tone.py` now pulses it; after every burst since, 5805 is back
+  to the floor at once (11 bursts), and RX still works afterwards (`rx_sanity.py`: 0% zero words).
+- **No drift once stopped properly.** Six 2-6 s bursts from a clean bring-up, three of 6 s back to back: the
+  carrier stays within 5 kHz (-39..-44 kHz on one 8812BU, +24..+20 on the other: the crystals) and within 0.6 dB.
+  The 1.4-1.75 MHz runaway seen first happened only with the TX path left on for minutes and re-triggered by each
+  burst; it isn't the synthesizer's normal behaviour. No "collapse" either.
+- **The DC word is a working I/Q DAC, with an offset.** At DC 0..64 (I=Q) the level doesn't move, because the
+  carrier is dominated by a fixed term; rotating a 256 word through 0/90/180/270 deg inside one burst moves the level
+  in step (-4.7 / -6.6 / -9.1 / -7.0 dBFS, `s3-dac1.json`), which fits a term of about (+1024, +68) in DC-word
+  units. **DC (-1024, 0) cancels it by ~47 dB** (-6 -> -53 dBFS; neighbours (-1024,-68) -23 dB, (+-64 on I) -21 dB;
+  `s3-null1.json`). So the usable DAC is about +-1023 on I and +-2047 on Q around (-1024, 0). The vendor's default
+  word `0x0c000c00` (-1024, -1024) cancels the same I term, so its tone is the Q part.
+- **The vendor firmware's own single tone** (stock mode, `driver/mt76-test-ctrl.patch`: TEST_CTRL through debugfs
+  `test_ctrl`, allowlisted; MediaTek `rftest.h`: `RF_AT_FUNCID_COMMAND` 1 with `SINGLE_TONE` 15 = mt7921-re's
+  dispatcher id and `STOPTEST` 0, `POWER` 2, `ANTENNA` 5, `CHNL_FREQ` 18, `SET_TX_PATH` 113; `vendor_tone.py`,
+  monitor mode at 5805): it sets the same PHY state as our replay (`fc00` `0xc0830000`, `fc08` `0x0c000c00`, `c000`
+  `0x00274027`, `c508` `0x80008000`, `d008` `0x1dd0`, `0x8308000[48]` `0xffffff`, `d4d0` `0x131f1f01`) but radiates
+  nothing until the test-mode channel is set: power 0, 4, 8, 0x10 and TX path 1 / 3 without it stay at the floor.
+  With `CHNL_FREQ` = 5805000 (kHz; it reads back 0) the tone comes up ~0.5 s later at the same frequency as ours
+  (same crystal offsets) and about the same level at power 0, stable within 4 kHz and 0.6 dB over 6 s; STOPTEST
+  ends it cleanly. Test-mode queries: temperature sensor `0x003a0048`-`0x003c0049`. No firmware log with fw_debug 1.
+- Side notes: a fresh SDR bring-up tuned to 5805 radiates nothing visible there; the line first taken for "the RX
+  LO leak" was the leftover TX. An 8812BU at gain 0 a few cm away sees the tone at -4 dBFS (close to clipping).
+  `mcu_rr` reads in stock mode take ~5.6 ms each; SDR-mode debugfs reads ~85 us.
+- Next: a paced DAC loop in our MCU program around the (-1024, 0) null (mt7921-re reached ~1.45 MS/s through a debug
+  call), and the RST_CTRL pulse as the program's own TX-off.

@@ -50,3 +50,22 @@ Session 2 (same day):
    (line5805.py after: -67.1 dBFS = floor at gain 30).
 10. State after tone vs clean (state-*.txt, both at 5805 in SDR mode, A-die both ports + PHY ranges): 111 differ;
    see FINDINGS "Correction".
+
+Session 3 (same day, owner: "continue with 1-2 autonomously"):
+11. leak_bisect.py (A-die groups, leak-bisect-adie.json; then 20 whole PHY pages + A-die, leak-bisect-pages.json):
+    after a 1 s tone 53 / 74 registers differ; writing every one back leaves the carrier at -60 / -63 dBFS; 39 / 56
+    of them read changed again at the end (live TX status).
+12. leak_actions.py (leak_actions.json), 1.5 s each after a 1 s tone: vendor-stop values -62.9, our values again
+    -62.7, fc00 on/off + fc20 pulse -63.1, RST_CTRL 0x83080014 = 0x38048 then 0: -78.9 (= -78.6 before the tone),
+    0x83090014 the same: -79.8, START/STOP -78.7.
+13. mt_tone.py now pulses RST_CTRL in its stop. s3-v1 (2 s, 8 s watched after): 5805 back at the floor at once;
+    rx_sanity.py before/after: rms 170/167 -> 227/223, 0% zero words. s3-v2 (6 s): -39..-44 / +24..+20 kHz, -3.6..-4.1 dBFS.
+    s3-heat1..3 (three 6 s back to back): the same. s3-dc0/16/32/64 (I=Q): -4.0..-4.3 dBFS alike.
+14. s3-dac1: DC 256 rotated 0/90/180/270 deg every 0.5 s: bus 8 -4.7 / -6.6 / -9.1 / -7.0 dBFS, twice; fit: a fixed
+    term of ~(+1024, +68) DC units. s3-null1: (0,0) -6, (-1024,-68) -22..-29, (-960,-68) -26.6, (-1088,-68) -27,
+    (-1024,0) -37.4 -> -53.1, (-1024,-136) -23.6 dBFS (bus 8; bus 1 down to -42.3).
+15. Vendor tone, stock mode, monitor 5805: power 0 with TX path 1 and 3, power 4 / 8 / 0x10: nothing (s3-v-p*).
+    With CHNL_FREQ 5805000 first (reads back 0): s3-v-freq (2 s) and s3-v-freq6 (6 s): carrier from ~0.5 s,
+    -39..-44 / +24..+20 kHz, bus 1 -3.9..-4.5, bus 8 -4.4..-5.3 dBFS; after STOPTEST at the floor. bus 8 also showed a
+    line at 5794.71 MHz (+37 dB) in the 2 s run only.
+16. Stock driver back; 5805 quiet (line5805.py -65.8 dBFS = floor at gain 30); wlp2s0 and hci0 up.

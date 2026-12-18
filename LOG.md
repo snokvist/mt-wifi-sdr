@@ -96,3 +96,12 @@
   sdr-down. Confirmed with a 1 s burst + 15 s watch; sdr-down ends it. CLAUDE.md now says sdr-down after bursts.
 - /tmp (14 GB tmpfs) filled with a 3 GB recording; cleared my scratch. Lock taken/released, peers notified;
   wlp2s0 and hci0 back, stock mt7921e loaded.
+
+## 2026-12-18 — TX: the stop, no drift, the DAC null, the vendor tone
+- The leftover carrier: no register write-back ends it (A-die and 20 PHY pages); RST_CTRL 0x83080014 = 0x38048
+  then 0 does. mt_tone.py pulses it now; 11 bursts since, all quiet after.
+- With a clean stop the carrier is stable (5 kHz, 0.6 dB over 6 s, three bursts back to back): the 1.5 MHz drift
+  was the leftover TX state.
+- DC word = I/Q DAC with a (+1024, 0) offset; DC (-1024, 0) nulls the carrier by ~47 dB.
+- Vendor single tone radiates only after CHNL_FREQ = 5805000; then it matches ours. Power 0..0x10 without it: nothing.
+- Lock taken/released, peers notified; stock driver, wlp2s0 and hci0 back.

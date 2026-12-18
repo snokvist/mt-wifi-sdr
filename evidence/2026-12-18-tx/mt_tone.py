@@ -18,6 +18,8 @@ ap.add_argument('--power', type=int, default=0)
 ap.add_argument('--hold', type=float, default=4.0)
 ap.add_argument('--extra', default='')
 ap.add_argument('--dry-run', action='store_true')
+ap.add_argument('--dc-seq', default='', help='during the hold, write these DC words in turn ("I,Q;I,Q;..."), --dc-step s each')
+ap.add_argument('--dc-step', type=float, default=0.5)
 ap.add_argument('--poll', type=float, default=0, help='read the synthesizer (port 1 0xdac, 0xd7c, 0xc68) every POLL s')
 ap.add_argument('--reload', action='store_true', help='at each poll, also re-load the 5805 MHz synthesizer word (0xc68 LOAD)')
 a = ap.parse_args()
@@ -72,6 +74,7 @@ if 'contitx' in a.extra.split(','):
     SEQ = [(0x830ac004, 0xffffffff, 0x16011400), (0x8308b000, 0xffffffff, 0x44000000), (0x830ac058, 0xffffffff, 1),
            (0x8308b004, 0xffffffff, 0x30000000), (0x830ac054, 0xffffffff, 0x10)] + SEQ
 addrs = list(dict.fromkeys(x[0] for x in SEQ))
+RST = 0x83080014
 
 restored = False
 before = {}
@@ -86,8 +89,13 @@ def restore(*_):
     for ad in reversed(addrs):
         if ad in before:
             wr(ad, 0xffffffff, before[ad])
-    bad = [f'{ad:08x}' for ad in addrs if ad in before and not a.dry_run and rd(ad) != before[ad]]
-    print(f'{time.time():.3f} restored {len(before)} registers' + (f', MISMATCH {bad}' if bad else ''), flush=True)
+    # The writes alone leave the TX path on (a carrier 40-55 dB under the tone until sdr-down): pulse the PHY's
+    # RST_CTRL as mt7921-re's ContiTx stop writes it, then put its value back (leak_actions.py: 'rst0').
+    if RST in before:
+        wr(RST, 0xffffffff, 0x38048)
+        wr(RST, 0xffffffff, before[RST])
+    bad = [f'{ad:08x}' for ad in addrs + [RST] if ad in before and not a.dry_run and rd(ad) != before[ad]]
+    print(f'{time.time():.3f} restored {len(before)} registers, RST_CTRL pulsed' + (f', MISMATCH {bad}' if bad else ''), flush=True)
 
 
 def stop(signum, _):
@@ -103,7 +111,7 @@ fcntl.ioctl(fd, STOP)
 while os.read(fd, 4 << 20):
     pass
 os.close(fd)
-for ad in addrs:
+for ad in addrs + [RST]:
     before[ad] = rd(ad)
 print('before: ' + ' '.join(f'{ad:08x}={v:08x}' for ad, v in before.items()), flush=True)
 signal.signal(signal.SIGINT, stop)
@@ -116,7 +124,18 @@ try:
     t_on = time.time()
     print(f'{t_on:.3f} tone on: dc {di},{dq} power {a.power} at {FREQ_MHZ} MHz, extra {a.extra or "none"}; '
           f'fc00 {rd(0x8308fc00):08x} fc08 {rd(0x8308fc08):08x} d008 {rd(0x8300d008):08x}', flush=True)
-    if a.poll > 0:
+    if a.dc_seq:
+        seq = [tuple(map(int, x.split(','))) for x in a.dc_seq.split(';')]
+        if max(max(abs(i), abs(q)) for i, q in seq) > 2047:
+            raise SystemExit('dc-seq words must be 12-bit signed')
+        k = 0
+        while time.time() < t_on + a.hold:
+            i, q = seq[k % len(seq)]
+            wr(0x8308fc08, 0xffffffff, (i & 0xfff) | (q & 0xfff) << 16)
+            print(f'{time.time():.3f} dc {i},{q}', flush=True)
+            k += 1
+            time.sleep(min(a.dc_step, max(0.0, t_on + a.hold - time.time())))
+    elif a.poll > 0:
         log = []
         while time.time() < t_on + a.hold:
             if a.reload and not a.dry_run:

@@ -15,6 +15,8 @@ ap.add_argument('--dump', default='')
 ap.add_argument('--dump-at', type=float, default=1.0)
 ap.add_argument('--adie', action='store_true')
 ap.add_argument('--no-tone', action='store_true')
+ap.add_argument('--freq-khz', type=int, default=0, help='RF_AT_FUNCID_CHNL_FREQ (18) before the tone: 5805000 only')
+ap.add_argument('--tx-path', type=int, default=-1, help='RF_AT_FUNCID_SET_TX_PATH (113) value before the tone')
 a = ap.parse_args()
 if not 0 < a.hold <= 8:
     sys.exit('hold must be in (0, 8] s')
@@ -88,14 +90,22 @@ try:
     time.sleep(0.3)
     print('queries: ' + ' '.join(f'{n}={q(f)}' for n, f in (('chnl_freq', 18), ('power', 2), ('antenna', 5),
                                                               ('temp', 43))), flush=True)
+    if a.freq_khz:
+        if a.freq_khz != 5805000:
+            raise SystemExit('only 5805000 kHz')
+        tc(1, 18, a.freq_khz)
+        time.sleep(0.2)
+        print(f'chnl_freq after set: {q(18)}', flush=True)
     tc(1, 2, a.power)
     tc(1, 5, 0)
+    if a.tx_path >= 0:
+        tc(1, 113, a.tx_path)
     if a.dump:
         dump('off')
     if not a.no_tone:
         tc(1, 1, 15)
     t_on = time.time()
-    print(f'{t_on:.3f} tone on: vendor single tone, power {a.power}, antenna 0 at 5805 MHz' +
+    print(f'{t_on:.3f} tone on: vendor single tone, power {a.power}, antenna 0, tx path {a.tx_path} at 5805 MHz' +
           (' (NO TONE)' if a.no_tone else ''), flush=True)
     dumped = not a.dump
     log = []

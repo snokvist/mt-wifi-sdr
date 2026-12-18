@@ -23,10 +23,10 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    "Side-by-side with a weak carrier"): both linear, both noise-limited; the ranking needs equal geometry
    (a USB extension). Or **a cabled bench** against the 8812BU, per chain and per band (needs coax and attenuators): the radiated
    CW mixes antennas and geometry.
-2. **TX** (FINDINGS "TX: the tone generator"): the vendor's tone sequence radiates a carrier at 5805 MHz from
-   SDR mode, but the synthesizer drifts 1.4-1.75 MHz in 4 s, the carrier is mostly TX LO leak, and the register
-   restore leaves a weak carrier on until `sdr-down` (find what holds TX on first). The vendor's own single
-   tone (stock mode, `driver/mt76-test-ctrl.patch`) sets the same PHY state but radiates nothing at power 0.
+2. **TX** (FINDINGS "TX: the tone generator"): a CW at 5805 MHz from SDR mode, stopped cleanly by an `RST_CTRL`
+   pulse, stable within 5 kHz / 0.6 dB over 6 s; the tone's DC word is a working I/Q DAC once its (+1024, 0) offset
+   is cancelled (-47 dB). The vendor's own single tone (stock mode, `driver/mt76-test-ctrl.patch`) matches it once the
+   test-mode channel is set. Next: a paced DAC loop in our MCU program.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,
