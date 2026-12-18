@@ -42,3 +42,12 @@
   comb; no 6 GHz transmitter in range. Regenerated tables raise chain 1 ~5.5 dB on 2.4/5 GHz (vendor
   values for 27 registers), same SNR. sdr-down: 343 rf, 35 mcu restored, 0 failed; stock modules back,
   Wi-Fi and BT up. Evidence `evidence/2026-12-18-6ghz/`.
+
+## 2026-12-18 — 6 GHz reception; chain 1 gain fix
+- Owner OK: radiated CW from the 8-1 RTL8812BU at lowest TX power (wifi-sdr branch `tx-6ghz-test` adds
+  channels 199 / 229 to the radiated guard; local allowed list reverted, build/wsdr_txprobe rebuilt from
+  notes-mt7922 afterwards; 8812bu lock 07:08 to the end of the test, peers told). MT7922 receives it at
+  5805, 5995, 6145 MHz on both chains.
+- Found on the way: with `+0x124` cleared chain 1 ignored the GAIN ioctl (frozen gain). Fixed with the A-die
+  clamp on port 0 too. The 27 extra 2.4/5 GHz registers of 9008a0a were not the cause, but are 6 GHz-only
+  again, put back on leaving 6 GHz. sdr-down: 344 rf, 35 mcu restored, 0 failed; Wi-Fi and BT back.

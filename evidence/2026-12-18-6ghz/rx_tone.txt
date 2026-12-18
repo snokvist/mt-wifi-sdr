@@ -1,0 +1,9 @@
+ch 161 5805 MHz, MT7922 at 5800: TX on : chain 0: peak 5804.9670 MHz (-33.0 kHz) +91.8 dB, full scale 42.4513 %; chain 1: peak 5804.9670 MHz (-33.0 kHz) +88.5 dB, full scale 42.4742 %
+ch 161 5805 MHz, MT7922 at 5800: TX off: chain 0: peak 5804.9658 MHz (-34.2 kHz) +6.1 dB, full scale 0.0000 %; chain 1: peak 5804.9658 MHz (-34.2 kHz) +4.9 dB, full scale 0.0000 %
+    tx: ['{"ev":"session","chip":"RTL8822B","superspeed":1,"channel":161,"tx_bus":8,"tx_port":"1","setup":"radiated","attenuation_db":0,"tx_paths":"AB"}'] exit 0
+ch 199 5995 MHz, MT7922 at 5990: TX on : chain 0: peak 5994.9683 MHz (-31.7 kHz) +89.8 dB, full scale 50.0134 %; chain 1: peak 5994.9683 MHz (-31.7 kHz) +84.2 dB, full scale 37.1920 %
+ch 199 5995 MHz, MT7922 at 5990: TX off: chain 0: peak 5994.9664 MHz (-33.6 kHz) +7.2 dB, full scale 0.0000 %; chain 1: peak 5994.9664 MHz (-33.6 kHz) +3.0 dB, full scale 0.0000 %
+    tx: ['{"ev":"session","chip":"RTL8822B","superspeed":1,"channel":199,"tx_bus":8,"tx_port":"1","setup":"radiated","attenuation_db":0,"tx_paths":"AB"}'] exit 0
+ch 229 6145 MHz, MT7922 at 6140: TX on : chain 0: peak 6144.9677 MHz (-32.3 kHz) +88.3 dB, full scale 0.0000 %; chain 1: peak 6144.9677 MHz (-32.3 kHz) +71.2 dB, full scale 0.0000 %
+ch 229 6145 MHz, MT7922 at 6140: TX off: chain 0: peak 6144.9664 MHz (-33.6 kHz) +8.2 dB, full scale 0.0000 %; chain 1: peak 6145.4889 MHz (+488.9 kHz) +1.3 dB, full scale 0.0000 %
+    tx: ['{"ev":"session","chip":"RTL8822B","superspeed":1,"channel":229,"tx_bus":8,"tx_port":"1","setup":"radiated","attenuation_db":0,"tx_paths":"AB"}'] exit 0

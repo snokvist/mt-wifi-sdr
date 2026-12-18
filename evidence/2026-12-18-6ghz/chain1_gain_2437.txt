@@ -1,0 +1,20 @@
+start: +0x124 00000000, port 0 0x768 00000000, port 1 0x768 82000000
+2437 GAIN LNA 4, field 0                  : floor chain 0  41.9, chain 1  19.6
+2437 GAIN LNA 4 + port 0 0x768 a2000000: floor chain 0  42.1, chain 1  40.4
+2437 GAIN LNA 0, field 0                  : floor chain 0  20.2, chain 1  19.5
+2437 GAIN LNA 0 + port 0 0x768 82000000: floor chain 0  20.3, chain 1  19.6
+2437 GAIN LNA 4, field 0                  : floor chain 0  42.2, chain 1  19.9
+2437 GAIN LNA 4 + port 0 0x768 a2000000: floor chain 0  41.9, chain 1  40.2
+2437 field 0xf, GAIN LNA 0,   0 ms, field 0: floor chain 0  20.3, chain 1  19.5
+    runs tap 4 142/s, tap 5 140/s
+2437 field 0xf, GAIN LNA 4,   0 ms, field 0: floor chain 0  41.9, chain 1  40.2
+    runs tap 4 0/s, tap 5 0/s
+2437 field 0xf, GAIN LNA 0,  50 ms, field 0: floor chain 0  20.3, chain 1  19.6
+    runs tap 4 322/s, tap 5 186/s
+2437 field 0xf, GAIN LNA 4,  50 ms, field 0: floor chain 0  42.3, chain 1  40.6
+    runs tap 4 0/s, tap 5 0/s
+2437 field 0xf, GAIN LNA 0, 500 ms, field 0: floor chain 0  20.5, chain 1  19.8
+    runs tap 4 178/s, tap 5 142/s
+2437 field 0xf, GAIN LNA 4, 500 ms, field 0: floor chain 0  41.9, chain 1  40.5
+    runs tap 4 0/s, tap 5 0/s
+restored 0x0 0x0

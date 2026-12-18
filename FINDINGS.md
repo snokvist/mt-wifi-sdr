@@ -155,6 +155,17 @@ capture. With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and th
 beacon SNR as before (`unblank_report.txt`). The first capture at 2437 after a 5 GHz band switch once
 showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. Not followed up.
 
+**The field gates gain updates; chain 1 needs its own clamp** (`evidence/2026-12-18-6ghz/r124_mask_2437.txt`,
+`chain1_gain_2437.txt`): with `+0x124` [27:24] at any value but 0xf, chain 1's gain stays where it was when
+the field changed (floor 45.8 at LNA 4 and LNA 0; after a pass at 0xf with LNA 0, 19.6 at both), while
+chain 0 still follows because the GAIN ioctl also clamps it in the A-die (port 1 `0x768`). So the blanking
+is the PHY applying a gain update at each packet detect, and the earlier "chain 0's CSD `+0xc4` does not
+change its gain" fits: the A-die clamp is what moves it. Port 0 `0x768` clamps chain 1 the same way
+(40.4 / 19.6 dB at LNA 4 / 0 with the field at 0); the GAIN ioctl now writes both ports. Opening the field
+around a GAIN call also works but lets runs through for a while (140-320/s). With both clamps, LNA 4 -> 0
+moves both chains on all bands (2437: 42.4 / 41.2 -> 21.0 / 20.5 dB; 5800 and 6140 likewise,
+`lna_floors_fixed.txt`). So from the `+0x124` change (9008a0a) to this fix, chain 1 ignored the GAIN ioctl.
+
 ## 6 GHz, 2026-12-18 (`evidence/2026-12-18-6ghz/`)
 
 - **Readback:** monitor mode drops the association, and with it the AP's country: the domain falls to
@@ -166,17 +177,32 @@ showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. 
   with frequency here (0x696 at 5955 to 0x591 at 6415) where it rises across 5 GHz, so 6 GHz has its
   own channel table: 171 band and 167 per-channel registers (`tools/gen_tables.py`, band `6g`, on
   `adie-all-2026-12-18` = `evidence/2026-12-17-5ghz/adie-scan.tar.xz` plus `adie6-scan.tar.xz`).
-- **Tables regenerated from all three bands:** the 2.4 and 5 GHz tables gain 27 band registers (ones
-  only 6 GHz changes; mostly port 0 `0x56c-0x588`, `0xfcc`, `0xfd4`, the same value on 2.4 and 5 GHz),
-  nothing else changes. With them chain 1 reads ~5.5 dB higher on 2.4 and 5 GHz (signal and noise:
-  dual-tap floor -45.3 against -50.8 dBFS at 5190) with the same beacon SNR; so SDR mode had chain 1
-  short of the vendor's state before. Chain 0 unchanged.
+- **Tables:** the 2.4 and 5 GHz tables stay as they were (only registers that differ between their own
+  channels); the 6 GHz table also holds 27 registers only 6 GHz changes (mostly port 0 `0x56c-0x588`,
+  `0xfcc`, `0xfd4`). Leaving 6 GHz, the driver first puts back every A-die register the 6 GHz tables
+  wrote (undo log), then writes the new band. (9008a0a briefly wrote those 27 on 2.4 / 5 GHz too, and
+  chain 1 read ~5.5 dB higher; that was chain 1's gain frozen by `+0x124`, above, not the 27 registers.)
 - **PHY:** the band fields already in the driver take their 5 GHz values. The vendor also changes
   `0x83081034`, `0x83081160`, `0x83081164` and twelve `0x830a00xx` words for 6 GHz, but in SDR mode those
   read 0 or a live value (different at each bring-up) and keep no write; only `0x830a0080` [7:4] does
   (`phy6rows_at_bringup.txt`, `roundtrip.txt`). It is written on entering 6 GHz and put back from the
   undo log on leaving.
-- **No 6 GHz transmitter in range** (a stock scan found none), so reception is not shown. Tuning is: the
+- **Reception, radiated CW** (`rx_tone*.py`/`.txt`): the RTL8812BU on bus 8 port 1 (wifi-sdr
+  `wsdr_txprobe cw`, path A, RF gain 0 and TX power 0, the lowest, 6 s bursts, owner OK; the radiated
+  guard takes channels 199 / 229 on wifi-sdr branch `tx-6ghz-test`) at 5805, 5995 and 6145 MHz. Both
+  chains see it 28-32 kHz below nominal (the two crystals) and lose it when TX stops:
+
+  | MT7922 LNA 2 / LPF 4 | 5805 | 5995 | 6145 MHz |
+  |:--|:--|:--|:--|
+  | chain 0 tone | -10.9 dBFS | -9.6 | -17.5 |
+  | chain 1 tone | -18.0 dBFS | -19.0 | -30.7 |
+  | over the median 610 Hz bin, chain 0 / 1 | 88.7 / 83.5 dB | 89.1 / 79.7 | 85.5 / 69.6 |
+
+  The table is `rx_tone_final.txt`; `rx_tone.txt`, `rx_tone_lna0.txt` and `rx_tone_fixed_lna0.txt` predate
+  the chain 1 clamp (chain 1 at a frozen high gain there). At LNA 4 the tone clips (37-50 % of samples at
+  5805 / 5995). The chain 0 - chain 1 gap (7, 9-11, 13 dB)
+  and the drop at 6145 mix antennas, geometry and the 8822B's own TX response; not a sensitivity figure.
+- **No 6 GHz access point in range** (a stock scan found none). Tuning also checks out without a signal: the
   card's own 40 MHz comb (likely its 40 MHz crystal) lands on exactly 6080.000, 6240.000 and 6400.000
   MHz from tunings 10 MHz apart, +11 to +23 dB (`sixg_check.txt`). The pixel-clock lines used as a check
   on 5 GHz were absent (also at 5197.75), so not used.
@@ -184,5 +210,5 @@ showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. 
   0 zero runs. A round trip 2437 -> 6175 -> 2437 / 5190 leaves 2.4 and 5 GHz as before (`roundtrip.txt`;
   that build still wrote the 6 GHz PHY words that keep no write, the final one only `0x830a0080`;
   `sixg_check.txt` and `fresh_5190.txt` are from the final build).
-- **Open:** chain 0's floor falls from -49.8 to -53.7 dBFS between 5935 and 6390 MHz while chain 1's
-  stays at -38 to -40 (-47 at 5935): gain or noise is not known without a signal.
+- The floors in `sixg_check.txt` (chain 1 ~10 dB over chain 0 toward 6.4 GHz) were taken with chain 1's
+  gain frozen (above); with both clamps the chains sit within ~4 dB at 6140 (`lna_floors_fixed.txt`).

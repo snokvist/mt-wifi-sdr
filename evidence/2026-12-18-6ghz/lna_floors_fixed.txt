@@ -1,0 +1,6 @@
+2437 LNA 4: floor chain 0  42.4 dB, chain 1  41.2 dB
+2437 LNA 0: floor chain 0  21.0 dB, chain 1  20.5 dB
+5800 LNA 4: floor chain 0  28.8 dB, chain 1  25.3 dB
+5800 LNA 0: floor chain 0  17.8 dB, chain 1  17.4 dB
+6140 LNA 4: floor chain 0  27.2 dB, chain 1  31.4 dB
+6140 LNA 0: floor chain 0  17.2 dB, chain 1  17.3 dB

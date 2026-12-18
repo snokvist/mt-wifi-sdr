@@ -1,0 +1,12 @@
+2437 +0x124 [27:24] = 0: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.0 ->  20.4, chain 1  45.8 ->  45.8
+2437 +0x124 [27:24] = f: runs tap 4   1110/s tap 5   1442/s; floors LNA 4 -> 0: chain 0  42.1 ->  20.2, chain 1  40.3 ->  19.5
+2437 +0x124 [27:24] = 0: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.1 ->  20.3, chain 1  19.6 ->  19.5
+2437 +0x124 [27:24] = 1: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  41.6 ->  20.3, chain 1  19.6 ->  19.6
+2437 +0x124 [27:24] = 2: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  41.8 ->  20.3, chain 1  19.7 ->  19.6
+2437 +0x124 [27:24] = 4: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  41.7 ->  20.3, chain 1  19.6 ->  19.6
+2437 +0x124 [27:24] = 8: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.0 ->  20.3, chain 1  19.6 ->  19.5
+2437 +0x124 [27:24] = e: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.0 ->  20.4, chain 1  19.8 ->  19.6
+2437 +0x124 [27:24] = d: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.2 ->  20.4, chain 1  19.8 ->  19.7
+2437 +0x124 [27:24] = b: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.1 ->  20.3, chain 1  19.8 ->  19.5
+2437 +0x124 [27:24] = 7: runs tap 4      0/s tap 5      0/s; floors LNA 4 -> 0: chain 0  42.1 ->  20.3, chain 1  19.8 ->  19.5
+restored 0x0

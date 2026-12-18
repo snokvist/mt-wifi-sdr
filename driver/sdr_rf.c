@@ -196,6 +196,18 @@ int sdr_rf_band_of(u64 hz)
 	return -1;
 }
 
+/* Put an A-die register back to its value from before the first SDR write (the undo log). */
+static void sdr_rf_restore(struct mt7921_sdr *s, u8 port, u16 addr)
+{
+	int k;
+
+	for (k = 0; k < s->nundo; k++)
+		if (s->undo[k].kind == SDR_UNDO_RF && s->undo[k].port == port && s->undo[k].addr == addr) {
+			sdr_rf_wr(s, port, addr, s->undo[k].val);
+			return;
+		}
+}
+
 /* Bring-up: no band written yet; the first tune writes one. */
 int sdr_rf_stock_band(struct mt7921_sdr *s)
 {
@@ -222,6 +234,16 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 		if (s->streaming) {
 			s->quiet = false;
 			return -EBUSY;
+		}
+		if (s->band >= 0 && sdr_bands[s->band].phy == 2 && bd->phy != 2) {
+			/* leaving 6 GHz: its table also holds registers 2.4 / 5 GHz never write (some
+			 * override chain 1's forced gain there), so put back all it wrote first */
+			const struct sdr_band *o = &sdr_bands[s->band];
+
+			for (i = 0; i < o->nband && !s->err; i++)
+				sdr_rf_restore(s, o->band[i].port, o->band[i].addr);
+			for (i = 0; i < o->nreg && !s->err; i++)
+				sdr_rf_restore(s, o->reg[i].port, o->reg[i].addr);
 		}
 		for (i = 0; i < bd->nband && !s->err; i++)
 			sdr_rf_wr(s, bd->band[i].port, bd->band[i].addr, bd->band[i].val);
@@ -322,7 +344,7 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 
 /* Gain on both chains' CSD blocks (0x83000000 + chain << 16, the layout w1700k documents for
  * MT7996): +0xc4 forces LNA/LPF (sets A and B), +0x108 [29:24] digital, +0x150 force D,
- * +0xd0 [27:24] coarse-AGC force (kept cleared). Plus BirriaSDR's A-die 0x768 clamp. */
+ * +0xd0 [27:24] coarse-AGC force (kept cleared). Plus BirriaSDR's A-die 0x768 clamp, on both ports. */
 static const u16 sdr_gain_off[4] = { 0xc4, 0x108, 0x150, 0xd0 };
 static const u32 sdr_gain_mask[4] = { 0x00f7f703, 0x3f000000, 0x8070f000, 0x0f000000 };
 
@@ -343,8 +365,11 @@ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
 	v[1] = dig << 24;
 	v[2] = 0x80000000 | lna << 20;
 	v[3] = 0;
-	if (g->manual)		/* analog clamp first */
-		sdr_rf_upd(s, 1, 0x768, 0xff800000, 0x80000000 | lna << 27 | lpf << 23);
+	/* analog clamp first, on both A-die ports (port 1 chain 0, port 0 chain 1): with chain 0 CSD +0x124
+	 * cleared (no zero runs) the PHY applies no gain update, so chain 1 only follows its clamp */
+	if (g->manual)
+		for (c = 0; c < 2; c++)
+			sdr_rf_upd(s, c, 0x768, 0xff800000, 0x80000000 | lna << 27 | lpf << 23);
 	for (c = 0; c < 2; c++)
 		for (k = 1; k < 5; k++) {	/* +0x108, +0x150, +0xd0, then +0xc4 last */
 			int i = k % 4;
@@ -354,8 +379,9 @@ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
 				continue;
 			sdr_phy_upd(s, 0x83000000 + (c << 16) + sdr_gain_off[i], sdr_gain_mask[i], set);
 		}
-	if (!g->manual)		/* release the clamp last */
-		sdr_rf_upd(s, 1, 0x768, 0xff800000, 0);
+	if (!g->manual)		/* release the clamps last */
+		for (c = 0; c < 2; c++)
+			sdr_rf_upd(s, c, 0x768, 0xff800000, 0);
 	dev_info(s->dev->mt76.dev, "sdr: gain %s lna %u lpf %u digital %d (err %d)\n",
 		 g->manual ? "manual" : "auto", lna, lpf, g->digital, s->err);
 	return s->err ? -EIO : 0;
