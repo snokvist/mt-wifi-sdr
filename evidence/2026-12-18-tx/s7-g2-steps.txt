@@ -1,0 +1,3 @@
+1797608779.246 play start
+1797608782.266 play x (cycles): 4500000 of 4500000 samples in 2999954 us = 1.5000 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs, 5 samples 16+ cycles late, worst 0.734 us; wall 3.020 s
+1797608782.272 restored 18 registers, RST_CTRL pulsed

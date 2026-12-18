@@ -124,3 +124,8 @@
 - The ±rate/64 spurs were analysis leakage plus bus 8's own skirt humps: identical on a plain carrier; flat with
   tone frequency. The carrier is a real leak with two paths (different Q nulls at the two receivers), not from
   chain 1 (--chain0-only identical). Cycle-counter probe prepared by a reviewer, not run (owner first).
+
+## 2026-12-18 — TX: cycle-counter pacing
+- Probe approved by the owner: the core reports a performance monitor; $PFMC0 counts 128 MHz cycles. No trap.
+- PLAY paced on it ('PLYC'), housekeeping spread over 4 samples: clean to 2 MS/s on air; the TIMER clock's uneven
+  steps at 1.5 MS/s gave -28 dBc lines, gone with the cycle clock. The ±1.83 kHz lines are bus 8's receiver.

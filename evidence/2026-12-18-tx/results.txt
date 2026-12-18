@@ -116,3 +116,29 @@ Session 6 (owner: follow-up tests for the open items, reviewers from several ang
     -51/-51/-52/-51 dBc. No timing spur above the skirt.
 31. Not run: the cycle-counter probe (mfsr $CPU_VER/$PSW/$MSC_CFG, then $PFMC0 only if MSC_CFG bit 2): a trap would hang
     the program; needs the owner's OK first (CLAUDE.md: tell the owner before risking a reboot).
+
+Session 7 (owner: probe approved, drive autonomously):
+32. PROBE (command 5, debugfs probe) stage 0: CPU_VER 1a400017, PSW 00000009 (POM superuser, GIE interrupts on),
+    MSC_CFG 59294465 (bit 2 PFM present). Stage 1, three runs: 00c35006 00c34ff2 00c35008 cycles per 100000 us
+    = 128.000 MHz core clock, ~1 ppm against TIMER. PFM_CTL reads back 1. No trap.
+33. cplay (PLAY on $PFMC0, header 'PLYC'), tone OFF (play_dry.py, no RF), 2 s each:
+    first version (check in one sample): 1 / 1.5 / 2 / 2.5 MS/s late16 2 / 1.56% / 3.98% / 16.98%, worst ~0.73 us;
+    3 MS/s can't keep up (2.67 max). Housekeeping spread over 4 samples + 2-instruction fast path:
+    1 MS/s 2 of 2M (2 of 7M in 7 s: start only, no interrupts seen), 1.5 MS/s 5, 2 MS/s 11 (worst 1.07 us),
+    2.5 MS/s 23% late (count exact), 2.56 MS/s 35%.
+34. RF, corrected SSB +100 kHz 3 s, bus 8 65536-pt (fine_psd TOP=10):
+    s7-g1 timer 1.5 MS/s (really 1.4971): lines at wanted +-500 kHz -27.5/-27.7 dBc, +-5.8 kHz -28.5/-28.9,
+      +-rate/64 -40/-39 dBc.
+    s7-g2 cycles 1.5 MS/s: nothing above the bus-8 skirt; +-rate/64 -61.5; image -58, carrier -52; ZOH -1400/+1600
+      -22.9/-24.2 dBc (sinc -24.0). 5 late.
+    s7-g3 cycles 2 MS/s: clean; +-31.25 kHz -54; image -57, carrier -54; ZOH -1900/+2100 -25.6/-26.8 (sinc -26.5).
+      433 late of 6M, worst 0.98 us.
+35. +-1.83 kHz lines: plain carrier 3 s, bus 1 continuous at 2.5 MS/s (rate_sel 5; asked 5804.6 MHz, synth landed
+    on 5805.0: the carrier at -40 kHz baseband), 65536-pt 38 Hz bins: no lines; skirt -43 dBc at 1 kHz, -49 at
+    2, -54 at 3. bus 8 at the same time: +-1.83 kHz lines -34.8 dBc. They are bus 8's receiver.
+36. After: rx_sanity 0% zero words, sdr_check PASS, sdr-down (317 rf, 59 mcu restored), 5805 quiet, Wi-Fi/BT up.
+37. Opus review of the cycle-pacing diff: no correctness bugs (ring handshake, q8 wrap, thresholds checked); four
+    minor ones fixed: sample 0 not counted in late stats, elapsed always from TIMER (DVARS +36, set by both
+    commands), so the no-PFM exit and a dac after PLYC report it right; dac clears MB_DAC+56 itself.
+    Tone off after the fixes: probe 00c34ff2; cycles 1 / 1.5 / 2 MS/s late16 1 / 4 / 259, worst 281 / 646 / 1023 ns;
+    elapsed 2000001 us for 2 M samples at 1 MS/s; dac after PLYC 1000000 in 1000000 us; sdr_check PASS.

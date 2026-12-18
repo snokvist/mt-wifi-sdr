@@ -335,7 +335,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     and discrete lines at ±1.83 kHz -34 dBc. Bus 1 (single-bank FFTs) has no humps (-55..-60 dBc at 15-50 kHz): the
     humps are bus 8's receiver. Tones at +50/+100/+200/+400 kHz in one burst: ±15.625 kHz stays -49/-49/-49/-47 dBc
     (a timing glitch would rise 18 dB) and only 2-6 dB over controls at ±12/±19 kHz. Any real playback spur is under
-    that skirt. Whether the ±1.83 kHz lines are the synthesizer or bus 8 is open (bus 1 can't resolve them).
+    that skirt. The ±1.83 kHz lines are bus 8's own: bus 1 streaming gap-free at 2.5 MS/s (38 Hz bins) sees a
+    smooth skirt there (-43 dBc at 1 kHz, -49 at 2) while bus 8 shows them at -34.8 dBc at the same time.
   - **The carrier is a real leak with two components, not a bus-1 artefact.** Its absolute level doesn't change as
     the tone steps 512/256/128 (bus 8 -60.8/-60.2/-60.3, bus 1 -46.3/-46.1/-46.0 dBFS) while the tone falls 6 dB a
     step, so no receiver product. A null grid (DC ±16/±32 on I and Q, 0.5 s each) puts the I null at -1024 for both
@@ -343,8 +344,20 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     nulls at the same word everywhere, so two paths mix differently at the two positions; the best null depends on
     where the receiver is. Leaving every chain-1 write out (`mt_tone.py --chain0-only`) changes nothing (all points
     within 0.5 dB): chain 1 isn't the second source, and the chain-1 side of the sequence doesn't radiate measurably.
+- **The core has a cycle counter: pacing on it is clean to 2 MS/s.** PROBE (command 5) reads `$CPU_VER`
+  `0x1a400017`, `$PSW` `0x9` (superuser, interrupts enabled) and `$MSC_CFG` `0x59294465` (bit 2: performance
+  monitor), then counts `$PFMC0` with `$PFM_CTL` = 1: 12,800,006 cycles per 100 ms, a 128 MHz clock locked to
+  the 1 MHz TIMER within ~1 ppm. PLAY with header `PLYC` (`mt_tone.py --play-clock cycles`) paces on it: one
+  instruction per poll instead of a 280 ns TIMER read, any rate (period in 1/256 cycle), and its housekeeping
+  spread over four samples (one SYSRAM access each), because doing it in one sample released the next up to
+  0.7 us late, 1 sample in 64. With the tone off, samples released 16+ cycles late: 2 in 7 M at 1 MS/s (both at
+  the start, so no interrupts get in), 5 in 3 M at 1.5 MS/s, 11 in 4 M at 2 MS/s; 2.5 MS/s keeps the count
+  exact but a quarter of the samples are late; ~2.6 MS/s is the loop's ceiling. On air (bus 8): at 1.5 MS/s the
+  TIMER clock's uneven steps put lines at the wanted ±500 kHz (-28 dBc) and ±5.8 kHz (-29 dBc); the cycle clock
+  leaves nothing above the receiver's skirt, ±rate/64 at -61 dBc. 2 MS/s is as clean, image -57 dBc, carrier
+  -54 dBc, zero-order-hold copies at ±rate where sinc puts them (-26 dBc at 2 MS/s).
 - An Opus review of this code (read-only) gave the loop reorder, the period cap, stop-on-timeout, late resyncs, the
   1 MHz/n rate caveat (the 1 MHz timer releases other rates in uneven steps) and the I/Q correction; open ideas from it:
-  a cycle counter for finer pacing (Andes `$PFMC0`, unverified on this core), 256 precomputed DC words in DLM for a
+  256 precomputed DC words in DLM for a
   ~6-instruction `dac` loop, FSK/FM by feeding the NCO step instead of I/Q, MCU-side interpolation against the
   zero-order-hold copies, and the tone generator's own frequency bins (`fc00` [15:8]).

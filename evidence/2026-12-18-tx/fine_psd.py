@@ -63,5 +63,11 @@ if os.environ.get('SHAPE'):                                           # the alig
     pk = [j for j in range(2, len(P) - 2) if abs(rel[j]) < 60 and abs(rel[j]) > 1.5 and P[j] == P[j - 2:j + 3].max()
           and P[j] > 4 * np.median(P[max(0, j - 40):j + 40])]
     print('discrete lines > 6 dB over their +-12 kHz median: ' + ', '.join(f'{rel[j]:+.2f} kHz {10*np.log10(P[j]/P[jw]):.1f} dBc' for j in pk))
+if os.environ.get('TOP'):                                             # strongest lines within +-1.2 MHz of the carrier
+    rel = fr - fr[jw]
+    sel = np.flatnonzero((np.abs(fr) < 1200) & (np.abs(rel) > 3))
+    pk = [j for j in sel if P[j] == P[j - 3:j + 4].max()]
+    pk.sort(key=lambda j: -P[j])
+    print('strongest lines (kHz from the carrier: dBc): ' + ', '.join(f'{fr[j]:+.1f}: {10*np.log10(P[j]/P[jw]):.1f}' for j in pk[:int(os.environ['TOP'])]))
 print(f'{navg} FFTs of {nfft} ({fs / nfft:.0f} Hz bins), clipped {clip / max(tot, 1) * 100:.3f}%, floor median {10 * np.log10(np.median(P)):.1f} dBFS')
 print('  ' + '; '.join(f'{o:+g} kHz ({f:+.2f}): {v:.1f} dBFS {v - ref:+.1f} dBc' for o, f, v in lv))

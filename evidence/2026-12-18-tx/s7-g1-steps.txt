@@ -1,0 +1,3 @@
+1797608743.776 play start
+1797608746.806 play x (timer): 4500000 of 4500000 samples in 3005861 us = 1.4971 MS/s, end 1 (1 count, 2 stop, 3 deadline, 4 underrun, 5 no counter), 0 late resyncs; wall 3.030 s
+1797608746.812 restored 18 registers, RST_CTRL pulsed

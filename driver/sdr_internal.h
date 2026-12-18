@@ -21,6 +21,7 @@
 #define SDR_CMD_STREAM		2
 #define SDR_CMD_DAC		3	/* owner-approved TX tests only: see sdr_dbg_dac_write() */
 #define SDR_CMD_PLAY		4	/* the same, samples from the host: sdr_dbg_play_write() */
+#define SDR_CMD_PROBE		5	/* core registers, cycle counter: sdr_dbg_probe_write() */
 #define SDR_PLAY_RING		0x00083c00	/* BAR0 offset of SYSRAM 0x00403c00 (RING_SYS) */
 #define SDR_PLAY_WORDS		4096
 

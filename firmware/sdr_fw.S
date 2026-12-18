@@ -11,6 +11,8 @@
  *             TIMER or free-running, until the count, the host's stop word or the deadline (at most 8 s);
  *             then TX off by itself: null word, tone and tone path off, RST_CTRL pulse (FINDINGS "TX").
  *             The host starts the tone first (owner-approved TX tests only).
+ *   5 PROBE   read $CPU_VER, $PSW, $MSC_CFG; with MB_DAC+0 = 1 and the PFM option present (MSC_CFG bit 2), count
+ *             cycles on $PFMC0 over 100000 us of TIMER. Results MB_RESULT +0..+16. MB_PHASE names the step.
  *   4 PLAY    like DAC, but each sample is a ready DC word from a 4096-word ring in SYSRAM (RING_SYS) that
  *             the host keeps filling; ends also on underrun. Same TX off at the end.
  */
@@ -44,8 +46,8 @@
 .equ TONE_EN1, 0x8309fc20
 .equ RST_CTRL, 0x83080014     /* 0x38048 then 0 turns the TX path off (FINDINGS "TX") */
 .equ RST_TXOFF, 0x00038048
-.equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start us, +20 max us,
-                               * +24 late resyncs (PLAY) */
+.equ DVARS, 0x02043100        /* DAC variables: +0 amp, +4 I0, +8 Q0, +12 period, +16 start (us or cycles), +20 max,
+                               * +24 late resyncs (PLAY), +28 late16, +32 worst, +36 TIMER start (elapsed) */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DAC command */
 .equ RING_SYS, 0x00403c00     /* PLAY ring: 4096 words, host BAR0 0x83c00 (SYSRAM found unused in SDR mode) */
 
@@ -68,8 +70,9 @@
 .equ MB_DAC, 0x360            /* host: +0 phase step (2^32 = one turn per sample), +4 amp (<= 2047), +8 I0,
                                * +12 Q0, +16 period (1/256 us; 0 = free-running), +20 count, +24 max us,
                                * +28 stop (nonzero ends it); program: +32 played, +36 elapsed us, +40 end
-                               * (1 count, 2 stop, 3 deadline, 4 underrun); PLAY: +44 samples written (host),
-                               * +48 samples played (program, every 64), +52 late resyncs */
+                               * (1 count, 2 stop, 3 deadline, 4 underrun, 5 no cycle counter); PLAY: +44 samples written (host),
+                               * +48 samples played (program, every 64), +52 late resyncs; +56 clock (host: 0 TIMER,
+                               * 1 cycle counter), +60 samples 16+ cycles late, +64 worst lateness (1/256 cycle) */
 
 /* SVARS: +0 produced units, +4 last CR9, +8 consumed units, +12 last poll time, +16 max poll
  * gap us, +20 max backlog, +24 gaps, +28 limit, +32 guard us, +36 nonce, +40 end state,
@@ -169,6 +172,8 @@ wait_cmd:
     beq $r0, $r1, dac
     movi $r1, 4
     beq $r0, $r1, play
+    movi $r1, 5
+    beq $r0, $r1, probe
     j wait_cmd
 
 command_done:
@@ -508,10 +513,15 @@ dac:
     swi $r0, [$r8 + 20]
     movi $r0, 0
     swi $r0, [$r8 + 24]
+    swi $r0, [$r8 + 28]
+    swi $r0, [$r8 + 32]
     lwi $r7, [$fp + MB_DAC + 0]
     lwi $r4, [$fp + MB_DAC + 20]
     movi $r6, 0
+    movi $r0, 0
+    swi $r0, [$fp + MB_DAC + 56]
     lwi $r0, [$r10]
+    swi $r0, [$r8 + 36]
     swi $r0, [$r8 + 16]
     slli $r5, $r0, 8
     movi $r3, 1
@@ -591,14 +601,20 @@ play:
     swi $r0, [$r8 + 20]
     lwi $r4, [$fp + MB_DAC + 20]
     movi $r6, 0
+    movi $r2, 0
+    swi $r2, [$r8 + 24]
+    swi $r2, [$r8 + 28]
+    swi $r2, [$r8 + 32]
+    lwi $r0, [$r10]
+    swi $r0, [$r8 + 36]           /* TIMER start: elapsed is always reported from TIMER */
+    lwi $r0, [$fp + MB_DAC + 56]
+    bnez $r0, cplay
     lwi $r0, [$r10]
     swi $r0, [$r8 + 16]
     slli $r5, $r0, 8
     movi $r3, 1
     beqz $r4, dac_end
     lwi $r15, [$fp + MB_DAC + 44]
-    movi $r2, 0
-    swi $r2, [$r8 + 24]
     j play_check
     /* Paced: wait, then the store is the first thing after the release; the every-64 check and the next
      * sample's load fill the slack after it. More than 16 us late: resync the deadline and count it. */
@@ -652,6 +668,167 @@ play_load:
     add $r0, $r7, $r0
     lwi $r2, [$r0]
     j play_wait
+    /* PLAY paced by the core's cycle counter ($PFMC0, 128 MHz, PROBE), MB_DAC+56 = 1: period in 1/256 cycle,
+     * one instruction per poll instead of a 280 ns TIMER read. Samples released 16+ cycles late are counted
+     * (+28) with the worst lateness in 1/256 cycle (+32); 2048+ cycles (16 us) late resyncs. End 5: no PFM. */
+cplay:
+    mfsr $r0, $MSC_CFG
+    andi $r0, $r0, 4
+    movi $r3, 5
+    bnez $r0, 1f
+    swi $r0, [$fp + MB_DAC + 56]  /* no PFM: dac_end must not read $PFMC0 */
+    j dac_end
+1:
+    movi $r0, 1
+    mtsr $r0, $PFM_CTL
+    isb
+    lwi $r0, [$r8 + 20]
+    slli $r0, $r0, 7              /* max us -> cycles */
+    swi $r0, [$r8 + 20]
+    mfsr $r0, $PFMC0
+    swi $r0, [$r8 + 16]
+    slli $r5, $r0, 8
+    movi $r3, 1
+    beqz $r4, dac_end
+    lwi $r15, [$fp + MB_DAC + 44]
+    j cplay_check
+cplay_wait:
+    lwi $r0, [$r8 + 12]
+3:
+    mfsr $r1, $PFMC0
+    slli $r1, $r1, 8
+    sub $r1, $r1, $r5
+    bltz $r1, 3b
+    swi $r2, [$r9]
+    add $r5, $r5, $r0
+    slti $r3, $r1, 4096
+    bnez $r3, 6f
+    beqz $r6, 7f                  /* sample 0 waits on the start-up check: not counted */
+    lwi $r3, [$r8 + 28]
+    addi $r3, $r3, 1
+    swi $r3, [$r8 + 28]
+    lwi $r3, [$r8 + 32]
+    slt $r0, $r3, $r1
+    beqz $r0, 7f
+    swi $r1, [$r8 + 32]
+7:
+    srli $r3, $r1, 19
+    beqz $r3, 6f
+    add $r5, $r5, $r1
+    lwi $r3, [$r8 + 24]
+    addi $r3, $r3, 1
+    swi $r3, [$r8 + 24]
+6:
+    addi $r6, $r6, 1
+    addi $r4, $r4, -1
+    movi $r3, 1
+    beqz $r4, dac_end
+    /* housekeeping spread over k & 63 = 0..3, one SYSRAM access per sample, so no release waits on several */
+    andi $r0, $r6, 60
+    bnez $r0, cplay_load          /* the other 60 samples: two instructions */
+    andi $r0, $r6, 3
+    beqz $r0, 1f
+    addi $r0, $r0, -1
+    beqz $r0, 2f
+    addi $r0, $r0, -1
+    beqz $r0, 3f
+    j cplay_slot3
+1:
+    swi $r6, [$fp + MB_DAC + 48]
+    j cplay_load
+2:
+    lwi $r15, [$fp + MB_DAC + 44]
+    j cplay_load
+3:
+    lwi $r0, [$fp + MB_DAC + 28]
+    movi $r3, 2
+    bnez $r0, dac_end
+    j cplay_load
+cplay_check:                      /* first sample only: all of it at once */
+    swi $r6, [$fp + MB_DAC + 48]
+    lwi $r15, [$fp + MB_DAC + 44]
+    lwi $r0, [$fp + MB_DAC + 28]
+    movi $r3, 2
+    bnez $r0, dac_end
+cplay_slot3:                      /* deadline and underrun: registers and data RAM only */
+    mfsr $r0, $PFMC0
+    lwi $r1, [$r8 + 16]
+    sub $r0, $r0, $r1
+    lwi $r1, [$r8 + 20]
+    slt $r0, $r0, $r1
+    movi $r3, 3
+    beqz $r0, dac_end
+    sub $r0, $r15, $r6            /* ready (written as read 2 samples ago: conservative) */
+    slti $r1, $r0, 64
+    beqz $r1, cplay_load
+    slt $r1, $r0, $r4
+    movi $r3, 4
+    bnez $r1, dac_end
+cplay_load:
+    andi $r0, $r6, 0xfff
+    slli $r0, $r0, 2
+    add $r0, $r7, $r0
+    lwi $r2, [$r0]
+    j cplay_wait
+    /* Command 5: what kind of core this is, and whether it has a cycle counter. Each step is announced in
+     * MB_PHASE first (0xe1..0xe5), so a trap names the instruction. PFM registers are touched only if
+     * MSC_CFG says the option exists and the host asked for stage 1. */
+probe:
+    movi $r0, 0
+    swi $r0, [$fp + MB_RESULT + 12]
+    swi $r0, [$fp + MB_RESULT + 16]
+    movi $r0, 0xe1
+    swi $r0, [$fp + MB_PHASE]
+    dsb
+    mfsr $r0, $CPU_VER
+    swi $r0, [$fp + MB_RESULT + 0]
+    movi $r0, 0xe2
+    swi $r0, [$fp + MB_PHASE]
+    dsb
+    mfsr $r0, $PSW
+    swi $r0, [$fp + MB_RESULT + 4]
+    movi $r0, 0xe3
+    swi $r0, [$fp + MB_PHASE]
+    dsb
+    mfsr $r4, $MSC_CFG
+    swi $r4, [$fp + MB_RESULT + 8]
+    lwi $r0, [$fp + MB_DAC + 0]
+    beqz $r0, probe_done
+    andi $r0, $r4, 4
+    beqz $r0, probe_done
+    movi $r0, 0xe4
+    swi $r0, [$fp + MB_PHASE]
+    dsb
+    movi $r0, 0
+    mtsr $r0, $PFMC0
+    movi $r0, 1                   /* EN0, SEL0 0 = cycles, KS0/KU0 0 = count in both modes */
+    mtsr $r0, $PFM_CTL
+    isb
+    movi $r0, 0xe5
+    swi $r0, [$fp + MB_PHASE]
+    dsb
+    load32 $r10, TIMER
+    lwi $r2, [$r10]
+1:
+    lwi $r3, [$r10]
+    beq $r3, $r2, 1b
+    mfsr $r4, $PFMC0
+    sethi $r1, 0x18               /* 100000 us = 0x186a0 */
+    ori $r1, $r1, 0x6a0
+    add $r3, $r3, $r1
+2:
+    lwi $r2, [$r10]
+    sub $r2, $r2, $r3
+    bltz $r2, 2b
+    mfsr $r5, $PFMC0
+    sub $r5, $r5, $r4
+    swi $r5, [$fp + MB_RESULT + 12]
+    mfsr $r0, $PFM_CTL
+    swi $r0, [$fp + MB_RESULT + 16]
+probe_done:
+    movi $r0, 0xe0
+    swi $r0, [$fp + MB_PHASE]
+    j command_done
 dac_end:
     /* TX off by the program itself, whatever the host does next */
     lwi $r0, [$r8 + 4]
@@ -676,7 +853,7 @@ dac_end:
     swi $r0, [$r1]
     dsb
     lwi $r0, [$r10]
-    lwi $r1, [$r8 + 16]
+    lwi $r1, [$r8 + 36]
     sub $r0, $r0, $r1
     swi $r0, [$fp + MB_DAC + 36]
     lwi $r0, [$fp + MB_DAC + 20]
@@ -685,6 +862,10 @@ dac_end:
     swi $r3, [$fp + MB_DAC + 40]
     lwi $r0, [$r8 + 24]
     swi $r0, [$fp + MB_DAC + 52]
+    lwi $r0, [$r8 + 28]
+    swi $r0, [$fp + MB_DAC + 60]
+    lwi $r0, [$r8 + 32]
+    swi $r0, [$fp + MB_DAC + 64]
     j command_done
     .size _start, .-_start
 

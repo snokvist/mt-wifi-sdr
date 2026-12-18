@@ -30,7 +30,8 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    free-running SSB tones; **host-fed samples** (command 4, debugfs `play`, ring in SYSRAM `0x403c00`): 1 MS/s for 7 s
    without underrun, FM matching Bessel theory; with I/Q pre-correction image -54 dBc, carrier -48 dBc (a leak with
    two paths: the best null depends on the receiver's position). No playback spur above the receivers' skirt.
-   Next: pacing above 1 MS/s (cycle-counter probe: ask first, a trap would hang the program).
+   The core's 128 MHz cycle counter ($PFMC0, found by command 5 PROBE) paces PLAY cleanly at any rate up to
+   2 MS/s (`--play-clock cycles`).
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,
