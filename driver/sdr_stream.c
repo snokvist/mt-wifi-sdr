@@ -399,6 +399,7 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
 	s->err = 0;
 	if (sdr_mcu_op(s, SDR_TX_RST, ~0u, before[ARRAY_SIZE(sdr_tx_on)]) != before[ARRAY_SIZE(sdr_tx_on)] || s->err)
 		bad++;
+	s->tx_end = ktime_get();
 	if (bad)
 		dev_err(s->dev->mt76.dev, "sdr: tx: %d registers not back: TX may be on until sdr-down\n", bad);
 	return bad ? -EIO : 0;
@@ -469,6 +470,7 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
 	struct mt792x_dev *dev = s->dev;
 	u32 mb = SDR_MAILBOX, wr;
+	s64 wait;
 	int ret;
 
 	if (s->streaming)
@@ -480,6 +482,11 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 		ret = sdr_rf_tune(s, hz);
 	if (ret)
 		return ret;
+	/* The RST_CTRL pulse after a burst wakes the MAC receiver: up to 0.24 s of wrong level and zero runs (results.txt 113). It can't
+	 * stay off instead: no samples then (112). */
+	wait = s->tx_end ? 300 - ktime_ms_delta(ktime_get(), s->tx_end) : 0;
+	if (wait > 0)
+		msleep(wait);
 	r->next_seq = 0;
 	r->packets = r->bad_len = r->bad_nonce = r->seq_gaps = r->dev_gaps = 0;
 	r->ring_head = r->ring_tail = 0;
@@ -629,7 +636,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		was = s->streaming && sdr_rf_band_of(hz) >= 0 && sdr_rf_band_of(hz) != s->band;
+		was = s->streaming && sdr_rf_band_of(hz) >= 0 && (sdr_rf_band_of(hz) != s->band || !s->hz);
 		if (was)
 			ret = sdr_stream_stop(s);
 		if (!ret)

@@ -189,3 +189,8 @@
 ## 2026-12-19 — TX: the 13 ms re-arming was the main damage; correctness review
 - With the receiver off, 36 provoked bursts (60 s on air) had no dropout without re-arming. It now runs every 1/8 s instead of every 13 ms: frames with QPSK errors from 5 % to under 1 %.
 - An independent review found ten faults; the two that could leave the transmitter on (slow samples before the start, a tone left over from a killed program) are fixed, and the others in the driver and scripts too (results.txt 107).
+
+## 2026-12-19 — TX power step, clean receiving after a burst, failed tunes
+- The power field moves 0.12 dB per step (0 to 8 tested); the driver stays at 0, the lowest of those.
+- START waits until 0.3 s after a burst, because the card's receiver stays awake for up to 0.24 s: 40 of 40 clean. Leaving that receiver off for good stops or freezes the samples.
+- After a tune that failed during a band change, the next one sets the whole band up again.

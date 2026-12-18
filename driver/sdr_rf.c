@@ -157,6 +157,7 @@ struct sdr_band {
 	.mhz = sdr_##n##_mhz, .nch = ARRAY_SIZE(sdr_##n##_mhz), .reg = sdr_##n##_reg,	\
 	.val = &sdr_##n##_val[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg) }
 
+#define SDR_BAND_6G	2
 static const struct sdr_band sdr_bands[] = {
 	SDR_BAND(2g, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
 	SDR_BAND(5g, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
@@ -230,15 +231,15 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 	bd = &sdr_bands[b];
 	s->err = 0;
 	s->quiet = true;
-	if (b != s->band) {
+	if (b != s->band || !s->hz) {		/* hz 0: the last tune failed, perhaps halfway through a band */
 		if (s->streaming) {
 			s->quiet = false;
 			return -EBUSY;
 		}
-		if (s->band >= 0 && sdr_bands[s->band].phy == 2 && bd->phy != 2) {
+		if (s->band >= 0 && (sdr_bands[s->band].phy == 2 || !s->hz) && bd->phy != 2) {
 			/* leaving 6 GHz: its table also holds registers 2.4 / 5 GHz never write (some
 			 * override chain 1's forced gain there), so put back all it wrote first */
-			const struct sdr_band *o = &sdr_bands[s->band];
+			const struct sdr_band *o = &sdr_bands[SDR_BAND_6G];
 
 			for (i = 0; i < o->nband && !s->err; i++)
 				sdr_rf_restore(s, o->band[i].port, o->band[i].addr);

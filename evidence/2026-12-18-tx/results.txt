@@ -374,3 +374,15 @@ Session 21 (s21/; 5805 MHz, lowest power; an RST_CTRL pulse before each burst of
     after a start that failed. Two 3 s bursts at 5 MS/s and one of 2 s at 1 MS/s: no dropout. Python's fcntl.ioctl repeats an interrupted call,
     so a burst interrupted by a signal whose handler returns is sent again from the start. Open, older: a tune that fails during a band
     change leaves the old band on record, so the next tune there skips the band's registers.
+
+Session 22 (s22/):
+111. A tune that fails during a band change (failtune.py, simulated, 5190 <-> 5995 MHz, at the 3rd, 30th, 90th, 150th A-die write): up to 121 of 2058
+    words wrong; the next tune now sets the whole band up again, back as well as on: 0 wrong in 15 of 16 comparisons, once one word (port 1 0x400,
+    which no table holds). While streaming the stream goes on and the next tune works.
+112. Can the MAC receiver stay off all the time, so that nothing wakes after a burst? No (rxoff_rx.py, receive only, 2437 / 5190 / 5805 / 5995 MHz): one
+    chain then gives frozen samples (the level doesn't change by 0.01 dB), both chains none at all, 4 of 4.
+113. How long receiving is disturbed after the RST_CTRL pulse: rx_wait.py, at most 0.19 s; rx_tail.py, after 40 real bursts, last sign of the
+    receiver 53 ms in the median, 239 ms at the latest. START waiting until 0.2 s after a burst: 1 of 10 still disturbed. Until 0.3 s: 0 of 40.
+114. The tone power field 0x83x0c508 [23:16] (txpower.py, 28 tones of 0.6 s, 5805 MHz, 0 to 8, drift of 1.1 dB taken out): 0.122 +- 0.008 dB per step,
+    8 gives +1.0 dB. 0 is the lowest of 0..8. Not tested: above 8, and whether 128..255 count as negative.
+115. The final driver: ten provoked 1 s bursts without a dropout (with the 0.2 s wait); 40 and 80 MS/s and sweeps across all three bands without a loss.
