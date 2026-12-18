@@ -285,3 +285,14 @@ Session 15, after the cold boot (files s13/; 5805 MHz, power 0, seven-second vid
     The re-arming dips repeat every 11 fields, not 16. What the goggles decide it on is unknown.
 85. Made for that, not sent yet (vid.py, all -15 IRE on the carrier): 13 span 2.4 MHz; 14 span 2.7; 15 span 2.4, sync tip -60 IRE;
     16 span 2.4, no half-line pulses, 2 x 262 lines. All lock in the simulation (25 dB), which doesn't predict the goggles.
+86. Videos 13-16 sent twice (s13/videos-13-16-feeder.txt): 8 of 8 on air for 7 s, ring never under 18429 words, feeder's sleep at most
+    0.13 ms (mt_tone.py's own CPU choice, first time with the tone on). Before the first 15 TX was off (1d4); the full restart
+    brought it back (first time it was needed).
+87. The goggles' recordings (goggles_hold.py, s13/goggles-hold.txt, goggles-13-16.png; its last panel is video 14 when it breaks):
+      span 2.0 (10)            held 97, 96 %   white - black 94, 92   place changes 5.3, 4.6 /s   (session before)
+      span 2.4 (13)            held 98, 66 %                 91, 85                 2.7, 7.1 /s
+      span 2.7 (14)            held 60 % then 0 %, 39 %      86, 91                 7.3, 6.2 /s   (first pass in two files)
+      2.4, sync -60 (15)       held 78, 52 %                 73, 83                 5.5, 5.7 /s   (second pass: first 1.6 s only)
+      2.4, 262 lines (16)      held 78, 95 %                 84, 90                 5.2, 5.5 /s   (second pass: last 3.7 s)
+    Broken fields show white as black on a brighter grey. Passes differ a lot and video 10 was not sent along, so only large
+    differences count. Contrast doesn't follow the span; presumably the goggles set their gain by the sync.

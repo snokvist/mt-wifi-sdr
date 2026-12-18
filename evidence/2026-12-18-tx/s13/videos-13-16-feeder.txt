@@ -1,0 +1,107 @@
+== video 13
+feeder on cpu 8
+1797621010.517 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 829201 us
+feeder: check        max    21760 ns at  3819132 us cpu  8 switches 0+0, total 69866 us
+feeder: copy         max    19656 ns at  6710989 us cpu  8 switches 0+0, total 24283 us
+feeder: idle before  max    19907 ns at  2058127 us cpu  8 switches 0+0, total 81013 us
+feeder: arm          max    27551 ns at  2291133 us cpu  8 switches 0+0, total 62691 us
+feeder: queue        max    56134 ns at  4301142 us cpu  8 switches 0+0, total 638780 us
+feeder: pace         max    21720 ns at  5202131 us cpu  8 switches 0+0, total 5474673 us
+feeder: idle after   max    28773 ns at  5333467 us cpu  8 switches 0+0, total 171877 us
+feeder: sleep        max   118769 ns at  2121992 us cpu  8 switches 1+0, total 477451 us
+== video 14
+feeder on cpu 8
+1797621018.301 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 99254 us
+feeder: check        max    10399 ns at  3712145 us cpu  8 switches 0+0, total 69860 us
+feeder: copy         max    31559 ns at   211856 us cpu  8 switches 0+0, total 23852 us
+feeder: idle before  max    26519 ns at  3850849 us cpu  8 switches 0+0, total 81024 us
+feeder: arm          max    20508 ns at  4132847 us cpu  8 switches 0+0, total 62458 us
+feeder: queue        max    54230 ns at  4652878 us cpu  8 switches 0+0, total 636449 us
+feeder: pace         max    24274 ns at   210851 us cpu  8 switches 0+0, total 5475829 us
+feeder: idle after   max    34063 ns at   435857 us cpu  8 switches 0+0, total 171994 us
+feeder: sleep        max   118168 ns at  6814752 us cpu  8 switches 1+0, total 479098 us
+== video 15
+feeder on cpu 7
+1797621026.081 TX status 000001d4, full restarts so far 0
+feeder on cpu 7
+1797621026.566 TX status 000001f4, full restarts so far 1
+feeder: low 18429 words at 120576 us
+feeder: check        max    10800 ns at  1989141 us cpu  7 switches 0+0, total 70008 us
+feeder: copy         max    27450 ns at  3496423 us cpu  7 switches 0+0, total 25217 us
+feeder: idle before  max    22762 ns at  3817419 us cpu  7 switches 0+0, total 80789 us
+feeder: arm          max    12022 ns at  2785910 us cpu  7 switches 0+0, total 62564 us
+feeder: queue        max    69588 ns at  1581469 us cpu  7 switches 0+0, total 660729 us
+feeder: pace         max    26650 ns at   998426 us cpu  7 switches 0+0, total 5443371 us
+feeder: idle after   max    25207 ns at  3473346 us cpu  7 switches 0+0, total 170507 us
+feeder: sleep        max   120182 ns at   457262 us cpu  7 switches 1+0, total 487371 us
+== video 16
+feeder on cpu 8
+1797621034.362 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 950421 us
+feeder: check        max    11411 ns at   216723 us cpu  8 switches 0+0, total 69893 us
+feeder: copy         max    13315 ns at  1715448 us cpu  8 switches 0+0, total 24022 us
+feeder: idle before  max    12423 ns at  5917992 us cpu  8 switches 0+0, total 81035 us
+feeder: arm          max    19697 ns at  6370198 us cpu  8 switches 0+0, total 62479 us
+feeder: queue        max    61354 ns at  2488372 us cpu  8 switches 0+0, total 635956 us
+feeder: pace         max    26148 ns at  5129346 us cpu  8 switches 0+0, total 5475456 us
+feeder: idle after   max    27712 ns at  1720335 us cpu  8 switches 0+0, total 172052 us
+feeder: sleep        max   119220 ns at   605533 us cpu  8 switches 1+0, total 479744 us
+== video 13
+feeder on cpu 6
+1797621042.186 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 86848 us
+feeder: check        max    24876 ns at  3077831 us cpu  6 switches 0+0, total 70315 us
+feeder: copy         max    18976 ns at  4636292 us cpu  6 switches 0+0, total 24730 us
+feeder: idle before  max    13204 ns at   265848 us cpu  6 switches 0+0, total 81116 us
+feeder: arm          max    27471 ns at  6117831 us cpu  6 switches 0+0, total 62421 us
+feeder: queue        max    76331 ns at  6021882 us cpu  6 switches 0+0, total 656251 us
+feeder: pace         max    28984 ns at  4660835 us cpu  6 switches 0+0, total 5442353 us
+feeder: idle after   max    26680 ns at  1054071 us cpu  6 switches 0+0, total 170955 us
+feeder: sleep        max   121385 ns at  1973699 us cpu  6 switches 1+0, total 492405 us
+== video 14
+feeder on cpu 8
+1797621049.988 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 105080 us
+feeder: check        max    20498 ns at  5183953 us cpu  8 switches 0+0, total 70045 us
+feeder: copy         max    25337 ns at  5933956 us cpu  8 switches 0+0, total 23845 us
+feeder: idle before  max    11892 ns at  1307980 us cpu  8 switches 0+0, total 80923 us
+feeder: arm          max     9778 ns at  1654944 us cpu  8 switches 0+0, total 62452 us
+feeder: queue        max    56284 ns at  6571993 us cpu  8 switches 0+0, total 632805 us
+feeder: pace         max    29725 ns at  3576967 us cpu  8 switches 0+0, total 5472232 us
+feeder: idle after   max    25447 ns at     1247 us cpu  8 switches 0+0, total 171547 us
+feeder: sleep        max   120222 ns at   552286 us cpu  8 switches 1+0, total 486721 us
+== video 15
+feeder on cpu 11
+1797621057.813 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 683314 us
+feeder: check        max     9247 ns at    63917 us cpu 11 switches 0+0, total 70046 us
+feeder: copy         max    23764 ns at  4161928 us cpu 11 switches 0+0, total 21949 us
+feeder: idle before  max    12413 ns at  5102474 us cpu 11 switches 0+0, total 81116 us
+feeder: arm          max    21019 ns at  4171295 us cpu 11 switches 0+0, total 62621 us
+feeder: queue        max    53518 ns at  3760934 us cpu 11 switches 0+0, total 633252 us
+feeder: pace         max    21299 ns at   833930 us cpu 11 switches 0+0, total 5477288 us
+feeder: idle after   max    25888 ns at  5260899 us cpu 11 switches 0+0, total 172193 us
+feeder: sleep        max   120874 ns at  4948438 us cpu 11 switches 1+0, total 482075 us
+== video 16
+feeder on cpu 7
+1797621065.598 TX status 000001f4, full restarts so far 0
+feeder: low 18429 words at 1463235 us
+feeder: check        max    11451 ns at  6137557 us cpu  7 switches 0+0, total 70605 us
+feeder: copy         max    15749 ns at  6273529 us cpu  7 switches 0+0, total 21826 us
+feeder: idle before  max    16050 ns at  3621174 us cpu  7 switches 0+0, total 80874 us
+feeder: arm          max    20849 ns at  4552177 us cpu  7 switches 0+0, total 62322 us
+feeder: queue        max    59610 ns at  4971217 us cpu  7 switches 0+0, total 648684 us
+feeder: pace         max    75800 ns at  5661234 us cpu  7 switches 0+0, total 5443093 us
+feeder: idle after   max    27541 ns at  3436407 us cpu  7 switches 0+0, total 170285 us
+feeder: sleep        max   127115 ns at  4338879 us cpu  7 switches 1+0, total 502890 us
+ 0 video 13               level  129.5 dB, gap before   95.1 dB, end 1, 7.000 s 
+ 1 video 14               level  129.3 dB, gap before   92.2 dB, end 1, 7.000 s 
+ 2 video 15               level  128.9 dB, gap before   92.1 dB, end 1, 7.000 s 
+ 3 video 16               level  128.6 dB, gap before   91.2 dB, end 1, 7.000 s 
+ 4 video 13               level  128.4 dB, gap before   91.5 dB, end 1, 7.000 s 
+ 5 video 14               level  128.1 dB, gap before   90.8 dB, end 1, 7.000 s 
+ 6 video 15               level  128.6 dB, gap before   90.2 dB, end 1, 7.000 s 
+ 7 video 16               level  127.8 dB, gap before   90.7 dB, end 1, 7.000 s 
+0 of 8 bursts silent; ended early: 0

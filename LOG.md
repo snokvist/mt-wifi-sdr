@@ -168,3 +168,7 @@
 ## 2026-12-18 — TX: the feeder's dry runs explained, goggles lock
 - The feeder ran dry when it shared a CPU with the USB 3 receiver's interrupts (2 of 8 against 0 of 8 on a quiet CPU). It now picks a quiet one.
 - HDZero goggles hold the picture with -40 or -15 IRE on the carrier, not with 30 IRE.
+
+## 2026-12-18 — TX: wider spans and other syncs on the goggles
+- 2.4 and 2.7 MHz spans lose the picture at times and add no contrast; a deeper sync or plain 262-line fields don't stop the sideways jumps. Video 10's setup stays.
+- mt_tone.py's CPU choice ran on air (8 of 8 clean); its full restart brought TX back once.

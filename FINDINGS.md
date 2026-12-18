@@ -388,7 +388,9 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   - HDZero goggles lock to the streamed FM video with the sync tip (-40 IRE) or -15 IRE on the carrier; at 5 IRE the brightness
     jumps, at 30 IRE the picture rolls. The offline decoder locks to all of them and likes 30 IRE best, so it can't choose.
   - The goggles also move the whole picture ~0.7 us sideways at times, on a 16-field rhythm. They do it with the 8812BU's video
-    too, so it is their decoder's choice; whether another sync makes it stay is open (results.txt 84, 85).
+    too, so it is their decoder's choice. A deeper sync tip (-60 IRE) or fields without half-line pulses don't stop it (results.txt 84-87).
+  - A wider span gives the goggles no more contrast and loses the picture (held 98 and 66 % of fields at 2.4 MHz, 0-60 % at 2.7,
+    96-97 % at 2.0 in the session before). Best so far: -15 IRE on the carrier, 2.0 MHz, normal sync (video 10).
   - A short receive stream before a playback killed the WF bus once (`0xdead0003`, cold boot), in ~6200 stream starts; cause
     unknown. The TX tools now tune without a stream.
   - What streaming adds comes with the transfers; the repeated waveform's error is mostly the same at each place of
