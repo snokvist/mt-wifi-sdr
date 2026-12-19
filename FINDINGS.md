@@ -467,16 +467,15 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 
 ## Transmit stream, 2026-12-19 (`evidence/2026-12-19-tx-stream/`)
 
-**Not on air yet.** Everything here ran on the card with the transmitter off (debugfs `tx_dry`), except what says otherwise.
+**Not on air yet:** measured on the card with the transmitter off (debugfs `tx_dry`). How it works: `docs/streaming.md`; the interface: `driver/mt7921_sdr_ioctl.h`.
 
-- **The 8 s of `MT7921_SDR_TX` is the safety rule of the first tests, not a limit of the card.** The ring in data RAM holds 4.9 ms at 5 MS/s, so every longer
-  burst was already fed while it played. Only the program's time limit (32-bit count of 128 MHz cycles, 33 s) and its sample count (14 min) stood in the way.
-- **`TX_START`, `write()`, `TX_STOP`:** the program moves its time limit and its count on with every block of 4096, so it plays until the ring runs empty.
-  A kernel thread (`sdr_tx`) feeds it. With nothing written it feeds silence, once the ring is down to 20480 words. A packet then
-  follows silence by up to a ring (4.9 ms at 5 MS/s) and has none inside.
-- **What switches the transmitter off:** `TX_STOP`, `close()` or the end of the sender; if the PC or the thread stops, the ring runs empty and the program does it
-  by itself, as for a burst.
-- **Late feeding ends the stream** (end 4). The thread has 2 ms or more to spare at 5 MS/s. The older finding holds here too: on a CPU that serves a busy USB 3 receiver's
-  interrupts a sleep can last 30 ms, even at real-time priority. If that happens, `taskset -pc` moves the `sdr_tx` thread to a quiet CPU.
-- **In a gap the transmitter stays on** with the null word, so the weak carrier of the null remains (-48 dBc in the bursts). No receiving between packets: 0.3 s after `TX_STOP` at the
-  earliest. The dip of 18-22 us every 1/8 s is there as in a burst.
+- **The 8 s of `MT7921_SDR_TX` is the safety rule of the first tests, not a limit of the card.** Its ring holds 4.9 ms at 5 MS/s, so every longer burst was already
+  fed while it played. Only the program's time limit (33 s in 32 bits) and sample count (14 min) stood in the way; now both move on with every block.
+- **Measured** (`txdry.txt`; the program's own count and sum against what was written): 15 min at 5 MS/s (4.5e9 samples, past the 32-bit wrap) and 30 s at 5.85 MS/s without a
+  gap; 1 min of packets of 1 to 131072 samples with pauses, silence only between them. Sender killed: over within 6 ms (0.4 s at 50 kS/s). The sum doesn't show the order of samples.
+- **A thread held up for too long ends the stream** (end 4; it has 2.4 ms or more at 5 MS/s). On a CPU that serves a busy USB 3 receiver's interrupts a sleep
+  can last 30 ms, even at real-time priority ("TX", above). The thread runs where the sender may: `taskset` the sender to quiet CPUs. `sdr_tx.py` starts again and counts the cuts.
+- **After 10 s without a write() the stream ends** (end 6), so a sender that hangs, or a killed one whose child still holds the file, doesn't leave the carrier on.
+- **In a gap the transmitter stays on** with the null word; a weak carrier remains (-48 dBc in the bursts). No receiving until 0.3 s after `TX_STOP`.
+- **Expected, to be checked on air:** the 18-22 us dip every 1/8 s as in a burst (the dry runs leave re-arming out), and that the transmitter stays on for minutes.
+- The thread waits busily between messages: about 80 % of one CPU at real-time priority while a stream runs (by its timing, not measured).

@@ -3,14 +3,14 @@
 """Transmit I/Q samples with the MT7922 (5805 MHz, chain 0; owner-approved tests only). SDR mode must be up with SDR_TX=1.
 
 usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN]]        one burst of at most 8 s from a file
-       ... | sdr_tx.py - RATE [SECONDS [GAIN]]          a stream from stdin until it ends: continuous if the samples keep coming,
-                                                        silence while there are none
+       ... | sdr_tx.py - RATE SECONDS [GAIN]            a stream from stdin: continuous if the samples keep coming, silence while
+                                                        there are none. SECONDS of samples at most; 0: until stdin ends
 Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each
 """
 import ctypes, fcntl, mmap, os, struct, sys, time
 TUNE, TX, TX_GAIN, FMT = 0x40085305, 0xc0285307, 0x40045309, '<Q8I'          # struct mt7921_sdr_tx
 TX_START, TX_STOP, RES = 0x4004530a, 0x8018530b, '<Q4I'                      # struct mt7921_sdr_tx_result
-END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit', 4: 'fed too slowly', 5: 'no cycle counter'}
+END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit, or too late', 4: 'fed too slowly', 5: 'no cycle counter', 6: 'nothing to send for 10 s'}
 
 
 def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
@@ -30,21 +30,36 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
 
 def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
     """packets: an iterable of int16 I, Q as bytes, sent as they come; each one up to 131072 samples goes out without a gap
-    inside. Returns the result fields and the errno."""
-    fd = os.open(dev, os.O_RDWR); a = bytearray(struct.calcsize(RES)); err = 0
+    inside. If the PC was held up and the card ran out of samples (end 4), or after 10 s without any (6), the stream starts
+    again. Returns the result fields summed up, the cuts (what end 4 cut off is lost, up to 0.06 s at 5 MS/s) and the errno."""
+    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False
+
+    def start():
+        nonlocal running
+        fcntl.ioctl(fd, TX_START, struct.pack('<I', int(rate))); running = True
+
+    def stop():
+        nonlocal running
+        a = bytearray(struct.calcsize(RES)); running = False
+        try: fcntl.ioctl(fd, TX_STOP, a, True)
+        except OSError as e: res['errno'] = e.errno
+        n, res['end'], gaps, late, low = struct.unpack(RES, a)
+        res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] == 4
     try:
         fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
-        fcntl.ioctl(fd, TX_START, struct.pack('<I', int(rate)))
-        try:
-            for p in packets:
-                p = memoryview(p)
-                while p: p = p[os.write(fd, p):]
-        except OSError as e: err = e.errno                                  # EPIPE: ended by itself, TX_STOP tells why
-        try: fcntl.ioctl(fd, TX_STOP, a, True)
-        except OSError as e: err = err or e.errno
+        start()
+        for p in packets:
+            p = memoryview(p)
+            while p and running:
+                try: p = p[os.write(fd, p):]
+                except BrokenPipeError:                                     # it ended by itself
+                    stop()
+                    if res['end'] in (4, 6) and not res['errno']: start()
+            if not running: break
+        if running: stop()
     finally: os.close(fd)                                                   # (cuts a stream off that still runs)
-    return dict(zip(('samples', 'end', 'gaps', 'late', 'ring_low'), struct.unpack(RES, a)), errno=err)
+    return res
 
 
 def stdin_packets(limit):
@@ -58,11 +73,12 @@ def stdin_packets(limit):
 if __name__ == '__main__':
     rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0
     if sys.argv[1] == '-':
+        if sec is None: sys.exit(__doc__)
         r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain)
-        print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end']) if r['end'] != 3 else 'the card fell behind'}), {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
+        print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end'])}), {r['cuts']} cuts, {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
               f"{os.strerror(r['errno']) if r['errno'] else 'ok'}", flush=True)
-        sys.exit(r['errno'] != 0 or r['end'] != 1)
-    data = open(sys.argv[1], 'rb').read(int(rate * sec) * 4 if sec else -1)
+        sys.exit(r['errno'] != 0 or r['end'] not in (1, 6) or r['cuts'] > 0)
+    data = open(sys.argv[1], 'rb').read(-1 if sec is None else int(rate * sec) * 4)
     print(f'{time.time():.3f} play start', flush=True); r = burst(data, rate, gain)
     print(f"{time.time():.3f} play x: {r['played']} of {len(data) // 4} samples in {r['us']} us, end {r['end']} ({END.get(r['end'])}, no counter), {r['late']} samples late; "
           f"wall; feeder: low {r['ring_low']} words; restarts {r['restarts']}; {os.strerror(r['errno']) if r['errno'] else 'restored'}", flush=True)

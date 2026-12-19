@@ -8,6 +8,7 @@ LONG, PACK = (float(x) for x in (sys.argv[2:4] + ['900', '60'][len(sys.argv[2:4]
 DEV, DBG, M32 = '/dev/mt7921_sdr', '/sys/kernel/debug/mt7921_sdr/', 0xffffffff
 START, TUNE, GAIN, INFO, STOP, CHAIN = 0x40085301, 0x40085305, 0x40105304, 0x80385303, 0x5302, 0x40045306
 NULL = (-1024 & 0xfff) | (-2 & 0xfff) << 16
+if open('/sys/module/mt7921e/parameters/sdr_tx').read().strip() != 'N': sys.exit('SDR mode is up with SDR_TX=1: this would transmit')
 bad = 0
 def check(name, ok, msg=''):
     global bad
@@ -66,7 +67,7 @@ check('busy for the receiver meanwhile; INFO and poll work', b == [errno.EBUSY] 
 
 # the sender is killed, in mid stream and while the rest is sent
 for rate, wait, name in ((5e6, 1.0, 'in mid stream'), (5e4, 2.0, 'with 5 s waiting')):
-    p = subprocess.Popen([sys.executable, '-I', sys.argv[1] + '/sdr_tx.py', '-', str(rate)], stdin=open('/dev/zero'), stdout=subprocess.DEVNULL)
+    p = subprocess.Popen([sys.executable, '-I', sys.argv[1] + '/sdr_tx.py', '-', str(rate), '0'], stdin=open('/dev/zero'), stdout=subprocess.DEVNULL)
     time.sleep(wait); alive = p.poll() is None; p.kill(); t = time.time(); p.wait(); t = time.time() - t
     up(5e6); put(pool[1][0]); r, e = down(); check(f'sender killed {name}, next stream', alive and right(r, 65536, pool[1][1]) and t < 1.5, f'gone after {t * 1e3:.0f} ms; {r}')
 
@@ -91,7 +92,20 @@ e = 0
 for k in range(40):
     e = err(put, pool[0][0])
     if e: break
-r, e2 = down(); check('feeder held up for 40 ms', e == errno.EPIPE and r['end'] == 4 and not e2, f'write: errno {e}; {r}')
+r, e2 = down(); check('feeder held up for 40 ms', e == errno.EPIPE and r['end'] == 4 and r['ring_low'] == 0 and not e2, f'write: errno {e}; {r}')
+
+# the tool starts again after that; the feeder runs where the caller may
+HOLD = ['taskset', '-c', '11', 'chrt', '-f', '90', sys.executable, '-I', '-c', 'import time\nt=time.monotonic()+.04\nwhile time.monotonic()<t: pass']
+def src():
+    for k in range(200):
+        if k in (60, 120): where.append(subprocess.run(['taskset', '-pc', subprocess.run(['pgrep', '-x', 'sdr_tx'], capture_output=True, text=True).stdout.split()[0]], capture_output=True, text=True).stdout.split()[-1]); subprocess.run(HOLD)
+        yield pool[k % 16][0]
+where = []; cpus = os.sched_getaffinity(0); os.sched_setaffinity(0, {11}); r = T.stream(src(), 5e6); os.sched_setaffinity(0, cpus)
+check('held up twice, the tool goes on', r['cuts'] == 2 and r['end'] == 1 and not r['errno'] and 190 * 65536 < r['samples'] <= 200 * 65536 and where == ['11', '11'], f'{r}, feeder on CPU {where}')
+
+# nothing written for a while
+up(5e6); put(pool[3][0]); time.sleep(9); put(pool[4][0]); time.sleep(10.5); e = err(put, pool[0][0]); r, e2 = down()
+check('a pause of 9 s is fine, one of 10 s ends the stream', e == errno.EPIPE and not e2 and r['end'] == 6 and r['samples'] == 131072 and r['gaps'] == 1, r)
 
 # packets with gaps
 def packets(secs, pause, name, gaps):
@@ -112,7 +126,10 @@ up(5e6); tot = k = 0; t0 = time.time()
 while time.time() < t0 + LONG: put(pool[k % 16][0]); tot += pool[k % 16][1]; k += 1
 r, e = down(); check(f'continuous for {LONG:.0f} s', right(r, k * 65536, tot) and r['gaps'] == 0 and not e, f'{r} {k * 65536 / (time.time() - t0) / 1e6:.3f} MS/s')
 
-# the old single burst path (tone off), and receiving afterwards
+# single bursts, and receiving afterwards
+for rate, n in ((5e6, 16), (1e6, 3)):
+    r = T.burst(b''.join(p[0] for p in pool[:n]), rate); check(f'single burst, {n * 65536} samples at {rate:.0f}/s', r['played'] == n * 65536 and r['end'] == 1 and not r['errno'] and phy(0x407fac) == sum(p[1] for p in pool[:n]) & M32, r)
+r = T.burst(bytes(4 * 41000000), 5e6); check('single burst over 8 s refused', r['errno'] == errno.EINVAL, r)
 w = np.concatenate([words(np.frombuffer(p[0], np.int16)) for p in pool]).astype('<u4')
 with open(DBG + 'play', 'wb', buffering=0) as f: f.write(struct.pack('<4I', 0x44594c50, round(128e6 * 256 / 5e6), 1000000, NULL) + w.tobytes())
 p = list(map(int, open(DBG + 'play').read().split())); check('old play path, tone off', p[0] == len(w) and p[2] == 1 and p[5] == int(w.sum()) & M32, p)
@@ -120,4 +137,5 @@ fd = os.open(DEV, os.O_RDWR); fcntl.ioctl(fd, CHAIN, struct.pack('<I', 2)); fcnt
 while time.time() < t + 2: n += len(os.read(fd, 1 << 20))
 i = struct.unpack('<QQQ8I', fcntl.ioctl(fd, INFO, bytes(56))); fcntl.ioctl(fd, STOP); os.close(fd)
 check('receiving afterwards, both chains, 40 MS/s', i[2] == i[3] == i[4] == 0 and n > 600e6, f'{n / 1e6:.0f} MB in 2 s, drops {i[2]}, gaps {i[3]}/{i[4]}')
+open(DBG + 'tx_dry', 'w').write('N')
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

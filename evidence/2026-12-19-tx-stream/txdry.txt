@@ -1,0 +1,55 @@
+8812bu	claude	2026-12-19T17:09:09+01:00	MT7922 TX stream after review: build, emulator, dry runs (transmitter off), ~25 min
+SDR up: /dev/mt7921_sdr
+N
+17:45:50 ok   refused without sdr_tx: 
+17:45:50 ok   refused: rates: 
+17:45:50 ok   refused: not 5805 MHz: 
+17:45:50 ok   write and TX_STOP without a stream: 
+17:45:51 ok   continuous, 5242880 samples at 5000000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 117, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+17:45:52 ok   continuous, 1048576 samples at 1000000/s: {'samples': 1048576, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 1077255, 'sum': 3521115505}
+17:45:53 ok   continuous, 5242880 samples at 5300000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 225, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+17:45:55 ok   continuous, 65536 samples at 50000/s: {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 94215, 'sum': 1732359066}
+17:45:55 ok   nothing written: {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+17:45:56 ok   one write of 4194304 samples: {'samples': 4194304, 'end': 1, 'gaps': 0, 'late': 90, 'ring_low': 20477, 'played': 4222983, 'sum': 2280184260} 0.85 s
+17:45:56 ok   busy for the receiver meanwhile; INFO and poll work: [16, 16, 16, 16, 16] 0 1 {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 4, 'ring_low': 20477, 'played': 94215, 'sum': 1732359066}
+17:45:57 ok   sender killed in mid stream, next stream: gone after 6 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 3, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+17:45:59 ok   sender killed with 5 s waiting, next stream: gone after 401 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+17:46:27 ok   90 streams ended right after the start, next stream: killed by the alarm 30 of 30; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 4, 'ring_low': 20477, 'played': 94215, 'sum': 1664013957}
+17:46:27 ok   a waiting write() does not go on into the next stream: 655360 taken, 655360 sent; {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+17:46:28 ok   feeder held up for 40 ms: write: errno 32; {'samples': 292864, 'end': 4, 'gaps': 0, 'late': 10, 'ring_low': 0, 'played': 401415, 'sum': 1286919772}
+17:46:31 ok   held up twice, the tool goes on: {'samples': 13107200, 'end': 1, 'gaps': 0, 'late': 321, 'ring_low': 0, 'cuts': 2, 'errno': 0}, feeder on CPU ['11', '11']
+17:46:50 ok   a pause of 9 s is fine, one of 10 s ends the stream: {'samples': 131072, 'end': 6, 'gaps': 1, 'late': 1962, 'ring_low': 18429, 'played': 95072263, 'sum': 155336201}
+17:47:50 ok   packets with pauses: 1570 packets: {'samples': 55320091, 'end': 1, 'gaps': 1569, 'late': 6159, 'ring_low': 18429, 'played': 300044295, 'sum': 1913639697}
+17:48:20 ok   continuous for 30 s at 5850000/s: {'samples': 175767552, 'end': 1, 'gaps': 0, 'late': 75040, 'ring_low': 20477, 'played': 175796231, 'sum': 3020025632}
+18:03:20 ok   continuous for 900 s: {'samples': 4499963904, 'end': 1, 'gaps': 0, 'late': 93142, 'ring_low': 18429, 'played': 205025287, 'sum': 1976499460} 5.000 MS/s
+18:03:21 ok   single burst, 1048576 samples at 5000000/s: {'played': 1048576, 'us': 209733, 'end': 1, 'late': 18, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+18:03:21 ok   single burst, 196608 samples at 1000000/s: {'played': 196608, 'us': 196612, 'end': 1, 'late': 0, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+18:03:21 ok   single burst over 8 s refused: {'played': 0, 'us': 0, 'end': 0, 'late': 0, 'ring_low': 0, 'restarts': 0, 'errno': 22}
+18:03:21 ok   old play path, tone off: [1048576, 209733, 1, 20, 4454, 1018012017]
+18:03:23 ok   receiving afterwards, both chains, 40 MS/s: 640 MB in 2 s, drops 0, gaps 0/0
+all pass
+exit 0
+== kernel log
+stream lines:
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 2): 0 samples, 0 gaps, 0 late, ring low 24573
+tx stream stopped (end 1): 65536 samples, 0 gaps, 4 late, ring low 20477
+tx stream stopped (end 1): 655360 samples, 0 gaps, 11 late, ring low 20477
+tx stream stopped (end 1): 0 samples, 0 gaps, 2 late, ring low 20477
+tx stream stopped (end 4): 292864 samples, 0 gaps, 10 late, ring low 0
+tx stream stopped (end 4): 3932160 samples, 0 gaps, 109 late, ring low 0
+tx stream stopped (end 4): 3932160 samples, 0 gaps, 102 late, ring low 0
+tx stream stopped (end 1): 5242880 samples, 0 gaps, 110 late, ring low 20477
+tx stream stopped (end 6): 131072 samples, 1 gaps, 1962 late, ring low 18429
+tx stream stopped (end 1): 55320091 samples, 1569 gaps, 6159 late, ring low 18429
+tx stream stopped (end 1): 175767552 samples, 0 gaps, 75040 late, ring low 20477
+tx stream stopped (end 1): 4499963904 samples, 0 gaps, 93142 late, ring low 18429
+stream stopped (state 1): 78125 packets, 0 device gaps, max backlog 3784, max poll 2 us, DMA err 0x0; host 78125 packets, 0 seq gaps, 0 B dropped
+undo: restored 342 rf, 27 mcu registers, 0 failed
+WiFi back: wlp2s0
+wlp2s0:connected
+	Powered: yes
