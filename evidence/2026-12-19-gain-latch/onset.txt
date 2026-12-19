@@ -1,0 +1,141 @@
+=== session 1 09:27:33
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.1  -39.4) diff  +0.1   ch1 dual  -63.4 single  -63.3 (99.9 %:  -44.7  -44.7) diff  +0.1
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.8  -58.1) diff  +0.0   ch1 dual  -58.6 single  -58.6 (99.9 %:  -56.5  -55.6) diff  +0.0
+  good, 72 starts
+=== session 2 09:27:54
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -38.6  -40.1) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.2  -45.6) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -57.9  -58.3) diff  -0.0   ch1 dual  -58.5 single  -58.6 (99.9 %:  -55.5  -55.9) diff  -0.0
+  good, 72 starts
+=== session 3 09:28:15
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -39.7  -39.8) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -45.2  -45.1) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.4  -58.0) diff  +0.0   ch1 dual  -58.6 single  -58.6 (99.9 %:  -56.1  -54.9) diff  +0.0
+  good, 72 starts
+=== session 4 09:28:37
+  BAD chain 0 +16.0 dB, first seen at start 1: 6185 MHz 40 MS/s; the two before: []
+  single ch0 5250: [-45.02, -44.84, -41.97]  2412: [-34.75, -17.63, -2.11]
+  single ch1 5250: [-63.36, -63.18, -60.9]  2412: [-52.47, -48.52, -17.06]
+  5250, dual first                  ch0 dual  -61.1 single  -45.0 (99.9 %:  -59.5  -23.5) diff +16.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.2  -44.7) diff  +0.0
+  5250 again                        ch0 dual  -61.1 single  -45.1 (99.9 %:  -39.4  -23.3) diff +16.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.9  -44.7) diff  +0.0
+  6185                              ch0 dual  -60.4 single  -44.5 (99.9 %:  -58.5  -42.8) diff +15.9   ch1 dual  -58.3 single  -58.4 (99.9 %:  -56.2  -56.0) diff  -0.1
+  2412 (traffic)                    ch0 dual  -50.7 single  -34.7 (99.9 %:  -11.2   -2.1) diff +16.0   ch1 dual  -52.0 single  -52.3 (99.9 %:  -16.4  -19.7) diff  -0.4
+  digital -8                        ch0 dual  -61.1 single  -68.9 (99.9 %:  -57.2  -47.7) diff  -7.9   ch1 dual  -63.4 single  -71.2 (99.9 %:  -60.1  -68.1) diff  -7.8
+  digital +8                        ch0 dual  -61.0 single  -53.1 (99.9 %:  -38.9  -32.5) diff  +7.9   ch1 dual  -63.4 single  -55.5 (99.9 %:  -44.0  -38.7) diff  +7.9
+  lna 0 lpf 0                       ch0 dual  -64.7 single  -64.5 (99.9 %:  -64.2  -58.1) diff  +0.2   ch1 dual  -65.3 single  -65.0 (99.9 %:  -64.8  -61.5) diff  +0.2
+  lna 4 lpf 0                       ch0 dual  -56.6 single  -56.6 (99.9 %:  -32.6  -54.4) diff  -0.1   ch1 dual  -60.3 single  -60.5 (99.9 %:  -38.4  -36.8) diff  -0.2
+  lna 3 lpf 4                       ch0 dual  -54.9 single  -55.0 (99.9 %:  -29.1  -31.3) diff  -0.1   ch1 dual  -58.4 single  -58.6 (99.9 %:  -34.6  -54.4) diff  -0.2
+  same gain again                   ch0 dual  -61.1 single  -61.0 (99.9 %:  -40.1  -37.7) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -45.5  -43.5) diff  +0.0
+  auto, then manual                 ch0 dual  -61.1 single  -61.0 (99.9 %:  -59.5  -37.7) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -60.1  -43.1) diff  +0.1
+  gate open and closed              ch0 dual  -61.1 single  -61.1 (99.9 %:  -36.1  -57.6) diff  -0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -41.6  -42.2) diff  +0.0
+  gate open, gain, gate closed      ch0 dual  -61.1 single  -61.1 (99.9 %:  -59.0  -36.8) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.2  -40.5) diff  +0.0
+  gate open                         ch0 dual  -61.1 single  -61.1 (99.9 %:  -38.9  -39.4) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.5  -42.1) diff  +0.0
+  gate closed after a stream        ch0 dual  -61.0 single  -61.1 (99.9 %:  -57.2  -36.8) diff  -0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.2  -44.8) diff  -0.0
+=== session 5 09:28:59
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -37.4  -59.3) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -42.9  -44.2) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.3  -58.3) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.0  -56.0) diff  -0.1
+  good, 72 starts
+=== session 6 09:29:21
+  BAD chain 1 +10.0 dB, first seen at start 37: 6185 MHz 40 MS/s; the two before: [[0, 5250, 160, 0, -55.51, -55.23, -51.17], [0, 5250, 160, 1, -55.51, -55.19, -37.07]]
+  single ch0 5250: [-61.03, -60.84, -39.12]  2412: [-50.53, -31.17, -12.26]
+  single ch1 5250: [-53.43, -53.25, -34.73]  2412: [-43.16, -25.58, -13.15]
+  5250, dual first                  ch0 dual  -61.1 single  -61.0 (99.9 %:  -38.3  -39.3) diff  +0.0   ch1 dual  -63.4 single  -53.4 (99.9 %:  -43.9  -50.0) diff +10.0
+  5250 again                        ch0 dual  -61.0 single  -61.0 (99.9 %:  -59.7  -39.2) diff  +0.0   ch1 dual  -63.4 single  -53.4 (99.9 %:  -61.1  -31.7) diff +10.0
+  6185                              ch0 dual  -60.5 single  -60.4 (99.9 %:  -58.6  -58.4) diff  +0.0   ch1 dual  -58.5 single  -48.4 (99.9 %:  -56.2  -46.1) diff +10.0
+  2412 (traffic)                    ch0 dual  -51.2 single  -50.8 (99.9 %:  -11.9  -18.1) diff  +0.4   ch1 dual  -53.0 single  -42.3 (99.9 %:  -16.9  -12.9) diff +10.7
+  digital -8                        ch0 dual  -61.1 single  -68.9 (99.9 %:  -57.8  -48.6) diff  -7.9   ch1 dual  -63.4 single  -71.2 (99.9 %:  -60.2  -52.8) diff  -7.8
+  digital +8                        ch0 dual  -61.1 single  -68.9 (99.9 %:  -59.2  -47.3) diff  -7.8   ch1 dual  -63.4 single  -55.6 (99.9 %:  -61.0  -36.7) diff  +7.8
+  lna 0 lpf 0                       ch0 dual  -64.7 single  -64.5 (99.9 %:  -58.6  -58.3) diff  +0.2   ch1 dual  -65.3 single  -65.0 (99.9 %:  -61.7  -61.1) diff  +0.3
+  lna 4 lpf 0                       ch0 dual  -56.6 single  -56.6 (99.9 %:  -33.2  -54.2) diff  -0.1   ch1 dual  -60.3 single  -60.5 (99.9 %:  -38.6  -55.5) diff  -0.2
+  lna 3 lpf 4                       ch0 dual  -54.9 single  -55.0 (99.9 %:  -27.9  -33.2) diff  -0.1   ch1 dual  -58.4 single  -58.6 (99.9 %:  -33.0  -53.6) diff  -0.2
+  same gain again                   ch0 dual  -61.1 single  -61.1 (99.9 %:  -38.2  -39.2) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -43.3  -60.0) diff  +0.0
+  auto, then manual                 ch0 dual  -61.1 single  -45.0 (99.9 %:  -59.3  -42.6) diff +16.0   ch1 dual  -63.4 single  -53.4 (99.9 %:  -60.4  -50.1) diff +10.0
+  gate open and closed              ch0 dual  -61.1 single  -61.1 (99.9 %:  -55.8  -36.4) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -59.8  -59.8) diff  +0.1
+  gate open, gain, gate closed      ch0 dual  -61.1 single  -61.0 (99.9 %:  -58.1  -36.0) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.8  -53.6) diff  +0.0
+  gate open                         ch0 dual  -61.1 single  -61.0 (99.9 %:  -36.5  -35.0) diff  +0.1   ch1 dual  -63.4 single  -63.3 (99.9 %:  -41.7  -37.6) diff  +0.1
+  gate closed after a stream        ch0 dual  -61.0 single  -61.0 (99.9 %:  -39.8  -56.5) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -45.3  -38.5) diff  +0.0
+=== session 7 09:29:49
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -42.0  -58.5) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -47.3  -45.1) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.7  -58.4) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.3  -56.0) diff  -0.1
+  good, 72 starts
+=== session 8 09:30:11
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -37.4  -58.1) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -43.0  -60.6) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.6  -58.3) diff  +0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.4  -56.0) diff  -0.0
+  good, 72 starts
+=== session 9 09:30:33
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -59.7  -38.1) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -60.8  -43.5) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.4 (99.9 %:  -58.8  -58.3) diff  +0.1   ch1 dual  -58.5 single  -58.5 (99.9 %:  -56.4  -56.1) diff  -0.0
+  good, 72 starts
+=== session 10 09:30:55
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.6  -57.9) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -45.1  -60.1) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.5  -58.4) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.1  -56.1) diff  -0.1
+  good, 72 starts
+=== session 11 09:31:16
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -58.3  -39.3) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -60.6  -45.1) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.4 single  -60.5 (99.9 %:  -58.2  -58.3) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -55.9  -56.0) diff  -0.1
+  good, 72 starts
+=== session 12 09:31:37
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.2  -58.6) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.7  -60.2) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.5  -58.4) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.1  -56.0) diff  -0.1
+  good, 72 starts
+=== session 13 09:31:58
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.0 (99.9 %:  -59.4  -57.0) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.8  -43.7) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.4 single  -60.5 (99.9 %:  -58.1  -58.7) diff  -0.1   ch1 dual  -58.4 single  -58.5 (99.9 %:  -55.8  -56.0) diff  -0.1
+  good, 72 starts
+=== session 14 09:32:19
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -38.2  -59.5) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -43.7  -43.5) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.3  -58.8) diff  +0.0   ch1 dual  -58.5 single  -58.5 (99.9 %:  -56.0  -55.9) diff  -0.0
+  good, 72 starts
+=== session 15 09:32:40
+  5250 MHz at the end               ch0 dual  -61.4 single  -61.4 (99.9 %:  -60.6  -60.3) diff  +0.0   ch1 dual  -63.2 single  -63.2 (99.9 %:  -60.6  -60.2) diff  -0.0
+  6185 MHz at the end               ch0 dual  -63.1 single  -63.0 (99.9 %:  -60.6  -60.4) diff  +0.1   ch1 dual  -59.3 single  -59.3 (99.9 %:  -57.3  -57.1) diff  +0.0
+  good, 72 starts
+=== session 16 09:33:01
+  5250 MHz at the end               ch0 dual  -61.4 single  -61.4 (99.9 %:  -60.3  -60.2) diff  +0.0   ch1 dual  -63.2 single  -63.2 (99.9 %:  -59.7  -59.7) diff  -0.0
+  6185 MHz at the end               ch0 dual  -63.0 single  -63.0 (99.9 %:  -60.7  -60.8) diff  +0.0   ch1 dual  -59.2 single  -59.3 (99.9 %:  -57.3  -57.5) diff  -0.1
+  good, 72 starts
+=== session 17 09:33:22
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -59.5  -38.5) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.2  -44.0) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.4  -58.6) diff  +0.0   ch1 dual  -58.5 single  -58.5 (99.9 %:  -56.1  -56.3) diff  +0.0
+  good, 72 starts
+=== session 18 09:33:44
+  BAD chain 1 +9.9 dB, first seen at start 37: 6185 MHz 40 MS/s; the two before: [[0, 5250, 160, 0, -55.49, -55.19, -30.0], [0, 5250, 160, 1, -55.48, -55.19, -53.41]]
+  single ch0 5250: [-61.04, -60.85, -58.32]  2412: [-50.6, -29.28, -17.45]
+  single ch1 5250: [-53.41, -53.19, -34.99]  2412: [-41.93, -14.81, -11.05]
+  5250, dual first                  ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.3  -58.8) diff  +0.0   ch1 dual  -63.4 single  -53.4 (99.9 %:  -44.9  -50.7) diff +10.0
+  5250 again                        ch0 dual  -61.0 single  -61.0 (99.9 %:  -59.4  -59.3) diff  +0.0   ch1 dual  -63.4 single  -53.3 (99.9 %:  -60.3  -33.9) diff +10.1
+  6185                              ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.4  -58.7) diff  -0.0   ch1 dual  -58.4 single  -48.5 (99.9 %:  -56.1  -46.0) diff +10.0
+  2412 (traffic)                    ch0 dual  -50.8 single  -50.9 (99.9 %:  -17.6  -17.9) diff  -0.1   ch1 dual  -52.0 single  -42.4 (99.9 %:  -23.5  -12.8) diff  +9.6
+  digital -8                        ch0 dual  -61.1 single  -68.9 (99.9 %:  -56.5  -44.8) diff  -7.8   ch1 dual  -63.4 single  -71.2 (99.9 %:  -60.4  -52.3) diff  -7.8
+  digital +8                        ch0 dual  -61.1 single  -53.1 (99.9 %:  -59.4  -51.4) diff  +7.9   ch1 dual  -63.4 single  -55.5 (99.9 %:  -60.1  -33.9) diff  +7.9
+  lna 0 lpf 0                       ch0 dual  -64.8 single  -64.6 (99.9 %:  -58.4  -64.1) diff  +0.2   ch1 dual  -65.3 single  -57.3 (99.9 %:  -61.6  -56.9) diff  +8.0
+  lna 4 lpf 0                       ch0 dual  -56.6 single  -56.7 (99.9 %:  -54.3  -31.3) diff  -0.1   ch1 dual  -60.3 single  -52.6 (99.9 %:  -55.3  -47.7) diff  +7.7
+  lna 3 lpf 4                       ch0 dual  -54.9 single  -55.0 (99.9 %:  -52.2  -30.2) diff  -0.1   ch1 dual  -58.4 single  -50.6 (99.9 %:  -53.2  -30.5) diff  +7.7
+  same gain again                   ch0 dual  -61.1 single  -61.0 (99.9 %:  -59.9  -58.2) diff  +0.0   ch1 dual  -63.4 single  -55.6 (99.9 %:  -61.0  -52.4) diff  +7.8
+  auto, then manual                 ch0 dual  -61.0 single  -45.0 (99.9 %:  -38.6  -42.0) diff +16.0   ch1 dual  -63.4 single  -53.4 (99.9 %:  -44.1  -32.2) diff +10.0
+  gate open and closed              ch0 dual  -61.1 single  -61.1 (99.9 %:  -58.2  -36.5) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.1  -60.2) diff  +0.0
+  gate open, gain, gate closed      ch0 dual  -61.1 single  -61.0 (99.9 %:  -36.7  -36.8) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -42.3  -39.3) diff  +0.1
+  gate open                         ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.5  -35.0) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -45.2  -38.1) diff  +0.0
+  gate closed after a stream        ch0 dual  -61.0 single  -61.0 (99.9 %:  -59.4  -37.0) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.2  -41.9) diff  +0.0
+=== session 19 09:34:11
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.0 (99.9 %:  -59.4  -44.9) diff  +0.1   ch1 dual  -63.4 single  -63.3 (99.9 %:  -60.2  -60.1) diff  +0.1
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.5  -58.7) diff  -0.1   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.1  -56.3) diff  -0.0
+  good, 72 starts
+=== session 20 09:34:32
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -59.6  -38.8) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -60.4  -44.9) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.2  -59.0) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -55.9  -56.1) diff  -0.1
+  good, 72 starts
+=== session 21 09:34:53
+  5250 MHz at the end               ch0 dual  -61.2 single  -61.1 (99.9 %:  -40.0  -39.2) diff  +0.1   ch1 dual  -63.4 single  -63.3 (99.9 %:  -45.7  -45.0) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.9  -58.4) diff  -0.0   ch1 dual  -58.3 single  -58.5 (99.9 %:  -56.6  -56.6) diff  -0.1
+  good, 72 starts
+=== session 22 09:35:15
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.3  -40.4) diff  +0.1   ch1 dual  -63.4 single  -63.3 (99.9 %:  -44.5  -45.9) diff  +0.1
+  6185 MHz at the end               ch0 dual  -60.6 single  -60.5 (99.9 %:  -59.3  -58.2) diff  +0.1   ch1 dual  -58.5 single  -58.5 (99.9 %:  -57.1  -56.0) diff  +0.1
+  good, 72 starts
+=== session 23 09:35:37
+  5250 MHz at the end               ch0 dual  -61.0 single  -61.0 (99.9 %:  -39.1  -39.6) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.7  -45.0) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.5  -58.5) diff  -0.0   ch1 dual  -58.5 single  -58.5 (99.9 %:  -56.1  -56.4) diff  -0.0
+  good, 72 starts
+=== session 24 09:35:59
+  5250 MHz at the end               ch0 dual  -61.1 single  -61.1 (99.9 %:  -37.9  -41.4) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -43.4  -46.1) diff  +0.0
+  6185 MHz at the end               ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.4  -58.3) diff  +0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.0  -56.1) diff  -0.1
+  good, 72 starts

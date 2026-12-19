@@ -1,0 +1,160 @@
+=== session 1 09:47:12
+  first gain call: off by [-0.0, -0.0], again [-0.1, -0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 2 09:47:38
+  first gain call: off by [0.1, 0.1], again [-0.0, 0.1]
+  set at 5250: missed ch0  3 ch1  2 of 40   4:-4/+0 0:+0/+8 0:-0/+8 4:-4/+0 4:-4/+0
+  set at 2437: missed ch0  4 ch1  2 of 40   4:-4/+0 0:-0/+8 4:-4/+0 0:+0/+8 4:-4/+0 4:-4/+0
+  set at 5500: missed ch0  2 ch1  1 of 40   4:-4/+0 4:-4/+0 0:-0/+8
+    set at 2437, present                    missed ch0  0 ch1  6 of 40
+    set at 2437, same gain again            missed ch0  0 ch1  6 of 40
+    set at 2437, digital 1, then 0          missed ch0  0 ch1  0 of 40
+    set at 2437, gate open, closed          missed ch0  0 ch1  3 of 40
+    set at 2437, gate open 20 ms            missed ch0  0 ch1  0 of 40
+    set at 2437, detect off, bit 4          missed ch0  0 ch1  5 of 40
+    set at 2437, detect off, bit 24         missed ch0  0 ch1  4 of 40
+    set at 2437, detect off, 24, dig twice  missed ch0  0 ch1  0 of 40
+  total 14
+=== session 3 09:48:56
+  first gain call: off by [0.3, 0.4], again [0.0, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 4 09:49:22
+  first gain call: off by [0.2, 0.2], again [0.0, 0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 5 09:49:48
+  first gain call: off by [0.1, 0.1], again [-0.0, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 6 09:50:15
+  first gain call: off by [0.1, 0.0], again [0.1, 0.0]
+  set at 5250: missed ch0  2 ch1  5 of 40   a:+0/+10 a:-0/+10 4:-4/-0 0:+0/+8 a:+0/+10 a:-0/+10 4:-4/-0
+  set at 2437: missed ch0  2 ch1  7 of 40   0:-0/+8 a:-0/+10 0:-0/+8 a:-0/+10 a:-0/+10 4:-4/-0 0:+0/+8 4:-4/-0 a:+0/+10
+  set at 5500: missed ch0  5 ch1  3 of 40   a:+16/-0 4:+12/-0 4:-4/-0 a:+0/+10 4:-4/-0 0:-0/+8 a:+0/+10 4:-4/-0
+    set at 2437, present                    missed ch0  0 ch1  6 of 40
+    set at 2437, same gain again            missed ch0  0 ch1  4 of 40
+    set at 2437, digital 1, then 0          missed ch0  0 ch1  0 of 40
+    set at 2437, gate open, closed          missed ch0  0 ch1  2 of 40
+    set at 2437, gate open 20 ms            missed ch0  0 ch1  0 of 40
+    set at 2437, detect off, bit 4          missed ch0  1 ch1  6 of 40
+    set at 2437, detect off, bit 24         missed ch0  0 ch1  5 of 40
+    set at 2437, detect off, 24, dig twice  missed ch0  0 ch1  0 of 40
+  total 24
+=== session 7 09:51:33
+  first gain call: off by [0.1, 0.0], again [-0.0, 0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 8 09:51:59
+  first gain call: off by [-0.0, 0.0], again [0.0, -0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 9 09:52:26
+  first gain call: off by [0.2, 0.4], again [0.2, 0.0]
+  set at 5250: missed ch0  4 ch1  0 of 40   4:-4/+0 4:-4/+0 4:-4/+0 4:-4/-0
+  set at 2437: missed ch0  4 ch1  3 of 40   0:+0/+8 4:-4/+0 4:-4/+0 0:-0/+8 4:-4/+0 4:-4/+0 0:-0/+8
+  set at 5500: missed ch0  2 ch1  3 of 40   0:-0/+8 4:-4/+0 0:+0/+8 4:-4/+0 0:+0/+8
+    set at 2437, present                    missed ch0  3 ch1  7 of 40
+    set at 2437, same gain again            missed ch0  2 ch1  7 of 40
+    set at 2437, digital 1, then 0          missed ch0  0 ch1  0 of 40
+    set at 2437, gate open, closed          missed ch0  3 ch1  5 of 40
+    set at 2437, gate open 20 ms            missed ch0  0 ch1  0 of 40
+    set at 2437, detect off, bit 4          missed ch0  2 ch1  5 of 40
+    set at 2437, detect off, bit 24         missed ch0  2 ch1  7 of 40
+    set at 2437, detect off, 24, dig twice  missed ch0  1 ch1  0 of 40
+  total 16
+=== session 10 09:53:44
+  first gain call: off by [0.1, 0.0], again [0.0, -0.0]
+  set at 5250: missed ch0  4 ch1  5 of 40   0:+0/+8 a:+0/+10 a:+0/+10 4:-4/-0 0:+0/+8 4:-4/-0 4:-4/-0 a:+0/+10 4:-4/-0
+  set at 2437: missed ch0  3 ch1  6 of 40   0:+0/+8 0:+0/+8 4:-4/-0 a:-0/+10 4:-4/-0 0:-0/+8 a:+0/+10 4:-4/-0 a:-0/+10
+  set at 5500: missed ch0  1 ch1  4 of 40   0:+0/+8 0:+0/+8 4:-4/-0 a:+0/+10 a:-0/+10
+    set at 5250, present                    missed ch0  0 ch1  9 of 40
+    set at 5250, same gain again            missed ch0  0 ch1  5 of 40
+    set at 5250, digital 1, then 0          missed ch0  0 ch1  0 of 40
+    set at 5250, gate open, closed          missed ch0  0 ch1  0 of 40
+    set at 5250, gate open 20 ms            missed ch0  0 ch1  0 of 40
+    set at 5250, detect off, bit 4          missed ch0  0 ch1  8 of 40
+    set at 5250, detect off, bit 24         missed ch0  0 ch1  8 of 40
+    set at 5250, detect off, 24, dig twice  missed ch0  0 ch1  0 of 40
+  total 23
+=== session 11 09:54:59
+  first gain call: off by [0.2, 0.0], again [0.1, 0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 12 09:55:25
+  first gain call: off by [-0.0, 0.0], again [-0.1, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 13 09:55:53
+  first gain call: off by [0.2, -0.0], again [0.1, 0.0]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 14 09:56:21
+  first gain call: off by [0.1, 0.1], again [-0.0, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 15 09:56:48
+  first gain call: off by [0.1, 0.0], again [0.0, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 16 09:57:15
+  first gain call: off by [0.1, 0.0], again [0.0, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 17 09:57:41
+  first gain call: off by [-0.0, 0.1], again [-0.0, 0.0]
+  set at 5250: missed ch0  3 ch1  1 of 40   0:+0/+8 4:-4/+0 4:-4/+0 4:-4/+0
+  set at 2437: missed ch0  3 ch1  2 of 40   0:-0/+8 4:-4/+0 4:-4/+0 0:+0/+8 4:-4/+0
+  set at 5500: missed ch0  1 ch1  1 of 40   0:-0/+8 4:-4/+0
+    set at 2437, present                    missed ch0  0 ch1  2 of 40
+    set at 2437, same gain again            missed ch0  0 ch1  2 of 40
+    set at 2437, digital 1, then 0          missed ch0  1 ch1  0 of 40
+    set at 2437, gate open, closed          missed ch0  1 ch1  2 of 40
+    set at 2437, gate open 20 ms            missed ch0  0 ch1  0 of 40
+    set at 2437, detect off, bit 4          missed ch0  1 ch1  1 of 40
+    set at 2437, detect off, bit 24         missed ch0  0 ch1  2 of 40
+    set at 2437, detect off, 24, dig twice  missed ch0  0 ch1  0 of 40
+  total 11
+=== session 18 09:58:59
+  first gain call: off by [0.3, 0.1], again [0.1, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 19 09:59:25
+  first gain call: off by [0.1, 0.2], again [0.1, 0.2]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0
+=== session 20 09:59:52
+  first gain call: off by [0.1, 0.2], again [0.1, 0.1]
+  set at 5250: missed ch0  0 ch1  0 of 40   
+  set at 2437: missed ch0  0 ch1  0 of 40   
+  set at 5500: missed ch0  0 ch1  0 of 40   
+  total 0

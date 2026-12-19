@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-18_
+_Updated 2026-12-19_
 
 ## Works
 
@@ -12,6 +12,8 @@ each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s 
 2.4 GHz, 40 and 80 on 5 and 6 GHz). Live retune within a band, manual gain, on Ubuntu 7.0.0-48 (FINDINGS). debugfs
 `mt7921_sdr/phy` and `rf` in SDR mode, every write undone at `sdr-down.sh`. Against an RTL8812BU on the
 same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahead at 2.4 GHz.
+
+**Known fault:** in a few sessions one chain is 10 or 16 dB too high on the single taps (80 and 160 MS/s in wifi-sdr); reload to clear it (FINDINGS).
 
 ## Next
 

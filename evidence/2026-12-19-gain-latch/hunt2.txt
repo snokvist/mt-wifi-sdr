@@ -1,0 +1,74 @@
+=== session 1 10:16:18
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 2 10:16:37
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 3 10:16:55
+  old gain kept 11 / 9 of 48, unclear 0
+  set at 5500, present                      old gain kept ch0   5  ch1   3  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, gate 0                       old gain kept ch0   6  ch1   1  unclear 0/0  of 45   zero runs per capture 0.44 / 0.00
+  set at 5500, gate 1 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.40 / 0.00
+  set at 5500, gate 5 ms                    old gain kept ch0   1  ch1   0  unclear 0/0  of 45   zero runs per capture 0.36 / 0.00
+  set at 5500, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.58 / 0.00
+  set at 5500, chain 1 gate, 5 ms           old gain kept ch0   9  ch1  10  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, force off, value, force on   old gain kept ch0   8  ch1   0  unclear 7/14  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, value, force off and on      old gain kept ch0   1  ch1  14  unclear 0/0  of 45   zero runs per capture 0.02 / 0.00
+  set at 5500, through -32                  old gain kept ch0   1  ch1   0  unclear 22/0  of 45   zero runs per capture 0.51 / 0.00
+  set at 5500, through 31                   old gain kept ch0   0  ch1   0  unclear 0/1  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, through LNA 0                old gain kept ch0   5  ch1   6  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, 0x150 force off and on       old gain kept ch0   7  ch1   6  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  start value not in force, trial left out: 0
+  set at 2437, present                      old gain kept ch0   6  ch1   6  unclear 0/0  of 36   zero runs per capture 0.00 / 0.00
+  set at 2437, gate 5 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.50 / 0.00
+  set at 2437, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.36 / 0.00
+  set at 2437, through -32                  old gain kept ch0   5  ch1   0  unclear 15/0  of 36   zero runs per capture 0.42 / 0.00
+  start value not in force, trial left out: 0
+=== session 4 10:19:55
+  old gain kept 9 / 9 of 48, unclear 0
+  set at 5500, present                      old gain kept ch0   7  ch1  11  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, gate 0                       old gain kept ch0   3  ch1   5  unclear 0/0  of 45   zero runs per capture 0.49 / 0.00
+  set at 5500, gate 1 ms                    old gain kept ch0   1  ch1   0  unclear 0/0  of 45   zero runs per capture 0.62 / 0.00
+  set at 5500, gate 5 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.40 / 0.00
+  set at 5500, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.67 / 0.00
+  set at 5500, chain 1 gate, 5 ms           old gain kept ch0   7  ch1  12  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, force off, value, force on   old gain kept ch0   6  ch1   1  unclear 8/11  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, value, force off and on      old gain kept ch0   1  ch1  13  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, through -32                  old gain kept ch0   5  ch1   0  unclear 22/0  of 45   zero runs per capture 0.49 / 0.00
+  set at 5500, through 31                   old gain kept ch0   0  ch1   0  unclear 0/1  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, through LNA 0                old gain kept ch0   6  ch1  10  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, 0x150 force off and on       old gain kept ch0   5  ch1   6  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  start value not in force, trial left out: 0
+  set at 2437, present                      old gain kept ch0   7  ch1   9  unclear 0/0  of 36   zero runs per capture 0.00 / 0.00
+  set at 2437, gate 5 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.67 / 0.00
+  set at 2437, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.28 / 0.00
+  set at 2437, through -32                  old gain kept ch0   3  ch1   0  unclear 15/0  of 36   zero runs per capture 0.42 / 0.00
+  start value not in force, trial left out: 0
+=== session 5 10:22:51
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 6 10:23:10
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 7 10:23:28
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 8 10:23:47
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 9 10:24:06
+  old gain kept 0 / 0 of 48, unclear 0
+=== session 10 10:24:24
+  old gain kept 9 / 8 of 48, unclear 0
+  set at 5500, present                      old gain kept ch0   9  ch1  10  unclear 0/0  of 45   zero runs per capture 0.00 / 0.02
+  set at 5500, gate 0                       old gain kept ch0   3  ch1   2  unclear 0/0  of 45   zero runs per capture 0.56 / 0.00
+  set at 5500, gate 1 ms                    old gain kept ch0   1  ch1   0  unclear 0/0  of 45   zero runs per capture 0.73 / 0.00
+  set at 5500, gate 5 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.60 / 0.02
+  set at 5500, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 45   zero runs per capture 0.18 / 0.00
+  set at 5500, chain 1 gate, 5 ms           old gain kept ch0  11  ch1   8  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, force off, value, force on   old gain kept ch0   4  ch1   0  unclear 7/13  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, value, force off and on      old gain kept ch0   3  ch1  13  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, through -32                  old gain kept ch0   3  ch1   0  unclear 14/0  of 45   zero runs per capture 0.31 / 0.00
+  set at 5500, through 31                   old gain kept ch0   0  ch1   0  unclear 0/2  of 45   zero runs per capture 0.00 / 0.00
+  set at 5500, through LNA 0                old gain kept ch0   9  ch1   8  unclear 0/0  of 45   zero runs per capture 0.02 / 0.00
+  set at 5500, 0x150 force off and on       old gain kept ch0   9  ch1   6  unclear 0/0  of 45   zero runs per capture 0.00 / 0.00
+  start value not in force, trial left out: 0
+  set at 2437, present                      old gain kept ch0   7  ch1   7  unclear 0/0  of 36   zero runs per capture 0.00 / 0.00
+  set at 2437, gate 5 ms                    old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.39 / 0.00
+  set at 2437, gate 20 ms                   old gain kept ch0   0  ch1   0  unclear 0/0  of 36   zero runs per capture 0.72 / 0.00
+  set at 2437, through -32                  old gain kept ch0   4  ch1   0  unclear 16/0  of 36   zero runs per capture 0.44 / 0.00
+  start value not in force, trial left out: 0

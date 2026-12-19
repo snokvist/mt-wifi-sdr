@@ -1,0 +1,133 @@
+=== session 1 09:21:26
+  5250 MHz                          ch0 dual  -61.0 single  -61.1 (99.9 %:  -40.3  -40.4) diff  -0.1   ch1 dual  -63.2 single  -63.4 (99.9 %:  -46.6  -46.5) diff  -0.1
+  6185 MHz                          ch0 dual  -60.4 single  -60.5 (99.9 %:  -58.3  -57.9) diff  -0.0   ch1 dual  -58.4 single  -58.4 (99.9 %:  -55.9  -56.0) diff  -0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.5  -61.3) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -58.5  -58.5) diff  -0.1
+  2484 MHz                          ch0 dual  -53.4 single  -53.7 (99.9 %:  -18.3  -18.2) diff  -0.2   ch1 dual  -56.5 single  -57.3 (99.9 %:  -30.9  -32.3) diff  -0.8
+  good
+  2412 MHz (traffic)                ch0 dual  -50.5 single  -50.7 (99.9 %:  -11.4  -11.1) diff  -0.2   ch1 dual  -51.8 single  -53.0 (99.9 %:  -16.6  -14.2) diff  -1.2
+  digital -8                        ch0 dual  -61.1 single  -69.0 (99.9 %:  -40.2  -48.0) diff  -7.9   ch1 dual  -63.4 single  -71.2 (99.9 %:  -46.6  -54.2) diff  -7.7
+  digital +8                        ch0 dual  -61.1 single  -53.2 (99.9 %:  -40.9  -31.8) diff  +7.9   ch1 dual  -63.4 single  -55.6 (99.9 %:  -47.1  -38.5) diff  +7.9
+  digital +16                       ch0 dual  -61.1 single  -44.5 (99.9 %:  -40.2  -23.9) diff +16.6   ch1 dual  -63.4 single  -46.1 (99.9 %:  -46.4  -29.7) diff +17.3
+  lna 0 lpf 0                       ch0 dual  -64.9 single  -64.6 (99.9 %:  -58.7  -58.5) diff  +0.2   ch1 dual  -65.4 single  -65.1 (99.9 %:  -62.4  -62.0) diff  +0.3
+  lna 4 lpf 0                       ch0 dual  -56.3 single  -56.3 (99.9 %:  -33.9  -34.0) diff  +0.0   ch1 dual  -59.8 single  -59.9 (99.9 %:  -40.6  -54.5) diff  -0.1
+  lna 3 lpf 4                       ch0 dual  -54.5 single  -54.6 (99.9 %:  -30.7  -32.1) diff  -0.1   ch1 dual  -57.7 single  -58.2 (99.9 %:  -37.1  -39.6) diff  -0.6
+  same gain again                   ch0 dual  -60.9 single  -61.0 (99.9 %:  -41.3  -39.5) diff  -0.1   ch1 dual  -63.2 single  -63.4 (99.9 %:  -47.2  -45.9) diff  -0.2
+  auto, then manual                 ch0 dual  -61.1 single  -61.1 (99.9 %:  -58.3  -42.6) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -59.0  -45.3) diff  +0.0
+  gate open, gain, gate closed      ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.4  -35.1) diff  +0.0   ch1 dual  -63.4 single  -63.2 (99.9 %:  -45.4  -38.0) diff  +0.2
+  gate open and closed              ch0 dual  -61.0 single  -61.1 (99.9 %:  -39.7  -46.8) diff  -0.1   ch1 dual  -63.3 single  -63.4 (99.9 %:  -46.1  -40.3) diff  -0.1
+  gate open                         ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.4  -35.3) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -46.0  -37.7) diff  +0.0
+  gate closed after a stream        ch0 dual  -61.1 single  -61.1 (99.9 %:  -40.9  -40.9) diff  -0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -47.3  -42.2) diff  +0.0
+=== session 2 09:21:49
+  5250 MHz                          ch0 dual  -61.0 single  -61.0 (99.9 %:  -39.9  -40.2) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -46.2  -46.2) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.1  -57.8) diff  +0.0   ch1 dual  -58.4 single  -58.4 (99.9 %:  -55.5  -55.6) diff  -0.0
+  5500 MHz                          ch0 dual  -63.0 single  -63.0 (99.9 %:  -61.4  -61.0) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -57.9  -58.0) diff  -0.1
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -18.4  -23.9) diff  -0.2   ch1 dual  -56.6 single  -57.3 (99.9 %:  -30.6  -33.4) diff  -0.7
+  good
+=== session 3 09:22:02
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.7  -40.2) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -46.2  -46.2) diff  +0.1
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.3  -58.2) diff  -0.0   ch1 dual  -58.3 single  -58.4 (99.9 %:  -55.8  -56.0) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.6  -61.2) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -59.1  -58.2) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -18.8  -18.5) diff  -0.1   ch1 dual  -57.0 single  -57.4 (99.9 %:  -33.0  -31.2) diff  -0.4
+  good
+=== session 4 09:22:14
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.5  -40.7) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -46.0  -46.2) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.7  -58.4) diff  -0.1   ch1 dual  -58.2 single  -58.4 (99.9 %:  -56.3  -56.0) diff  -0.2
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.2  -61.3) diff  +0.1   ch1 dual  -63.1 single  -63.2 (99.9 %:  -58.0  -57.4) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -18.3  -18.1) diff  -0.2   ch1 dual  -56.7 single  -57.4 (99.9 %:  -31.3  -35.3) diff  -0.7
+  good
+=== session 5 09:22:27
+  5250 MHz                          ch0 dual  -61.0 single  -61.1 (99.9 %:  -39.4  -41.0) diff  -0.0   ch1 dual  -63.3 single  -63.4 (99.9 %:  -45.2  -46.8) diff  -0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.2  -58.2) diff  +0.0   ch1 dual  -58.4 single  -58.4 (99.9 %:  -55.7  -55.9) diff  +0.0
+  5500 MHz                          ch0 dual  -63.0 single  -63.0 (99.9 %:  -61.2  -61.4) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -57.5  -58.3) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -18.4  -18.6) diff  -0.1   ch1 dual  -57.0 single  -57.4 (99.9 %:  -31.3  -31.2) diff  -0.4
+  good
+=== session 6 09:22:40
+  5250 MHz                          ch0 dual  -61.2 single  -61.1 (99.9 %:  -40.0  -39.8) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -46.4  -45.9) diff  +0.1
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -57.7  -57.5) diff  +0.0   ch1 dual  -58.4 single  -58.4 (99.9 %:  -55.3  -56.2) diff  -0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.3  -61.3) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -57.6  -57.8) diff  -0.1
+  2484 MHz                          ch0 dual  -53.7 single  -53.8 (99.9 %:  -18.3  -18.4) diff  -0.2   ch1 dual  -57.0 single  -57.3 (99.9 %:  -31.1  -31.0) diff  -0.3
+  good
+=== session 7 09:22:53
+  5250 MHz                          ch0 dual  -61.2 single  -61.1 (99.9 %:  -40.1  -39.8) diff  +0.0   ch1 dual  -63.4 single  -63.4 (99.9 %:  -46.3  -45.8) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.1  -58.2) diff  -0.1   ch1 dual  -58.3 single  -58.4 (99.9 %:  -55.5  -55.8) diff  -0.1
+  5500 MHz                          ch0 dual  -63.0 single  -63.0 (99.9 %:  -61.9  -61.4) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -59.7  -58.0) diff  -0.1
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -40.6  -27.2) diff  -0.3   ch1 dual  -56.6 single  -57.4 (99.9 %:  -49.0  -30.9) diff  -0.8
+  good
+=== session 8 09:23:05
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -57.8  -39.4) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -58.2  -46.2) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.3  -58.2) diff  -0.1   ch1 dual  -58.2 single  -58.4 (99.9 %:  -55.9  -55.9) diff  -0.2
+  5500 MHz                          ch0 dual  -63.0 single  -63.0 (99.9 %:  -61.5  -61.2) diff  +0.1   ch1 dual  -62.9 single  -63.2 (99.9 %:  -58.3  -57.5) diff  -0.4
+  2484 MHz                          ch0 dual  -53.7 single  -53.8 (99.9 %:  -29.8  -18.4) diff  -0.1   ch1 dual  -57.0 single  -57.4 (99.9 %:  -42.7  -31.0) diff  -0.3
+  good
+=== session 9 09:23:18
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.1  -40.9) diff  -0.1   ch1 dual  -63.3 single  -63.4 (99.9 %:  -45.3  -45.8) diff  -0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.6 (99.9 %:  -58.6  -58.3) diff  -0.0   ch1 dual  -58.3 single  -58.4 (99.9 %:  -56.1  -55.7) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.4  -61.2) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -57.8  -58.1) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -22.9  -18.4) diff  -0.2   ch1 dual  -56.6 single  -57.4 (99.9 %:  -37.4  -32.2) diff  -0.8
+  good
+=== session 10 09:23:31
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -40.3  -40.1) diff  -0.0   ch1 dual  -63.3 single  -63.4 (99.9 %:  -46.4  -46.0) diff  -0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.7  -58.0) diff  +0.1   ch1 dual  -58.3 single  -58.4 (99.9 %:  -56.3  -56.0) diff  -0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.4  -61.0) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -58.1  -58.2) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -18.6  -18.5) diff  -0.2   ch1 dual  -57.0 single  -57.3 (99.9 %:  -32.2  -31.0) diff  -0.4
+  good
+=== session 11 09:23:43
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -58.7  -58.6) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -59.2  -44.3) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.2  -58.3) diff  +0.0   ch1 dual  -58.4 single  -58.4 (99.9 %:  -55.8  -55.9) diff  +0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.3  -61.2) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -58.4  -58.1) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -22.1  -24.1) diff  -0.2   ch1 dual  -57.0 single  -57.5 (99.9 %:  -36.7  -34.6) diff  -0.5
+  good
+=== session 12 09:23:56
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -59.2  -39.1) diff  -0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -59.8  -46.8) diff  -0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.4  -58.3) diff  +0.0   ch1 dual  -58.3 single  -58.4 (99.9 %:  -55.9  -56.4) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.3  -61.1) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -58.4  -58.3) diff  -0.2
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -18.4  -23.8) diff  -0.3   ch1 dual  -56.6 single  -57.5 (99.9 %:  -31.9  -33.5) diff  -0.9
+  good
+=== session 13 09:24:08
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -40.1  -40.1) diff  +0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -46.1  -46.3) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.2  -58.6) diff  -0.0   ch1 dual  -58.3 single  -58.4 (99.9 %:  -55.7  -55.5) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.3  -61.1) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -58.1  -58.7) diff  -0.1
+  2484 MHz                          ch0 dual  -53.7 single  -53.8 (99.9 %:  -18.5  -18.7) diff  -0.1   ch1 dual  -57.1 single  -57.4 (99.9 %:  -32.4  -31.0) diff  -0.3
+  good
+=== session 14 09:24:20
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.5  -58.8) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -45.6  -45.0) diff  -0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.0  -58.2) diff  +0.0   ch1 dual  -58.3 single  -58.4 (99.9 %:  -55.5  -55.9) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.5  -61.1) diff  +0.1   ch1 dual  -63.1 single  -63.2 (99.9 %:  -58.4  -58.0) diff  -0.2
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -18.3  -18.9) diff  -0.4   ch1 dual  -56.6 single  -57.3 (99.9 %:  -31.5  -30.9) diff  -0.8
+  good
+=== session 15 09:24:32
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.5  -39.5) diff  -0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -45.9  -46.5) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.8  -58.4) diff  -0.0   ch1 dual  -58.4 single  -58.5 (99.9 %:  -56.3  -56.1) diff  -0.1
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.5  -61.4) diff  +0.1   ch1 dual  -63.2 single  -63.3 (99.9 %:  -58.5  -58.0) diff  -0.1
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -18.4  -18.4) diff  -0.2   ch1 dual  -57.0 single  -57.3 (99.9 %:  -32.5  -31.1) diff  -0.2
+  good
+=== session 16 09:24:44
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.9  -39.7) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -46.7  -47.1) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.0  -58.6) diff  +0.0   ch1 dual  -58.6 single  -58.6 (99.9 %:  -55.6  -55.5) diff  +0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.1  -61.4) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -57.3  -58.3) diff  -0.1
+  2484 MHz                          ch0 dual  -53.7 single  -53.8 (99.9 %:  -23.2  -18.2) diff  -0.1   ch1 dual  -57.0 single  -57.3 (99.9 %:  -32.3  -35.1) diff  -0.2
+  good
+=== session 17 09:24:56
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -38.6  -39.3) diff  -0.0   ch1 dual  -63.4 single  -63.3 (99.9 %:  -44.7  -44.7) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.3  -58.1) diff  +0.0   ch1 dual  -58.6 single  -58.6 (99.9 %:  -56.1  -56.0) diff  -0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.3  -61.1) diff  +0.1   ch1 dual  -63.1 single  -63.2 (99.9 %:  -58.4  -58.2) diff  -0.1
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -20.7  -19.8) diff  -0.2   ch1 dual  -56.6 single  -57.4 (99.9 %:  -35.8  -31.3) diff  -0.8
+  good
+=== session 18 09:25:09
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.6  -39.3) diff  +0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -45.3  -45.2) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.6 (99.9 %:  -58.5  -58.0) diff  -0.0   ch1 dual  -58.6 single  -58.4 (99.9 %:  -56.4  -55.5) diff  +0.2
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.2  -61.3) diff  +0.0   ch1 dual  -62.8 single  -63.2 (99.9 %:  -58.0  -58.0) diff  -0.4
+  2484 MHz                          ch0 dual  -53.6 single  -53.8 (99.9 %:  -23.8  -21.2) diff  -0.2   ch1 dual  -56.9 single  -57.3 (99.9 %:  -38.1  -31.4) diff  -0.3
+  good
+=== session 19 09:25:21
+  5250 MHz                          ch0 dual  -61.1 single  -61.1 (99.9 %:  -39.0  -38.7) diff  -0.0   ch1 dual  -63.3 single  -63.3 (99.9 %:  -44.8  -45.1) diff  +0.0
+  6185 MHz                          ch0 dual  -60.4 single  -60.5 (99.9 %:  -58.0  -58.3) diff  -0.1   ch1 dual  -58.4 single  -58.6 (99.9 %:  -55.7  -56.0) diff  -0.2
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.2  -60.9) diff  +0.1   ch1 dual  -63.1 single  -63.2 (99.9 %:  -57.9  -57.4) diff  -0.1
+  2484 MHz                          ch0 dual  -53.5 single  -53.8 (99.9 %:  -18.0  -18.3) diff  -0.3   ch1 dual  -56.6 single  -57.4 (99.9 %:  -31.4  -31.3) diff  -0.9
+  good
+=== session 20 09:25:34
+  5250 MHz                          ch0 dual  -61.1 single  -61.0 (99.9 %:  -39.1  -57.8) diff  +0.1   ch1 dual  -63.4 single  -63.4 (99.9 %:  -44.7  -45.0) diff  +0.0
+  6185 MHz                          ch0 dual  -60.5 single  -60.5 (99.9 %:  -58.2  -58.0) diff  +0.0   ch1 dual  -58.6 single  -58.6 (99.9 %:  -55.8  -55.8) diff  +0.0
+  5500 MHz                          ch0 dual  -63.1 single  -63.0 (99.9 %:  -61.9  -61.5) diff  +0.1   ch1 dual  -63.1 single  -63.3 (99.9 %:  -59.5  -58.3) diff  -0.2
+  2484 MHz                          ch0 dual  -53.4 single  -53.7 (99.9 %:  -18.3  -18.2) diff  -0.3   ch1 dual  -56.5 single  -57.1 (99.9 %:  -31.5  -35.7) diff  -0.6
+  good

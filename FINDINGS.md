@@ -20,10 +20,25 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   unchanged, and writing them changes the noise floor's shape by no more than about 0.1 dB (chain 0, 160 MS/s, 5250 and 6185 MHz). The driver no longer
   writes them; sessions without any write differ from the others no more than two sessions with the same driver do (up to 2.6 dB, sometimes 0.1).
 - **Level between starts:** chain 1 now and then starts 1-2.5 dB higher or lower, the same at all frequencies, with the old order too. Cause not known.
-- **Open: one chain can be 10 or 16 dB too high for a whole SDR session.** 3 of 13 sessions on 2026-12-19: chain 0 by 16.0 dB once, chain 1 by 10.0 dB twice,
-  flat over the span, in all bands, at every rate, from the first capture to sdr-down. The noise is steady, so it is no traffic, and the forced gain
-  registers read the same. Seen with and without the eleven words (`evidence/2026-12-19-width/sessions.txt`). Levels measured in one session only can be off
-  by that much; whether a signal rises with the noise is not measured.
+- **One chain 10 or 16 dB too high: a digital gain that doesn't take effect (mechanism found, not fixed, 2026-12-19, `evidence/2026-12-19-gain-latch/`).** In some
+  SDR sessions (13 of 57 checked; why only some is unknown) 7 to 30 % of the GAIN calls leave the old digital gain in force on a chain, while `+0x108`
+  [29:24] reads the new one. After loading, and after AGC, the old one is the AGC's: 16 dB on chain 0, 10 dB on chain 1; that hit the first GAIN call in 6 of
+  77 sessions (3 of 13, 3 of 24, 0 of 40). Signals rise with the noise, LNA and LPF are right. The other sessions missed none in 48-120 calls.
+  - **Who sees it:** taps 4 and 5 only. The dual tap (`MT7921_SDR_CHAIN` 2) comes before the digital gain, so wifi-sdr at 40 MS/s is not affected; at 80 and
+    160 MS/s it uses chain 0 on tap 4 and can be 16 dB too high, from the start or after a change from AGC to manual gain.
+  - **Check:** at digital 0, on 5 or 6 GHz, the noise on the single tap and on the dual tap agree within 0.5 dB (`latch.py`; 2.4 GHz traffic blurs it). If not:
+    `sdr-down.sh`, `sdr-up.sh`.
+  - **What applies it:** a PHY gain update, let through only while chain 0 CSD `+0x124` [27:24] = 0xf. Rewriting the value or toggling the force bits isn't
+    reliable. 0xf for 20 ms fails on quiet frequencies (158 of 1080 missed, chain 0). With steps of the analog gain added: no miss in 959 per chain, 2 unclear
+    (`final-steps-open.txt`, sessions 2 and 14); one possible miss in session 8, disturbed by traffic. Steps with the field at 0 failed in the driver
+    (`final-steps-closed.txt`, one session); that they worked in `trigger.txt` is probably the late clearing, below.
+  - **Why that isn't in the driver:** clearing `+0x124` again takes effect late, sometimes not within 5 s, and until then zero runs come back. Done once at
+    bring-up (`tried-not-merged.patch`), it gave 2 to 17 runs in the first 20 ms in 13 of 14 sessions, and some 320 runs/s for 5 s at 5500 MHz in the one
+    where that was counted, all in normal use. The fault is rarer and easy to check.
+- **Open: a dip at the centre, wider after a retune.** In the samples, not from Studio (measured by the Studio session, chain 0, gain 40). At 160 MS/s and
+  6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: -6.5 / -2.1 / -0.8 / -0.3 dB staying on one frequency, -17.1 / -9.9 / -5.5 / -2.0 dB in a sweep within the
+  band, the same from 0 to 700 ms after the retune. At 40 MS/s and 5500 MHz, 0.2 / 0.5 MHz off: -0.7 / 0 dB against -6.4 / -1.9 dB. Perhaps the DC loop;
+  not looked into. To try: the same frequency by START, by TUNE while stopped and by TUNE during a stream.
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.
@@ -164,7 +179,7 @@ Bit by bit through chain 0's CSD (`0x83000000..+0x3dc` without the gain forces a
 60 s at 2437 / 40 MS/s and 5210 / 80 MS/s on tap 4, 60 s at 5190 on tap 5, 10 s at 2437 on tap 5, all
 with 0 drops and gaps (`unblank_60s.txt`). Control: `+0x124` back to 0xf by debugfs brings the runs back
 on both taps (1340-1390/s on tap 4, 730-880/s on tap 5), 0 takes them away again from the second
-capture. With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and the dual tap, same
+capture (not always: "One chain 10 or 16 dB too high"). With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and the dual tap, same
 beacon SNR as before (`unblank_report.txt`). The first capture at 2437 after a 5 GHz band switch once
 showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. Not followed up.
 
@@ -175,7 +190,7 @@ chain 0 still follows because the GAIN ioctl also clamps it in the A-die (port 1
 is the PHY applying a gain update at each packet detect, and the earlier "chain 0's CSD `+0xc4` does not
 change its gain" fits: the A-die clamp is what moves it. Port 0 `0x768` clamps chain 1 the same way
 (40.4 / 19.6 dB at LNA 4 / 0 with the field at 0); the GAIN ioctl now writes both ports. Opening the field
-around a GAIN call also works but lets runs through for a while (140-320/s). With both clamps, LNA 4 -> 0
+around a GAIN call also works (not always, see "One chain 10 or 16 dB too high") but lets runs through for a while (140-320/s). With both clamps, LNA 4 -> 0
 moves both chains on all bands (2437: 42.4 / 41.2 -> 21.0 / 20.5 dB; 5800 and 6140 likewise,
 `lna_floors_fixed.txt`). So from the `+0x124` change (9008a0a) to this fix, chain 1 ignored the GAIN ioctl.
 
@@ -238,7 +253,7 @@ at 5805 and 6145 MHz; each burst starts and ends on LNA 0 / LPF 0, and the level
 | LPF (spread <= 0.2 dB) | 0.1 | 2.0 | 3.8 | 5.7 | 7.7 | 9.5 | 11.4 | 13.4 | 15.2 | **-2.5** |
 
 - LPF 9 is below LPF 0: not the top step. The ioctl still takes it; wifi-sdr's Receiver uses 0..8.
-- Digital (taps 4 and 5): exactly 1.0 dB a step, -24..+24, both chains; tap 4 at digital 0 is the dual tap's
+- Digital (taps 4 and 5): exactly 1.0 dB a step, -24..+24, both chains, except in the fault "One chain 10 or 16 dB too high"; tap 4 at digital 0 is the dual tap's
   level (within 0.4 dB).
 - C/N0 (tone over noise density): at LPF 0 it rises with the LNA and levels off at LNA 3-4 (chain 0 at
   5805: 107.0, 113.4, 117.2, 118.8, 119.3 dB-Hz): LNA 4 is where the card's own noise stops mattering.

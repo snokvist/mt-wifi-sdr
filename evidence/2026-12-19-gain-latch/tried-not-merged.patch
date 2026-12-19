@@ -1,0 +1,180 @@
+diff --git a/driver/mt7921_sdr_ioctl.h b/driver/mt7921_sdr_ioctl.h
+index e5dface..fbc8963 100644
+--- a/driver/mt7921_sdr_ioctl.h
++++ b/driver/mt7921_sdr_ioctl.h
+@@ -33,7 +33,8 @@ struct mt7921_sdr_gain {
+ #define MT7921_SDR_START	_IOW('S', 1, struct mt7921_sdr_start)
+ #define MT7921_SDR_STOP		_IO('S', 2)
+ #define MT7921_SDR_INFO		_IOR('S', 3, struct mt7921_sdr_info)
+-/* Stops and restarts a running stream around the change (a few ms gap). */
++/* Stops and restarts a running stream around the change (a few ms gap). Newly setting a digital gain, or
++ * auto, takes ~30 ms more and can bring short zero runs (~1.3 us) for seconds. Manual LNA 3, LPF 0, digital 0 after loading. */
+ #define MT7921_SDR_GAIN		_IOW('S', 4, struct mt7921_sdr_gain)
+ /* Centre frequency in Hz, 2390..2500, 5150..5850 or 5925..6440 MHz; retunes a running stream without
+  * stopping it, except across bands, where it stops and restarts it (a PHY write). */
+diff --git a/driver/sdr_internal.h b/driver/sdr_internal.h
+index 8f69437..e366b45 100644
+--- a/driver/sdr_internal.h
++++ b/driver/sdr_internal.h
+@@ -55,6 +55,7 @@ struct mt7921_sdr {
+ 	u32 rate;
+ 	u32 chain;			/* capture tap 4 + chain */
+ 	bool gain_saved;
++	u32 gain_dig;			/* manual digital gain in force: the +0x108 field | 1; 0: none */
+ 	u32 gain_base[2][4];		/* per chain: PHY +0xc4, +0x108, +0x150, +0xd0 */
+ 
+ 	struct miscdevice misc;
+diff --git a/driver/sdr_mcu.c b/driver/sdr_mcu.c
+index 6554623..dc3dabf 100644
+--- a/driver/sdr_mcu.c
++++ b/driver/sdr_mcu.c
+@@ -108,8 +108,6 @@ static const u32 sdr_capture_ops[][3] = {
+ 	{ 0x83090008, 0, 0x3840 },
+ 	{ 0x830ad440, 0xff, 0x80000013 },	/* source: dense ADC samples */
+ 	{ 0x830ad448, 0x0fffffff, 0x008c0400 },	/* tap 4 = chain 0, divider 3 = 40 MSps */
+-	{ 0x83000124, 0x0f000000, 0 },		/* chain 0 CSD [27:24] 0xf -> 0: no blanking at packet
+-						 * detect on tap 4 (FINDINGS "What blanks taps 4/5") */
+ 	{ 0x830a1000, ~0u, 0x04090100 },
+ 	{ 0x830a1004, 0xff, 0x10 },
+ 	{ 0x830a1008, ~0u, 0 },
+@@ -140,6 +138,7 @@ static int sdr_bringup(struct mt7921_sdr *s)
+ {
+ 	struct device *d = s->dev->mt76.dev;
+ 	u32 die = sdr_rf_rd(s, 5, 0x02c), xtal = sdr_rf_rd(s, 1, 0xe1c);
++	const struct mt7921_sdr_gain gain = { .manual = 1, .lna = 3 };
+ 	int ret;
+ 
+ 	if (s->err || die != SDR_DIE_ID || (xtal & 0x3ff) != SDR_XTAL_40M) {
+@@ -154,6 +153,9 @@ static int sdr_bringup(struct mt7921_sdr *s)
+ 	ret = sdr_mcu_ops(s, sdr_capture_ops, ARRAY_SIZE(sdr_capture_ops));
+ 	if (!ret)
+ 		ret = sdr_rf_stock_band(s);
++	if (!ret)		/* digital gain 0 in force, then no more gain updates: they blank taps 4/5 at packet
++				 * detect (FINDINGS "What blanks taps 4/5"). The tune after it keeps that from the start. */
++		ret = sdr_rf_gain(s, &gain);
+ 	if (!ret)
+ 		ret = sdr_rf_tune(s, 2437000000ULL);
+ 	if (!ret)
+diff --git a/driver/sdr_rf.c b/driver/sdr_rf.c
+index 5ab05cc..593fff3 100644
+--- a/driver/sdr_rf.c
++++ b/driver/sdr_rf.c
+@@ -332,10 +332,17 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
+ static const u16 sdr_gain_off[4] = { 0xc4, 0x108, 0x150, 0xd0 };
+ static const u32 sdr_gain_mask[4] = { 0x00f7f703, 0x3f000000, 0x8070f000, 0x0f000000 };
+ 
++/* the analog clamp, on both A-die ports: port 1 chain 0, port 0 chain 1 */
++static void sdr_gain_clamp(struct mt7921_sdr *s, u32 bits)
++{
++	sdr_rf_upd(s, 0, 0x768, 0xff800000, bits);
++	sdr_rf_upd(s, 1, 0x768, 0xff800000, bits);
++}
++
+ /* G: checked by the caller, before it stops a stream */
+ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
+ {
+-	u32 lna = g->lna, lpf = g->lpf, dig = (u32)g->digital & 63, v[4];
++	u32 lna = g->lna, lpf = g->lpf, dig = (u32)g->digital & 63, v[4], clamp, want;
+ 	int c, k;
+ 
+ 	s->err = 0;
+@@ -348,11 +355,12 @@ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
+ 	v[1] = dig << 24;
+ 	v[2] = 0x80000000 | lna << 20;
+ 	v[3] = 0;
+-	/* analog clamp first, on both A-die ports (port 1 chain 0, port 0 chain 1): with chain 0 CSD +0x124
+-	 * cleared (no zero runs) the PHY applies no gain update, so chain 1 only follows its clamp */
++	clamp = g->manual ? 0x80000000 | lna << 27 | lpf << 23 : 0;
++	want = g->manual ? v[1] | 1 : 0;
++	/* analog clamp first: with chain 0 CSD +0x124 cleared (no zero runs) the PHY applies no gain
++	 * update, so chain 1 only follows its clamp */
+ 	if (g->manual)
+-		for (c = 0; c < 2; c++)
+-			sdr_rf_upd(s, c, 0x768, 0xff800000, 0x80000000 | lna << 27 | lpf << 23);
++		sdr_gain_clamp(s, clamp);
+ 	for (c = 0; c < 2; c++)
+ 		for (k = 1; k < 5; k++) {	/* +0x108, +0x150, +0xd0, then +0xc4 last */
+ 			int i = k % 4;
+@@ -362,9 +370,19 @@ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
+ 				continue;
+ 			sdr_phy_upd(s, 0x83000000 + (c << 16) + sdr_gain_off[i], sdr_gain_mask[i], set);
+ 		}
+-	if (!g->manual)		/* release the clamps last */
+-		for (c = 0; c < 2; c++)
+-			sdr_rf_upd(s, c, 0x768, 0xff800000, 0);
++	/* In some SDR sessions a chain now and then keeps its old digital gain, though the register reads
++	 * the new one, until the PHY applies a gain update. So let the updates through (chain 0 CSD +0x124)
++	 * and cause some with steps of the analog gain. Zero runs can follow for seconds: only on a change. */
++	if (want != s->gain_dig) {
++		sdr_phy_upd(s, 0x83000124, 0x0f000000, 0x0f000000);
++		for (k = 0; k < 20; k++) {
++			sdr_gain_clamp(s, 0x80000000 | (k & 1 ? 0 : 4 << 27 | 8 << 23));
++			usleep_range(1000, 1500);
++		}
++		sdr_phy_upd(s, 0x83000124, 0x0f000000, 0);
++	}
++	sdr_gain_clamp(s, clamp);	/* auto: released last */
++	s->gain_dig = s->err ? 0 : want;
+ 	dev_info(s->dev->mt76.dev, "sdr: gain %s lna %u lpf %u digital %d (err %d)\n",
+ 		 g->manual ? "manual" : "auto", lna, lpf, g->digital, s->err);
+ 	return s->err ? -EIO : 0;
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index baedb2f..8e26b96 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -402,6 +402,7 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
+ 	if (sdr_mcu_op(s, SDR_TX_RST, ~0u, before[ARRAY_SIZE(sdr_tx_on)]) != before[ARRAY_SIZE(sdr_tx_on)] || s->err)
+ 		bad++;
+ 	s->tx_end = ktime_get();
++	s->gain_dig = 0;		/* not checked after the reset pulse: the next GAIN sets it again */
+ 	if (bad)
+ 		dev_err(s->dev->mt76.dev, "sdr: tx: %d registers not back: TX may be on until sdr-down\n", bad);
+ 	return bad ? -EIO : 0;
+@@ -468,12 +469,21 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
+ 	return err ? err : ret;
+ }
+ 
++/* The RST_CTRL pulse after a burst wakes the MAC receiver: up to 0.24 s of wrong level and zero runs (results.txt 113). It can't
++ * stay off instead: no samples then (112). */
++static void sdr_tx_settle(struct mt7921_sdr *s)
++{
++	s64 wait = s->tx_end ? 300 - ktime_ms_delta(ktime_get(), s->tx_end) : 0;
++
++	if (wait > 0)
++		msleep(wait);
++}
++
+ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
+ {
+ 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
+ 	struct mt792x_dev *dev = s->dev;
+ 	u32 mb = SDR_MAILBOX, wr;
+-	s64 wait;
+ 	int ret = 0;
+ 
+ 	if (s->streaming)
+@@ -486,11 +496,7 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
+ 		ret = sdr_rf_rate(s, rate);
+ 	if (ret)
+ 		return ret;
+-	/* The RST_CTRL pulse after a burst wakes the MAC receiver: up to 0.24 s of wrong level and zero runs (results.txt 113). It can't
+-	 * stay off instead: no samples then (112). */
+-	wait = s->tx_end ? 300 - ktime_ms_delta(ktime_get(), s->tx_end) : 0;
+-	if (wait > 0)
+-		msleep(wait);
++	sdr_tx_settle(s);
+ 	r->next_seq = 0;
+ 	r->packets = r->bad_len = r->bad_nonce = r->seq_gaps = r->dev_gaps = 0;
+ 	r->ring_seq = ~0;		/* the next payload starts a new piece */
+@@ -680,8 +686,10 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
+ 		was = s->streaming;
+ 		if (was)
+ 			ret = sdr_stream_stop(s);
+-		if (!ret)
++		if (!ret) {
++			sdr_tx_settle(s);
+ 			ret = sdr_rf_gain(s, &g);
++		}
+ 		if (was && !ret)
+ 			ret = sdr_stream_start(s, s->rate, s->hz);
+ 		break;

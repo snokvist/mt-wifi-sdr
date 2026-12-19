@@ -1,0 +1,101 @@
+=== session 1 10:49:57
+  A: updates let through, zero runs per 0.25 s (chain 0), LNA 0 / LPF 0 with steps during the stream
+    6340 no steps               [3, 1, 5, 2] [0, 4, 3, 6]  in 0 steps
+    6340 LNA 0/4                [32, 47, 36, 36] [47, 41, 50, 26]  in 100 steps
+    6340 LPF 0/8                [1, 4, 4, 3] [7, 2, 1, 1]  in 100 steps
+    6340 LNA 0/4 and LPF 0/8    [387, 404, 441, 455] [416, 347, 354, 364]  in 100 steps
+    5835 no steps               [2, 1, 0, 0] [7, 4, 1, 2]  in 0 steps
+    5835 LNA 0/4                [62, 63, 61, 65] [73, 76, 102, 86]  in 100 steps
+    5835 LPF 0/8                [6, 0, 8, 5] [0, 6, 1, 6]  in 100 steps
+    5835 LNA 0/4 and LPF 0/8    [72, 58, 100, 73] [79, 83, 86, 81]  in 100 steps
+    6420 no steps               [1, 5, 2, 1] [1, 0, 2, 1]  in 0 steps
+    6420 LNA 0/4                [47, 53, 48, 39] [43, 39, 37, 45]  in 100 steps
+    6420 LPF 0/8                [5, 2, 4, 4] [4, 2, 5, 0]  in 100 steps
+    6420 LNA 0/4 and LPF 0/8    [464, 473, 451, 424] [433, 447, 434, 411]  in 100 steps
+  B: closed, then steps; zero runs per 0.25 s afterwards
+    5250 closed                 [111, 107, 131, 105]  [64, 73, 67, 110]  [133, 95, 120, 72]
+    5250 closed, 1 step pair    [123, 123, 74, 96]  [133, 159, 65, 62]  [65, 70, 48, 72]
+    5250 closed, 3              [116, 92, 123, 113]  [161, 104, 135, 105]  [150, 142, 144, 123]
+    5250 closed, 10             [87, 132, 104, 84]  [140, 118, 146, 191]  [125, 159, 140, 107]
+    5250 closed, 30             [93, 79, 63, 106]  [65, 54, 59, 101]  [79, 94, 62, 81]
+    2437 closed                 [17, 0, 0, 0]  [6, 0, 0, 0]  [14, 0, 0, 0]
+    2437 closed, 1 step pair    [0, 0, 0, 0]  [0, 0, 0, 0]  [0, 0, 0, 0]
+    2437 closed, 3              [0, 0, 0, 0]  [0, 0, 0, 0]  [82, 95, 0, 0]
+    2437 closed, 10             [0, 0, 0, 0]  [0, 0, 0, 0]  [0, 0, 0, 0]
+    2437 closed, 30             [0, 0, 0, 0]  [0, 0, 0, 0]  [0, 0, 0, 0]
+    6340 closed                 [11, 12, 5, 13]  [11, 13, 10, 7]  [16, 11, 11, 9]
+    6340 closed, 1 step pair    [25, 8, 9, 12]  [15, 9, 11, 7]  [8, 14, 8, 8]
+    6340 closed, 3              [5, 12, 15, 10]  [5, 7, 6, 10]  [8, 5, 5, 11]
+    6340 closed, 10             [17, 15, 11, 19]  [10, 10, 8, 11]  [7, 8, 4, 4]
+    6340 closed, 30             [9, 4, 13, 5]  [12, 7, 8, 2]  [7, 17, 8, 10]
+  normal level at LNA 0: {6340: [-64.8, -65.1], 5835: [-64.6, -65.0]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.33
+    start value not in force: 0
+=== session 2 10:51:35
+  normal level at LNA 0: {6340: [-64.7, -65.0], 5835: [-64.6, -65.1]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.30
+    start value not in force: 0
+=== session 3 10:52:00
+  normal level at LNA 0: {6340: [-64.8, -65.1], 5835: [-64.6, -65.0]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.22
+    start value not in force: 0
+=== session 4 10:52:23
+  normal level at LNA 0: {6340: [-64.8, -65.0], 5835: [-64.6, -65.1]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.25
+    start value not in force: 0
+=== session 5 10:52:48
+  normal level at LNA 0: {6340: [-64.7, -65.0], 5835: [-64.6, -65.0]}
+    6340 present                          old gain kept ch0  10 ch1   8  unclear 0/0  of 60   zero runs per capture 0.23
+    start value not in force: 0
+    6340 present                          old gain kept ch0  12 ch1   9  unclear 0/0  of 75   zero runs per capture 0.24
+    6340 steps 3, closed                  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.23
+    6340 steps 10, closed                 old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.23
+    6340 open, steps 1                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.24
+    6340 open, steps 3                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.25
+    6340 open, steps 10                   old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.19
+    6340 open, steps 10, close, steps 10  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.24
+    start value not in force: 0
+    5835 present                          old gain kept ch0  14 ch1  10  unclear 0/0  of 75   zero runs per capture 0.32
+    5835 steps 3, closed                  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.24
+    5835 steps 10, closed                 old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.32
+    5835 open, steps 1                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.15
+    5835 open, steps 3                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.23
+    5835 open, steps 10                   old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.23
+    5835 open, steps 10, close, steps 10  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.17
+    start value not in force: 0
+=== session 6 10:57:23
+  normal level at LNA 0: {6340: [-64.6, -65.0], 5835: [-64.5, -65.0]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.18
+    start value not in force: 0
+=== session 7 10:57:48
+  normal level at LNA 0: {6340: [-64.8, -65.0], 5835: [-64.6, -65.1]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.08
+    start value not in force: 0
+=== session 8 10:58:13
+  normal level at LNA 0: {6340: [-64.7, -65.0], 5835: [-64.6, -65.1]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.28
+    start value not in force: 0
+=== session 9 10:58:37
+  normal level at LNA 0: {6340: [-64.7, -65.0], 5835: [-64.5, -65.0]}
+    6340 present                          old gain kept ch0   0 ch1   0  unclear 0/0  of 60   zero runs per capture 0.23
+    start value not in force: 0
+=== session 10 10:59:01
+  normal level at LNA 0: {6340: [-64.7, -65.0], 5835: [-64.6, -65.1]}
+    6340 present                          old gain kept ch0   5 ch1   3  unclear 0/0  of 60   zero runs per capture 0.18
+    start value not in force: 0
+    6340 present                          old gain kept ch0   8 ch1   4  unclear 0/0  of 75   zero runs per capture 0.15
+    6340 steps 3, closed                  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.27
+    6340 steps 10, closed                 old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.12
+    6340 open, steps 1                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.16
+    6340 open, steps 3                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.28
+    6340 open, steps 10                   old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.27
+    6340 open, steps 10, close, steps 10  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.31
+    start value not in force: 0
+    5835 present                          old gain kept ch0  11 ch1   2  unclear 0/0  of 75   zero runs per capture 0.24
+    5835 steps 3, closed                  old gain kept ch0   0 ch1   1  unclear 0/0  of 75   zero runs per capture 0.35
+    5835 steps 10, closed                 old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.31
+    5835 open, steps 1                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.39
+    5835 open, steps 3                    old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.43
+    5835 open, steps 10                   old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.11
+    5835 open, steps 10, close, steps 10  old gain kept ch0   0 ch1   0  unclear 0/0  of 75   zero runs per capture 0.35
+    start value not in force: 0

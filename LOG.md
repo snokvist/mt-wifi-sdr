@@ -212,3 +212,7 @@
   40, 80 and 160 MS/s. Found through the studio session's hump of 6-7 dB at 6185 MHz. The eleven words copied from a 5250 MHz state had nothing to do with it.
 - The eleven words are gone from the driver: they keep no write in SDR mode.
 - New open point: in 3 of 13 sessions one chain was 10 or 16 dB too high from sdr-up to sdr-down (FINDINGS).
+
+## 2026-12-19 — the 10 / 16 dB level fault: found, not fixed
+- In some sessions a chain keeps its old digital gain although the register reads the new one. Three fixes tried on the card; the one that set the gain
+  nearly every time brings zero runs into normal use, so the driver stays as it was. FINDINGS has the mechanism, who sees it and how to check.
