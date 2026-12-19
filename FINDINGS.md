@@ -491,6 +491,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   12285 without. So the real-time thread mostly copes by itself; the single burst, fed at the caller's priority, needs it (7 of 12 cut off, above).
 - **No timed re-arming any more** (until 2026-12-19 every 1/8 s, a 20 us hole that hits about 3 % of 4 ms frames). It guarded against the PHY switching TX off, whose trigger, the card's own
   receiver, is off during a transmission. Instead the feeder reads the A-die's `0x1a4` (port 1) every 10 ms; bit 5 clear twice, 50 us apart, ends a stream with end 7 and a burst with
-  -EIO. Transmitter off (`norearm-dry.txt`): as many late samples as before, 300 bursts of random length without a false alarm. **Not on air yet**; debugfs `dplay_rearm` = 152 brings the
-  re-arming back for one play.
+  -EIO. Transmitter off (`norearm-dry.txt`): as many late samples as before, and 300 bursts of random length without a failure or a bridge timeout (an alarm can't go off there).
+  On air (`norearm-air.txt`, 20 s each, ABBA): without re-arming no dip and no dropout in 2 x 20 s and no false alarm; with it (debugfs `dplay_rearm` = 152, for one play) the dips are
+  back. SNR 24.8 dB in both, QPSK bit errors 0 against 1.4e-5, 16-QAM 6e-5 against 1.0e-4. A loss made up with `tx_dry` ended the stream with 7 within 5 ms. A real one hasn't been seen since the receiver is off.
 - The thread waits busily between messages: about 80 % of one CPU at real-time priority while a stream runs (by its timing, not measured).

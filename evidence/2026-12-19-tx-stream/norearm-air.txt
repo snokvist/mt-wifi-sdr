@@ -1,0 +1,67 @@
+SDR up: /dev/mt7921_sdr
+19:53:50    quiet after nothing: -70.8 dBFS, strongest line -99.7
+19:53:51 CPUs [0, 6, 2, 8]
+19:53:51 noticed within 5 ms
+19:53:51 made-up loss, nothing on air: 0.456 s, {'samples': 2244608, 'end': 7, 'gaps': 0, 'late': 52, 'ring_low': 20477, 'errno': 0}
+19:53:52    quiet after made-up loss, nothing on air: -70.9 dBFS, strongest line -100.0
+19:53:54 single burst, 2 s: 2.053 s, {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 193, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+19:53:56    quiet after single burst, 2 s: -70.8 dBFS, strongest line -100.0
+19:54:16 continuous 0, not re-armed, 20 s: 20.014 s, {'samples': 100000000, 'end': 1, 'gaps': 0, 'late': 2083, 'ring_low': 20477, 'errno': 0}
+19:54:17    quiet after continuous 0, not re-armed, 20 s: -70.8 dBFS, strongest line -99.6
+19:54:37 continuous 1, re-armed every 1/8 s, 20 s: 20.014 s, {'samples': 100000000, 'end': 1, 'gaps': 0, 'late': 2372, 'ring_low': 20477, 'errno': 0}
+19:54:38    quiet after continuous 1, re-armed every 1/8 s, 20 s: -70.7 dBFS, strongest line -99.7
+19:54:58 continuous 2, re-armed every 1/8 s, 20 s: 20.014 s, {'samples': 100000000, 'end': 1, 'gaps': 0, 'late': 2401, 'ring_low': 20477, 'errno': 0}
+19:54:59    quiet after continuous 2, re-armed every 1/8 s, 20 s: -70.8 dBFS, strongest line -99.9
+19:55:20 continuous 3, not re-armed, 20 s: 20.014 s, {'samples': 100000000, 'end': 1, 'gaps': 0, 'late': 2018, 'ring_low': 20477, 'errno': 0}
+19:55:21    quiet after continuous 3, not re-armed, 20 s: -70.9 dBFS, strongest line -99.7
+on-air rc 0
+== txair.py eval
+recording: 96.5 s, 0 breaks, 0 flagged banks
+quiet after nothing: -70.8 dBFS, strongest line -99.7
+made-up loss, nothing on air no signal seen
+quiet after made-up loss, nothing on air: -70.9 dBFS, strongest line -100.0
+single burst, 2 s: level 50.9 dB, on for 2.0001 s; 0 short dips; longer ones (s, ms): []
+quiet after single burst, 2 s: -70.8 dBFS, strongest line -100.0
+continuous 0, not re-armed, 20 s: level 50.1 dB, on for 20.0012 s; 0 short dips; longer ones (s, ms): []
+quiet after continuous 0, not re-armed, 20 s: -70.8 dBFS, strongest line -99.6
+continuous 1, re-armed every 1/8 s, 20 s: level 49.5 dB, on for 20.0012 s; 24 short dips, every 871.7 ms; longer ones (s, ms): []
+quiet after continuous 1, re-armed every 1/8 s, 20 s: -70.7 dBFS, strongest line -99.7
+continuous 2, re-armed every 1/8 s, 20 s: level 49.2 dB, on for 20.0011 s; 23 short dips, every 1120.7 ms; longer ones (s, ms): []
+quiet after continuous 2, re-armed every 1/8 s, 20 s: -70.8 dBFS, strongest line -99.9
+continuous 3, not re-armed, 20 s: level 49.1 dB, on for 20.0011 s; 0 short dips; longer ones (s, ms): []
+quiet after continuous 3, not re-armed, 20 s: -70.9 dBFS, strongest line -99.7
+== bench.py eval
+bench single burst: 979 of 980 frames; SNR 24.8 dB (5-95 %: 24.4-25.3); bit errors 4: 0, 16: 6.5e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/75/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +21.8 kHz; over the 65536-sample re-arm cycle: SNR 24.7 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.3 -0.1 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 0, not re-armed,  0-5 s: 2479 of 2480 frames; SNR 24.9 dB (5-95 %: 24.4-25.3); bit errors 4: 0, 16: 6.5e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/75/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +17.4 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.2 -0.0 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 0, not re-armed,  5-10 s: 2478 of 2480 frames; SNR 24.8 dB (5-95 %: 24.4-25.3); bit errors 4: 0, 16: 6.1e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +16.7 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.2 -0.0 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 0, not re-armed, 10-15 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.4-25.2); bit errors 4: 0, 16: 6.4e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +17.7 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.3 -0.0 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 0, not re-armed, 15-20 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.4-25.2); bit errors 4: 0, 16: 6.4e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +19.5 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.2 -0.0 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 1, re-armed ever  0-5 s: 2478 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 9.1e-06, 16: 1.0e-04, 64: 2.5e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +21.0 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 128 samples 6 dB worse (from 4096) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.3 +1.0 -0.1 +0.3 -0.5
+bench continuous 1, re-armed ever  5-10 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.4e-05, 16: 9.9e-05, 64: 2.5e-03, 256: 1.2e-02; frames without one 99/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +23.8 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 128 samples 6 dB worse (from 6080) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.4 +0.9 -0.1 +0.3 -0.5
+bench continuous 1, re-armed ever 10-15 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.4e-05, 16: 1.0e-04, 64: 2.5e-03, 256: 1.2e-02; frames without one 99/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +26.5 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 128 samples 6 dB worse (from 8064) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.4 +1.0 -0.1 +0.2 -0.5
+bench continuous 1, re-armed ever 15-20 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.4e-05, 16: 9.4e-05, 64: 2.5e-03, 256: 1.3e-02; frames without one 99/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +29.2 kHz; over the 65536-sample re-arm cycle: SNR 24.5 dB typical, 128 samples 6 dB worse (from 10048) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.3 +1.1 -0.2 +0.2 -0.6
+bench continuous 2, re-armed ever  0-5 s: 2478 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.2e-05, 16: 1.0e-04, 64: 2.5e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +30.0 kHz; over the 65536-sample re-arm cycle: SNR 24.5 dB typical, 128 samples 6 dB worse (from 4096) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.3 +1.1 -0.1 +0.2 -0.6
+bench continuous 2, re-armed ever  5-10 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.6e-05, 16: 9.4e-05, 64: 2.5e-03, 256: 1.2e-02; frames without one 99/77/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +32.9 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 128 samples 6 dB worse (from 6080) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.4 +1.0 -0.1 +0.3 -0.5
+bench continuous 2, re-armed ever 10-15 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.7e-05, 16: 1.0e-04, 64: 2.5e-03, 256: 1.2e-02; frames without one 99/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +35.6 kHz; over the 65536-sample re-arm cycle: SNR 24.5 dB typical, 128 samples 6 dB worse (from 8064) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.3 +1.1 -0.2 +0.2 -0.6
+bench continuous 2, re-armed ever 15-20 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 1.5e-05, 16: 9.2e-05, 64: 2.5e-03, 256: 1.2e-02; frames without one 99/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +38.0 kHz; over the 65536-sample re-arm cycle: SNR 24.5 dB typical, 128 samples 6 dB worse (from 10048) with 1 % of the bit errors; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.3 +1.1 -0.2 +0.2 -0.6
+bench continuous 3, not re-armed,  0-5 s: 2478 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 0, 16: 6.2e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/77/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +37.3 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.7 +0.2 -0.1 -0.3 +1.1 -0.2 +0.2 -0.6
+bench continuous 3, not re-armed,  5-10 s: 2478 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 0, 16: 5.9e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/78/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +40.2 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.7 +0.2 -0.1 -0.3 +1.1 -0.1 +0.2 -0.6
+bench continuous 3, not re-armed, 10-15 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 0, 16: 5.7e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/79/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +42.4 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.2 -0.1 -0.4 +1.1 -0.1 +0.2 -0.6
+bench continuous 3, not re-armed, 15-20 s: 2479 of 2480 frames; SNR 24.8 dB (5-95 %: 24.3-25.2); bit errors 4: 0, 16: 5.9e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/78/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +44.4 kHz; over the 65536-sample re-arm cycle: SNR 24.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.7 +0.2 -0.1 -0.3 +1.1 -0.1 +0.2 -0.6

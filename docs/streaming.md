@@ -159,4 +159,4 @@ read after the other two is what makes them trustworthy.
 The other direction. `write()` puts int16 I/Q into a buffer of 262144 samples. The thread `sdr_tx` turns them into DC words, 2048 at a time, and sends them to the ring in the
 card's data RAM (24576 words), which command 8 (DPLAY) plays. With nothing written it sends silence once the ring is down to 20480 words. Every word carries its
 lap's parity, so the program sees at each block of 4096 whether the next words are there. If not, it switches the transmitter off and ends: that is also
-what happens when the thread or the PC stops.
+what happens when the thread or the PC stops. Every 10 ms the thread looks at the A-die's `0x1a4` whether the PHY has switched the transmitter off by itself (end 7).
