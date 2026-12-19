@@ -53,7 +53,8 @@ header's gap count, never as corrupted samples.
 
 At 40 and 80 MSps the stream runs without gaps. At 160 MSps the 5 GT/s x1 link (about
 373 MB/s usable here, against 640 MB/s produced) cannot keep up and the stream is gapped:
-roughly 58 % of the samples arrive, in contiguous runs.
+roughly 58 % of the samples arrive, in contiguous runs of 41 packets (83968 samples, 0.525 ms; all of 8878
+in an 8 s run on a quiet PC, `evidence/2026-12-19-breaks/`).
 
 ### One descriptor in flight
 
@@ -97,6 +98,11 @@ extended EID match, it checks length, nonce and sequence, records the device gap
 copies the payload into the 64 MiB ring. If the ring has no room for a whole payload, the
 payload is dropped and counted (`drops` in `MT7921_SDR_INFO`); partial payloads are never
 written.
+
+Each payload in the ring carries the number of its contiguous piece. The number goes up when a payload does not
+continue the one stored before it (device gap, missing events, a full ring) and at every stream start.
+`read()` stops at such a break, and `MT7921_SDR_BREAKS` returns the number for what the last `read()` returned:
+compare it after each `read()`, before using the samples.
 
 The receive NAPI threads run at real-time priority (`sdr_service_setup`): late ones cost samples.
 The ring is single-producer (NAPI context) and single-consumer (`read()`), with free-running

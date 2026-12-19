@@ -63,5 +63,9 @@ struct mt7921_sdr_tx {
 	__u32 restarts;		/* times the transmitter had not come on and was started again */
 };
 #define MT7921_SDR_TX		_IOWR('S', 7, struct mt7921_sdr_tx)
+/* Number of the contiguous piece the last read() returned from. read() never crosses a break (samples the card skipped,
+ * events missing, a full host ring, a restart of the stream), it returns short there; same number as after the read()
+ * before: the samples continue those. Only compare for equality: it counts on across streams and wraps. */
+#define MT7921_SDR_BREAKS	_IOR('S', 8, __u32)
 
 #endif

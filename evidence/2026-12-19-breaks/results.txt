@@ -1,0 +1,36 @@
+40 MS/s, 5.0 s: 97656 blocks = 100%; INFO drops 0 blocks, seq gaps 0, device gaps 0; breaks 0 in 1 pieces
+  coherence: mid-block 0.018 of 97656 (chance 0.003); across a border inside a piece 0.022 of 97655 (chance 0.003); across a break too few (0)
+  ok   reads are whole blocks
+  ok   numbers only go up, by one
+  ok   all blocks accounted for
+  ok   no break
+80 MS/s, 5.0 s: 195310 blocks = 100%; INFO drops 0 blocks, seq gaps 0, device gaps 0; breaks 0 in 1 pieces
+  coherence: mid-block 0.054 of 195310 (chance 0.002); across a border inside a piece 0.057 of 195309 (chance 0.002); across a break too few (0)
+  ok   reads are whole blocks
+  ok   numbers only go up, by one
+  ok   all blocks accounted for
+  ok   no break
+160 MS/s, 8.0 s: 364052 blocks = 58%; INFO drops 0 blocks, seq gaps 0, device gaps 8879; breaks 8879 in 8880 pieces
+  piece, blocks of 2048: mean 41.0, median 41, 1 % 41, min 41, max 41; mean 0.525 ms; under 4 blocks 0.00%; whole 8192-sample banks keep 97.6%
+  coherence: mid-block 0.094 of 364052 (chance 0.002); across a border inside a piece 0.095 of 355172 (chance 0.002); across a break 0.007 of 8879 (chance 0.011)
+  ok   reads are whole blocks
+  ok   numbers only go up, by one
+  ok   all blocks accounted for
+  ok   as many breaks as device gaps, without drops
+160 MS/s, 4.0 s, reader paused 0.6 s: 162915 blocks = 52%; INFO drops 19115 blocks, seq gaps 0, device gaps 4439; breaks 3974 in 3975 pieces
+  piece, blocks of 2048: mean 41.0, median 41, 1 % 41, min 4, max 41; mean 0.525 ms; under 4 blocks 0.00%; whole 8192-sample banks keep 97.6%
+  coherence: mid-block 0.090 of 162915 (chance 0.002); across a border inside a piece 0.094 of 158940 (chance 0.003); across a break 0.033 of 3974 (chance 0.016)
+  ok   reads are whole blocks
+  ok   numbers only go up, by one
+  ok   all blocks accounted for
+  ok   drops and breaks
+  ok   a new stream has a new number
+40 MS/s, 4.0 s, reader paused 1.0 s: 66738 blocks = 85%; INFO drops 11387 blocks, seq gaps 0, device gaps 0; breaks 1 in 2 pieces
+  coherence: mid-block 0.020 of 66738 (chance 0.004); across a border inside a piece 0.023 of 66736 (chance 0.004); across a break too few (1)
+  ok   reads are whole blocks
+  ok   numbers only go up, by one
+  ok   all blocks accounted for
+  ok   drops and at least one break
+  ok   247 pieces read in odd sizes are whole blocks
+  ok   a gain restart is a break
+PASS 0

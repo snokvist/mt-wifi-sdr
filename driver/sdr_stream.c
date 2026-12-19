@@ -491,6 +491,8 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 	r->packets = r->bad_len = r->bad_nonce = r->seq_gaps = r->dev_gaps = 0;
 	r->ring_head = r->ring_tail = 0;
 	r->ring_drops = 0;
+	r->breaks++;			/* never reset: a restart is a break too */
+	r->ring_seq = r->ring_gaps = 0;
 	mt76_wr(dev, SDR_STOPREG, 0);
 	mt76_wr(dev, mb + SDR_MB_LIMIT, 0);	/* until STOP */
 	/* Poll guard: past it the program can't prove ICAP didn't lap the DMA; ~half a ring (us at
@@ -563,31 +565,43 @@ static int sdr_frelease(struct inode *inode, struct file *f)
 	return 0;
 }
 
-/* Blocks until samples arrive; returns 0 once a stopped stream is drained. */
+/* Blocks until samples arrive; returns 0 once a stopped stream is drained. Never crosses a break. */
 static ssize_t sdr_fread(struct file *f, char __user *buf, size_t count, loff_t *ppos)
 {
 	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
-	u32 tail = r->ring_tail, avail, off, first, n;
+	u32 tail, avail, off, first, n, k, brk;
 	int ret;
 
+again:
+	tail = READ_ONCE(r->ring_tail);
 	ret = wait_event_interruptible(r->ring_wq, smp_load_acquire(&r->ring_head) != tail ||
 				       !smp_load_acquire(&s->streaming));
 	if (ret)
 		return ret;
 	mutex_lock(&s->lock);		/* shutdown frees the ring under the same lock */
+	tail = r->ring_tail;		/* an ioctl may have restarted the stream meanwhile */
 	avail = smp_load_acquire(&r->ring_head) - tail;
-	n = min_t(u32, avail, count & ~3u);
+	n = min_t(size_t, avail, count & ~3ul);
 	if (!s->up) {
 		ret = -ENODEV;
 	} else if (n) {
 		off = tail & (r->ring_size - 1);
+		brk = r->ring_brk[off / SDR_EVT_PAYLOAD];
+		for (k = SDR_EVT_PAYLOAD - off % SDR_EVT_PAYLOAD; k < n; k += SDR_EVT_PAYLOAD)
+			if (r->ring_brk[((tail + k) & (r->ring_size - 1)) / SDR_EVT_PAYLOAD] != brk)
+				n = k;
 		first = min(n, r->ring_size - off);
 		if (copy_to_user(buf, r->ring + off, first) ||
 		    copy_to_user(buf + first, r->ring, n - first))
 			ret = -EFAULT;
-		else
+		else {
+			r->read_brk = brk;
 			smp_store_release(&r->ring_tail, tail + n);
+		}
+	} else if (avail == 0 && s->streaming && count >= 4) {
+		mutex_unlock(&s->lock);
+		goto again;
 	}
 	mutex_unlock(&s->lock);
 	return ret ? ret : n;
@@ -692,6 +706,9 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		info.chain = s->chain;
 		if (copy_to_user(uarg, &info, sizeof(info)))
 			ret = -EFAULT;
+		break;
+	case MT7921_SDR_BREAKS:
+		ret = put_user(r->read_brk, (u32 __user *)uarg);
 		break;
 	case MT7921_SDR_TX:
 		if (copy_from_user(&tx, uarg, sizeof(tx))) {
@@ -804,10 +821,11 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	int ret, i;
 
 	init_waitqueue_head(&r->ring_wq);
-	ring = vzalloc(SDR_RING_SIZE);
+	ring = vzalloc(SDR_RING_SIZE + SDR_RING_SIZE / SDR_EVT_PAYLOAD * sizeof(u32));
 	if (!ring)
 		return -ENOMEM;
 	r->ring_size = SDR_RING_SIZE;
+	r->ring_brk = (u32 *)(ring + SDR_RING_SIZE);
 	smp_wmb();
 	WRITE_ONCE(r->ring, ring);
 

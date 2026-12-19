@@ -7,7 +7,7 @@ _Updated 2026-12-18_
 2.4 GHz (2390-2500 MHz), 5 GHz (5150-5850 MHz) and 6 GHz (5925-6440 MHz) on this die's own tables; 6 GHz
 receives (a radiated CW from an RTL8812BU at 5995 and 6145 MHz on both chains). **No zero runs** on any tap: bring-up clears chain 0 CSD
 `+0x124` [27:24] (FINDINGS "What blanks taps 4/5"). One chain (0 or 1, tap 4/5): 40 and 80 MS/s
-continuous, 160 gapped. **Both chains at once** (`MT7921_SDR_CHAIN` 2, Soapy channels [0, 1]): 40 MS/s
+continuous, 160 gapped (pieces of 83968 samples, 58 % kept; `MT7921_SDR_BREAKS` tells them apart). **Both chains at once** (`MT7921_SDR_CHAIN` 2, Soapy channels [0, 1]): 40 MS/s
 each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s runs clean (40 MS/s on
 2.4 GHz, 40 and 80 on 5 and 6 GHz). Live retune within a band, manual gain, on Ubuntu 7.0.0-48 (FINDINGS). debugfs
 `mt7921_sdr/phy` and `rf` in SDR mode, every write undone at `sdr-down.sh`. Against an RTL8812BU on the
@@ -37,7 +37,7 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    DPLAY (data RAM ring fed by the download agent) streams arbitrary I/Q at 5 MS/s on air (QPSK: 0-1 of ~204000 symbols wrong, EVM 5-6 %) and B/W FM video, 7 s at a time.
    **`MT7921_SDR_TX`** sends one burst of int16 I/Q safely (`tools/sdr_tx.py`; off unless `SDR_TX=1 tools/sdr-up.sh`): killed or not, the
    carrier goes off. DPLAY is the only TX command left; the DAC, PLAY and BENCH experiments above are at `faf3024` (results.txt 90).
-   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and DPLAY re-arms TX every 1/8 s as a safety net. Receiving starts 0.3 s after a burst at the earliest. Open: transmit power above step 8 (0.12 dB a step, the driver uses 0); a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
+   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and DPLAY re-arms TX every 1/8 s as a safety net. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested with tones from 0 to 80, the driver uses 0. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

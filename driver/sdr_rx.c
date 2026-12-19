@@ -19,7 +19,7 @@ bool mt7921_sdr_rx(struct sk_buff *skb)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
 	struct mt76_connac2_mcu_rxd *rxd;
-	u32 seq, len, head, off, first;
+	u32 seq, gaps, head, off;
 	u8 *ring;
 
 	if (skb_linearize(skb) || skb->len < SDR_EVT_HDR)
@@ -37,19 +37,24 @@ bool mt7921_sdr_rx(struct sk_buff *skb)
 	if (seq != r->next_seq)
 		r->seq_gaps++;
 	r->next_seq = seq + 1;
-	r->dev_gaps = max(r->dev_gaps, get_unaligned_le32(skb->data + SDR_EVT_GAPS));
+	gaps = get_unaligned_le32(skb->data + SDR_EVT_GAPS);
+	r->dev_gaps = max(r->dev_gaps, gaps);
 
-	len = min_t(u32, skb->len - SDR_EVT_HDR, SDR_EVT_PAYLOAD) & ~3u;
 	head = r->ring_head;
 	ring = READ_ONCE(r->ring);	/* shutdown clears it, then waits before freeing */
-	if (!ring || r->ring_size - (head - smp_load_acquire(&r->ring_tail)) < len) {
-		r->ring_drops += len;
+	/* whole payloads only, so each sits at a multiple of its size */
+	if (!ring || skb->len < SDR_EVT_HDR + SDR_EVT_PAYLOAD ||
+	    r->ring_size - (head - smp_load_acquire(&r->ring_tail)) < SDR_EVT_PAYLOAD) {
+		r->ring_drops += SDR_EVT_PAYLOAD;
 	} else {
 		off = head & (r->ring_size - 1);
-		first = min(len, r->ring_size - off);
-		memcpy(ring + off, skb->data + SDR_EVT_HDR, first);
-		memcpy(ring, skb->data + SDR_EVT_HDR + first, len - first);
-		smp_store_release(&r->ring_head, head + len);
+		memcpy(ring + off, skb->data + SDR_EVT_HDR, SDR_EVT_PAYLOAD);
+		if (seq != r->ring_seq || gaps != r->ring_gaps)
+			r->breaks++;	/* doesn't continue the payload stored before it */
+		r->ring_seq = seq + 1;
+		r->ring_gaps = gaps;
+		r->ring_brk[off / SDR_EVT_PAYLOAD] = r->breaks;
+		smp_store_release(&r->ring_head, head + SDR_EVT_PAYLOAD);
 		wake_up_interruptible(&r->ring_wq);
 	}
 	dev_kfree_skb(skb);

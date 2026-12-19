@@ -1,8 +1,8 @@
-# mt-wifi-sdr evidence (FINDINGS "TX"), results.txt 114: the tone power field 0x83x0c508 [23:16] against the received level.   sudo python3 -I txpower.py RXTEST OUTDIR
-# TRANSMITS: 5805 MHz, owner-approved (2026-12-19: power 0 to 8). Plain tone at 1/4 of full-scale samples, 0.6 s each. Stops when a level is 10 dB over power 0 or near the recorder's limit.
+# mt-wifi-sdr evidence (FINDINGS "TX"), results.txt 114 and 116: the tone power field 0x83x0c508 [23:16] against the received level.   sudo python3 -I txpower.py RXTEST OUTDIR
+# TRANSMITS: 5805 MHz, owner-approved (2026-12-19: power 0 to 80 at this amplitude, stop at 10 dB over power 0). Plain tone at 1/4 of full-scale samples, 0.6 s each. Stops when a level is 10 dB over power 0 or near the recorder's limit.
 import json, os, random, re, signal, subprocess, sys, threading, time
 import numpy as np
-rxt, out = sys.argv[1:3]; HERE = os.path.dirname(os.path.abspath(__file__)); MT = os.environ.get('MT_TONE', HERE + '/mt_tone.py'); ph = os.open('/sys/kernel/debug/mt7921_sdr/phy', os.O_RDWR); pre = out + '/bus8'; HOLD = 0.6; MAX = 8
+rxt, out = sys.argv[1:3]; HERE = os.path.dirname(os.path.abspath(__file__)); MT = os.environ.get('MT_TONE', HERE + '/mt_tone.py'); ph = os.open('/sys/kernel/debug/mt7921_sdr/phy', os.O_RDWR); pre = out + '/bus8'; HOLD = 0.6; MAX = 80
 def op(a, c=0, s=0): os.write(ph, f'{a:x} {c:x} {s:x}'.encode()); return int(os.pread(ph, 32, 0).split()[1], 16)
 p = subprocess.Popen([rxt, '--pid', '0xb812', '--bus', '8', '--port', '1', '--freq', '5800000000', '--rate', '2', '--gain', '0', '--seconds', '100', '--rec', pre, '--rec-format', 'u64'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 ok = threading.Event(); threading.Thread(target=lambda: [ok.set() for l in p.stdout if '"streaming"' in l], daemon=True).start()
@@ -27,8 +27,8 @@ def tone(v):
 arb = op(0x820e3000); rc = 0
 try:
     op(0x820e3000, 0, 0x200); time.sleep(0.2)
-    for v in (0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 6, 0, 8, 0): tone(v)
-    q = [0, 1, 2, 3, 4, 6, 8] * 2; random.Random(1).shuffle(q)
+    for v in (0, 0, 16, 0, 32, 0, 48, 0, 64, 0, 80, 0): tone(v)
+    q = [0, 16, 32, 48, 64, 80] * 2; random.Random(1).shuffle(q)
     for v in q: tone(v)
 finally:
     op(0x820e3000, 0xffffffff, arb); print('ARB_SCR back:', op(0x820e3000) == arb); json.dump(res, open(out + '/power.json', 'w'))

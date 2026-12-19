@@ -28,6 +28,9 @@ struct mt7921_sdr_rx {
 	u8 *ring;		/* power-of-two size; NULL drops every event */
 	u32 ring_size, ring_head, ring_tail;
 	u64 ring_drops;		/* bytes lost to a full ring */
+	u32 *ring_brk;		/* per payload in the ring: breaks so far (MT7921_SDR_BREAKS) */
+	u32 breaks, ring_seq, ring_gaps;	/* last payload stored: its count, its seq + 1, its device gaps */
+	u32 read_brk;		/* ring_brk of what read() returned last */
 	wait_queue_head_t ring_wq;
 };
 
