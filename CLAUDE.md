@@ -1,6 +1,6 @@
 # mt-wifi-sdr: agent instructions
 
-Private fork of [zrgravity/mt7922-sdr](https://github.com/zrgravity/mt7922-sdr) (remote `upstream`,
+Public fork of [zrgravity/mt7922-sdr](https://github.com/zrgravity/mt7922-sdr) (remote `upstream`,
 imported at `ae3e810`). Goal: take the MT7922 as far as wifi-sdr takes the Realtek 88x2 parts (5 GHz,
 both chains, clean capture), and use it as a benchmark for wifi-sdr. Read STATUS.md first, then
 FINDINGS.md; LOG.md has the chronology. The upstream docs (`docs/`) describe the driver as imported.

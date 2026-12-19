@@ -1,11 +1,15 @@
-> **mt-wifi-sdr** is a private fork of [zrgravity/mt7922-sdr](https://github.com/zrgravity/mt7922-sdr)
-> (imported at `ae3e810`). Additions: Ubuntu 7.0 support (`driver/mt76-sdr-ubuntu-7.0.patch`,
+> **mt-wifi-sdr** is a fork of [unstablerobotgf/mt7922-sdr](https://github.com/unstablerobotgf/mt7922-sdr)
+> (imported at `ae3e810` through zrgravity's fork). Additions: Ubuntu 7.0 support (`driver/mt76-sdr-ubuntu-7.0.patch`,
 > `MT76_PATCH`), `tools/nds32-binutils.sh`, **5 GHz (5150-5850 MHz) and 6 GHz (5925-6440 MHz)** on A-die
 > tables read from our own die (`driver/sdr_tables.h`), **both chains at once** (`MT7921_SDR_CHAIN` 2:
 > 40 MS/s each, continuous) or either alone (40/80 MS/s continuous), **almost no zero runs** at frame starts
 > (chain 0 CSD `+0x124`), SoapySDR channels 0, 1 or both, and a benchmark against
 > [wifi-sdr](https://github.com/snokvist/wifi-sdr). See STATUS.md and FINDINGS.md. The text below is
 > upstream's and still describes 2.4 GHz only.
+>
+> Tested on one card in one PC. The 5 and 6 GHz tables hold that die's calibration, so another card may need its own
+> (`tools/adie_scan.sh`, `tools/gen_tables.py`). Transmitting is off unless the module is loaded with `SDR_TX=1`; it is experimental,
+> its power was never measured, and keeping to the local radio rules is up to you.
 
 # mt7922-sdr
 

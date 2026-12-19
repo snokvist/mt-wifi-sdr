@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Run the DPLAY command of firmware/sdr_fw.S on the PC before it goes to the card: the assembled code, instruction by
 instruction, against a model of the host's feeder. Any load or store outside the memory DPLAY may use is an error (one such
 load hung the card until a cold boot, 2026-12-18), and so is a sample that is lost, repeated or stale.
