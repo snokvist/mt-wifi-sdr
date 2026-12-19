@@ -6,7 +6,8 @@ time as MCU events on DMA0 TX0. The host's existing MCU event RX path receives t
 
 ## Start (`sdr_stream_start()`)
 
-1. Apply the requested rate (`sdr_rf_rate()`) and, if the frequency changed, tune.
+1. If the frequency changed, tune; then apply the requested rate (`sdr_rf_rate()`). In this order: a band's
+   table also resets the analog filter to 20 MHz.
 2. Empty the host ring, reset the RX counters, clear the stop register `0x54000120`.
 3. Write the packet limit (0 = until stopped) and the poll guard to the mailbox.
 4. Record the current `MB_DONE`, mark the stream running, write command 2.

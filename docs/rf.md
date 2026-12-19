@@ -99,7 +99,8 @@ places:
 
 For 160 and 320 MSps eleven more digital front-end words are applied, copied from the
 vendor firmware's state at 5250 MHz / 160 MHz (`sdr_wide_extras[]`). Their previous values
-are saved and put back when the rate drops to 80 or below.
+are saved and put back when the rate drops to 80 or below. In SDR mode they keep no write, though: they read back
+unchanged, and switching them makes no difference in the spectrum (`evidence/2026-12-19-width/`).
 
 The rates were verified by timing CR9 against the MCU's 1 MHz timer. The widths were
 verified by the noise floor's spectral shape at each setting.

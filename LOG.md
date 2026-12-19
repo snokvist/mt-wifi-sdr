@@ -206,3 +206,7 @@
 ## 2026-12-19 — transmit gain
 - `MT7921_SDR_TX_GAIN`: 0 (the lowest power, and what every open starts with) to 80, 9.5 dB in all; higher values are refused. `tools/sdr_tx.py` takes it as
   a fourth argument; wifi-sdr and SoapySDR get it as a TX gain in dB. Six bursts: levels within 0.6 dB of what was asked, quality unchanged.
+
+## 2026-12-19 — the noise hump at 160 MS/s was a 20 MHz analog filter
+- START now tunes before it sets the rate: a band's table resets the analog filter to 20 MHz, so the first stream in another band had the wrong width at
+  40, 80 and 160 MS/s. Found through the studio session's hump of 6-7 dB at 6185 MHz. The eleven words copied from a 5250 MHz state had nothing to do with it.

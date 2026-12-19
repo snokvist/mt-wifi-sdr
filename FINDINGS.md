@@ -11,6 +11,14 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   `q_rx[MT_RXQ_MCU]` (7.2's `mcu_rxdone_ring_size`, checked against v7.2) is allocated with 512 entries in
   SDR mode. mt7921-common and mt7921e built unpatched from Ubuntu's source have the installed modules'
   srcversion.
+- **Analog filter after a band change (fixed 2026-12-19):** the width is A-die `0x160` [31:30] on both ports, and each band's table resets it to
+  20 MHz. START set the rate first and tuned afterwards, so the first stream in another band ran with a 20 MHz filter at every rate, until the next START
+  there; a retune within the band kept it. The edges of the span were down by 2-5 dB at 40 MS/s, 4-9 dB at 80 and 7-12 dB at 160 (5 and 6 GHz; more at
+  2.4 GHz), which looked like a hump of noise around the centre. Recordings from before the fix can have it. Now START tunes first
+  (`evidence/2026-12-19-width/`: 38 of 38 band changes wrong before, 38 of 38 right after, twice).
+- **The eleven `sdr_wide_extras[]` words keep no write in SDR mode:** they read back unchanged, and switching them moves no part of the spectrum by more
+  than about 0.1 dB.
+- **Level between starts:** chain 1 now and then starts 1-2.5 dB higher or lower, the same at all frequencies, with the old order too. Cause not known.
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.

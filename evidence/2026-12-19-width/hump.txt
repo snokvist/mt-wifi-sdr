@@ -1,0 +1,186 @@
+warm up                                        centre  -77.47  shoulder  -81.15 dBFS/MHz  hump +3.68 dB
+# 1 map, LNA 3, LPF 0
+map 2450 chain0 80                             centre  -68.88  shoulder  -80.02 dBFS/MHz  hump +11.14 dB
+map 2450 chain0 160                            centre  -69.40  shoulder  -67.82 dBFS/MHz  hump -1.58 dB
+map 2450 chain1 80                             centre  -69.71  shoulder  -68.19 dBFS/MHz  hump -1.52 dB
+map 2450 chain1 160                            centre  -69.93  shoulder  -69.29 dBFS/MHz  hump -0.64 dB
+map 5190 chain0 80                             centre  -77.64  shoulder  -81.09 dBFS/MHz  hump +3.46 dB
+map 5190 chain0 160                            centre  -78.56  shoulder  -77.07 dBFS/MHz  hump -1.48 dB
+map 5190 chain1 80                             centre  -80.30  shoulder  -78.29 dBFS/MHz  hump -2.02 dB
+map 5190 chain1 160                            centre  -81.03  shoulder  -79.23 dBFS/MHz  hump -1.79 dB
+map 5250 chain0 80                             centre  -77.31  shoulder  -75.86 dBFS/MHz  hump -1.45 dB
+map 5250 chain0 160                            centre  -78.10  shoulder  -76.65 dBFS/MHz  hump -1.45 dB
+map 5250 chain0 40                             centre  -77.17  shoulder  -76.29 dBFS/MHz  hump -0.89 dB
+map 5250 chain1 80                             centre  -79.97  shoulder  -77.64 dBFS/MHz  hump -2.33 dB
+map 5250 chain1 160                            centre  -81.39  shoulder  -79.05 dBFS/MHz  hump -2.34 dB
+map 5250 chain1 40                             centre  -79.69  shoulder  -78.06 dBFS/MHz  hump -1.63 dB
+map 5500 chain0 80                             centre  -79.79  shoulder  -77.83 dBFS/MHz  hump -1.96 dB
+map 5500 chain0 160                            centre  -81.26  shoulder  -79.09 dBFS/MHz  hump -2.18 dB
+map 5500 chain1 80                             centre  -79.21  shoulder  -77.52 dBFS/MHz  hump -1.69 dB
+map 5500 chain1 160                            centre  -80.90  shoulder  -79.05 dBFS/MHz  hump -1.85 dB
+map 5775 chain0 80                             centre  -75.23  shoulder  -75.20 dBFS/MHz  hump -0.03 dB
+map 5775 chain0 160                            centre  -76.16  shoulder  -76.18 dBFS/MHz  hump +0.02 dB
+map 5775 chain1 80                             centre  -80.03  shoulder  -77.89 dBFS/MHz  hump -2.14 dB
+map 5775 chain1 160                            centre  -81.05  shoulder  -78.76 dBFS/MHz  hump -2.29 dB
+map 5965 chain0 80                             centre  -75.55  shoulder  -80.93 dBFS/MHz  hump +5.37 dB
+map 5965 chain0 160                            centre  -75.70  shoulder  -75.84 dBFS/MHz  hump +0.15 dB
+map 5965 chain1 80                             centre  -76.26  shoulder  -74.96 dBFS/MHz  hump -1.30 dB
+map 5965 chain1 160                            centre  -78.31  shoulder  -76.26 dBFS/MHz  hump -2.04 dB
+map 6015 chain0 80                             centre  -76.90  shoulder  -73.94 dBFS/MHz  hump -2.96 dB
+map 6015 chain0 160                            centre  -77.57  shoulder  -74.02 dBFS/MHz  hump -3.55 dB
+map 6015 chain1 80                             centre  -76.96  shoulder  -74.08 dBFS/MHz  hump -2.88 dB
+map 6015 chain1 160                            centre  -77.87  shoulder  -75.07 dBFS/MHz  hump -2.79 dB
+map 6185 chain0 80                             centre  -76.20  shoulder  -76.31 dBFS/MHz  hump +0.11 dB
+map 6185 chain0 160                            centre  -77.40  shoulder  -77.07 dBFS/MHz  hump -0.33 dB
+map 6185 chain0 40                             centre  -76.33  shoulder  -75.89 dBFS/MHz  hump -0.44 dB
+map 6185 chain1 80                             centre  -74.32  shoulder  -73.36 dBFS/MHz  hump -0.96 dB
+map 6185 chain1 160                            centre  -75.66  shoulder  -73.84 dBFS/MHz  hump -1.81 dB
+map 6185 chain1 40                             centre  -74.40  shoulder  -73.95 dBFS/MHz  hump -0.45 dB
+map 6345 chain0 80                             centre  -79.92  shoulder  -77.87 dBFS/MHz  hump -2.05 dB
+map 6345 chain0 160                            centre  -82.28  shoulder  -79.89 dBFS/MHz  hump -2.40 dB
+map 6345 chain1 80                             centre  -76.65  shoulder  -74.83 dBFS/MHz  hump -1.82 dB
+map 6345 chain1 160                            centre  -78.18  shoulder  -75.04 dBFS/MHz  hump -3.15 dB
+map 6420 chain0 80                             centre  -80.58  shoulder  -78.30 dBFS/MHz  hump -2.28 dB
+map 6420 chain0 160                            centre  -82.32  shoulder  -79.97 dBFS/MHz  hump -2.35 dB
+map 6420 chain1 80                             centre  -77.66  shoulder  -75.00 dBFS/MHz  hump -2.66 dB
+map 6420 chain1 160                            centre  -78.52  shoulder  -75.17 dBFS/MHz  hump -3.36 dB
+# 2 gain at 6185 and 5250, 160 MS/s
+gain 6185 lna0 lpf0                            centre  -84.80  shoulder  -83.07 dBFS/MHz  hump -1.72 dB
+gain 6185 lna1 lpf0                            centre  -83.79  shoulder  -82.51 dBFS/MHz  hump -1.28 dB
+gain 6185 lna2 lpf0                            centre  -81.88  shoulder  -81.29 dBFS/MHz  hump -0.59 dB
+gain 6185 lna3 lpf0                            centre  -77.38  shoulder  -77.10 dBFS/MHz  hump -0.29 dB
+gain 6185 lna4 lpf0                            centre  -72.02  shoulder  -72.00 dBFS/MHz  hump -0.03 dB
+gain 6185 lna3 lpf4                            centre  -70.21  shoulder  -70.38 dBFS/MHz  hump +0.16 dB
+gain 6185 lna3 lpf8                            centre  -62.81  shoulder  -63.77 dBFS/MHz  hump +0.97 dB
+gain 6185 lna4 lpf8                            centre  -56.81  shoulder  -57.89 dBFS/MHz  hump +1.08 dB
+gain 5250 lna0 lpf0                            centre  -83.99  shoulder  -85.53 dBFS/MHz  hump +1.54 dB
+gain 5250 lna1 lpf0                            centre  -84.08  shoulder  -82.35 dBFS/MHz  hump -1.73 dB
+gain 5250 lna2 lpf0                            centre  -81.96  shoulder  -80.37 dBFS/MHz  hump -1.58 dB
+gain 5250 lna3 lpf0                            centre  -77.85  shoulder  -76.44 dBFS/MHz  hump -1.41 dB
+gain 5250 lna4 lpf0                            centre  -72.84  shoulder  -71.57 dBFS/MHz  hump -1.27 dB
+gain 5250 lna3 lpf4                            centre  -70.90  shoulder  -69.72 dBFS/MHz  hump -1.17 dB
+gain 5250 lna3 lpf8                            centre  -63.77  shoulder  -62.90 dBFS/MHz  hump -0.87 dB
+gain 5250 lna4 lpf8                            centre  -58.05  shoulder  -57.15 dBFS/MHz  hump -0.90 dB
+# 3 the eleven words, 160 MS/s: value when wide / before
+  83080054 wide 00260000 before 00000000 reads 00000000  (differs)
+  83080058 wide 0014008f before 00577f8a reads 00577f8a  (differs)
+  8308005c wide 00000006 before 00000000 reads 00000000  (differs)
+  8308102c wide ffff0000 before 01110000 reads 01110000  (differs)
+  83081040 wide 3a0a5110 before 3a090000 reads 3a090000  (differs)
+  830810c0 wide 0000fcfc before 00000000 reads 00000000  (differs)
+  830810c4 wide 0000fda0 before 00000000 reads 00000000  (differs)
+  830810c8 wide d7dabada before 00000000 reads 00000000  (differs)
+  830810cc wide 0000e1f4 before 00000000 reads 00000000  (differs)
+  830810d0 wide 00000090 before 00000000 reads 00000000  (differs)
+  830810d4 wide 00000006 before 00000000 reads 00000000  (differs)
+word 6185 all wide r0                          centre  -77.41  shoulder  -77.08 dBFS/MHz  hump -0.33 dB
+word 6185 only 83080058 r0                     centre  -77.40  shoulder  -77.06 dBFS/MHz  hump -0.34 dB
+word 6185 all wide r0                          centre  -77.25  shoulder  -76.84 dBFS/MHz  hump -0.40 dB
+word 6185 only 83081040 r0                     centre  -77.45  shoulder  -77.15 dBFS/MHz  hump -0.30 dB
+word 6185 without 830810c0 r0                  centre  -77.44  shoulder  -77.08 dBFS/MHz  hump -0.35 dB
+word 6185 without 83081040 r0                  centre  -77.50  shoulder  -77.13 dBFS/MHz  hump -0.37 dB
+word 6185 without 830810d0 r0                  centre  -77.33  shoulder  -77.01 dBFS/MHz  hump -0.32 dB
+word 6185 only 830810d0 r0                     centre  -77.50  shoulder  -77.18 dBFS/MHz  hump -0.32 dB
+word 6185 only 830810cc r0                     centre  -77.42  shoulder  -77.09 dBFS/MHz  hump -0.33 dB
+word 6185 without 830810cc r0                  centre  -77.45  shoulder  -77.13 dBFS/MHz  hump -0.32 dB
+word 6185 without 8308005c r0                  centre  -77.52  shoulder  -77.15 dBFS/MHz  hump -0.37 dB
+word 6185 without 83080054 r0                  centre  -77.43  shoulder  -77.15 dBFS/MHz  hump -0.29 dB
+word 6185 only 830810c8 r0                     centre  -77.46  shoulder  -77.15 dBFS/MHz  hump -0.31 dB
+word 6185 without 83080058 r0                  centre  -77.49  shoulder  -77.16 dBFS/MHz  hump -0.33 dB
+word 6185 only 830810c4 r0                     centre  -77.45  shoulder  -77.15 dBFS/MHz  hump -0.30 dB
+word 6185 without 8308102c r0                  centre  -77.37  shoulder  -77.00 dBFS/MHz  hump -0.37 dB
+word 6185 only 830810c0 r0                     centre  -77.44  shoulder  -77.11 dBFS/MHz  hump -0.33 dB
+word 6185 without 830810c8 r0                  centre  -77.40  shoulder  -77.09 dBFS/MHz  hump -0.31 dB
+word 6185 only 830810d4 r0                     centre  -77.41  shoulder  -77.08 dBFS/MHz  hump -0.34 dB
+word 6185 only 8308005c r0                     centre  -77.36  shoulder  -77.01 dBFS/MHz  hump -0.34 dB
+word 6185 only 8308102c r0                     centre  -77.42  shoulder  -77.10 dBFS/MHz  hump -0.33 dB
+word 6185 without 830810c4 r0                  centre  -77.42  shoulder  -77.07 dBFS/MHz  hump -0.35 dB
+word 6185 none r0                              centre  -77.36  shoulder  -77.08 dBFS/MHz  hump -0.29 dB
+word 6185 only 83080054 r0                     centre  -77.44  shoulder  -77.10 dBFS/MHz  hump -0.34 dB
+word 6185 without 830810d4 r0                  centre  -77.48  shoulder  -77.13 dBFS/MHz  hump -0.35 dB
+word 6185 all wide r1                          centre  -77.32  shoulder  -77.00 dBFS/MHz  hump -0.32 dB
+word 6185 only 830810c8 r1                     centre  -77.46  shoulder  -77.11 dBFS/MHz  hump -0.35 dB
+word 6185 without 830810d0 r1                  centre  -77.15  shoulder  -76.79 dBFS/MHz  hump -0.36 dB
+word 6185 only 830810d4 r1                     centre  -77.43  shoulder  -77.11 dBFS/MHz  hump -0.31 dB
+word 6185 only 83081040 r1                     centre  -77.37  shoulder  -77.01 dBFS/MHz  hump -0.36 dB
+word 6185 only 830810cc r1                     centre  -77.40  shoulder  -77.04 dBFS/MHz  hump -0.36 dB
+word 6185 only 83080054 r1                     centre  -77.43  shoulder  -77.10 dBFS/MHz  hump -0.33 dB
+word 6185 without 8308102c r1                  centre  -77.44  shoulder  -77.10 dBFS/MHz  hump -0.35 dB
+word 6185 without 830810cc r1                  centre  -77.46  shoulder  -77.10 dBFS/MHz  hump -0.36 dB
+word 6185 without 830810c8 r1                  centre  -77.45  shoulder  -77.17 dBFS/MHz  hump -0.29 dB
+word 6185 without 83081040 r1                  centre  -77.44  shoulder  -77.11 dBFS/MHz  hump -0.33 dB
+word 6185 all wide r1                          centre  -77.43  shoulder  -77.09 dBFS/MHz  hump -0.34 dB
+word 6185 without 830810c0 r1                  centre  -77.48  shoulder  -77.12 dBFS/MHz  hump -0.36 dB
+word 6185 none r1                              centre  -77.46  shoulder  -77.13 dBFS/MHz  hump -0.34 dB
+word 6185 only 830810c4 r1                     centre  -77.46  shoulder  -77.13 dBFS/MHz  hump -0.34 dB
+word 6185 only 8308102c r1                     centre  -77.22  shoulder  -76.87 dBFS/MHz  hump -0.34 dB
+word 6185 without 830810d4 r1                  centre  -77.50  shoulder  -77.12 dBFS/MHz  hump -0.38 dB
+word 6185 only 830810d0 r1                     centre  -77.36  shoulder  -77.07 dBFS/MHz  hump -0.30 dB
+word 6185 only 83080058 r1                     centre  -77.43  shoulder  -77.10 dBFS/MHz  hump -0.33 dB
+word 6185 only 8308005c r1                     centre  -77.45  shoulder  -77.09 dBFS/MHz  hump -0.35 dB
+word 6185 without 83080058 r1                  centre  -77.49  shoulder  -77.19 dBFS/MHz  hump -0.30 dB
+word 6185 without 830810c4 r1                  centre  -77.44  shoulder  -77.07 dBFS/MHz  hump -0.37 dB
+word 6185 without 83080054 r1                  centre  -77.36  shoulder  -77.00 dBFS/MHz  hump -0.37 dB
+word 6185 only 830810c0 r1                     centre  -77.51  shoulder  -77.15 dBFS/MHz  hump -0.37 dB
+word 6185 without 8308005c r1                  centre  -77.46  shoulder  -77.08 dBFS/MHz  hump -0.37 dB
+word 5250 all wide r0                          centre  -78.62  shoulder  -85.42 dBFS/MHz  hump +6.80 dB
+word 5250 only 83080058 r0                     centre  -78.42  shoulder  -76.91 dBFS/MHz  hump -1.52 dB
+word 5250 all wide r0                          centre  -78.31  shoulder  -76.85 dBFS/MHz  hump -1.46 dB
+word 5250 only 83081040 r0                     centre  -78.38  shoulder  -76.88 dBFS/MHz  hump -1.51 dB
+word 5250 without 830810c0 r0                  centre  -78.37  shoulder  -76.90 dBFS/MHz  hump -1.47 dB
+word 5250 without 83081040 r0                  centre  -78.20  shoulder  -76.74 dBFS/MHz  hump -1.47 dB
+word 5250 without 830810d0 r0                  centre  -78.34  shoulder  -76.82 dBFS/MHz  hump -1.52 dB
+word 5250 only 830810d0 r0                     centre  -78.38  shoulder  -76.90 dBFS/MHz  hump -1.48 dB
+word 5250 only 830810cc r0                     centre  -78.43  shoulder  -76.94 dBFS/MHz  hump -1.49 dB
+word 5250 without 830810cc r0                  centre  -78.42  shoulder  -76.94 dBFS/MHz  hump -1.49 dB
+word 5250 without 8308005c r0                  centre  -78.45  shoulder  -76.98 dBFS/MHz  hump -1.47 dB
+word 5250 without 83080054 r0                  centre  -78.50  shoulder  -76.95 dBFS/MHz  hump -1.55 dB
+word 5250 only 830810c8 r0                     centre  -78.34  shoulder  -76.84 dBFS/MHz  hump -1.50 dB
+word 5250 without 83080058 r0                  centre  -78.30  shoulder  -76.85 dBFS/MHz  hump -1.46 dB
+word 5250 only 830810c4 r0                     centre  -78.26  shoulder  -76.78 dBFS/MHz  hump -1.48 dB
+word 5250 without 8308102c r0                  centre  -78.06  shoulder  -76.65 dBFS/MHz  hump -1.42 dB
+word 5250 only 830810c0 r0                     centre  -78.24  shoulder  -76.79 dBFS/MHz  hump -1.45 dB
+word 5250 without 830810c8 r0                  centre  -78.16  shoulder  -76.75 dBFS/MHz  hump -1.42 dB
+word 5250 only 830810d4 r0                     centre  -78.20  shoulder  -76.72 dBFS/MHz  hump -1.49 dB
+word 5250 only 8308005c r0                     centre  -78.26  shoulder  -76.82 dBFS/MHz  hump -1.43 dB
+word 5250 only 8308102c r0                     centre  -78.44  shoulder  -76.90 dBFS/MHz  hump -1.54 dB
+word 5250 without 830810c4 r0                  centre  -78.38  shoulder  -76.91 dBFS/MHz  hump -1.48 dB
+word 5250 none r0                              centre  -78.44  shoulder  -76.95 dBFS/MHz  hump -1.49 dB
+word 5250 only 83080054 r0                     centre  -78.40  shoulder  -76.90 dBFS/MHz  hump -1.50 dB
+word 5250 without 830810d4 r0                  centre  -78.43  shoulder  -76.90 dBFS/MHz  hump -1.53 dB
+word 5250 all wide r1                          centre  -78.15  shoulder  -76.74 dBFS/MHz  hump -1.42 dB
+word 5250 only 830810c8 r1                     centre  -78.27  shoulder  -76.80 dBFS/MHz  hump -1.47 dB
+word 5250 without 830810d0 r1                  centre  -78.38  shoulder  -76.94 dBFS/MHz  hump -1.44 dB
+word 5250 only 830810d4 r1                     centre  -78.39  shoulder  -76.94 dBFS/MHz  hump -1.45 dB
+word 5250 only 83081040 r1                     centre  -78.26  shoulder  -76.80 dBFS/MHz  hump -1.46 dB
+word 5250 only 830810cc r1                     centre  -78.45  shoulder  -76.92 dBFS/MHz  hump -1.53 dB
+word 5250 only 83080054 r1                     centre  -78.42  shoulder  -76.89 dBFS/MHz  hump -1.53 dB
+word 5250 without 8308102c r1                  centre  -78.40  shoulder  -76.92 dBFS/MHz  hump -1.48 dB
+word 5250 without 830810cc r1                  centre  -78.41  shoulder  -76.91 dBFS/MHz  hump -1.51 dB
+word 5250 without 830810c8 r1                  centre  -78.28  shoulder  -76.84 dBFS/MHz  hump -1.43 dB
+word 5250 without 83081040 r1                  centre  -78.43  shoulder  -76.90 dBFS/MHz  hump -1.53 dB
+word 5250 all wide r1                          centre  -78.43  shoulder  -76.94 dBFS/MHz  hump -1.50 dB
+word 5250 without 830810c0 r1                  centre  -78.36  shoulder  -76.83 dBFS/MHz  hump -1.52 dB
+word 5250 none r1                              centre  -78.38  shoulder  -76.90 dBFS/MHz  hump -1.48 dB
+word 5250 only 830810c4 r1                     centre  -78.16  shoulder  -76.65 dBFS/MHz  hump -1.51 dB
+word 5250 only 8308102c r1                     centre  -78.44  shoulder  -76.96 dBFS/MHz  hump -1.48 dB
+word 5250 without 830810d4 r1                  centre  -78.17  shoulder  -76.81 dBFS/MHz  hump -1.36 dB
+word 5250 only 830810d0 r1                     centre  -78.41  shoulder  -76.89 dBFS/MHz  hump -1.52 dB
+word 5250 only 83080058 r1                     centre  -78.37  shoulder  -76.86 dBFS/MHz  hump -1.51 dB
+word 5250 only 8308005c r1                     centre  -78.24  shoulder  -76.80 dBFS/MHz  hump -1.45 dB
+word 5250 without 83080058 r1                  centre  -78.37  shoulder  -76.92 dBFS/MHz  hump -1.45 dB
+word 5250 without 830810c4 r1                  centre  -78.39  shoulder  -76.92 dBFS/MHz  hump -1.47 dB
+word 5250 without 83080054 r1                  centre  -78.42  shoulder  -76.89 dBFS/MHz  hump -1.52 dB
+word 5250 only 830810c0 r1                     centre  -78.12  shoulder  -76.71 dBFS/MHz  hump -1.41 dB
+word 5250 without 8308005c r1                  centre  -78.11  shoulder  -76.66 dBFS/MHz  hump -1.45 dB
+# 4 analog filter 0x160[31:30] at 160 MS/s, changed while streaming, and the digital width 0x83081000[27:24]
+analog 6185 width3                             centre  -77.43  shoulder  -77.05 dBFS/MHz  hump -0.39 dB
+analog 6185 width2                             centre  -77.52  shoulder  -80.55 dBFS/MHz  hump +3.04 dB
+analog 6185 width1                             centre  -77.47  shoulder  -83.70 dBFS/MHz  hump +6.23 dB
+analog 6185 width0                             centre  -77.96  shoulder  -85.41 dBFS/MHz  hump +7.45 dB
+analog 6185 width3                             centre  -77.53  shoulder  -77.21 dBFS/MHz  hump -0.31 dB
+analog 5250 width3                             centre  -78.46  shoulder  -76.91 dBFS/MHz  hump -1.55 dB
+analog 5250 width2                             centre  -78.43  shoulder  -79.22 dBFS/MHz  hump +0.79 dB
+analog 5250 width1                             centre  -78.36  shoulder  -83.52 dBFS/MHz  hump +5.16 dB
+analog 5250 width0                             centre  -78.92  shoulder  -85.43 dBFS/MHz  hump +6.51 dB
+analog 5250 width3                             centre  -78.35  shoulder  -76.90 dBFS/MHz  hump -1.44 dB

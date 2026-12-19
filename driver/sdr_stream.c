@@ -474,15 +474,16 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 	struct mt792x_dev *dev = s->dev;
 	u32 mb = SDR_MAILBOX, wr;
 	s64 wait;
-	int ret;
+	int ret = 0;
 
 	if (s->streaming)
 		return -EBUSY;
 	if (s->dead)
 		return -EIO;
-	ret = sdr_rf_rate(s, rate);
-	if (!ret && (!hz || hz != s->hz))	/* 0: the last tune failed */
+	if (!hz || hz != s->hz)		/* 0: the last tune failed */
 		ret = sdr_rf_tune(s, hz);
+	if (!ret)			/* after the tune: a band's table resets the analog filter to 20 MHz */
+		ret = sdr_rf_rate(s, rate);
 	if (ret)
 		return ret;
 	/* The RST_CTRL pulse after a burst wakes the MAC receiver: up to 0.24 s of wrong level and zero runs (results.txt 113). It can't

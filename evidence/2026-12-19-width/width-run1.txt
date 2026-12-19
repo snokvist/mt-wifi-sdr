@@ -1,0 +1,112 @@
+=== present driver
+  FAIL 6185 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -3.6 dB
+  FAIL 6185 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -6.2 dB
+  FAIL 6185 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -8.8 dB
+  FAIL 5250 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -3.4 dB
+  FAIL 5250 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -5.5 dB
+  FAIL 5250 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -8.9 dB
+  FAIL 2484 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -7.6 dB
+  FAIL 2484 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -11.3 dB
+  FAIL 2484 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -20.4 dB
+  FAIL 6185 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -3.6 dB
+  FAIL 6185 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -6.1 dB
+  FAIL 6185 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -8.7 dB
+  FAIL 2484 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -6.9 dB
+  FAIL 2484 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -11.3 dB
+  FAIL 2484 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -19.6 dB
+  FAIL 5250 MHz chain 0  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -3.5 dB
+  FAIL 5250 MHz chain 0  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -5.7 dB
+  FAIL 5250 MHz chain 0 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -9.0 dB
+  FAIL 6185 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -5.1 dB
+  FAIL 6185 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -8.7 dB
+  FAIL 6185 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -11.9 dB
+  FAIL 5250 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -2.4 dB
+  FAIL 5250 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -4.5 dB
+  FAIL 5250 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -6.9 dB
+  FAIL 2484 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -6.2 dB
+  FAIL 2484 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -11.1 dB
+  FAIL 2484 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -19.0 dB
+  FAIL 6185 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -5.1 dB
+  FAIL 6185 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -8.1 dB
+  FAIL 6185 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -11.8 dB
+  FAIL 2484 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -6.0 dB
+  FAIL 2484 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -13.0 dB
+  FAIL 2484 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -18.0 dB
+  FAIL 5250 MHz chain 1  40 MS/s: filter code [0, 0], next start [1, 1] (want 1); spectrum differs by at most -2.3 dB
+  FAIL 5250 MHz chain 1  80 MS/s: filter code [0, 0], next start [2, 2] (want 2); spectrum differs by at most -3.6 dB
+  FAIL 5250 MHz chain 1 160 MS/s: filter code [0, 0], next start [3, 3] (want 3); spectrum differs by at most -6.6 dB
+  FAIL both chains, 40 MS/s: [0, 0]
+  FAIL both chains, 80 MS/s: [0, 0]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# the eleven words for 160 MS/s: wanted; after START and STOP at 160; right after a write through the debug file; after another START and STOP; before
+  83080054 00260000  00000000  00000000 00000000  00000000  00000000
+  83080058 0014008f  00483f46  00483f46 00483f46  00483f46  00483f46
+  8308005c 00000006  00000006  00000006 00000006  00000006  00000006
+  8308102c ffff0000  00010000  00010000 00010000  00010000  00010000
+  83081040 3a0a5110  3a090000  3a090000 3a090000  3a090000  3a090000
+  830810c0 0000fcfc  00000000  00000000 00000000  00000000  00000000
+  830810c4 0000fda0  00000000  00000000 00000000  00000000  00000000
+  830810c8 d7dabada  00000000  00000000 00000000  00000000  00000000
+  830810cc 0000e1f4  00000000  00000000 00000000  00000000  00000000
+  830810d0 00000090  00000000  00000000 00000000  00000000  00000000
+  830810d4 00000006  00000000  00000000 00000000  00000000  00000000
+FAILED 38
+width rc 1
+=== fixed driver
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most -0.1 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -0.4 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -0.3 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.1 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most +0.3 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -0.4 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +1.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most +1.8 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +2.8 dB
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.1 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -0.1 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +0.1 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most -1.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -0.5 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -1.3 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.1 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -0.4 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -0.4 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.1 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most +0.6 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +0.1 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most -0.2 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -1.3 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +0.4 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most -1.6 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most +0.7 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -1.5 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.2 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -0.9 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +0.1 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most -0.6 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most +4.4 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most +17.2 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); spectrum differs by at most +0.2 dB
+  FAIL 5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); spectrum differs by at most -1.8 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); spectrum differs by at most -1.1 dB
+  ok   both chains, 40 MS/s: [1, 1]
+  ok   both chains, 80 MS/s: [2, 2]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# the eleven words for 160 MS/s: wanted; after START and STOP at 160; right after a write through the debug file; after another START and STOP; before
+  83080054 00260000  00000000  00000000 00000000  00000000  00000000
+  83080058 0014008f  0005ff67  0005ff67 0005ff67  0005ff67  0005ff67
+  8308005c 00000006  00000000  00000000 00000000  00000000  00000000
+  8308102c ffff0000  01990000  01990000 01990000  01990000  01990000
+  83081040 3a0a5110  3a090000  3a090000 3a090000  3a090000  3a090000
+  830810c0 0000fcfc  00000000  00000000 00000000  00000000  00000000
+  830810c4 0000fda0  00000000  00000000 00000000  00000000  00000000
+  830810c8 d7dabada  00000000  00000000 00000000  00000000  00000000
+  830810cc 0000e1f4  00000000  00000000 00000000  00000000  00000000
+  830810d0 00000090  00000000  00000000 00000000  00000000  00000000
+  830810d4 00000006  00000000  00000000 00000000  00000000  00000000
+FAILED 1
+width rc 1
