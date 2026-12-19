@@ -489,10 +489,9 @@ static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
 		msleep(wait);
 	r->next_seq = 0;
 	r->packets = r->bad_len = r->bad_nonce = r->seq_gaps = r->dev_gaps = 0;
-	r->ring_head = r->ring_tail = 0;
+	r->ring_seq = ~0;		/* the next payload starts a new piece */
+	smp_store_release(&r->ring_tail, smp_load_acquire(&r->ring_head));	/* drop what is unread; only NAPI moves the head */
 	r->ring_drops = 0;
-	r->breaks++;			/* never reset: a restart is a break too */
-	r->ring_seq = r->ring_gaps = 0;
 	mt76_wr(dev, SDR_STOPREG, 0);
 	mt76_wr(dev, mb + SDR_MB_LIMIT, 0);	/* until STOP */
 	/* Poll guard: past it the program can't prove ICAP didn't lap the DMA; ~half a ring (us at
@@ -574,15 +573,15 @@ static ssize_t sdr_fread(struct file *f, char __user *buf, size_t count, loff_t 
 	int ret;
 
 again:
-	tail = READ_ONCE(r->ring_tail);
-	ret = wait_event_interruptible(r->ring_wq, smp_load_acquire(&r->ring_head) != tail ||
+	ret = wait_event_interruptible(r->ring_wq,
+				       smp_load_acquire(&r->ring_head) != READ_ONCE(r->ring_tail) ||
 				       !smp_load_acquire(&s->streaming));
 	if (ret)
 		return ret;
 	mutex_lock(&s->lock);		/* shutdown frees the ring under the same lock */
-	tail = r->ring_tail;		/* an ioctl may have restarted the stream meanwhile */
+	tail = r->ring_tail;
 	avail = smp_load_acquire(&r->ring_head) - tail;
-	n = min_t(size_t, avail, count & ~3ul);
+	n = min_t(u32, avail, count & ~3u);
 	if (!s->up) {
 		ret = -ENODEV;
 	} else if (n) {
@@ -599,7 +598,7 @@ again:
 			r->read_brk = brk;
 			smp_store_release(&r->ring_tail, tail + n);
 		}
-	} else if (avail == 0 && s->streaming && count >= 4) {
+	} else if (!avail && s->streaming) {	/* restarted meanwhile: wait for the new stream */
 		mutex_unlock(&s->lock);
 		goto again;
 	}
@@ -633,6 +632,10 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	u32 chain;
 
 	mutex_lock(&s->lock);
+	if (!s->up) {			/* the card is gone, the file still open */
+		mutex_unlock(&s->lock);
+		return -ENODEV;
+	}
 	switch (cmd) {
 	case MT7921_SDR_START:
 		if (copy_from_user(&st, uarg, sizeof(st)))
@@ -873,6 +876,7 @@ void mt7921e_sdr_shutdown(struct mt792x_dev *dev)
 	sdr_stream_stop(s);
 	sdr_pda_drain(dev);
 	s->up = false;
+	smp_store_release(&s->streaming, false);	/* if the stop timed out: a waiting read() must return */
 	ring = r->ring;
 	WRITE_ONCE(r->ring, NULL);
 	msleep(50);		/* let a NAPI pass still copying a late event finish */

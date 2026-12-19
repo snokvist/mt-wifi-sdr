@@ -36,4 +36,18 @@ fcntl.ioctl(fd, 0x40085301, struct.pack('II', 160, MHZ)); P = {}; v = [memoryvie
 for k in range(20000): m = os.readv(fd, [v[k % 4]]); b = brk(); P[b] = P.get(b, 0) + m
 q = list(P.values())[:-1]; check(f'{len(q)} pieces read in odd sizes are whole blocks', len(q) > 10 and all(x % 8192 == 0 for x in q)); fcntl.ioctl(fd, 0x5302)
 fcntl.ioctl(fd, 0x40085301, struct.pack('II', 40, MHZ)); os.readv(fd, [buf]); a = brk(); fcntl.ioctl(fd, 0x40105304, struct.pack('IIIi', 0, 0, 0, 0)); os.readv(fd, [buf]); check('a gain restart is a break', brk() != a); fcntl.ioctl(fd, 0x5302)
+# restarts by another thread while this one waits in read(): no early end, every piece whole blocks, a new number each time
+import threading
+N = 25; stop = []; first = brk()
+def turn():
+    for k in range(N): time.sleep(0.1); fcntl.ioctl(fd, 0x40105304, struct.pack('IIIi', 1, k % 5, 0, 0))
+    time.sleep(0.1); fcntl.ioctl(fd, 0x40105304, struct.pack('IIIi', 0, 0, 0, 0)); time.sleep(0.1); stop.append(1); fcntl.ioctl(fd, 0x5302)
+fcntl.ioctl(fd, 0x40085301, struct.pack('II', 40, MHZ)); th = threading.Thread(target=turn); th.start(); seen = {}; early = 0
+while True:
+    m = os.readv(fd, [buf])
+    if not m:
+        if stop: break
+        early += 1; time.sleep(0.001); continue
+    b = brk(); seen[b] = seen.get(b, 0) + m
+th.join(); i = info(); check(f'{N + 1} restarts during read(): {len(seen)} numbers, {early} early ends, seq gaps {i[3]}', len(seen) == N + 2 and max(seen) - min(seen) == N + 1 and not early and not i[3]); check('whole blocks only', all(v % 8192 == 0 for v in seen.values()))
 print('FAILED' if bad else 'PASS', bad)

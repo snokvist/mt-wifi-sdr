@@ -392,8 +392,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     and at every 16 blocks it damaged 5 % of the frames (results.txt 106). **Receiving is disturbed for up to 0.24 s after a
     burst** (wrong level, 1.3 us zero runs; the pulse wakes the receiver), so START waits until 0.3 s after one. The receiver can't stay
     off instead: the samples then freeze or stop (112, 113).
-  - **Power:** field `0x83x0c508` [23:16], 0.12 dB per step, even from 0 to 80 (+9.5 dB; tones at 1/4 of full scale, nothing else tested); the
-    driver uses 0 (114, 116). Not known in dBm. One naturally silent start came back after 9.8 ms.
+  - **Power:** field `0x83x0c508` [23:16], 0.12 dB per step, even from 0 to 80 (+9.5 dB) with samples at 1/4 of full
+    scale; 5 MS/s data stays as clean as at 0 (117). Full-scale samples above 0 are not tested; the driver uses 0 (114, 116). Not known in dBm. One naturally silent start came back after 9.8 ms.
   - The feeder still runs dry at times: twice at 5.3 MS/s, once at 5 MS/s after 3.5 s. 18 timed runs of 7 s (`dplay_stat`,
     tone off, 8 of them with both 8812BUs recording) never had under 3.3 ms of samples left. Reproduced by pinning the feeder to
     the CPU that serves the USB 3 receiver's interrupts: 2 of 8 runs dry, its sleep up to 30 ms late, even at SCHED_FIFO. On a

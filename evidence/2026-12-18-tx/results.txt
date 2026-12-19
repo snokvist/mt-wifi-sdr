@@ -391,3 +391,9 @@ Session 23 (s23/power.json):
 116. The tone power field from 0 to 80 (txpower.py, 24 tones of 0.6 s, samples at 1/4 of full scale, 5805 MHz, drift taken out): +1.87, 3.84, 5.76, 7.62,
     9.54 dB at 16, 32, 48, 64, 80: 0.119 dB per step, even. Everything else in the recorder's 20 MHz stayed within 0.3 dB. Not tested: above 80, full-scale
     samples or modulated signals above setting 0, and whether 128..255 count as negative.
+
+Session 24 (s24/):
+117. 5 MS/s data against the power field (txpower_data.py, a test build with debugfs tx_power; twelve 1 s bursts, 0 to 80 and back, samples at 1/4 of full
+    scale): level +9.4 / +9.5 dB at 80, the spectrum beside the signal (2 to 4.5 MHz off) -15.2 dB against it at every setting (-15.1 to -15.2), SNR
+    22.1 22.0 / 23.4 23.6 / 24.3 24.7 / 24.7 24.9 / 24.8 24.9 / 24.7 24.7 dB at 0 / 16 / 32 / 48 / 64 / 80, 479 of 480 frames in every burst. No dropout, nothing
+    gets worse with power. Not tested: full-scale samples above setting 0.

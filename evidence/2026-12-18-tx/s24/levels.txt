@@ -1,0 +1,12 @@
+bench 0 power 0: level -31.30 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -46.4, noise alone -68.5; peak 150
+bench 1 power 16: level -29.53 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -44.7, noise alone -68.5; peak 192
+bench 2 power 32: level -27.53 dBFS, receiver noise in it -70.7; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -42.7, noise alone -68.3; peak 235
+bench 3 power 48: level -25.39 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -40.6, noise alone -68.4; peak 295
+bench 4 power 64: level -23.40 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.1 dB, with noise -38.5, noise alone -68.4; peak 359
+bench 5 power 80: level -21.87 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.1 dB, with noise -37.0, noise alone -68.3; peak 416
+bench 6 power 80: level -21.83 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -37.0, noise alone -68.5; peak 421
+bench 7 power 64: level -23.27 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -38.4, noise alone -68.5; peak 346
+bench 8 power 48: level -24.95 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -40.1, noise alone -68.4; peak 302
+bench 9 power 32: level -27.28 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -42.5, noise alone -68.3; peak 232
+bench 10 power 16: level -29.88 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -45.0, noise alone -68.4; peak 186
+bench 11 power 0: level -32.03 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -47.2, noise alone -68.4; peak 149

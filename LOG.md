@@ -198,4 +198,7 @@
 ## 2026-12-19 — breaks marked for the reader, TX power field up to 80
 - `read()` never crosses a break any more, and the new `MT7921_SDR_BREAKS` numbers the pieces: 8879 breaks for 8879 device gaps at 160 MS/s, samples
   coherent across every other block border. Also after host drops and restarts. INFO and 40 / 80 MS/s readers are unchanged.
+- A review found two old, unlikely faults, fixed: an event arriving late during a restart could put old samples into the new stream, and a `read()` or ioctl
+  on a file still open after the card is gone could hang or touch it. 26 restarts under a waiting `read()`: every one a new number, no early end.
+- 5 MS/s data at 1/4 of full scale is as clean at power 80 as at 0.
 - The TX power field is even at 0.12 dB per step up to 80 (+9.5 dB). The driver still sends at 0.
