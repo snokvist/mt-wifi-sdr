@@ -37,13 +37,14 @@ MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D
 DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
 TAG = 0x4000
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0):
-    """feed: words the host delivers (default all). stop_at: cycle at which the host stops. Returns end, played, output."""
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000):
+    """feed: words the host delivers (default all). stop_at: cycle at which the host stops.
+    endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
     arms = []; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
-           DAC + 44: 0 if loop else TAG, DAC + 48: 0, MB + equ['MB_DONE']: 7}
+           DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
     for i in range(WORDS): mem[R0 + 4 * i] = random.getrandbits(32) & ~TAG | (TAG if random.random() < 0.5 else 0)   # a former run's words
     r = {f'r{i}': random.getrandbits(32) for i in (*range(11), 15)}; r.update(fp=MB, lp=0, gp=0, sp=0)
-    avail = len(src) if feed is None else feed; wr = 0; out = []; cyc = 1000; stopped = False; pc = sym['dplay']; steps = 0; period = mem[DAC + 16] / 256
+    avail = len(src) if feed is None else feed; wr = 0; out = []; cyc = cyc0; stopped = False; pc = sym['dplay']; steps = 0; period = mem[DAC + 16] / 256
     def host():
         nonlocal wr, stopped
         if stop_at is not None and cyc >= stop_at and not stopped:
@@ -122,6 +123,10 @@ case('feed stops at 49152, two whole laps', lambda e, p: e == 4 and p <= 49152, 
 case('re-arm every 4 blocks', lambda e, p: e == 1 and p == 100003, W(100003), 100003, 5e6, rearm=4)
 case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True, rearm=1)
 case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e6, maxus=5000)
+# 3 MS/s: the model is slower than the card
+for name, kw in (('', {}), (', cycle counter wraps', dict(cyc0=(1 << 32) - 3000000)), (', re-arm every 4 blocks', dict(rearm=4))):
+    case('endless, 120000 samples, at most 2 ms late' + name, lambda e, p: e == 4 and 120000 - 4096 - 16 <= p <= 120000, W(120000), 1 << 20, 3e6, maxus=2000, endless=True, **kw)
+case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000, W(120000), 1 << 20, 5e6, maxus=1000, endless=True)
 case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
 case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

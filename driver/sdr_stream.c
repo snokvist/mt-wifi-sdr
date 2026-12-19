@@ -4,6 +4,7 @@
 
 #include <linux/debugfs.h>
 #include <linux/fs.h>
+#include <linux/kthread.h>
 #include <linux/pagemap.h>
 #include <linux/poll.h>
 #include <linux/seq_file.h>
@@ -297,7 +298,30 @@ static ssize_t sdr_dbg_play_read(struct file *f, char __user *ub, size_t n, loff
 	return simple_read_from_buffer(ub, n, pos, buf, len);
 }
 
-/* Set DPLAY's mailbox up, play, and collect the results in sdr_play_res. With the lock held. */
+/* DPLAY's mailbox. COUNT 0: endless, MAXUS is then how far the program may fall behind. */
+static void sdr_play_setup(struct mt792x_dev *dev, u32 period, u32 count, u32 maxus, u32 null, u32 tag)
+{
+	static const u8 zero[] = { 32, 36, 40, 48, 60, 64, 76 };
+	u32 mb = SDR_MAILBOX + SDR_MB_DAC;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(zero); i++)
+		mt76_wr(dev, mb + zero[i], 0);
+	mt76_wr(dev, mb + 0, sdr_dplay_rearm);
+	mt76_wr(dev, mb + 8, null & 0xfff);
+	mt76_wr(dev, mb + 12, (null >> 16) & 0xfff);
+	mt76_wr(dev, mb + 16, period);
+	mt76_wr(dev, mb + 20, count ?: SZ_1M);
+	mt76_wr(dev, mb + 24, maxus);
+	mt76_wr(dev, mb + 28, count ? 0 : 4096);
+	mt76_wr(dev, mb + 52, count ? 0 : period * (4096 / 256));
+	mt76_wr(dev, mb + 44, tag);
+	sdr_dplay_rearm = 0;	/* set it before each play: a tone-off run must leave TX_ARM alone */
+}
+
+static struct task_struct *sdr_txs_task;	/* a transmit stream runs (below): the program is busy */
+
+/* Set DPLAY up, play, and collect the results in sdr_play_res. With the lock held. */
 static int sdr_play(struct mt7921_sdr *s, const void __user *src, u32 count, u32 period, u32 maxus, u32 null, bool loop, bool iq)
 {
 	static const u8 res[] = { 32, 36, 40, 60, 64, 76 };
@@ -305,23 +329,14 @@ static int sdr_play(struct mt7921_sdr *s, const void __user *src, u32 count, u32
 	u32 mb = SDR_MAILBOX + SDR_MB_DAC, *buf;
 	int i, ret;
 
-	if (!s->up || s->streaming || s->dead)
+	if (!s->up || s->streaming || s->dead || sdr_txs_task)
 		return s->dead ? -EIO : -EBUSY;
 	buf = kmalloc(SDR_DPLAY_CHUNK * 4, GFP_KERNEL);
 	if (!buf)
 		return -ENOMEM;
-	for (i = 0; i < ARRAY_SIZE(res); i++)
-		mt76_wr(dev, mb + res[i], 0);
-	mt76_wr(dev, mb + 0, sdr_dplay_rearm);
-	mt76_wr(dev, mb + 8, null & 0xfff);
-	mt76_wr(dev, mb + 12, (null >> 16) & 0xfff);
-	mt76_wr(dev, mb + 16, period);
-	mt76_wr(dev, mb + 20, loop ? (u32)div_u64((u64)(maxus - 100000) * 128 * 256, period) : count);
-	mt76_wr(dev, mb + 24, maxus);
-	mt76_wr(dev, mb + 44, loop ? 0 : SDR_DPLAY_TAG);
-	mt76_wr(dev, mb + 48, 0);
+	sdr_play_setup(dev, period, loop ? (u32)div_u64((u64)(maxus - 100000) * 128 * 256, period) : count, maxus, null,
+		       loop ? 0 : SDR_DPLAY_TAG);
 	ret = sdr_dplay(s, src, count, period, maxus, null & 0x0fff0fff, buf, loop, iq);
-	sdr_dplay_rearm = 0;	/* set it before each play: a tone-off run must leave TX_ARM alone */
 	for (i = 0; i < ARRAY_SIZE(res); i++)
 		sdr_play_res[i] = mt76_rr(dev, mb + res[i]);
 	kfree(buf);
@@ -380,7 +395,7 @@ static const u32 sdr_tx_on[][3] = {
 
 static bool sdr_tx;
 module_param(sdr_tx, bool, 0444);
-MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX (5805 MHz, at most 8 s; owner-approved tests only)");
+MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5805 MHz; owner-approved tests only)");
 
 /* Everything is tried, whatever fails: BEFORE[i] belongs to sdr_tx_on[i], the last one to RST_CTRL. */
 static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
@@ -407,25 +422,28 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
 	return bad ? -EIO : 0;
 }
 
-static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
-{
-	u32 before[ARRAY_SIZE(sdr_tx_on) + 1], period, us;
-	int i, ret, err;
+/* debugfs tx_dry: TX_START does everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
+static bool sdr_tx_dry;
 
-	if (!sdr_tx)
+/* The program's period (1/256 cycle) for RATE, or why there can't be a transmission now */
+static int sdr_tx_period(struct mt7921_sdr *s, u32 rate, bool dry)
+{
+	if (!sdr_tx && !dry)
 		return -EPERM;
 	if (s->hz != SDR_TX_HZ)
 		return -ERANGE;
-	if (!t->count || t->rate < 50000 || t->rate > 5850000 || t->count > 8ULL * t->rate)
+	if (rate < 50000 || rate > 5850000)
 		return -EINVAL;
 	if (s->streaming || s->dead)
 		return s->dead ? -EIO : -EBUSY;
-	period = (u32)DIV_ROUND_CLOSEST_ULL(128000000ULL * 256, t->rate);
-	period = max_t(u32, period, SDR_DPLAY_MIN_PERIOD);
-	us = min_t(u64, div_u64((u64)t->count * period, 128 * 256) + 100000, 8000000);
-	/* no waiting for the first samples' pages once TX is on; pages that come late after that only end the burst */
-	if (fault_in_readable(u64_to_user_ptr(t->samples), min(t->count, SDR_DPLAY_WORDS) * 4))
-		return -EFAULT;
+	return max_t(u32, DIV_ROUND_CLOSEST_ULL(128000000ULL * 256, rate), SDR_DPLAY_MIN_PERIOD);
+}
+
+/* Transmitter on, without a signal yet. BEFORE is for sdr_tx_off(), which has been called already if this fails. */
+static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 rate, u32 *restarts, bool dry)
+{
+	int i, ret, err;
+
 	s->err = 0;
 	for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 		before[i] = sdr_mcu_op(s, sdr_tx_on[i][0], 0, 0);
@@ -437,35 +455,277 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 		dev_err(s->dev->mt76.dev, "sdr: tx: not in the idle state, no burst: run sdr-down\n");
 		return s->err ? -EIO : -EBUSY;
 	}
-	for (t->restarts = 0; ; t->restarts++) {
+	for (*restarts = 0; !dry; ++*restarts) {
 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
 				    ((sdr_tx_on[i][0] & ~0x10000) == SDR_TX_POWER ? s->tx_power << 16 : 0));
 		/* Now and then the PHY switches TX off by itself; the A-die tells (bit 5), and a whole stop and start cures it */
 		ret = s->err ? -EIO : !(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) ? -EAGAIN : 0;
-		if (ret != -EAGAIN || t->restarts == 4)
+		if (!ret)
 			break;
 		err = sdr_tx_off(s, before);
-		if (err)
-			return err;
+		if (err || ret != -EAGAIN)
+			return err ? err : ret;
+		if (*restarts == 4) {
+			dev_err(s->dev->mt76.dev, "sdr: tx: the transmitter does not stay on\n");
+			return -EIO;
+		}
 	}
-	if (!ret) {
-		/* every 1/8 s: only a safety net since the receiver is off (results.txt 106) */
-		sdr_dplay_rearm = max(t->rate / 8 / 4096, 1U);
-		ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
-		t->played = sdr_play_res[0];
-		t->elapsed_us = sdr_play_res[1];
-		t->end = sdr_play_res[2];
-		t->late = sdr_play_res[3];
-		t->ring_low = sdr_stat.low;
-	} else if (ret == -EAGAIN) {
-		dev_err(s->dev->mt76.dev, "sdr: tx: the transmitter does not stay on\n");
-		ret = -EIO;
-	}
+	/* every 1/8 s: only a safety net since the receiver is off (results.txt 106) */
+	sdr_dplay_rearm = dry ? 0 : max(rate / 8 / 4096, 1U);
+	return 0;
+}
+
+static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
+{
+	u32 before[ARRAY_SIZE(sdr_tx_on) + 1], us;
+	int period = sdr_tx_period(s, t->rate, false), ret, err;
+
+	if (period < 0)
+		return period;
+	if (!t->count || t->count > 8ULL * t->rate)
+		return -EINVAL;
+	us = min_t(u64, div_u64((u64)t->count * period, 128 * 256) + 100000, 8000000);
+	/* no waiting for the first samples' pages once TX is on; pages that come late after that only end the burst */
+	if (fault_in_readable(u64_to_user_ptr(t->samples), min(t->count, SDR_DPLAY_WORDS) * 4))
+		return -EFAULT;
+	ret = sdr_tx_begin(s, before, t->rate, &t->restarts, false);
+	if (ret)
+		return ret;
+	ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
+	t->played = sdr_play_res[0];
+	t->elapsed_us = sdr_play_res[1];
+	t->end = sdr_play_res[2];
+	t->late = sdr_play_res[3];
+	t->ring_low = sdr_stat.low;
 	err = sdr_tx_off(s, before);
 	if (!ret && t->end == 2)
 		ret = -EINTR;
 	return err ? err : ret;
+}
+
+/* Transmit stream: write() fills sdr_txs.fifo, the thread below keeps the card's ring full from it, with silence where nothing
+ * was written. If the thread or the PC stops, the ring runs empty and the program switches the transmitter off by itself. */
+#define SDR_TXS_FIFO	SZ_256K		/* samples, a power of two */
+/* With less than a chunk waiting the thread holds off until the ring is down to this, then fills up with silence. The
+ * program's count is up to 4096 old and it wants 4112 more at each block: that leaves 2 ms for the thread at 5 MS/s. */
+#define SDR_TXS_LOW	(SDR_DPLAY_WORDS - 2 * SDR_DPLAY_CHUNK)
+static struct {
+	u32 *fifo, *buf;
+	u32 head, tail;			/* free running; only the thread moves the tail */
+	u32 done0, period, gaps;
+	u64 samples;
+	bool on;			/* the thread feeds */
+	bool drain;			/* TX_STOP: nothing more comes */
+	bool all;			/* everything written was sent: the thread stopped feeding */
+	bool cut;			/* it stopped before that */
+	u32 before[ARRAY_SIZE(sdr_tx_on) + 1];
+	struct completion ended;	/* the program is done, or lost */
+} sdr_txs;
+static DECLARE_WAIT_QUEUE_HEAD(sdr_txs_wq);
+
+static int sdr_txs_thread(void *arg)
+{
+	struct mt7921_sdr *s = arg;
+	struct mt792x_dev *dev = s->dev;
+	u32 mb = SDR_MAILBOX, fed = SDR_DPLAY_WORDS, pos = 0, tag = SDR_DPLAY_TAG, tail = 0, null = SDR_TX_NULL & 0x0fff0fff;
+	u32 sum = fed * null, level, n, i, quiet = 0;
+	u32 chunk = round_down(clamp_t(u32, sdr_dplay_chunk, 8, SDR_DPLAY_CHUNK), 8);
+	u32 gap = div_u64((u64)chunk * sdr_txs.period * 25, 1024);	/* as in sdr_dplay() */
+	/* a second more than the whole ring lasts */
+	unsigned long limit = HZ + msecs_to_jiffies(div_u64((u64)SDR_DPLAY_WORDS * sdr_txs.period, 128 * 256 * 1000));
+	unsigned long end = jiffies + limit;
+	bool feed = true, pause = false, drain;
+
+	while (mt76_rr(dev, mb + SDR_MB_DONE) != sdr_txs.done0 + 1 || mt76_rr(dev, mb + SDR_MB_CANARY) != SDR_CANARY) {
+		if (time_after(jiffies, end)) {
+			dev_err(dev->mt76.dev, "sdr: tx stream not done (phase %#x): TX may be on until sdr-down\n",
+				mt76_rr(dev, mb + SDR_MB_PHASE));
+			WRITE_ONCE(s->dead, true);
+			break;
+		}
+		if (feed && kthread_should_stop()) {
+			sdr_txs.cut = true;
+			feed = false;
+		}
+		level = fed - mt76_rr(dev, mb + SDR_MB_DAC + 48);
+		if (feed)
+			sdr_stat_note(level, true);
+		drain = smp_load_acquire(&sdr_txs.drain);	/* before the head: once set, nothing more is written */
+		n = min_t(u32, smp_load_acquire(&sdr_txs.head) - tail, SDR_DPLAY_CHUNK);
+		if (!feed || level > SDR_DPLAY_WORDS - SDR_DPLAY_CHUNK ||
+		    (n < SDR_DPLAY_CHUNK && level > SDR_TXS_LOW && !drain)) {
+			usleep_range(50, 100);
+			continue;
+		}
+		if (!n && drain && quiet++ == 3) {
+			sdr_txs.all = true;
+			feed = false;		/* the program stops up to 4112 samples before the end: that is silence now */
+			continue;
+		}
+		if (n && pause && sdr_txs.samples)
+			sdr_txs.gaps++;
+		if (n)
+			pause = false;
+		for (i = 0; i < SDR_DPLAY_CHUNK; i++) {
+			u32 w = i < n ? sdr_tx_word(sdr_txs.fifo[(tail + i) % SDR_TXS_FIFO]) : null;
+
+			sum += w;
+			sdr_txs.buf[i] = w | tag;
+		}
+		if (n < SDR_DPLAY_CHUNK)
+			pause = true;
+		tail += n;
+		sdr_txs.samples += n;
+		smp_store_release(&sdr_txs.tail, tail);
+		wake_up_interruptible(&sdr_txs_wq);
+		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, SDR_DPLAY_CHUNK * 4, chunk * 4, gap)) {
+			sdr_txs.cut = true;
+			feed = false;
+			continue;
+		}
+		end = jiffies + limit;
+		fed += SDR_DPLAY_CHUNK;
+		pos += SDR_DPLAY_CHUNK;
+		if (pos == SDR_DPLAY_WORDS) {
+			pos = 0;
+			tag ^= SDR_DPLAY_TAG;
+		}
+	}
+	/* what was left in the ring is silence, if the end came as planned */
+	if (sdr_txs.all && !READ_ONCE(s->dead) &&
+	    mt76_rr(dev, mb + SDR_MB_DAC + 76) != sum - (fed - mt76_rr(dev, mb + SDR_MB_DAC + 32)) * null)
+		dev_err(dev->mt76.dev, "sdr: tx stream: the card did not play what it was sent\n");
+	WRITE_ONCE(sdr_txs.on, false);
+	wake_up_interruptible(&sdr_txs_wq);
+	complete(&sdr_txs.ended);
+	return 0;
+}
+
+static void sdr_txs_free(void)
+{
+	vfree(sdr_txs.fifo);
+	kfree(sdr_txs.buf);
+	sdr_txs.fifo = sdr_txs.buf = NULL;
+}
+
+static int sdr_txs_start(struct mt7921_sdr *s, u32 rate)
+{
+	struct mt792x_dev *dev = s->dev;
+	bool dry = sdr_tx_dry;
+	int period = sdr_tx_period(s, rate, dry), ret = -ENOMEM, i;
+	struct task_struct *t;
+	u32 restarts = 0;
+
+	if (period < 0)
+		return period;
+	memset(&sdr_txs, 0, sizeof(sdr_txs));
+	init_completion(&sdr_txs.ended);
+	sdr_txs.period = period;
+	sdr_txs.fifo = vmalloc(array_size(SDR_TXS_FIFO, 4));
+	sdr_txs.buf = kmalloc(SDR_DPLAY_CHUNK * 4, GFP_KERNEL);
+	if (!sdr_txs.fifo || !sdr_txs.buf)
+		goto free;
+	t = kthread_create(sdr_txs_thread, s, "sdr_tx");
+	if (IS_ERR(t)) {
+		ret = PTR_ERR(t);
+		goto free;
+	}
+	/* a ring of silence first: 5 ms at 5 MS/s before the first sample */
+	for (i = 0; i < SDR_DPLAY_CHUNK; i++)
+		sdr_txs.buf[i] = SDR_TX_NULL & 0x0fff0fff;
+	for (i = 0, ret = 0; !ret && i < SDR_DPLAY_WORDS; i += SDR_DPLAY_CHUNK)
+		ret = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * i, sdr_txs.buf, SDR_DPLAY_CHUNK * 4, SDR_DPLAY_CHUNK * 4, 0);
+	if (!ret)
+		ret = sdr_tx_begin(s, sdr_txs.before, rate, &restarts, dry);
+	if (ret) {
+		kthread_stop(t);		/* it has not run */
+		goto free;
+	}
+	sdr_play_setup(dev, period, 0, 100000, SDR_TX_NULL, SDR_DPLAY_TAG);
+	memset(&sdr_stat, 0, sizeof(sdr_stat));
+	sdr_stat.low = SDR_DPLAY_WORDS;
+	sdr_stat.t0 = sdr_stat.last = ktime_get();
+	sdr_txs.done0 = mt76_rr(dev, SDR_MAILBOX + SDR_MB_DONE);
+	sdr_txs.on = true;
+	sdr_txs_task = get_task_struct(t);
+	sched_set_fifo(t);			/* late by more than about 2 ms at 5 MS/s ends the stream */
+	mt76_wr(dev, SDR_MAILBOX + SDR_MB_CMD, SDR_CMD_DPLAY);
+	wake_up_process(t);
+	dev_info(dev->mt76.dev, "sdr: tx stream started, %u samples/s%s, %u restarts\n", rate, dry ? ", dry" : "", restarts);
+	return 0;
+free:
+	sdr_txs_free();
+	return ret;
+}
+
+/* DRAIN: send what was written first. Otherwise, or on a signal, the stream ends within the card's ring. With the lock held. */
+static int sdr_txs_stop(struct mt7921_sdr *s, bool drain, struct mt7921_sdr_tx_result *res)
+{
+	u32 mb = SDR_MAILBOX + SDR_MB_DAC;
+	int ret = 0, err;
+
+	if (!sdr_txs_task)
+		return -EPIPE;
+	if (drain) {
+		smp_store_release(&sdr_txs.drain, true);
+		if (wait_for_completion_interruptible(&sdr_txs.ended))
+			ret = -EINTR;
+	}
+	kthread_stop_put(sdr_txs_task);
+	res->samples = sdr_txs.samples;
+	res->gaps = sdr_txs.gaps;
+	res->end = mt76_rr(s->dev, mb + 40);
+	if (res->end == 4)			/* the ring ran empty: on purpose? */
+		res->end = sdr_txs.all ? 1 : sdr_txs.cut ? 2 : 4;
+	res->late = mt76_rr(s->dev, mb + 60);
+	res->ring_low = sdr_stat.low;
+	err = sdr_tx_off(s, sdr_txs.before);
+	sdr_txs_task = NULL;
+	sdr_txs_free();
+	wake_up_interruptible(&sdr_txs_wq);
+	dev_info(s->dev->mt76.dev, "sdr: tx stream stopped (end %u): %llu samples, %u gaps, %u late, ring low %u\n",
+		 res->end, res->samples, res->gaps, res->late, res->ring_low);
+	return err ? err : ret;
+}
+
+static u32 sdr_txs_space(void)
+{
+	return SDR_TXS_FIFO - (READ_ONCE(sdr_txs.head) - smp_load_acquire(&sdr_txs.tail));
+}
+
+static ssize_t sdr_fwrite(struct file *f, const char __user *ub, size_t count, loff_t *ppos)
+{
+	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
+	size_t done = 0;
+	u32 n, off, first;
+	int ret = 0;
+
+	if (!count || count % 4)
+		return -EINVAL;
+	while (!ret && done < count) {
+		/* a packet whole; a long signal in pieces, so that some is always waiting */
+		n = count / 4 > SDR_TXS_FIFO / 2 ? min_t(size_t, (count - done) / 4, SDR_TXS_FIFO / 4) : count / 4;
+		ret = wait_event_interruptible(sdr_txs_wq, !READ_ONCE(sdr_txs.on) || sdr_txs_space() >= n);
+		if (ret)
+			break;
+		mutex_lock(&s->lock);		/* TX_STOP frees the buffer under it */
+		if (!sdr_txs_task || !READ_ONCE(sdr_txs.on)) {
+			ret = -EPIPE;
+		} else if (sdr_txs_space() >= n) {	/* else another writer was faster */
+			off = sdr_txs.head % SDR_TXS_FIFO;
+			first = min(n, SDR_TXS_FIFO - off);
+			if (copy_from_user(sdr_txs.fifo + off, ub + done, first * 4) ||
+			    copy_from_user(sdr_txs.fifo, ub + done + first * 4, (n - first) * 4)) {
+				ret = -EFAULT;
+			} else {
+				smp_store_release(&sdr_txs.head, sdr_txs.head + n);
+				done += n * 4;
+			}
+		}
+		mutex_unlock(&s->lock);
+	}
+	return done ? done : ret;
 }
 
 static int sdr_stream_start(struct mt7921_sdr *s, u32 rate, u64 hz)
@@ -562,8 +822,10 @@ static int sdr_fopen(struct inode *inode, struct file *f)
 static int sdr_frelease(struct inode *inode, struct file *f)
 {
 	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
+	struct mt7921_sdr_tx_result res;
 
 	mutex_lock(&s->lock);
+	sdr_txs_stop(s, false, &res);
 	sdr_stream_stop(s);
 	s->open = false;
 	mutex_unlock(&s->lock);
@@ -612,15 +874,20 @@ again:
 	return ret ? ret : n;
 }
 
-/* Readable: samples wait, or read() returns at once because no stream runs. */
+/* Readable: samples wait, or read() returns at once because no stream runs. Writable: half the transmit buffer is free. */
 static __poll_t sdr_fpoll(struct file *f, poll_table *wait)
 {
 	struct mt7921_sdr *s = container_of(f->private_data, struct mt7921_sdr, misc);
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
+	__poll_t m = 0;
 
 	poll_wait(f, &r->ring_wq, wait);
-	return smp_load_acquire(&r->ring_head) != r->ring_tail || !smp_load_acquire(&s->streaming) ?
-	       EPOLLIN | EPOLLRDNORM : 0;
+	poll_wait(f, &sdr_txs_wq, wait);
+	if (smp_load_acquire(&r->ring_head) != r->ring_tail || !smp_load_acquire(&s->streaming))
+		m |= EPOLLIN | EPOLLRDNORM;
+	if (READ_ONCE(sdr_txs_task))
+		m |= !READ_ONCE(sdr_txs.on) ? EPOLLOUT | EPOLLERR : sdr_txs_space() >= SDR_TXS_FIFO / 2 ? EPOLLOUT | EPOLLWRNORM : 0;
+	return m;
 }
 
 static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
@@ -631,16 +898,22 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	struct mt7921_sdr_start st;
 	struct mt7921_sdr_gain g;
 	struct mt7921_sdr_info info = {};
+	struct mt7921_sdr_tx_result res = {};
 	struct mt7921_sdr_tx tx;
 	bool was;
 	long ret = 0;
 	u64 hz;
-	u32 chain, power;
+	u32 chain, power, rate;
 
 	mutex_lock(&s->lock);
 	if (!s->up) {			/* the card is gone, the file still open */
 		mutex_unlock(&s->lock);
 		return -ENODEV;
+	}
+	if (sdr_txs_task && (cmd == MT7921_SDR_START || cmd == MT7921_SDR_TUNE || cmd == MT7921_SDR_GAIN || cmd == MT7921_SDR_CHAIN ||
+			     cmd == MT7921_SDR_TX || cmd == MT7921_SDR_TX_START)) {
+		mutex_unlock(&s->lock);
+		return -EBUSY;
 	}
 	switch (cmd) {
 	case MT7921_SDR_START:
@@ -737,6 +1010,14 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		if (copy_to_user(uarg, &tx, sizeof(tx)))
 			ret = -EFAULT;
 		break;
+	case MT7921_SDR_TX_START:
+		ret = get_user(rate, (u32 __user *)uarg) ? -EFAULT : sdr_txs_start(s, rate);
+		break;
+	case MT7921_SDR_TX_STOP:
+		ret = sdr_txs_stop(s, true, &res);
+		if (copy_to_user(uarg, &res, sizeof(res)))
+			ret = -EFAULT;
+		break;
 	default:
 		ret = -ENOTTY;
 	}
@@ -749,6 +1030,7 @@ static const struct file_operations sdr_fops = {
 	.open = sdr_fopen,
 	.release = sdr_frelease,
 	.read = sdr_fread,
+	.write = sdr_fwrite,
 	.poll = sdr_fpoll,
 	.unlocked_ioctl = sdr_fioctl,
 	.llseek = noop_llseek,
@@ -784,7 +1066,7 @@ static ssize_t sdr_dbg_write(struct file *f, const char __user *ub, size_t n, lo
 	if (phy ? k != 3 || a & 3 : k < 2 || a > 1 || b > 0xffc || b & 3)
 		return -EINVAL;
 	mutex_lock(&s->lock);
-	if (!s->up || (phy && s->streaming)) {
+	if (!s->up || sdr_txs_task || (phy && s->streaming)) {
 		ret = -EBUSY;
 	} else {
 		s->err = 0;
@@ -868,6 +1150,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
 	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
 	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
 	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
@@ -879,6 +1162,7 @@ void mt7921e_sdr_shutdown(struct mt792x_dev *dev)
 {
 	struct mt7921_sdr_rx *r = &mt7921_sdr_rx_state;
 	struct mt7921_sdr *s = sdr_svc;
+	struct mt7921_sdr_tx_result res;
 	u8 *ring;
 
 	if (!s || !s->up)
@@ -887,6 +1171,7 @@ void mt7921e_sdr_shutdown(struct mt792x_dev *dev)
 	sdr_dbg = NULL;
 	misc_deregister(&s->misc);
 	mutex_lock(&s->lock);
+	sdr_txs_stop(s, false, &res);
 	sdr_stream_stop(s);
 	sdr_pda_drain(dev);
 	s->up = false;

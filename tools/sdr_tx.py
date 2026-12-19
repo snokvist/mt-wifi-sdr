@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Send one transmit burst (MT7921_SDR_TX: 5805 MHz, chain 0, at most 8 s; owner-approved tests only).
-SDR mode must be up with SDR_TX=1.
+"""Transmit I/Q samples with the MT7922 (5805 MHz, chain 0; owner-approved tests only). SDR mode must be up with SDR_TX=1.
 
-usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN]]        FILE: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each
+usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN]]        one burst of at most 8 s from a file
+       ... | sdr_tx.py - RATE [SECONDS [GAIN]]          a stream from stdin until it ends: continuous if the samples keep coming,
+                                                        silence while there are none
+Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each
 """
 import ctypes, fcntl, mmap, os, struct, sys, time
 TUNE, TX, TX_GAIN, FMT = 0x40085305, 0xc0285307, 0x40045309, '<Q8I'          # struct mt7921_sdr_tx
+TX_START, TX_STOP, RES = 0x4004530a, 0x8018530b, '<Q4I'                      # struct mt7921_sdr_tx_result
 END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit', 4: 'fed too slowly', 5: 'no cycle counter'}
 
 
@@ -25,9 +28,42 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
     return dict(zip(('played', 'us', 'end', 'late', 'ring_low', 'restarts'), struct.unpack(FMT, a)[3:]), errno=err)
 
 
+def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
+    """packets: an iterable of int16 I, Q as bytes, sent as they come; each one up to 131072 samples goes out without a gap
+    inside. Returns the result fields and the errno."""
+    fd = os.open(dev, os.O_RDWR); a = bytearray(struct.calcsize(RES)); err = 0
+    try:
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
+        if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
+        fcntl.ioctl(fd, TX_START, struct.pack('<I', int(rate)))
+        try:
+            for p in packets:
+                p = memoryview(p)
+                while p: p = p[os.write(fd, p):]
+        except OSError as e: err = e.errno                                  # EPIPE: ended by itself, TX_STOP tells why
+        try: fcntl.ioctl(fd, TX_STOP, a, True)
+        except OSError as e: err = err or e.errno
+    finally: os.close(fd)                                                   # (cuts a stream off that still runs)
+    return dict(zip(('samples', 'end', 'gaps', 'late', 'ring_low'), struct.unpack(RES, a)), errno=err)
+
+
+def stdin_packets(limit):
+    """What stdin has, in whole samples, until it ends or LIMIT bytes are through."""
+    rest = b''
+    while limit > 0 and (d := os.read(0, min(1 << 18, limit))):
+        limit -= len(d); d = rest + d; n = len(d) & ~3; rest = d[n:]
+        if n: yield d[:n]
+
+
 if __name__ == '__main__':
-    rate = float(sys.argv[2]); data = open(sys.argv[1], 'rb').read(int(rate * float(sys.argv[3])) * 4 if len(sys.argv) > 3 else -1)
-    print(f'{time.time():.3f} play start', flush=True); r = burst(data, rate, int(sys.argv[4]) if len(sys.argv) > 4 else 0)
+    rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+    if sys.argv[1] == '-':
+        r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain)
+        print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end'])}), {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
+              f"{os.strerror(r['errno']) if r['errno'] else 'ok'}", flush=True)
+        sys.exit(r['errno'] != 0 or r['end'] != 1)
+    data = open(sys.argv[1], 'rb').read(int(rate * sec) * 4 if sec else -1)
+    print(f'{time.time():.3f} play start', flush=True); r = burst(data, rate, gain)
     print(f"{time.time():.3f} play x: {r['played']} of {len(data) // 4} samples in {r['us']} us, end {r['end']} ({END.get(r['end'])}, no counter), {r['late']} samples late; "
           f"wall; feeder: low {r['ring_low']} words; restarts {r['restarts']}; {os.strerror(r['errno']) if r['errno'] else 'restored'}", flush=True)
     sys.exit(r['errno'] != 0 or r['end'] != 1)

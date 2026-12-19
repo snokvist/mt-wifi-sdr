@@ -43,7 +43,8 @@
 .equ RST_CTRL, 0x83080014     /* 0x38048 then 0 turns the TX path off (FINDINGS "TX") */
 .equ RST_TXOFF, 0x00038048
 .equ DVARS, 0x02043100        /* DPLAY variables: +4 null I, +8 null Q, +16 start (cycles), +20 max (cycles), +28 late16, +32 worst,
-                               * +36 TIMER start, +68 count, +72 the lap's tag, +76 tag bit, +80 / +84 blocks to the next re-arm */
+                               * +36 TIMER start, +68 count, +72 the lap's tag, +76 tag bit, +80 / +84 blocks to the next re-arm,
+                               * +88 / +92 endless: samples and cycles added to count and start at every block, else 0 */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DPLAY */
 .equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
 .equ RING_D_END, 0x0205c000
@@ -67,7 +68,8 @@
 .equ MB_GUARD, 0x324
 .equ MB_RESULT, 0x340
 .equ MB_DAC, 0x360            /* DPLAY, host: +0 blocks between re-arms (0: never), +8 null I, +12 null Q, +16 period (1/256 cycle),
-                               * +20 count, +24 max us, +44 tag bit (0: repeat one ring); program: +32 played, +36 elapsed us, +40 end
+                               * +20 count, +24 max us, +28 / +52 endless: 4096 and the cycles of 4096 samples (else 0, 0),
+                               * +44 tag bit (0: repeat one ring); program: +32 played, +36 elapsed us, +40 end
                                * (1 count, 3 deadline, 4 ring empty, 5 no cycle counter), +48 played so far (every block),
                                * +60 samples 16+ cycles late, +64 worst lateness (1/256 cycle), +76 sum of the words played */
 
@@ -505,6 +507,8 @@ stream_publish:
      * or two samples a block ~0.1-0.3 us late, where the wrong QPSK symbols sat. The 8 are played before the check, so
      * it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
      * +44: the tag bit, or 0 to repeat one ring.
+     * +28, +52: endless. Count and start move on with every block, so count never runs out and max us limits how far the
+     * program may fall behind; it ends when the host stops feeding.
      * +0: blocks between two re-arms of the TX path (TX_ARM): now and then the PHY switches it off by itself.
      * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
      * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
@@ -526,6 +530,7 @@ dplay:
     lwi $r0, [$r10]
     swi $r0, [$r8 + 36]
     lwi $r4, [$fp + MB_DAC + 20]
+    swi $r4, [$r8 + 68]
     mfsr $r0, $MSC_CFG
     andi $r0, $r0, 4
     movi $r3, 5
@@ -533,7 +538,6 @@ dplay:
     movi $r3, 1
     beqz $r4, dplay_end
     move $r6, $r4
-    swi $r4, [$r8 + 68]
     movi $r0, 1
     mtsr $r0, $PFM_CTL
     isb
@@ -554,6 +558,10 @@ dplay:
     lwi $r0, [$fp + MB_DAC + 0]   /* re-arm TX every so many blocks; 0: never */
     swi $r0, [$r8 + 80]
     swi $r0, [$r8 + 84]
+    lwi $r0, [$fp + MB_DAC + 28]
+    swi $r0, [$r8 + 88]
+    lwi $r0, [$fp + MB_DAC + 52]
+    swi $r0, [$r8 + 92]
     movi $r7, 0
     movi $r15, 0
     movi $lp, 0
@@ -580,11 +588,20 @@ dp_block:
     slt $r0, $r0, $r1
     beqz $r0, dp_deadline
     dp_sample
+    lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
+    lwi $r1, [$r8 + 92]
+    add $r0, $r0, $r1
+    swi $r0, [$r8 + 16]
     dp_sample
     lwi $r1, [$r8 + 68]
     sub $r1, $r1, $r6
     swi $r1, [$fp + MB_DAC + 48]
     dp_sample
+    lwi $r0, [$r8 + 88]           /* endless: so does the count; played = count - left stays right */
+    lwi $r1, [$r8 + 68]
+    add $r6, $r6, $r0
+    add $r1, $r1, $r0
+    swi $r1, [$r8 + 68]
     dp_sample
     movi $r1, (4096 + 16 - 5)     /* the last word that must be there: 5 of this block are out */
     slt $r0, $r6, $r1
@@ -683,7 +700,7 @@ dp_underrun:
 dp_exit:
     move $r4, $r6                 /* left, for dplay_end */
     swi $r7, [$r8 + 32]
-    lwi $r0, [$fp + MB_DAC + 20]
+    lwi $r0, [$r8 + 68]
     sub $r0, $r0, $r6
     sub $r0, $r0, $r15
     swi $r0, [$r8 + 28]
@@ -717,7 +734,7 @@ dplay_end:
     lwi $r1, [$r8 + 36]
     sub $r0, $r0, $r1
     swi $r0, [$fp + MB_DAC + 36]
-    lwi $r0, [$fp + MB_DAC + 20]
+    lwi $r0, [$r8 + 68]
     sub $r0, $r0, $r4
     swi $r0, [$fp + MB_DAC + 32]
     swi $r3, [$fp + MB_DAC + 40]
