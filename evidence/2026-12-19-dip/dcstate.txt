@@ -1,0 +1,120 @@
+=== session 1 11:52:06
+  START  chain 0: step 4 b5c26d62 dip   -7.1   -2.0   chain 1: step 3 b6ce6e6e dip  -17.8   -9.6   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a3c55965 dip   -4.8   -2.0   chain 1: step 4 a5be5a5e dip  -10.4   -5.4   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.43 s after   chain 0: step 3 b7de5976 dip  -12.7   -5.8   chain 1: step 3 b9dc5b74 dip  -13.0   -5.2
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a3c55865 dip   -9.4   -3.5   chain 1: step 4 a7be5a5e dip   -8.2   -3.2   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.47 s after   chain 0: step 3 b7db4b73 dip  -11.5   -5.9   chain 1: step 4 b9d94d71 dip  -12.6   -5.1   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a5c45a64 dip   -8.5   -3.5   chain 1: step 4 b8cc5a64 dip   -6.9   -2.9   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 1.19 s after   chain 0: step 3 b6d95871 dip  -11.5   -5.5   chain 1: step 4 b8d95a71 dip  -12.7   -5.8
+  shut at AGC         updates seen 3, last one 0.04 s after   chain 0: step 4 b9cb716b dip   -3.8   -0.5   chain 1: step 3 bcc97469 dip  -12.1   -5.6   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.01 s after   chain 0: step 4 bbc97369 dip   -2.9   -0.1   chain 1: step 3 bdc47564 dip  -11.6   -4.9   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 1.11 s after   chain 0: step 3 b7de5376 dip  -12.0   -5.7   chain 1: step 4 b9db5573 dip  -12.0   -5.4   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.05 s after   chain 0: step 3 b8dd4c75 dip  -11.7   -5.7   chain 1: step 3 b9db4d73 dip  -12.9   -5.2   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 3 b6db5873 dip   -8.4   -3.5   chain 1: step 4 b9db5b73 dip  -11.8   -5.2   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c15859 dip  -10.1   -3.8   chain 1: step 4 b8c65a5e dip   -7.3   -3.4   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.07 s after   chain 0: step 3 b6d66e76 dip  -12.1   -5.4   chain 1: step 4 b8d37073 dip   -3.9   -0.5   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.04 s after   chain 0: step 4 b7d46f74 dip   -3.3   -0.9   chain 1: step 3 b8d57075 dip  -12.3   -5.5   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b9cc5b64 dip   -8.9   -3.1   chain 1: step 4 bacb5c63 dip   -8.2   -3.8   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6d05868 dip   -5.7   -2.6   chain 1: step 4 b8be5a56 dip   -9.5   -3.9   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.48 s after   chain 0: step 3 b6d7586f dip  -12.3   -5.3   chain 1: step 4 b7d85970 dip  -12.4   -5.4
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a4b65856 dip   -4.3   -2.5   chain 1: step 4 a7b95959 dip   -7.9   -3.3   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.01 s after   chain 0: step 4 b9bf715f dip   -3.3   -0.9   chain 1: step 3 bbc17361 dip  -12.3   -5.7   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.69 s after   chain 0: step 3 bad95671 dip  -11.8   -5.3   chain 1: step 4 bcd7586f dip  -11.4   -5.0   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a2c75867 dip   -7.5   -3.3   chain 1: step 4 b8c75a5f dip   -9.4   -5.1   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7cd5965 dip   -8.6   -3.6   chain 1: step 4 b7cb5963 dip   -8.8   -3.3   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7be5956 dip   -8.6   -4.0   chain 1: step 4 b8c15a59 dip   -7.2   -3.0   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a4b65956 dip   -5.9   -2.4   chain 1: step 4 a6b65b56 dip   -9.9   -3.9   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c15959 dip   -1.2   -0.8   chain 1: step 4 a8b95a59 dip   -5.8   -2.9   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.20 s after   chain 0: step 3 b6dd5875 dip  -11.6   -5.3   chain 1: step 4 b8db5a73 dip  -12.6   -5.5
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c15959 dip   -9.4   -3.6   chain 1: step 4 bcc15e59 dip   -1.9   -0.9   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6be5856 dip   -8.8   -3.1   chain 1: step 4 b8c15a59 dip   -9.4   -3.4   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.10 s after   chain 0: step 3 b9dd4d75 dip  -11.8   -5.5   chain 1: step 4 bbdc4f74 dip  -12.0   -5.7   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.05 s after   chain 0: step 4 b6b96e59 dip   -3.1   -1.1   chain 1: step 3 b7b96f59 dip  -12.4   -4.9   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 2.88 s after   chain 0: step 3 b7d4596c dip  -11.5   -5.3   chain 1: step 4 b8d25a6a dip  -12.5   -5.7
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.45 s after   chain 0: step 3 b9d85570 dip  -11.9   -5.7   chain 1: step 4 b9d85570 dip  -12.1   -5.2   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.25 s after   chain 0: step 3 b9df5577 dip  -12.0   -5.4   chain 1: step 3 badc5674 dip  -12.5   -5.2   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 3.21 s after   chain 0: step 3 b8d85470 dip  -11.2   -5.4   chain 1: step 4 bad85670 dip  -11.8   -5.2   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.35 s after   chain 0: step 3 b7da4b72 dip  -12.0   -5.9   chain 1: step 4 b8d64c6e dip  -12.0   -5.0   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c15959 dip  -10.1   -5.0   chain 1: step 4 a5b95a59 dip   -6.2   -2.8   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c7585f dip   -2.8   -1.5   chain 1: step 4 a7bf5b5f dip   -9.9   -3.9   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.49 s after   chain 0: step 3 b6d5586d dip  -11.8   -5.4   chain 1: step 4 b8d95a71 dip  -12.5   -5.4
+  shut at LNA 4 LPF 0 updates seen 3, last one 1.68 s after   chain 0: step 4 b8d64c6e dip  -12.3   -6.0   chain 1: step 3 bad64e6e dip  -12.1   -5.6   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a2bf585f dip  -10.6   -3.8   chain 1: step 4 a4bf595f dip  -10.5   -4.0   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 3.43 s after   chain 0: step 4 b6d7526f dip  -12.1   -5.7   chain 1: step 3 b8d85470 dip  -12.1   -5.3   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6be5856 dip  -10.2   -4.1   chain 1: step 4 b9be5b56 dip  -12.0   -4.3   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7be5956 dip  -10.4   -4.2   chain 1: step 4 b8c15a59 dip  -11.2   -5.2   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6ca5862 dip  -11.0   -5.2   chain 1: step 4 b7c7595f dip   -5.1   -2.3   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7ca5962 dip   -9.9   -3.9   chain 1: step 4 bcc45e5c dip  -11.0   -4.6   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.31 s after   chain 0: step 3 bbd64f6e dip  -12.2   -5.3   chain 1: step 4 bed85270 dip  -12.0   -5.0   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c15959 dip   -8.5   -3.6   chain 1: step 4 b8be5a56 dip  -11.5   -5.0   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c15859 dip   -9.3   -3.9   chain 1: step 4 a4bc5a5c dip   -9.0   -3.9   STATE MOVED
+=== session 2 11:55:58
+  START  chain 0: step 4 a0b65856 dip   -6.6   -1.8   chain 1: step 3 bec67666 dip  -17.0   -9.7   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 2.44 s after   chain 0: step 3 b7dd5975 dip  -12.7   -5.7   chain 1: step 4 b9db5b73 dip  -12.4   -5.9
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.30 s after   chain 0: step 3 b8d14c69 dip  -12.0   -5.8   chain 1: step 4 b9d74d6f dip  -12.5   -4.9   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 1.48 s after   chain 0: step 3 b8de4c76 dip  -12.0   -5.3   chain 1: step 3 badc4e74 dip  -12.0   -5.6   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.34 s after   chain 0: step 3 b7d24b6a dip  -11.9   -5.3   chain 1: step 4 b8d84c70 dip  -11.8   -5.7   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.01 s after   chain 0: step 3 b7d76f77 dip  -11.7   -5.0   chain 1: step 3 b9d77177 dip  -12.9   -5.0   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6be5856 dip   -2.0   -1.3   chain 1: step 4 b8c15a59 dip  -11.2   -4.6   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b8be5a56 dip   -8.0   -3.5   chain 1: step 4 b9be5b56 dip   -7.0   -2.9   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c15859 dip   -9.0   -3.9   chain 1: step 4 b7be5956 dip   -0.3   -0.7   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7cc5964 dip   -9.9   -4.2   chain 1: step 4 b9c45b5c dip  -10.3   -3.6   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.12 s after   chain 0: step 3 b7d84b70 dip  -12.6   -5.7   chain 1: step 4 b8d84c70 dip  -12.2   -5.1   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a4b65956 dip  -10.4   -4.7   chain 1: step 4 a7b95a59 dip   -9.4   -3.9   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6cb5863 dip  -10.5   -4.3   chain 1: step 4 a8bf5a5f dip   -4.3   -2.6   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c95861 dip  -10.5   -3.9   chain 1: step 4 b9c75b5f dip   -9.4   -3.5   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a5b95959 dip   -8.6   -3.6   chain 1: step 4 a8bf5a5f dip  -11.6   -4.8   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 1.65 s after   chain 0: step 3 b7dd5375 dip  -12.8   -5.5   chain 1: step 4 b9dc5574 dip  -12.7   -5.6   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7be5956 dip   -9.5   -3.6   chain 1: step 4 a7b65a56 dip   -1.3   -1.0   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c15959 dip  -10.8   -4.4   chain 1: step 4 bac75c5f dip  -10.9   -5.0   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.27 s after   chain 0: step 3 b9d95571 dip  -12.5   -5.6   chain 1: step 4 bcd6586e dip  -11.9   -4.9   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.01 s after   chain 0: step 4 b9bc715c dip   -2.4   -0.5   chain 1: step 3 bbbe735e dip  -12.6   -6.0   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.79 s after   chain 0: step 3 b8dd5a75 dip  -12.3   -4.9   chain 1: step 4 bad95c71 dip  -11.1   -5.1
+  shut at AGC         updates seen 3, last one 0.03 s after   chain 0: step 4 bbbf735f dip   -2.6   -0.5   chain 1: step 3 bdc17561 dip  -12.7   -5.5   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.55 s after   chain 0: step 3 b8dd5475 dip  -12.2   -4.8   chain 1: step 4 bad95671 dip  -12.4   -5.6   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b8c15a59 dip  -10.5   -4.3   chain 1: step 4 b9c15b59 dip   -3.0   -1.1   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7c95961 dip  -10.5   -4.6   chain 1: step 4 a8be5b5e dip   -7.9   -3.8   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a7bc5c5c dip   -9.8   -3.8   chain 1: step 4 abbe5e5e dip  -10.7   -4.3   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.09 s after   chain 0: step 3 b8d67076 dip  -12.3   -4.8   chain 1: step 3 b9d57175 dip  -11.9   -5.4   STATE MOVED
+  shut at AGC         updates seen 3, last one 0.02 s after   chain 0: step 4 bbc77367 dip   -2.8   -0.2   chain 1: step 3 bec57665 dip  -11.8   -5.1   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.17 s after   chain 0: step 3 b6de5876 dip  -13.1   -5.9   chain 1: step 3 b9de5b76 dip  -12.7   -5.5
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.14 s after   chain 0: step 3 b7d74b6f dip  -12.5   -5.3   chain 1: step 4 b9d64d6e dip  -12.0   -5.7   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.25 s after   chain 0: step 3 b8da5472 dip  -12.4   -5.2   chain 1: step 4 bbd7576f dip  -11.8   -5.7   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c95861 dip   -6.7   -2.9   chain 1: step 4 b7c7595f dip  -12.4   -4.8   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c15859 dip  -11.5   -5.3   chain 1: step 4 babe5c56 dip  -12.1   -4.9   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7cb5963 dip   -8.2   -4.1   chain 1: step 4 b7c7595f dip   -6.7   -2.9   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a3b65856 dip    0.7    1.1   chain 1: step 4 a6b95a59 dip   -9.4   -3.5   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b8c95a61 dip  -11.6   -4.5   chain 1: step 4 bcc75e5f dip  -11.4   -4.7   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 3 b7dd5975 dip  -12.5   -5.3   chain 1: step 3 badd5c75 dip  -12.0   -5.2   STATE MOVED
+  shut at LNA 1 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a4c15961 dip   -8.5   -3.1   chain 1: step 4 a7bf5a5f dip   -0.2   -0.6   STATE MOVED
+  shut at LNA 0 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 a3b65856 dip   -9.5   -2.9   chain 1: step 4 a8b95b59 dip   -2.1   -0.8   STATE MOVED
+  shut at LNA 2 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b7cb5963 dip   -9.1   -4.0   chain 1: step 4 b9ca5b62 dip   -7.2   -3.2   STATE MOVED
+  shut at LNA 4 LPF 0 updates seen 3, last one 0.19 s after   chain 0: step 3 b7d84b70 dip  -12.0   -5.4   chain 1: step 4 b8db4c73 dip  -12.3   -5.2   STATE MOVED
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 3 b7d95971 dip   -8.9   -3.7   chain 1: step 4 b9d85b70 dip  -12.8   -5.7   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.46 s after   chain 0: step 3 b7dc5974 dip  -12.2   -4.5   chain 1: step 4 b9db5b73 dip  -12.4   -5.4
+  shut at AGC         updates seen 3, last one 0.03 s after   chain 0: step 3 b6d36e73 dip  -12.0   -5.0   chain 1: step 3 b8d47074 dip  -12.3   -5.9   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.86 s after   chain 0: step 3 b7d6536e dip  -12.0   -5.3   chain 1: step 4 b9d7556f dip  -12.0   -5.2   STATE MOVED
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.25 s after   chain 0: step 3 b6d6586e dip  -12.5   -5.6   chain 1: step 4 b7d3596b dip  -12.8   -5.4
+  shut at LNA 4 LPF 7 updates seen 3, last one 0.04 s after   chain 0: step 3 b6db5873 dip  -12.4   -5.4   chain 1: step 4 b8d85a70 dip  -12.4   -4.9
+  shut at LNA 3 LPF 4 updates seen 3, last one 8.00 s after   chain 0: step 4 b6c7585f dip  -10.7   -4.9   chain 1: step 4 b8c75a5f dip   -5.9   -2.8   STATE MOVED
+  shut at LNA 4 LPF 4 updates seen 3, last one 0.47 s after   chain 0: step 3 b7d85370 dip  -11.9   -5.2   chain 1: step 4 b9d85570 dip  -11.9   -5.5   STATE MOVED
+=== session 3 11:59:43
+  START  chain 0: step 3 b9c47164 dip  -16.3   -9.3   chain 1: step 3 bbc77367 dip  -17.0   -9.8   STATE MOVED
+=== session 4 11:59:53
+  START  chain 0: step 3 c1c67966 dip  -17.5  -10.0   chain 1: step 4 97b64f56 dip   -7.2   -2.5   STATE MOVED
+=== session 5 12:00:02
+  START  chain 0: step 3 c1c97969 dip  -16.9   -9.6   chain 1: step 4 99b65156 dip   -7.4   -2.3   STATE MOVED
+=== session 6 12:00:12
+  START  chain 0: step 4 a3b95b59 dip   -6.3   -2.0   chain 1: step 3 c4c97c69 dip  -17.9   -9.7   STATE MOVED
+=== session 7 12:00:21
+  START  chain 0: step 3 c1c77967 dip  -17.8   -9.4   chain 1: step 4 97b64f56 dip   -7.7   -2.1   STATE MOVED
+=== session 8 12:00:30
+  START  chain 0: step 3 c4c97c69 dip  -16.8   -9.4   chain 1: step 3 c4c87c68 dip  -17.2  -10.0   STATE MOVED
+=== session 9 12:00:40
+  START  chain 0: step 4 a6b95e59 dip   -7.2   -1.8   chain 1: step 3 c1ce796e dip  -17.6   -9.6   STATE MOVED
+=== session 10 12:00:49
+  START  chain 0: step 3 becb766b dip  -17.3   -9.7   chain 1: step 3 becc766c dip  -17.0   -9.4   STATE MOVED
+=== session 11 12:00:59
+  START  chain 0: step 3 c1c87968 dip  -17.6   -9.9   chain 1: step 4 9ab65256 dip   -7.7   -2.4   STATE MOVED
+=== session 12 12:01:09
+  START  chain 0: step 3 abcd636d dip  -17.9   -9.8   chain 1: step 4 98b65056 dip   -7.7   -1.9   STATE MOVED

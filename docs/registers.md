@@ -103,6 +103,7 @@ them gives an 8-bit or otherwise denser sample format.
 | `+0x0d0` | 27:24 | Coarse AGC force (left cleared) |
 | `+0x108` | 29:24 | Digital gain, signed 6-bit, about 1 dB per step |
 | `+0x150` | 31; 22:20 | Force D; LNA |
+| `+0x3ec` | 30:28 | Read only: the AGC's LNA step at the last gain update (measured, FINDINGS "The dip at the centre") |
 
 ## MCU DMA0 (`0x54000000`, host BAR0 `0x02000`)
 

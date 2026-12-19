@@ -144,7 +144,8 @@ Bridge port 1 is the vendor firmware's bank 0, and port 0 is bank 1. The 2.4 GHz
 **Symptom.** 80 MSps audio in SDR++ was choppy while the stream had no gaps.
 
 **Cause.** The PHY AGC re-evaluates continuously, even on noise: the noise floor moved between
-roughly 400 and 1330 counts rms.
+roughly 400 and 1330 counts rms. (Before bring-up cleared `+0x124`; since then the AGC probably holds
+its last step, not measured.)
 
 **Fix.** Manual gain. Status: verified (choppiness gone with manual gain, same stream).
 

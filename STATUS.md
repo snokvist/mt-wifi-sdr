@@ -5,7 +5,7 @@ _Updated 2026-12-19_
 ## Works
 
 2.4 GHz (2390-2500 MHz), 5 GHz (5150-5850 MHz) and 6 GHz (5925-6440 MHz) on this die's own tables; 6 GHz
-receives (a radiated CW from an RTL8812BU at 5995 and 6145 MHz on both chains). **No zero runs** on any tap: bring-up clears chain 0 CSD
+receives (a radiated CW from an RTL8812BU at 5995 and 6145 MHz on both chains). **Almost no zero runs** (one in 7 s in 4 of 28 starts) on any tap: bring-up clears chain 0 CSD
 `+0x124` [27:24] (FINDINGS "What blanks taps 4/5"). One chain (0 or 1, tap 4/5): 40 and 80 MS/s
 continuous, 160 gapped (pieces of 83968 samples, 58 % kept; `MT7921_SDR_BREAKS` tells them apart). **Both chains at once** (`MT7921_SDR_CHAIN` 2, Soapy channels [0, 1]): 40 MS/s
 each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s runs clean (40 MS/s on

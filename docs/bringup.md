@@ -130,7 +130,9 @@ of a stream and releases it at the end; see [quirks.md](quirks.md#wf-bus-death-a
    read back from a stock driver tuned to 2437 MHz.
 2. `sdr_rf_tune(2437 MHz)` writes the per-channel registers for the nearest channel, then
    the exact synthesizer word.
-3. `sdr_rf_rate(40)` sets the analog filter width on both bridge ports, the digital filter
+3. `sdr_dip_narrow()` shuts the PHY's gain updates again, at 6130 MHz, until chain 0's AGC stands
+   on the LNA step that gives the narrow dip at the centre (FINDINGS); 0 to 4 retries in 28 starts.
+4. `sdr_rf_rate(40)` sets the analog filter width on both bridge ports, the digital filter
    class on both chains, and the tap divider.
 
 [rf.md](rf.md) explains each of these. No VCO calibration is run: the replayed state already

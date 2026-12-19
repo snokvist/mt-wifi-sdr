@@ -218,4 +218,5 @@
   nearly every time brings zero runs into normal use, so the driver stays as it was. FINDINGS has the mechanism, who sees it and how to check.
 
 ## 2026-12-19 — the dip at the centre
-- It has two widths, set per SDR start; retuning doesn't matter. Letting the gain updates through changes it, but not to a chosen width. Open (FINDINGS).
+- Its width follows the AGC's LNA step at the moment the gain updates are shut; retuning doesn't matter. Bring-up now shuts them on a quiet 6 GHz channel and
+  checks: narrow on chain 0 in every start, wide on chain 1. The level fault stays (FINDINGS).

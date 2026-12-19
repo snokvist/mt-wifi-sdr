@@ -136,6 +136,34 @@ static bool sdr_rom_hooks_ok(struct mt7921_sdr *s)
 	return true;
 }
 
+/* The width of the dip at the centre follows the AGC's LNA step (CSD +0x3ec [30:28]) at the last gain update before they
+ * are shut (+0x124 [27:24]): 4 narrow, 2 and 3 wide (FINDINGS). Shut again at 2437 MHz, about 16 % of tries end on 4;
+ * on a quiet 6 GHz channel all do, and about half keep it through the tune back. Chain 0 only (the single tap's); before the first
+ * GAIN, while the AGC is in charge. Still not 4 after 10 tries: the dip may be wide, no error. */
+static int sdr_dip_narrow(struct mt7921_sdr *s)
+{
+	u32 step;
+	int k, ret;
+
+	for (k = 0; ; k++) {
+		msleep(100);		/* the last updates come late */
+		step = sdr_mcu_op(s, 0x830003ec, 0, 0) >> 28 & 7;
+		if (s->err || step == 4 || k == 10)
+			break;
+		ret = sdr_rf_tune(s, 6130000000ULL);
+		if (ret)
+			return ret;
+		sdr_phy_upd(s, 0x83000124, 0x0f000000, 0x0f000000);
+		msleep(20);
+		sdr_phy_upd(s, 0x83000124, 0x0f000000, 0);
+		ret = s->err ?: sdr_rf_tune(s, 2437000000ULL);	/* the tune clears err */
+		if (ret)
+			return ret;
+	}
+	dev_info(s->dev->mt76.dev, "sdr: LNA step %u kept after %d retries (err %d)\n", step, k, s->err);
+	return s->err;
+}
+
 static int sdr_bringup(struct mt7921_sdr *s)
 {
 	struct device *d = s->dev->mt76.dev;
@@ -156,6 +184,8 @@ static int sdr_bringup(struct mt7921_sdr *s)
 		ret = sdr_rf_stock_band(s);
 	if (!ret)
 		ret = sdr_rf_tune(s, 2437000000ULL);
+	if (!ret)
+		ret = sdr_dip_narrow(s);
 	if (!ret)
 		ret = sdr_rf_rate(s, 40);
 	if (!ret)

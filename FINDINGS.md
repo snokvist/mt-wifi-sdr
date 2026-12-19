@@ -22,7 +22,7 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
 - **Level between starts:** chain 1 now and then starts 1-2.5 dB higher or lower, the same at all frequencies, with the old order too. Cause not known.
 - **One chain 10 or 16 dB too high: a digital gain that doesn't take effect (mechanism found, not fixed, 2026-12-19, `evidence/2026-12-19-gain-latch/`).** In some
   SDR sessions (13 of 57 checked; why only some is unknown) 7 to 30 % of the GAIN calls leave the old digital gain in force on a chain, while `+0x108`
-  [29:24] reads the new one. After loading, and after AGC, the old one is the AGC's: 16 dB on chain 0, 10 dB on chain 1; that hit the first GAIN call in 6 of
+  [29:24] reads the new one. After loading, and after AGC, the old one is the AGC's: 16 dB on LNA step 4, 10 dB on step 3; that hit the first GAIN call in 6 of
   77 sessions (3 of 13, 3 of 24, 0 of 40). Signals rise with the noise, LNA and LPF are right. The other sessions missed none in 48-120 calls.
   - **Who sees it:** taps 4 and 5 only. The dual tap (`MT7921_SDR_CHAIN` 2) comes before the digital gain, so wifi-sdr at 40 MS/s is not affected; at 80 and
     160 MS/s it uses chain 0 on tap 4 and can be 16 dB too high, from the start or after a change from AGC to manual gain.
@@ -34,16 +34,23 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
     (`final-steps-closed.txt`, one session); that they worked in `trigger.txt` is probably the late clearing, below.
   - **Why that isn't in the driver:** clearing `+0x124` again takes effect late, sometimes not within 5 s, and until then zero runs come back. Done once at
     bring-up (`tried-not-merged.patch`), it gave 2 to 17 runs in the first 20 ms in 13 of 14 sessions, and some 320 runs/s for 5 s at 5500 MHz in the one
-    where that was counted, all in normal use. The fault is rarer and easy to check.
-- **Open: a dip at the centre, with two widths, set per SDR start (2026-12-19, chain 0, `evidence/2026-12-19-dip/`).** It is in the samples. At 160 MS/s, LNA 4, LPF 7,
-  6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: about -7 / -2 / -0.7 / -0.2 dB (narrow) or -17 / -10 / -5 / -1.5 dB (wide). At 160 MS/s, with the gain updates shut since
-  loading, 5 of 19 starts were narrow, 14 wide, none between. Less gain makes both shallower.
-  - **Not the retune:** seven ways by START and TUNE gave the same (one narrow start, 3 s each); 160 MS/s sweeps changed nothing (8 starts). The Studio
-    session's two figures were probably two starts.
-  - **What changes it:** opening and shutting the gain updates (chain 0 CSD `+0x124` [27:24] = 0xf, then 0). At 160 MS/s all 6 wide starts narrowed (-7 to
-    -12 dB at 0.2 MHz). At 40 MS/s and 5500 MHz it was -2 dB in one untouched narrow start, -4 or -8 after a first opening, -8 in all 8 after a second. No way
-    to choose the width, and it brings zero runs.
-  - **Guess:** the PHY's DC removal keeps the bandwidth it had when the updates were shut. Register not found; narrow and wide starts not compared.
+    where that was counted, all in normal use. The fault is rarer and easy to check. (`sdr_dip_narrow` reopens the updates under AGC; that doesn't cure it.)
+- **The dip at the centre follows the AGC state the gain updates were shut in (2026-12-19, `evidence/2026-12-19-dip/`).** It is in the samples. At 160 MS/s, LNA 4,
+  LPF 7, 6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: about -7 / -2 / -0.7 / -0.2 dB (narrow) or -17 / -10 / -5 / -1.5 dB (wide). Less gain makes both shallower
+  (`notch2.txt`). Shut while on 160 MS/s: about -3 / -0.5 dB (step 4) and -12 / -5.5 dB (step 3) at 0.2 / 0.5 MHz; probably the rate, not tested (`dcstate.txt`).
+  - **What sets it:** the AGC's LNA step at the last gain update before they are shut, CSD `+0x3ec` [30:28] of the chain (read only, our reading of it): 4 narrow, 2 and 3
+    wide, without exception with the AGC in charge (`dcreg.txt`, `dcstate.txt`, `dipfix*.txt`). It then stays, through START, TUNE, sweeps, band and gain changes.
+    Shut under a forced gain, step 4 doesn't mean narrow (18 of 123); step 3 was never narrow (0 of 45, `dcstate.txt`).
+  - **In the driver (`sdr_dip_narrow`):** reopens and shuts the updates at 6130 MHz, then tunes back to 2437 MHz, until chain 0 reads 4 (10 retries at most). At 6130 and 6340 MHz all 400 tries ended on 4, at 2437 MHz 31 of 200 (`dcway.txt`); after the tune back 33 of
+    60 were still on 4 (`dcmove.txt`). Narrow on chain 0 in 28 of 28 starts, 17 of 44 with the driver before (four series;
+    6 of 10 side by side, `dipfix.txt`). Without the 100 ms before the first
+    look 4 of 20 starts went wide afterwards (`dipfix-nowait.txt`).
+  - **What it costs:** chain 1 ended on 4 in none of these 28 starts, so it is wide now; before, in some starts, narrow. A program that stays on AGC (SoapySDR's
+    default) gets chain 0 at LNA step 4, so a strong signal may clip sooner (not measured). Zero runs: 4 of 28 starts had one in 7 s, before 2 of 10; but one
+    start of the version before the wait had 26. Only at this desk, with Wi-Fi traffic at 2437 MHz.
+  - **Not solved by it: the level fault above.** Its 16 and 10 dB are the AGC's digital gain on step 4 and 3 (`dcforce.txt`), so on chain 0 it is now 16 dB when it
+    comes. Forcing LNA 0, LPF 0, digital 0 before shutting had no fault in 40 tries (AGC ways: 14, all in one start), but brought zero runs in 33 and mostly a
+    wide dip (`dclast.txt`).
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.
