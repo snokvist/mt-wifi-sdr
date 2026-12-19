@@ -59,7 +59,7 @@ if __name__ == '__main__':
     rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0
     if sys.argv[1] == '-':
         r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain)
-        print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end'])}), {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
+        print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end']) if r['end'] != 3 else 'the card fell behind'}), {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
               f"{os.strerror(r['errno']) if r['errno'] else 'ok'}", flush=True)
         sys.exit(r['errno'] != 0 or r['end'] != 1)
     data = open(sys.argv[1], 'rb').read(int(rate * sec) * 4 if sec else -1)

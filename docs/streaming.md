@@ -153,3 +153,10 @@ read after the other two is what makes them trustworthy.
 | `MT7921_SDR_TUNE` | no (SPI bridge only) | Applied live |
 | `MT7921_SDR_GAIN` | yes (PHY registers) | Stream stopped, gain applied, stream restarted |
 | rate change | yes | Application stops and restarts with the new rate |
+
+## Transmit stream (`sdr_txs_start()`)
+
+The other direction: `write()` puts int16 I/Q into a buffer of 262144 samples, the thread `sdr_tx` turns them into ready DC words and sends them in chunks of 2048 to
+the ring in data RAM (24576 words), and command 8 (DPLAY) plays them. Every word carries its lap's parity, so the program sees at each block of
+4096 whether the next words are there; if not, it switches the transmitter off and ends. The interface is described in `driver/mt7921_sdr_ioctl.h`;
+`tools/sdr_tx.py` has a small Python version of it. FINDINGS "Transmit stream" has what was measured.

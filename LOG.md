@@ -226,3 +226,7 @@
   fault too, also in another order. Three faulty sessions: 0 of 2340 manual settings and 0 of 1836 returns missed, the old way 82 and 87 of 540, and 222 and 0 of 450
   (chain 0, 1). No new zero runs, dip and analog level unchanged, 1.2 ms longer.
 - The narrow dip isn't certain: 1 of 73 starts stayed on LNA step 3 (FINDINGS).
+
+## 2026-12-19 — a transmit stream without an end
+- `TX_START`, `write()`, `TX_STOP`: I/Q as long as wanted, silence when nothing is written. Built, checked in the emulator and on the card with the transmitter off.
+  Not on air yet.

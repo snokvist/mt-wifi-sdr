@@ -1,10 +1,10 @@
 # mt-wifi-sdr evidence: the transmit stream (MT7921_SDR_TX_START, write(), TX_STOP) with the transmitter off (debugfs tx_dry).
 # Every sample is checked: the sum of the words the program played against the sum of what was written, plus silence.
 #   sudo python3 -I txdry.py TOOLS_DIR [LONG_S [PACKET_S]]
-import ctypes, errno, fcntl, os, random, select, signal, struct, subprocess, sys, time
+import errno, fcntl, os, random, select, signal, struct, subprocess, sys, threading, time
 import numpy as np
 sys.path.insert(0, sys.argv[1]); import sdr_tx as T
-LONG, PACK = (float(x) for x in (sys.argv[2:4] + ['240', '60'][len(sys.argv[2:4]):]))
+LONG, PACK = (float(x) for x in (sys.argv[2:4] + ['900', '60'][len(sys.argv[2:4]):]))
 DEV, DBG, M32 = '/dev/mt7921_sdr', '/sys/kernel/debug/mt7921_sdr/', 0xffffffff
 START, TUNE, GAIN, INFO, STOP, CHAIN = 0x40085301, 0x40085305, 0x40105304, 0x80385303, 0x5302, 0x40045306
 NULL = (-1024 & 0xfff) | (-2 & 0xfff) << 16
@@ -70,6 +70,18 @@ for rate, wait, name in ((5e6, 1.0, 'in mid stream'), (5e4, 2.0, 'with 5 s waiti
     time.sleep(wait); alive = p.poll() is None; p.kill(); t = time.time(); p.wait(); t = time.time() - t
     up(5e6); put(pool[1][0]); r, e = down(); check(f'sender killed {name}, next stream', alive and right(r, 65536, pool[1][1]) and t < 1.5, f'gone after {t * 1e3:.0f} ms; {r}')
 
+# closed, or stopped with a signal waiting, right after the start: the feeder may not have run yet
+for k in range(60): up(random.choice((5e6, 5e4))); os.close(fd)
+signal.signal(signal.SIGALRM, signal.SIG_DFL)
+code = f"import sys,fcntl,os,signal,struct;sys.path.insert(0,{sys.argv[1]!r});import sdr_tx as T;fd=os.open({DEV!r},2);fcntl.ioctl(fd,{TUNE},struct.pack('<Q',5805000000));signal.setitimer(signal.ITIMER_REAL,float(sys.argv[1]));fcntl.ioctl(fd,T.TX_START,struct.pack('<I',50000));fcntl.ioctl(fd,T.TX_STOP,bytearray(24),True)"
+c = [subprocess.run([sys.executable, '-I', '-c', code, str(.001 * k + .0005)], capture_output=True).returncode for k in range(30)]
+up(5e6); put(pool[2][0]); r, e = down(); check('90 streams ended right after the start, next stream', right(r, 65536, pool[2][1]) and not e, f'killed by the alarm {c.count(-signal.SIGALRM)} of 30; {r}')
+
+# a write() that still waits when its stream is stopped and another one started
+up(5e6); got = []; h = threading.Thread(target=lambda f: got.append(os.write(f, big)), args=(fd,)); h.start(); time.sleep(.1)
+a = bytearray(24); fcntl.ioctl(fd, T.TX_STOP, a, True); n1 = struct.unpack(T.RES, a)[0]; fcntl.ioctl(fd, T.TX_START, struct.pack('<I', 5000000)); h.join(); r, e = down()
+check('a waiting write() does not go on into the next stream', got[0] == n1 * 4 < len(big) and r['samples'] == 0 and r['end'] == 1, f'{got[0] // 4} taken, {n1} sent; {r}')
+
 # the feeder is kept off its CPU for 40 ms: the card has to end by itself
 up(5e6); pid = subprocess.run(['pgrep', '-x', 'sdr_tx'], capture_output=True, text=True).stdout.split()
 subprocess.run(['taskset', '-pc', '11', pid[0]], capture_output=True)
@@ -89,6 +101,11 @@ def packets(secs, pause, name, gaps):
         if pause: time.sleep(m / 5e6 + random.uniform(.012, .05))
     r, e = down(); check(f'{name}: {k} packets', right(r, n, tot) and not e and gaps(r['gaps'], k), r)
 random.seed(2); packets(PACK, True, 'packets with pauses', lambda g, k: g == k - 1)
+
+# the highest rate, for the record
+up(5.85e6); tot = k = e = 0; t0 = time.time()
+while time.time() < t0 + 30 and not e: e = err(put, pool[k % 16][0]); tot += pool[k % 16][1]; k += 1
+r, e = down(); check('continuous for 30 s at 5850000/s', r['end'] in (1, 3), r)
 
 # long
 up(5e6); tot = k = 0; t0 = time.time()

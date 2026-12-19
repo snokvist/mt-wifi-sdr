@@ -73,16 +73,17 @@ struct mt7921_sdr_tx {
 
 /* Transmit stream from chain 0, as long as wanted: TX_START (samples/s, as in struct mt7921_sdr_tx) switches the transmitter on,
  * write() takes interleaved __s16 I, Q (scaled as there), TX_STOP sends what is left and switches it off. Same conditions as
- * MT7921_SDR_TX; until TX_STOP, START, TUNE, GAIN, CHAIN and TX say -EBUSY. close() cuts the stream off.
+ * MT7921_SDR_TX; until TX_STOP, START, TUNE, GAIN, CHAIN, TX and TX_START say -EBUSY. close() cuts the stream off.
  * Whenever nothing is written, silence goes out (the transmitter stays on, without a signal), and the next write()
  * follows up to 24576 samples later: so either keep writing for a continuous signal (gaps stays 0), or write packets when
  * there are any. A write() of up to 131072 samples has no silence inside; for a gap of an exact length write zeros.
- * write() blocks while 262144 samples wait, not when poll() says EPOLLOUT and it has no more than 131072. -EPIPE: no stream, or
- * it ended by itself (the PC fed the card too slowly): the transmitter is off then, TX_STOP and start again.
+ * write() blocks until its samples fit into a buffer of 262144 (more than 131072 go in pieces); after EPOLLOUT 131072 fit.
+ * -EPIPE: no stream, or it ended by itself (end 3 or 4): the transmitter is off then, TX_STOP and start again.
  * Every 1/8 s the signal dips for about 20 us (the transmitter is armed again). */
 struct mt7921_sdr_tx_result {
 	__u64 samples;		/* taken from write() and sent on to the card */
-	__u32 end;		/* 1 everything written was sent, 2 cut off, 3 the card fell behind, 4 the host fed too slowly */
+	__u32 end;		/* 1 everything written was sent, 2 cut off (a signal, or a failed transfer), 3 the card fell behind,
+				 * 4 the host fed too slowly, 5 no cycle counter, 0 the card does not answer (-EIO) */
 	__u32 gaps;		/* times silence went out between two samples written */
 	__u32 late;		/* samples more than 125 ns late */
 	__u32 ring_low;		/* fewest samples left in the card's buffer (of 24576) */

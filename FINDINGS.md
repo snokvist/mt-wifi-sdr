@@ -464,3 +464,19 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   256 precomputed DC words in DLM for a
   ~6-instruction `dac` loop, FSK/FM by feeding the NCO step instead of I/Q, MCU-side interpolation against the
   zero-order-hold copies, and the tone generator's own frequency bins (`fc00` [15:8]).
+
+## Transmit stream, 2026-12-19 (`evidence/2026-12-19-tx-stream/`)
+
+**Not on air yet.** Everything here ran on the card with the transmitter off (debugfs `tx_dry`), except what says otherwise.
+
+- **The 8 s of `MT7921_SDR_TX` is the safety rule of the first tests, not a limit of the card.** The ring in data RAM holds 4.9 ms at 5 MS/s, so every longer
+  burst was already fed while it played. Only the program's time limit (32-bit count of 128 MHz cycles, 33 s) and its sample count (14 min) stood in the way.
+- **`TX_START`, `write()`, `TX_STOP`:** the program moves its time limit and its count on with every block of 4096, so it plays until the ring runs empty.
+  A kernel thread (`sdr_tx`) feeds it. With nothing written it feeds silence, once the ring is down to 20480 words. A packet then
+  follows silence by up to a ring (4.9 ms at 5 MS/s) and has none inside.
+- **What switches the transmitter off:** `TX_STOP`, `close()` or the end of the sender; if the PC or the thread stops, the ring runs empty and the program does it
+  by itself, as for a burst.
+- **Late feeding ends the stream** (end 4). The thread has 2 ms or more to spare at 5 MS/s. The older finding holds here too: on a CPU that serves a busy USB 3 receiver's
+  interrupts a sleep can last 30 ms, even at real-time priority. If that happens, `taskset -pc` moves the `sdr_tx` thread to a quiet CPU.
+- **In a gap the transmitter stays on** with the null word, so the weak carrier of the null remains (-48 dBc in the bursts). No receiving between packets: 0.3 s after `TX_STOP` at the
+  earliest. The dip of 18-22 us every 1/8 s is there as in a burst.
