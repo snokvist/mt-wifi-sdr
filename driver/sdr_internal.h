@@ -30,7 +30,6 @@
 
 #define SDR_RING_SIZE		SZ_64M
 #define SDR_UNDO_MAX		1024		/* ~460 stock overlay registers plus tuning and gain */
-#define SDR_WIDE_EXTRAS		11
 
 enum sdr_undo_kind { SDR_UNDO_RF, SDR_UNDO_MCU };	/* A-die bridge, or a program op */
 
@@ -55,8 +54,6 @@ struct mt7921_sdr {
 	u32 tx_power;			/* tone power field, 0..SDR_TX_POWER_MAX; 0 at every open */
 	u32 rate;
 	u32 chain;			/* capture tap 4 + chain */
-	bool wide;			/* 160 MHz digital extras applied */
-	u32 wide_saved[SDR_WIDE_EXTRAS];
 	bool gain_saved;
 	u32 gain_base[2][4];		/* per chain: PHY +0xc4, +0x108, +0x150, +0xd0 */
 

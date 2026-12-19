@@ -210,3 +210,5 @@
 ## 2026-12-19 — the noise hump at 160 MS/s was a 20 MHz analog filter
 - START now tunes before it sets the rate: a band's table resets the analog filter to 20 MHz, so the first stream in another band had the wrong width at
   40, 80 and 160 MS/s. Found through the studio session's hump of 6-7 dB at 6185 MHz. The eleven words copied from a 5250 MHz state had nothing to do with it.
+- The eleven words are gone from the driver: they keep no write in SDR mode.
+- New open point: in 3 of 13 sessions one chain was 10 or 16 dB too high from sdr-up to sdr-down (FINDINGS).

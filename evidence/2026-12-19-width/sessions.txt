@@ -1,0 +1,204 @@
+=== present driver, session 0
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.0 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by -0.2 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.1 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.3 dB, level by +0.3 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by +0.3 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -1.3 dB, level by -0.0 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +5.0 dB, level by -0.0 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -11.5 dB, level by +0.1 dB
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.0 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -1.6 dB, level by +0.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.8 dB, level by +0.0 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -1.8 dB, level by +0.2 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.4 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by +0.1 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by +0.5 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.2 dB, level by +0.4 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.4 dB
+  FAIL 5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -2.6 dB, level by -1.4 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.6 dB, level by +0.4 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.6 dB, level by -1.8 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +1.4 dB, level by -0.3 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.8 dB, level by -0.0 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -1.3 dB, level by -0.2 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +1.0 dB, level by -0.2 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by -1.0 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by -0.1 dB
+  ok   both chains, 40 MS/s: [1, 1]
+  ok   both chains, 80 MS/s: [2, 2]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# level at 5250 MHz, 80 MS/s: ten starts a chain, twice; 5/50/95 % of the 25 us blocks, dB
+  round 0 chain 0: -90.0 -90.0 -89.2 -88.2 -89.6 -89.4 -90.0 -89.9 -89.6 -90.3  spread 2.1 dB;  -58/-57/-39 -58/-57/-37 -58/-57/-37 -58/-58/-40 -58/-58/-40 -58/-58/-43 -58/-58/-56 -58/-57/-55 -58/-57/-56 -58/-58/-56
+  round 0 chain 1: -82.7 -82.0 -82.5 -83.0 -81.0 -81.2 -81.7 -81.8 -82.7 -83.0  spread 2.0 dB;  -50/-50/-49 -50/-50/-49 -50/-50/-49 -50/-49/-48 -50/-50/-33 -50/-50/-39 -50/-50/-49 -50/-50/-49 -50/-50/-49 -50/-50/-49
+  round 1 chain 0: -90.0 -90.7 -90.4 -90.6 -90.2 -90.3 -90.3 -90.2 -90.2 -90.3  spread 0.7 dB;  -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-56 -58/-57/-55 -58/-58/-56
+  round 1 chain 1: -82.9 -82.8 -82.9 -82.9 -82.4 -81.9 -81.4 -81.0 -83.0 -83.0  spread 2.0 dB;  -50/-50/-48 -50/-50/-48 -50/-50/-47 -50/-50/-50 -50/-50/-49 -50/-49/-33 -50/-50/-33 -50/-50/-49 -50/-50/-48 -50/-50/-49
+  ok   320 MS/s: [3, 3], 0 MiB read
+  ok   back to 80 MS/s: [2, 2]
+FAILED 1
+width rc 1
+=== new driver, session 1
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by +0.3 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.2 dB, level by -0.4 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.0 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.3 dB, level by +0.4 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.2 dB, level by +0.3 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.1 dB, level by +0.0 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +1.7 dB, level by +0.1 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -6.8 dB, level by -0.4 dB
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by -0.7 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.0 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.2 dB, level by -0.7 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +2.1 dB, level by +1.9 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +2.3 dB, level by -0.9 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.4 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.2 dB, level by -0.4 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.3 dB, level by -0.3 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.0 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.3 dB, level by -1.4 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.3 dB, level by +0.6 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.2 dB, level by +0.3 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.3 dB, level by +0.7 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.2 dB, level by +0.4 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.7 dB, level by +0.4 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +1.4 dB, level by +0.7 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.9 dB, level by -0.2 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.0 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by -0.6 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -1.0 dB, level by -0.1 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +1.6 dB, level by +1.8 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +15.9 dB, level by +0.3 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by +0.0 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.3 dB, level by +0.7 dB
+  ok   both chains, 40 MS/s: [1, 1]
+  ok   both chains, 80 MS/s: [2, 2]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# level at 5250 MHz, 80 MS/s: ten starts a chain, twice; 5/50/95 % of the 25 us blocks, dB
+  round 0 chain 0: -89.0 -88.2 -90.1 -90.2 -90.5 -89.6 -90.2 -89.8 -90.2 -90.1  spread 2.3 dB;  -58/-57/-38 -58/-58/-38 -58/-58/-56 -58/-57/-57 -58/-57/-55 -58/-57/-56 -58/-57/-56 -58/-57/-56 -58/-58/-56 -58/-58/-57
+  round 0 chain 1: -92.8 -93.0 -92.4 -92.3 -92.3 -92.4 -91.7 -92.9 -92.0 -91.9  spread 1.3 dB;  -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-58 -60/-60/-56 -60/-60/-59 -60/-60/-56
+  round 1 chain 0: -90.4 -90.3 -88.6 -90.2 -89.8 -90.1 -90.0 -89.0 -89.3 -90.6  spread 2.0 dB;  -58/-58/-57 -58/-58/-38 -58/-57/-38 -58/-57/-39 -58/-57/-39 -58/-57/-51 -58/-57/-39 -58/-57/-40 -57/-57/-40 -58/-58/-56
+  round 1 chain 1: -92.3 -92.4 -92.1 -92.6 -92.8 -92.9 -92.2 -92.2 -93.1 -92.7  spread 1.0 dB;  -60/-60/-46 -60/-60/-46 -60/-60/-52 -60/-60/-45 -60/-60/-52 -60/-60/-57 -60/-60/-47 -60/-60/-58 -60/-60/-59 -60/-60/-59
+  ok   320 MS/s: [3, 3], 0 MiB read
+  ok   back to 80 MS/s: [2, 2]
+PASS 0
+width rc 0
+=== present driver, session 2
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.0 dB, level by +0.1 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.2 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.3 dB, level by +0.3 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.2 dB, level by +0.1 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.2 dB, level by -0.2 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.1 dB, level by +0.4 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +1.5 dB, level by -0.4 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -1.3 dB, level by +0.0 dB
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by +0.5 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.0 dB, level by -0.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -1.5 dB, level by -0.0 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -1.9 dB, level by -0.2 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by +0.1 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by +0.4 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.2 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.4 dB, level by +1.7 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.7 dB, level by +0.4 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.1 dB, level by -0.4 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -1.6 dB, level by +0.3 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -25.5 dB, level by -0.0 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.1 dB, level by +0.0 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +1.2 dB, level by -1.6 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.9 dB, level by -0.1 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.1 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.1 dB, level by +0.2 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   both chains, 40 MS/s: [1, 1]
+  ok   both chains, 80 MS/s: [2, 2]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# level at 5250 MHz, 80 MS/s: ten starts a chain, twice; 5/50/95 % of the 25 us blocks, dB
+  round 0 chain 0: -90.3 -90.5 -90.4 -90.5 -90.5 -89.8 -90.5 -90.6 -89.9 -90.5  spread 0.8 dB;  -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-56 -58/-58/-57 -58/-58/-57 -58/-58/-57
+  round 0 chain 1: -92.8 -93.2 -92.5 -92.3 -92.7 -92.4 -92.5 -92.2 -92.3 -93.0  spread 0.9 dB;  -60/-60/-59 -60/-60/-58 -60/-60/-59 -60/-60/-51 -60/-60/-58 -60/-60/-44 -60/-60/-46 -60/-60/-48 -60/-60/-46 -60/-60/-45
+  round 1 chain 0: -90.1 -90.1 -89.8 -90.0 -90.5 -89.7 -90.3 -90.1 -90.3 -90.4  spread 0.8 dB;  -58/-57/-56 -58/-58/-57 -58/-58/-45 -58/-57/-44 -58/-58/-41 -58/-58/-41 -58/-58/-39 -58/-58/-41 -58/-58/-39 -58/-58/-55
+  round 1 chain 1: -93.0 -92.9 -92.1 -92.1 -93.0 -93.1 -92.9 -92.6 -92.9 -92.3  spread 1.1 dB;  -60/-60/-58 -60/-60/-55 -60/-60/-55 -60/-60/-60 -60/-60/-58 -60/-60/-60 -60/-60/-59 -60/-60/-58 -60/-60/-59 -60/-60/-59
+  ok   320 MS/s: [3, 3], 0 MiB read
+  ok   back to 80 MS/s: [2, 2]
+PASS 0
+width rc 0
+=== new driver, session 3
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.4 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.5 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.0 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by +0.2 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.4 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by -0.2 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.6 dB, level by +0.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -1.6 dB, level by -0.0 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +1.3 dB, level by +0.0 dB
+  ok   6185 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by -0.0 dB
+  ok   6185 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.4 dB
+  ok   6185 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   2484 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -1.5 dB, level by -0.1 dB
+  ok   2484 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -1.4 dB, level by +0.5 dB
+  ok   2484 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +1.3 dB, level by +0.2 dB
+  ok   5250 MHz chain 0  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.0 dB
+  ok   5250 MHz chain 0  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by -0.3 dB
+  ok   5250 MHz chain 0 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.5 dB, level by +0.0 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.0 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.2 dB, level by -0.3 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by -0.1 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +0.4 dB, level by +0.3 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.6 dB, level by -0.0 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +1.3 dB, level by -0.1 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most +3.9 dB, level by +0.2 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -1.6 dB, level by +1.3 dB
+  ok   6185 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most +0.1 dB, level by +0.1 dB
+  ok   6185 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by +0.1 dB
+  ok   6185 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most -0.1 dB, level by -0.1 dB
+  ok   2484 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -1.1 dB, level by -1.0 dB
+  ok   2484 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.9 dB, level by +0.2 dB
+  ok   2484 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +1.0 dB, level by +0.6 dB
+  ok   5250 MHz chain 1  40 MS/s: filter code [1, 1], next start [1, 1] (want 1); shape differs by at most -0.1 dB, level by -0.0 dB
+  ok   5250 MHz chain 1  80 MS/s: filter code [2, 2], next start [2, 2] (want 2); shape differs by at most -0.1 dB, level by +0.4 dB
+  ok   5250 MHz chain 1 160 MS/s: filter code [3, 3], next start [3, 3] (want 3); shape differs by at most +0.1 dB, level by +0.3 dB
+  ok   both chains, 40 MS/s: [1, 1]
+  ok   both chains, 80 MS/s: [2, 2]
+  ok   TUNE to another band while streaming: [3, 3]
+  ok   TUNE within the band: [3, 3]
+  ok   TUNE, then START: [2, 2]
+# level at 5250 MHz, 80 MS/s: ten starts a chain, twice; 5/50/95 % of the 25 us blocks, dB
+  round 0 chain 0: -90.6 -90.5 -89.8 -90.6 -90.5 -90.7 -90.0 -89.5 -89.3 -89.9  spread 1.4 dB;  -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-57 -58/-58/-40 -58/-57/-38 -58/-58/-56 -58/-58/-42
+  round 0 chain 1: -92.9 -92.4 -93.1 -92.8 -93.1 -92.5 -92.5 -92.8 -92.9 -92.9  spread 0.7 dB;  -60/-60/-47 -60/-60/-60 -60/-60/-59 -60/-60/-58 -60/-60/-59 -60/-60/-45 -60/-60/-59 -60/-60/-46 -60/-60/-48 -60/-60/-48
+  round 1 chain 0: -90.1 -90.4 -90.1 -90.0 -89.7 -90.1 -90.1 -90.4 -90.4 -90.1  spread 0.7 dB;  -58/-58/-52 -58/-58/-56 -58/-58/-56 -58/-58/-42 -58/-58/-42 -58/-58/-45 -58/-58/-42 -58/-58/-42 -58/-58/-57 -58/-58/-57
+  round 1 chain 1: -93.2 -93.2 -92.0 -92.8 -93.1 -93.2 -93.1 -92.8 -93.2 -93.0  spread 1.2 dB;  -60/-60/-59 -60/-60/-58 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-59 -60/-60/-60
+  ok   320 MS/s: [3, 3], 0 MiB read
+  ok   back to 80 MS/s: [2, 2]
+PASS 0
+width rc 0

@@ -16,9 +16,14 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   there; a retune within the band kept it. The edges of the span were down by 2-5 dB at 40 MS/s, 4-9 dB at 80 and 7-12 dB at 160 (5 and 6 GHz; more at
   2.4 GHz), which looked like a hump of noise around the centre. Recordings from before the fix can have it. Now START tunes first
   (`evidence/2026-12-19-width/`: 38 of 38 band changes wrong before, 38 of 38 right after, twice).
-- **The eleven `sdr_wide_extras[]` words keep no write in SDR mode:** they read back unchanged, and switching them moves no part of the spectrum by more
-  than about 0.1 dB.
+- **The vendor's 160 MHz digital words keep no write in SDR mode** (`0x83080054`-`5c`, `0x8308102c`, `0x83081040`, `0x830810c0`-`d4`): they read back
+  unchanged, and writing them changes the noise floor's shape by no more than about 0.1 dB (chain 0, 160 MS/s, 5250 and 6185 MHz). The driver no longer
+  writes them; sessions without any write differ from the others no more than two sessions with the same driver do (up to 2.6 dB, sometimes 0.1).
 - **Level between starts:** chain 1 now and then starts 1-2.5 dB higher or lower, the same at all frequencies, with the old order too. Cause not known.
+- **Open: one chain can be 10 or 16 dB too high for a whole SDR session.** 3 of 13 sessions on 2026-12-19: chain 0 by 16.0 dB once, chain 1 by 10.0 dB twice,
+  flat over the span, in all bands, at every rate, from the first capture to sdr-down. The noise is steady, so it is no traffic, and the forced gain
+  registers read the same. Seen with and without the eleven words (`evidence/2026-12-19-width/sessions.txt`). Levels measured in one session only can be off
+  by that much; whether a signal rises with the noise is not measured.
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.

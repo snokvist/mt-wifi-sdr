@@ -298,14 +298,6 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 	return 0;
 }
 
-/* Vendor's 160 MHz digital front-end words (read back at 5250 MHz / 160 MHz). */
-static const u32 sdr_wide_extras[SDR_WIDE_EXTRAS][2] = {
-	{ 0x83080054, 0x00260000 }, { 0x83080058, 0x0014008f }, { 0x8308005c, 0x00000006 },
-	{ 0x8308102c, 0xffff0000 }, { 0x83081040, 0x3a0a5110 }, { 0x830810c0, 0x0000fcfc },
-	{ 0x830810c4, 0x0000fda0 }, { 0x830810c8, 0xd7dabada }, { 0x830810cc, 0x0000e1f4 },
-	{ 0x830810d0, 0x00000090 }, { 0x830810d4, 0x00000006 },
-};
-
 /* Rate = 320 MHz >> tap divider (3/2/1/0 = 40/80/160/320 MSps). Filter width code w
  * (0..3 = 20/40/80/160 MHz) goes to the analog filter on both ports and the digital class.
  * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain); 2 = mode
@@ -315,8 +307,7 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 {
 	int div = rate == 40 ? 3 : rate == 80 ? 2 : rate == 160 ? 1 : rate == 320 ? 0 : -1;
 	u32 w = div == 3 ? 1 : div == 2 ? 2 : 3;
-	bool wide = div <= 1, both = s->chain == 2;
-	int i;
+	bool both = s->chain == 2;
 
 	if (div < 0 || (both && div == 0))
 		return -EINVAL;
@@ -329,16 +320,6 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 	sdr_phy_upd(s, 0x830ad440, 0xff, both ? 0x11 : 0x13);
 	sdr_phy_upd(s, 0x830ad448, 0x00a3ffff, both ? 0x00200000 | (div - 1) << 16 | 0x0e :
 						  0x00800000 | (4 + s->chain) << 8);
-	if (wide != s->wide) {
-		for (i = 0; i < SDR_WIDE_EXTRAS && !s->err; i++) {
-			u32 a = sdr_wide_extras[i][0];
-
-			if (wide)
-				s->wide_saved[i] = sdr_mcu_op(s, a, 0, 0);
-			sdr_phy_upd(s, a, ~0u, wide ? sdr_wide_extras[i][1] : s->wide_saved[i]);
-		}
-		s->wide = wide;
-	}
 	if (s->err)
 		return -EIO;
 	s->rate = rate;
