@@ -210,7 +210,9 @@ def ev():
         print(f'packets: carrier {f / 1e3 - 5000:+.0f} kHz, ' + check(F, P))
         k = np.array([p[0] for p in F]); n = [m for m in range(1, len(k)) if k[m] - k[m - 1] > .012]; t = r.t[i]; G = [near(r, t + k[m - 1] + .004, t + k[m] - .003, 8) for m in n[:60]]
         if G: print(f'in the gaps: {np.median([g[0] for g in G]):.1f} dBFS, strongest line {np.median([g[1] for g in G]):.1f}')
-        s = np.array([p[2] for p in P]); h = [0] + n; u = min(len(s), len(h)); print(f'from write() to the air: {np.percentile((t + k[h[:u]] - s[:u]) * 1e3, [0, 50, 100]).round(1)} ms (host clocks, +-1 ms)')
+        s = np.array([p[2] for p in P]); h = np.cumsum([0] + [p[1] for p in P[:-1]]); u = len(h)      # the first frame of each packet, by counting
+        if len(F) != sum(p[1] for p in P): print('frames missing: no delay'); continue
+        print(f'from write() to the air: {np.percentile((t + k[h[:u]] - s[:u]) * 1e3, [0, 50, 100]).round(1)} ms (host clocks, +-1 ms)')
 def sim():
     B = load('b', OLD + '/bench.py'); X = B.wave(60); rnd = random.Random(1); P = []; x = [np.zeros(30000, complex)]
     for _ in range(14): m = rnd.randint(1, 13); a = rnd.randint(0, 59 - m); P.append((a, m)); x += [X[a * FR:(a + m) * FR], np.zeros(rnd.randint(20000, 90000), complex)]
