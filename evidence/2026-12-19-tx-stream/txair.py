@@ -204,7 +204,7 @@ def ev():
         off = [(a * dt, (b - a) * dt) for a, b in zip(e[1:-1:2], e[2:-1:2])]; D = np.array([a for a, b in off if b < 60e-6]); H = [(round(a - e[0] * dt, 3), round(b * 1e3, 3)) for a, b in off if b >= 60e-6]
         print(f"{x['name']}: level {on:.1f} dB, on for {(e[-1] - e[0]) * dt:.4f} s; {len(D)} short dips" + (f', every {np.median(np.diff(D)) * 1e3:.1f} ms' if len(D) > 2 else '') + ('' if 'packets' in x['name'] else f'; longer ones (s, ms): {H[:10]}')
               + (f"; end seen {x['t1'] - (r.t[i] + e[-1] * dt):+.3f} s before the program went on" if x.get('res') is None else ''))
-    for x in [v for k, v in S.items() if 'packets' in k]:
+    for x in [v for k, v in S.items() if 'packets' in k and 'level' not in v]:
         P = x.get('packets') or J['packets']
         i, j = r.span(x['t0'] - .02, x['t1'] + .02); w = next(v for k, v in S.items() if k.startswith('single')); a, b = r.span(w['t0'] + .5, w['t0'] + .52); f = carrier(B, r.z(a, b)); F = collect(lambda a, b: r.z(i + a // NB, i + -(-b // NB))[a % NB:][:b - a], (j - i) * NB, f, B)
         print(f'packets: carrier {f / 1e3 - 5000:+.0f} kHz, ' + check(F, P))
