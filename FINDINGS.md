@@ -467,7 +467,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 
 ## Transmit stream, 2026-12-19 (`evidence/2026-12-19-tx-stream/`)
 
-**On air once, 5805 MHz, lowest power** (`air-run2.txt`); the rest measured with the transmitter off (debugfs `tx_dry`). How it works: `docs/streaming.md`; the interface: `driver/mt7921_sdr_ioctl.h`.
+**On air, 5805 MHz, lowest power** (`air-run2.txt`, `ends-air.txt`); the rest measured with the transmitter off (debugfs `tx_dry`). How it works: `docs/streaming.md`; the interface: `driver/mt7921_sdr_ioctl.h`.
 
 - **The 8 s of `MT7921_SDR_TX` is the safety rule of the first tests, not a limit of the card.** Its ring holds 4.9 ms at 5 MS/s, so every longer burst was already
   fed while it played. Only the program's time limit (33 s in 32 bits) and sample count (14 min) stood in the way; now both move on with every block.
@@ -479,13 +479,14 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   8812BUs recording (`rehearsal.txt`, 2 s single bursts in turns): 7 of 12 cut off on any CPU, 0 of 12 away from the cores with more than 300 interrupts/s. The rest of the
   test went through there too, with 60 s without a gap.
 - **After 10 s without a write() the stream ends** (end 6), so a sender that hangs, or a killed one whose child still holds the file, doesn't leave the carrier on.
-- **In a gap the transmitter stays on** with the null word; a carrier remains, 35 dB under the signal in the on-air test (-48 dBc in an earlier burst). No receiving until 0.3 s after `TX_STOP`.
+- **In a gap the transmitter stays on** with the null word; a carrier remains, 32-35 dB under the signal in the on-air tests (-48 dBc in an earlier burst). No receiving until 0.3 s after `TX_STOP`.
 - **On air** (both 8812BUs recording, 2 ms frames of `bench.py`): 60.003 s without a break, SNR 23.4-23.7 dB in every 5 s of it and 23.6 dB in a single burst
   before it, QPSK bit errors 1e-5, the only holes the 20 us dips of the re-arming. 224 packets in 10 s: 1546 of 1546 frames received, no break inside a packet, 3.6-4.9 ms
   from `write()` to the air. The carrier moved from +17 to +44 kHz in that minute, so a receiver has to follow it. Quiet from 0.3 s after `TX_STOP`, `close()` and a killed sender.
-- **After an end by itself (4, and so surely 6) a carrier stayed, 32 dB under the signal, until `TX_STOP`:** the program switched the tone off and pulsed RST_CTRL for
+- **An end by itself (4, 6) left a carrier on, 32 dB under the signal, until `TX_STOP`; fixed.** The program had switched the tone off and pulsed RST_CTRL for
   under 1 us, with the other registers still set. Now it ends with the driver's own list: every register back, then the pulse, 60 us long. Which of the two matters isn't known.
-  Run with the transmitter off only (`short-dry.txt`, `ends-dry.txt`), **not on air yet**.
+  On air (`ends-air.txt`): three streams whose feeder was held up (end 4) and one with nothing written for 10 s (end 6): from 0.3 s after the end, before `TX_STOP`, 5805 MHz is back at
+  -70.8 dBFS and no line above -99.7, as before the first transmission; the signal was at -15.5. Same after a normal `TX_STOP`.
 - **`quiet_cpus()` in `sdr_tx.py`**, both 8812BUs recording, transmitter off: 0 of 8 streams of 5 s cut off with it and without it, the ring never under 20477 words with it, down to
   12285 without. So the real-time thread mostly copes by itself; the single burst, fed at the caller's priority, needs it (7 of 12 cut off, above).
 - The thread waits busily between messages: about 80 % of one CPU at real-time priority while a stream runs (by its timing, not measured).

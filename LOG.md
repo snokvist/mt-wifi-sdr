@@ -231,3 +231,4 @@
 - `TX_START`, `write()`, `TX_STOP`: I/Q as long as wanted, silence when nothing is written. Built, checked in the emulator and on the card with the transmitter off.
   First on-air test: stopped after 0.09 s of its opening single burst, its sender ran on a USB receiver's CPU. Second: 60 s without a break, 1546 of 1546 packet frames
   received, but a weak carrier stayed on after the card ended a stream by itself. The program now takes every register back; `sdr_tx.py` picks quiet CPUs.
+  Third (18 s, only the ways a stream ends): quiet before `TX_STOP` after all four streams the card ended by itself.
