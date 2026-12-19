@@ -4,10 +4,12 @@
 #   sudo python3 -I txair.py send RXTEST OUTDIR DATA.cs16   SDR mode up with SDR_TX=1; stops at the first thing that isn't as it should be
 #   ENDS=1 in front of python3: only the ways a stream ends, about 18 s on air
 #   REARM=1 in front of python3: without and with the timed re-arming, 20 s each, ABBA, and a made-up loss of the transmitter; about 82 s on air
+#   SOAPY=1 in front of python3, with SOAPY_SDR_PLUGIN_PATH: through wifi-sdr's SoapySDR module and GNU Radio, about 22 s on air (with DRY=1 SDR_TX=1 is needed, else
+#   the module has no TX channel; tx_dry keeps it off the air)
 #   DRY=1 in front of python3, SDR mode up without SDR_TX: a rehearsal, nothing goes on air
 #   python3 -I txair.py eval OUTDIR                      then bench.py eval OUTDIR for the signal quality
 #   python3 -I txair.py sim                              the packet receiver against a made-up recording
-import fcntl, importlib.util, json, os, random, signal, struct, subprocess, sys, threading, time
+import fcntl, importlib.util, json, os, random, re, signal, struct, subprocess, sys, threading, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OLD = HERE + '/../2026-12-18-tx'; TOOL = HERE + '/../../tools/sdr_tx.py'
 def load(n, p): s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
@@ -25,7 +27,7 @@ def near(r, a, b, n=200):
 def send():
     RXT, OUT, DATA = sys.argv[2:5]; T = load('t', TOOL); data = open(DATA, 'rb').read(); assert len(data) == 2500 * FR * 4
     dry = os.environ.get('DRY') == '1'                                       # rehearsal: SDR mode up WITHOUT SDR_TX, so nothing can go on air
-    if dry and open('/sys/module/mt7921e/parameters/sdr_tx').read().strip() != 'N': sys.exit('rehearsal, but SDR_TX=1')
+    if dry and os.environ.get('SOAPY') != '1' and open('/sys/module/mt7921e/parameters/sdr_tx').read().strip() != 'N': sys.exit('rehearsal, but SDR_TX=1')
     if dry: open('/sys/kernel/debug/mt7921_sdr/tx_dry', 'w').write('Y')
     if open('/sys/kernel/debug/mt7921_sdr/tx_dry').read().strip() != 'NY'[dry]: sys.exit('tx_dry is not as it should be')
     procs = []; ok = set(); J = dict(steps=[], packets=[]); rc = 1
@@ -85,10 +87,51 @@ def send():
             if on and not dry: open(dbg + 'dplay_rearm', 'w').write('152')      # for one play
             s = Stream(); s.put(20); r = s.stop(); step(f'continuous {k}, {"re-armed every 1/8 s" if on else "not re-armed"}, 20 s', s.t0, s.t1, r, (1,))
             if r['gaps']: raise RuntimeError('gaps')
+    def soapy():                                                             # SOAPY=1
+        import SoapySDR; from SoapySDR import SOAPY_SDR_TX as TX, SOAPY_SDR_CF32, SOAPY_SDR_END_BURST
+        def kern(d): l = [l for l in subprocess.run(['dmesg'], capture_output=True, text=True).stdout.splitlines() if 'tx stream stopped' in l][-1]; return dict(zip(('end', 'samples', 'gaps', 'late', 'ring_low'), map(int, re.search(r'end (\d+)\): (\d+) samples, (\d+) gaps, (\d+) late, ring low (\d+)', l).groups())), errno=d)
+        x = (np.frombuffer(data, '<i2') / 32767).astype(np.float32); x.tofile(OUT + '/data5.cf32')
+        dev = SoapySDR.Device('driver=wsdr,pid=0x0616'); dev.setSampleRate(TX, 0, 5e6); dev.setFrequency(TX, 0, 5805e6); dev.setGain(TX, 0, 0); st = dev.setupStream(TX, SOAPY_SDR_CF32, [0])
+        def put(a, n):
+            k = 0
+            while k < n:
+                r = dev.writeStream(st, [x[2 * (a + k):2 * (a + n)]], n - k, SOAPY_SDR_END_BURST, timeoutUs=500000).ret
+                if r <= 0: raise RuntimeError(f'writeStream {r}')
+                k += r
+        dev.activateStream(st); t0 = time.time(); put(0, 1000 * FR); d = dev.deactivateStream(st); step('single burst, 2 s', t0, time.time(), kern(d), (1,))
+        rnd = random.Random(3); dev.activateStream(st); t0 = time.time()
+        while time.time() < t0 + 5: m = rnd.randint(1, 13); a = rnd.randint(0, 2499 - m); J['packets'].append((a, m, time.time())); put(a * FR, m * FR); time.sleep(m * .002 + rnd.uniform(.012, .05))
+        d = dev.deactivateStream(st); r = kern(d); step(f'{len(J["packets"])} packets in 5 s', t0, time.time(), r, (1,))
+        if r['gaps'] != len(J['packets']) - 1: raise RuntimeError('gaps')
+        dev.closeStream(st); del dev
+        g = f'''import time
+from gnuradio import gr, soapy, blocks
+tb = gr.top_block(); s = blocks.file_source(gr.sizeof_gr_complex, "{OUT}/data5.cf32", True); h = blocks.head(gr.sizeof_gr_complex, 50000000)
+k = soapy.sink("driver=wsdr,pid=0x0616", "fc32", 1, "", "", [""], [""]); k.set_sample_rate(0, 5e6); k.set_frequency(0, 5805e6); k.set_gain(0, 0); tb.connect(s, h, k)
+a = time.time(); tb.run(); print("TIMES", a, time.time())'''
+        p = subprocess.run([sys.executable, '-I', '-c', g], capture_output=True, text=True, timeout=60, env=dict(os.environ, HOME='/tmp')); w = re.search(r'TIMES (\S+) (\S+)', p.stdout)
+        if p.returncode or not w: raise RuntimeError('GNU Radio: ' + p.stderr[-300:])
+        r = kern(0); step('continuous, GNU Radio, 10 s', float(w[1]), float(w[2]), r, (1,))
+        if r['gaps'] or r['samples'] != 50000000: raise RuntimeError('gaps or samples missing')
+        g = f'''import json, random, time, numpy as np, pmt
+from gnuradio import gr, soapy, pdu
+x = np.fromfile("{OUT}/data5.cf32", np.complex64); rnd = random.Random(4); P = []
+tb = gr.top_block(); s = pdu.pdu_to_tagged_stream(gr.types.complex_t, "packet_len"); s.set_min_output_buffer(262144)
+k = soapy.sink("driver=wsdr,pid=0x0616", "fc32", 1, "", "", [""], [""]); k.set_sample_rate(0, 5e6); k.set_frequency(0, 5805e6); k.set_gain(0, 0); tb.connect(s, k)
+post = lambda p, m: s.to_basic_block()._post(pmt.intern(p), m); V = {{}}
+a = time.time(); tb.start()
+while time.time() < a + 5:
+    m = rnd.randint(2, 13); i = rnd.randint(0, 2499 - m); v = pmt.init_c32vector(m * {FR}, x[i * {FR}:(i + m) * {FR}].tolist()); P.append((i, m, time.time())); post("pdus", pmt.cons(pmt.make_dict(), v)); time.sleep(m * .002 + rnd.uniform(.012, .05))
+post("system", pmt.cons(pmt.intern("done"), pmt.from_long(1))); tb.wait(); print("TIMES", a, time.time(), json.dumps(P))'''
+        p = subprocess.run([sys.executable, '-I', '-c', g], capture_output=True, text=True, timeout=60, env=dict(os.environ, HOME='/tmp')); w = re.search(r'TIMES (\S+) (\S+) (.*)', p.stdout)
+        if p.returncode or not w: raise RuntimeError('GNU Radio: ' + p.stderr[-300:])
+        r = kern(0); P = json.loads(w[3]); step(f'{len(P)} packets, GNU Radio, 5 s', float(w[1]), float(w[2]), r, (1,)); J['steps'][-2]['packets'] = P
+        n = sum(p[1] for p in P) * FR; say(f'   {r["gaps"]} gaps for {len(P)} packets, {r["samples"]} of {n} samples')
+        if r['samples'] != n: raise RuntimeError('samples missing')
     try:
         if len(ok) < 2 or any(p.poll() is not None for p in procs): raise RuntimeError(f'receivers: only {ok}')
         time.sleep(1); quiet('nothing'); good = T.quiet_cpus(); os.sched_setaffinity(0, good); say('CPUs', good)
-        for k, f in (('ENDS', ends), ('REARM', rearm)):
+        for k, f in (('ENDS', ends), ('REARM', rearm), ('SOAPY', soapy)):
             if os.environ.get(k) == '1': f(); sys.exit(0)
         if dry:                                                              # the single burst with and without that choice, in turns
             for k in range(24):
@@ -115,7 +158,7 @@ def send():
         json.dump(J, open(OUT + '/air.json', 'w'))
         q = [dict(name='bench single burst', t1=x['t1'], us=2e6, rate=5e6) for x in J['steps'] if x['name'].startswith('single')]
         for x in J['steps']:                                                 # 5 s at a time: the frame numbers repeat after that
-            if x['name'].startswith('continuous'): n = 4 if '20 s' in x['name'] else 12; q += [dict(name=f'bench {x["name"][:27]} {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 5 * n - .02 + 5 * k + 5, us=5e6, rate=5e6) for k in range(n)]
+            if x['name'].startswith('continuous'): n = int(x['name'].split()[-2]) // 5; q += [dict(name=f'bench {x["name"][:27]} {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 5 * n - .02 + 5 * k + 5, us=5e6, rate=5e6) for k in range(n)]
         json.dump(q, open(OUT + '/bursts.json', 'w'))
     sys.exit(rc)
 def packets(z, f, B):
@@ -161,13 +204,13 @@ def ev():
         off = [(a * dt, (b - a) * dt) for a, b in zip(e[1:-1:2], e[2:-1:2])]; D = np.array([a for a, b in off if b < 60e-6]); H = [(round(a - e[0] * dt, 3), round(b * 1e3, 3)) for a, b in off if b >= 60e-6]
         print(f"{x['name']}: level {on:.1f} dB, on for {(e[-1] - e[0]) * dt:.4f} s; {len(D)} short dips" + (f', every {np.median(np.diff(D)) * 1e3:.1f} ms' if len(D) > 2 else '') + ('' if 'packets' in x['name'] else f'; longer ones (s, ms): {H[:10]}')
               + (f"; end seen {x['t1'] - (r.t[i] + e[-1] * dt):+.3f} s before the program went on" if x.get('res') is None else ''))
-    x = next((v for k, v in S.items() if 'packets' in k), None)
-    if x:
+    for x in [v for k, v in S.items() if 'packets' in k]:
+        P = x.get('packets') or J['packets']
         i, j = r.span(x['t0'] - .02, x['t1'] + .02); w = next(v for k, v in S.items() if k.startswith('single')); a, b = r.span(w['t0'] + .5, w['t0'] + .52); f = carrier(B, r.z(a, b)); F = collect(lambda a, b: r.z(i + a // NB, i + -(-b // NB))[a % NB:][:b - a], (j - i) * NB, f, B)
-        print(f'packets: carrier {f / 1e3 - 5000:+.0f} kHz, ' + check(F, J['packets']))
+        print(f'packets: carrier {f / 1e3 - 5000:+.0f} kHz, ' + check(F, P))
         k = np.array([p[0] for p in F]); n = [m for m in range(1, len(k)) if k[m] - k[m - 1] > .012]; t = r.t[i]; G = [near(r, t + k[m - 1] + .004, t + k[m] - .003, 8) for m in n[:60]]
         if G: print(f'in the gaps: {np.median([g[0] for g in G]):.1f} dBFS, strongest line {np.median([g[1] for g in G]):.1f}')
-        s = np.array([p[2] for p in J['packets']]); h = [0] + n; u = min(len(s), len(h)); print(f'from write() to the air: {np.percentile((t + k[h[:u]] - s[:u]) * 1e3, [0, 50, 100]).round(1)} ms (host clocks, +-1 ms)')
+        s = np.array([p[2] for p in P]); h = [0] + n; u = min(len(s), len(h)); print(f'from write() to the air: {np.percentile((t + k[h[:u]] - s[:u]) * 1e3, [0, 50, 100]).round(1)} ms (host clocks, +-1 ms)')
 def sim():
     B = load('b', OLD + '/bench.py'); X = B.wave(60); rnd = random.Random(1); P = []; x = [np.zeros(30000, complex)]
     for _ in range(14): m = rnd.randint(1, 13); a = rnd.randint(0, 59 - m); P.append((a, m)); x += [X[a * FR:(a + m) * FR], np.zeros(rnd.randint(20000, 90000), complex)]
