@@ -1,0 +1,48 @@
+SDR up: /dev/mt7921_sdr
+19:21:14 ok   refused without sdr_tx: 
+19:21:14 ok   refused: rates: 
+19:21:14 ok   refused: not 5805 MHz: 
+19:21:14 ok   write and TX_STOP without a stream: 
+19:21:15 ok   continuous, 5242880 samples at 5000000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 103, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+19:21:16 ok   continuous, 1048576 samples at 1000000/s: {'samples': 1048576, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 1077255, 'sum': 3521115505}
+19:21:17 ok   continuous, 5242880 samples at 5300000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 235, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+19:21:19 ok   continuous, 65536 samples at 50000/s: {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 94215, 'sum': 1732359066}
+19:21:19 ok   nothing written: {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+19:21:20 ok   one write of 4194304 samples: {'samples': 4194304, 'end': 1, 'gaps': 0, 'late': 90, 'ring_low': 20477, 'played': 4222983, 'sum': 2280184260} 0.85 s
+19:21:20 ok   busy for the receiver meanwhile; INFO and poll work: [16, 16, 16, 16, 16] 0 1 {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 94215, 'sum': 1732359066}
+19:21:21 ok   sender killed in mid stream, next stream: gone after 6 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+19:21:23 ok   sender killed with 5 s waiting, next stream: gone after 356 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 3, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+19:21:51 ok   90 streams ended right after the start, next stream: killed by the alarm 30 of 30; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 3, 'ring_low': 20477, 'played': 94215, 'sum': 1664013957}
+19:21:51 ok   a waiting write() does not go on into the next stream: 655360 taken, 655360 sent; {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+19:21:52 ok   feeder held up for 40 ms: write: errno 32; {'samples': 403456, 'end': 4, 'gaps': 0, 'late': 19, 'ring_low': 0, 'played': 589831, 'sum': 2572348194}
+19:21:55 ok   held up twice, the tool goes on: {'samples': 13107200, 'end': 1, 'gaps': 0, 'late': 317, 'ring_low': 0, 'cuts': 2, 'errno': 0}, feeder on CPU ['11', '11']
+19:22:14 ok   a pause of 9 s is fine, one of 10 s ends the stream: {'samples': 131072, 'end': 6, 'gaps': 1, 'late': 1987, 'ring_low': 18429, 'played': 95076359, 'sum': 3926015497}
+19:22:34 ok   packets with pauses: 534 packets: {'samples': 17397430, 'end': 1, 'gaps': 533, 'late': 2076, 'ring_low': 18429, 'played': 100093959, 'sum': 23420755}
+19:23:04 ok   continuous for 30 s at 5850000/s: {'samples': 175767552, 'end': 1, 'gaps': 0, 'late': 74928, 'ring_low': 20477, 'played': 175796231, 'sum': 3020025632}
+19:24:04 ok   continuous for 60 s: {'samples': 300285952, 'end': 1, 'gaps': 0, 'late': 6262, 'ring_low': 20477, 'played': 300314631, 'sum': 2053646833} 4.999 MS/s
+19:24:05 ok   single burst, 1048576 samples at 5000000/s: {'played': 1048576, 'us': 209732, 'end': 1, 'late': 18, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+19:24:05 ok   single burst, 196608 samples at 1000000/s: {'played': 196608, 'us': 196611, 'end': 1, 'late': 0, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+19:24:05 ok   single burst over 8 s refused: {'played': 0, 'us': 0, 'end': 0, 'late': 0, 'ring_low': 0, 'restarts': 0, 'errno': 22}
+19:24:05 ok   old play path, tone off: [1048576, 209733, 1, 26, 4454, 1018012017]
+19:24:07 ok   receiving afterwards, both chains, 40 MS/s: 640 MB in 2 s, drops 0, gaps 0/0
+all pass
+txdry rc 0
+19:24:19 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 527, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:24 quiet_cpus() [0, 3, 6, 9] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 485, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:29 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 526, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:34 quiet_cpus() [0, 2, 5, 6, 8, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 516, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:39 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 536, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:45 quiet_cpus() [0, 5, 6, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 529, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:24:50 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 545, 'ring_low': 12285, 'cuts': 0, 'errno': 0}
+19:24:55 quiet_cpus() [0, 3, 5, 6, 9, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 498, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:00 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 563, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:05 quiet_cpus() [0, 2, 6, 8] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 521, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:11 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 550, 'ring_low': 14333, 'cuts': 0, 'errno': 0}
+19:25:16 quiet_cpus() [0, 2, 5, 6, 8, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 526, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:21 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 521, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:26 quiet_cpus() [0, 2, 5, 6, 8, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 523, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:32 any CPU       {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 520, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+19:25:37 quiet_cpus() [0, 5, 6, 11] {'samples': 24969216, 'end': 1, 'gaps': 0, 'late': 527, 'ring_low': 20477, 'cuts': 0, 'errno': 0}
+any CPU: 0 of 8 streams of 5 s cut off, 0 cuts, ring low 12285
+quiet_cpus(): 0 of 8 streams of 5 s cut off, 0 cuts, ring low 20477
+cores rc 0

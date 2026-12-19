@@ -38,7 +38,7 @@ same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahe
    **`MT7921_SDR_TX`** sends one burst of int16 I/Q safely (`tools/sdr_tx.py`; off unless `SDR_TX=1 tools/sdr-up.sh`): killed or not, the
    carrier goes off. DPLAY is the only TX command left; the DAC, PLAY and BENCH experiments above are at `faf3024` (results.txt 90).
    **Transmit stream** (`MT7921_SDR_TX_START`, `write()`, `TX_STOP`; `... | tools/sdr_tx.py - RATE SECONDS`): as long as wanted, with silence whenever nothing is
-   written: continuous signals and packets with gaps. Run on the card with the transmitter off only; **not on air yet** (FINDINGS "Transmit stream").
+   written: continuous signals and packets with gaps. On air once: 60 s without a break, all packets received; the switch-off after an end by itself is fixed but not yet checked on air (FINDINGS "Transmit stream").
    Once wifi-sdr uses it, the single burst and debugfs `play` can go.
    The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and DPLAY re-arms TX every 1/8 s as a safety net. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested from 0 to 80 with tones and data at 1/4 of full scale: `MT7921_SDR_TX_GAIN`, 0 at every open. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores.
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.

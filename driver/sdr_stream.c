@@ -311,6 +311,23 @@ static ssize_t sdr_dbg_play_read(struct file *f, char __user *ub, size_t n, loff
 	return simple_read_from_buffer(ub, n, pos, buf, len);
 }
 
+#define SDR_TX_RST	0x83080014	/* RST_CTRL: without this pulse a weak carrier stays on */
+#define SDR_TX_RSTOFF	0x00038048
+
+/* The registers the program writes once it has played, before it says done: {address, value}. No other command until then. */
+static void sdr_play_after(struct mt792x_dev *dev, const u32 (*ops)[2], int n)
+{
+	u32 mb = SDR_MAILBOX + SDR_MB_OPS;
+	int i;
+
+	for (i = 0; i < n; i++, mb += 20) {
+		mt76_wr(dev, mb, ops[i][0]);
+		mt76_wr(dev, mb + 4, ~0u);
+		mt76_wr(dev, mb + 8, ops[i][1]);
+	}
+	mt76_wr(dev, mb, 0);
+}
+
 /* DPLAY's mailbox. COUNT 0: endless, MAXUS is then how far the program may fall behind. */
 static void sdr_play_setup(struct mt792x_dev *dev, u32 period, u32 count, u32 maxus, u32 null, u32 tag)
 {
@@ -337,6 +354,7 @@ static struct task_struct *sdr_txs_task;	/* a transmit stream runs (below): the 
 static int sdr_play(struct mt7921_sdr *s, const void __user *src, u32 count, u32 period, u32 maxus, u32 null, bool loop, bool iq)
 {
 	static const u8 res[] = { 32, 36, 40, 60, 64, 76 };
+	static const u32 pulse[][2] = { { SDR_TX_RST, SDR_TX_RSTOFF }, { SDR_TX_RST, 0 } };
 	struct mt792x_dev *dev = s->dev;
 	u32 mb = SDR_MAILBOX + SDR_MB_DAC, *buf;
 	int i, ret;
@@ -346,6 +364,8 @@ static int sdr_play(struct mt7921_sdr *s, const void __user *src, u32 count, u32
 	buf = kmalloc(SDR_DPLAY_CHUNK * 4, GFP_KERNEL);
 	if (!buf)
 		return -ENOMEM;
+	if (!iq)		/* debugfs; a transmission has its own list (sdr_tx_begin) */
+		sdr_play_after(dev, pulse, ARRAY_SIZE(pulse));
 	sdr_play_setup(dev, period, loop ? max(1U, (u32)div_u64((u64)(maxus - 100000) * 128 * 256, period)) : count, maxus, null,
 		       loop ? 0 : SDR_DPLAY_TAG);
 	ret = sdr_dplay(s, src, count, period, maxus, null & 0x0fff0fff, buf, loop, iq);
@@ -403,31 +423,44 @@ static const u32 sdr_tx_on[][3] = {
 	{ SDR_TX_TONE, 0, SDR_TX_GO },
 };
 #define SDR_TX_HZ	5805000000ULL
-#define SDR_TX_RST	0x83080014	/* RST_CTRL: without this pulse a weak carrier stays on */
 
 static bool sdr_tx;
 module_param(sdr_tx, bool, 0444);
 MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5805 MHz; owner-approved tests only)");
 
-/* Everything is tried, whatever fails: BEFORE[i] belongs to sdr_tx_on[i], the last one to RST_CTRL. */
-static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
+/* What switches TX off: every register back, last one first, then the RST_CTRL pulse. BEFORE[i] belongs to sdr_tx_on[i], the
+ * last one to RST_CTRL. Returns how many. */
+static int sdr_tx_off_ops(const u32 *before, u32 (*ops)[2])
 {
-	int i, j, bad = 0;
+	int i, j, n = 0;
 
+	BUILD_BUG_ON(ARRAY_SIZE(sdr_tx_on) - 3 + 2 > SDR_MAX_OPS);	/* 3 entries repeat a register */
 	for (i = ARRAY_SIZE(sdr_tx_on) - 1; i >= 0; i--) {
 		for (j = 0; j < i && sdr_tx_on[j][0] != sdr_tx_on[i][0]; j++)
 			;
 		if (j < i)		/* listed before: written back there, once */
 			continue;
+		ops[n][0] = sdr_tx_on[i][0];
+		ops[n++][1] = before[i];
+	}
+	ops[n][0] = SDR_TX_RST;
+	ops[n++][1] = SDR_TX_RSTOFF;
+	ops[n][0] = SDR_TX_RST;
+	ops[n++][1] = before[ARRAY_SIZE(sdr_tx_on)];
+	return n;
+}
+
+/* Everything is tried, whatever fails. The program has done the same by itself if it played. */
+static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
+{
+	u32 ops[SDR_MAX_OPS][2];
+	int i, n = sdr_tx_off_ops(before, ops), bad = 0;
+
+	for (i = 0; i < n; i++) {
 		s->err = 0;
-		if (sdr_mcu_op(s, sdr_tx_on[i][0], ~0u, before[i]) != before[i] || s->err)
+		if ((sdr_mcu_op(s, ops[i][0], ~0u, ops[i][1]) != ops[i][1] && i != n - 2) || s->err)
 			bad++;
 	}
-	s->err = 0;
-	sdr_mcu_op(s, SDR_TX_RST, ~0u, 0x00038048);
-	s->err = 0;
-	if (sdr_mcu_op(s, SDR_TX_RST, ~0u, before[ARRAY_SIZE(sdr_tx_on)]) != before[ARRAY_SIZE(sdr_tx_on)] || s->err)
-		bad++;
 	s->tx_end = ktime_get();
 	if (bad)
 		dev_err(s->dev->mt76.dev, "sdr: tx: %d registers not back: TX may be on until sdr-down\n", bad);
@@ -455,6 +488,7 @@ static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 rate, u32 *restarts)
 {
 	const bool dry = sdr_tx_dry || !sdr_tx;		/* (debugfs may change between two looks) */
+	u32 ops[SDR_MAX_OPS][2];
 	int i, ret, err;
 
 	s->err = 0;
@@ -484,6 +518,8 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 rate, u32 *restar
 			return -EIO;
 		}
 	}
+	/* the program may be the only one left to switch TX off */
+	sdr_play_after(s->dev, ops, sdr_tx_off_ops(before, ops));
 	/* every 1/8 s: only a safety net since the receiver is off (results.txt 106) */
 	sdr_dplay_rearm = dry ? 0 : max(rate / 8 / 4096, 1U);
 	return 0;

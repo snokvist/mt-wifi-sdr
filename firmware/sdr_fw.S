@@ -9,7 +9,8 @@
  *   2 STREAM  run ICAP circularly and DMA 8 KiB of samples per MCU event until 'STOP'
  *   8 DPLAY   feed the TX tone's DC word (0x8308fc08) with ready I/Q words from a ring in data RAM (RING_D) that the host
  *             fills through the download agent, until the count, the deadline (at most 8 s) or an empty ring; then TX off
- *             by itself: null word, tone and tone path off, RST_CTRL pulse (FINDINGS "TX"). The host starts the tone first
+ *             by itself: null word, tone and tone path off, then the list in MB_OPS as command 1 does it, which must end with
+ *             the RST_CTRL pulse (FINDINGS "TX"). The host starts the tone first
  *             (owner-approved TX tests only). 3..7 were experiments (DAC, PLAY, PROBE, BENCH, COPY; last in faf3024).
  */
 .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
@@ -41,7 +42,6 @@
 .equ TONE_EN0, 0x8308fc20     /* tone path enable, chain 0 / 1 */
 .equ TONE_EN1, 0x8309fc20
 .equ RST_CTRL, 0x83080014     /* 0x38048 then 0 turns the TX path off (FINDINGS "TX") */
-.equ RST_TXOFF, 0x00038048
 .equ DVARS, 0x02043100        /* DPLAY variables: +4 null I, +8 null Q, +16 start (cycles), +20 max (cycles), +28 late16, +32 worst,
                                * +36 TIMER start, +68 count, +72 the lap's tag, +76 tag bit, +80 / +84 blocks to the next re-arm,
                                * +88 / +92 endless: samples and cycles added to count and start at every block, else 0 */
@@ -61,7 +61,7 @@
 .equ MB_POWER_ON, 0x4c
 .equ MB_DONE, 0x54
 .equ MB_CANARY, 0xbc          /* host-only; the program never touches it */
-.equ MB_OPS, 0x100            /* 20 B each: addr, clear, set, after, before; addr 0 ends */
+.equ MB_OPS, 0x100            /* 20 B each: addr, clear, set, after, before; addr 0 ends. Commands 1 and 8 */
 .equ MB_PHASE, 0x2a0          /* op index being applied, 0xfd while streaming */
 .equ MB_HOOKS, 0x2b8
 .equ MB_LIMIT, 0x320
@@ -217,6 +217,12 @@ ops:
     or $r3, $r3, $r5
     swi $r3, [$r2]
     dsb
+    load32 $r0, RST_CTRL      /* its pulse: hold each value, at least 60 us at 2 cycles a turn and 128 MHz */
+    bne $r2, $r0, 2f
+    movi $r0, 4000
+3:
+    addi $r0, $r0, -1
+    bnez $r0, 3b
 2:
     lwi $r3, [$r2]
     swi $r3, [$r1 + 12]       /* after */
@@ -707,7 +713,7 @@ dp_exit:
     swi $lp, [$fp + MB_DAC + 76]
     j dplay_end
 dplay_end:
-    /* TX off by the program itself, whatever the host does next */
+    /* TX off by the program itself, whatever the host does next: null word, tone off, then the host's list */
     load32 $r10, TIMER
     lwi $r0, [$r8 + 4]
     andi $r0, $r0, 0xfff
@@ -724,12 +730,6 @@ dplay_end:
     load32 $r1, TONE_EN1
     swi $r0, [$r1]
     dsb
-    load32 $r1, RST_CTRL
-    load32 $r2, RST_TXOFF
-    swi $r2, [$r1]
-    dsb
-    swi $r0, [$r1]
-    dsb
     lwi $r0, [$r10]
     lwi $r1, [$r8 + 36]
     sub $r0, $r0, $r1
@@ -742,6 +742,6 @@ dplay_end:
     swi $r0, [$fp + MB_DAC + 60]
     lwi $r0, [$r8 + 32]
     swi $r0, [$fp + MB_DAC + 64]
-    j command_done
+    j ops                         /* the host's list, which ends with the RST_CTRL pulse */
     .size _start, .-_start
 

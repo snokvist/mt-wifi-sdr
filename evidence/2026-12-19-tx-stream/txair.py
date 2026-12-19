@@ -2,6 +2,7 @@
 # TRANSMITS: 5805 MHz, chain 0, gain 0, about 80 s in all, the longest 60 s without a break (owner-approved 2026-12-19, once).
 #   bench.py gen DATA.cs16 5                             5 s of numbered 2 ms frames (evidence/2026-12-18-tx/bench.py)
 #   sudo python3 -I txair.py send RXTEST OUTDIR DATA.cs16   SDR mode up with SDR_TX=1; stops at the first thing that isn't as it should be
+#   ENDS=1 in front of python3: only the ways a stream ends, about 18 s on air
 #   DRY=1 in front of python3, SDR mode up without SDR_TX: a rehearsal, nothing goes on air
 #   python3 -I txair.py eval OUTDIR                      then bench.py eval OUTDIR for the signal quality
 #   python3 -I txair.py sim                              the packet receiver against a made-up recording
@@ -58,17 +59,17 @@ def send():
             except OSError as x: e = x.errno
             s.t1 = time.time(); os.close(s.fd); return dict(zip(('samples', 'end', 'gaps', 'late', 'ring_low'), struct.unpack(T.RES, a)), errno=e)
     cpus = os.sched_getaffinity(0)
-    def quiet_cpus():
-        """all CPUs but the cores that serve a busy device (both USB receivers): the feeder wakes up late there"""
-        def irqs(): rows = [l.split() for l in open('/proc/interrupts')]; return {int(c[3:]): sum(int(r[1 + k]) for r in rows[1:] if r[0][:-1].isdigit()) for k, c in enumerate(rows[0])}
-        a = irqs(); time.sleep(.5); b = irqs(); bad = set()
-        for c in a:
-            if (b[c] - a[c]) / .5 > 300: bad |= {int(x) for x in subprocess.run(['cat', f'/sys/devices/system/cpu/cpu{c}/topology/core_cpus_list'], capture_output=True, text=True).stdout.replace('-', ',').split(',')}
-        say('interrupts/s by CPU', {c: int((b[c] - a[c]) / .5) for c in a if b[c] - a[c] > 50}, 'left out', sorted(bad)); return cpus - bad
+    def held():
+        s = Stream(); s.put(1.5); tid = subprocess.run(['pgrep', '-x', 'sdr_tx'], capture_output=True, text=True).stdout.split()[0]; subprocess.run(['taskset', '-pc', '11', tid], capture_output=True)
+        subprocess.run(['taskset', '-c', '11', 'chrt', '-f', '90', sys.executable, '-I', '-c', 'import time\nt=time.monotonic()+.04\nwhile time.monotonic()<t: pass']); t1 = time.time(); quiet('the card ended by itself, before TX_STOP'); r = s.stop(); step('feeder held up', s.t0, t1, r, (4,))
+    def ends():                                                              # ENDS=1: only how a stream ends, about 18 s on air
+        s = Stream(); s.put(1.5); r = s.stop(); step('ended by TX_STOP', s.t0, s.t1, r, (1,))
+        for _ in range(3): held()
+        s = Stream(); s.put(.5); time.sleep(11); t1 = time.time(); quiet('10 s without a write(), before TX_STOP'); r = s.stop(); step('nothing written', s.t0, t1, r, (6,))
     try:
         if len(ok) < 2 or any(p.poll() is not None for p in procs): raise RuntimeError(f'receivers: only {ok}')
-        time.sleep(1); quiet('nothing'); good = quiet_cpus(); os.sched_setaffinity(0, good)
-        if len(good) < 2: raise RuntimeError('no quiet CPUs')
+        time.sleep(1); quiet('nothing'); good = T.quiet_cpus(); os.sched_setaffinity(0, good); say('CPUs', good)
+        if os.environ.get('ENDS') == '1': ends(); sys.exit(0)
         if dry:                                                              # the single burst with and without that choice, in turns
             for k in range(24):
                 os.sched_setaffinity(0, cpus if k % 2 else good); r = T.burst(data[:1000 * FR * 4], 5e6); say('any CPU ' if k % 2 else 'quiet CPU', r)
@@ -84,8 +85,7 @@ def send():
         s = Stream(); s.put(1.5); r = s.stop(); step('ended by TX_STOP', s.t0, s.t1, r, (1,))
         s = Stream(); s.put(1.5); os.close(s.fd); step('ended by close()', s.t0, time.time(), None, ())
         p = subprocess.Popen([sys.executable, '-I', TOOL, '-', '5e6', '5'], stdin=open(DATA), stdout=subprocess.DEVNULL); t0 = time.time(); time.sleep(1.5); p.kill(); p.wait(); step('sender killed', t0, time.time(), None, ())
-        s = Stream(); s.put(1.5); tid = subprocess.run(['pgrep', '-x', 'sdr_tx'], capture_output=True, text=True).stdout.split()[0]; subprocess.run(['taskset', '-pc', '11', tid], capture_output=True)
-        subprocess.run(['taskset', '-c', '11', 'chrt', '-f', '90', sys.executable, '-I', '-c', 'import time\nt=time.monotonic()+.04\nwhile time.monotonic()<t: pass']); t1 = time.time(); quiet('the card ended by itself, before TX_STOP'); r = s.stop(); step('feeder held up', s.t0, t1, r, (4,))
+        held()
         rc = 0
     except (RuntimeError, OSError) as e: say('STOPPED:', repr(e))
     finally:
@@ -99,20 +99,25 @@ def send():
         json.dump(q, open(OUT + '/bursts.json', 'w'))
     sys.exit(rc)
 def packets(z, f, B):
-    """every frame in z (20 MS/s) by its preamble: [(time of symbol 0, number, bit errors)]. f: carrier in z, Hz"""
-    r4 = B.true(5e6) * 2 * (1 + (f - 5.0e6) / 5805e6); y = B.resample(z - z.mean(), FS, f, r4); c, _ = B.find(y, 0, r4); out = []; L = 4 * B.N
-    k = np.flatnonzero(c > .3)
-    while len(k):
-        a = k[0]; p = a + int(np.argmax(c[a:a + 64])); k = k[k > p + 200]
+    """every frame in z (20 MS/s) by its preamble: [(time of symbol 0, number, bit errors)] and the carrier. f: carrier in z, Hz; it drifts by some kHz, so it is followed"""
+    L = 4 * B.N; z = z - z.mean(); out = []
+    for last in (0, 1):
+        r4 = B.true(5e6) * 2 * (1 + (f - 5.0e6) / 5805e6); y = B.resample(z, FS, f, r4); c, _ = B.find(y, 0, r4); k = np.flatnonzero(c > .3); P = []
+        while len(k): a = k[0]; p = a + int(np.argmax(c[a:a + 64])); k = k[k > p + 200]; P.append(p)
+        if not P: return out, f
+        if last: break
+        h = [(lambda q: np.vdot(q[:512], q[512:]))(y[p:p + 1024] * np.conj(B.TPL[64:64 + 1024])) for p in P if p + 1024 <= len(y)]; f += np.angle(np.sum(h)) / 2 / np.pi / 512 * r4 if h else 0
+    for p in P:
         if 24 <= p < len(y) - L - 24:
             x = B.demod(y, p)
             if x: out.append((p / r4, x['n'], int(x['bad'][np.concatenate(B.POS[:1])].sum())))
-    return out
+    return out, f
 def collect(get, total, f, B, step=2000000, ov=600000):
-    F = {}
+    F = {}; fs = []
     for a in range(0, total, step):
-        for p, n, e in packets(get(a, min(total, a + step + ov)), f, B): F[round((a / FS + p) / 1e-4)] = (a / FS + p, n, e)
-    return [F[k] for k in sorted(F) if k - 1 not in F]
+        got, f = packets(get(a, min(total, a + step + ov)), f, B); fs += [f] if got else []
+        for p, n, e in got: F[round((a / FS + p) / 1e-4)] = (a / FS + p, n, e)
+    print(f'carrier from {min(fs) / 1e3 - 5000:+.1f} to {max(fs) / 1e3 - 5000:+.1f} kHz'); return [F[k] for k in sorted(F) if k - 1 not in F]
 def check(F, P):
     """frames found against packets sent"""
     i = lost = torn = err = 0; gaps = []; end = None

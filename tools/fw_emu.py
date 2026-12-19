@@ -33,15 +33,18 @@ for x, op, args in re.findall(r'^[ \t]*([0-9a-f]+):[ \t]+(\S+)[ \t]*(.*)$', dis,
 nxt = dict(zip(order, order[1:]))
 code = [x for x in order if x >= sym['dplay']][:-1]      # DPLAY and its end are last in the program
 assert all(nxt[x] - x in (2, 4) for x in code), 'the disassembly has a gap: an instruction was not parsed'
-MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
+OPS = equ['MAILBOX'] + equ['MB_OPS']; MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
 DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
-TAG = 0x4000
+TAG = 0x4000; PULSE = [(equ['RST_CTRL'], 0x38048), (equ['RST_CTRL'], 0)]
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000):
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None):
     """feed: words the host delivers (default all). stop_at: cycle at which the host stops.
     endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
     arms = []; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
-           DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
+           DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 40: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
+    off = off or PULSE
+    for i, (x, v) in enumerate((*off, (0, 0))): mem.update({OPS + 20 * i: x, OPS + 20 * i + 4: M32, OPS + 20 * i + 8: v})
+    done = []; when = []; mine = {x for x, _ in off}
     for i in range(WORDS): mem[R0 + 4 * i] = random.getrandbits(32) & ~TAG | (TAG if random.random() < 0.5 else 0)   # a former run's words
     r = {f'r{i}': random.getrandbits(32) for i in (*range(11), 15)}; r.update(fp=MB, lp=0, gp=0, sp=0)
     avail = len(src) if feed is None else feed; wr = 0; out = []; cyc = cyc0; stopped = False; pc = sym['dplay']; steps = 0; period = mem[DAC + 16] / 256
@@ -59,10 +62,11 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
             wr += k
     def load(ad):
         if ad == TIMER: return cyc // 128
-        if not (ad & 3) and (MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160 or R0 <= ad < R0 + 4 * WORDS): return mem.get(ad, 0)
+        if not (ad & 3) and (MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160 or R0 <= ad < R0 + 4 * WORDS or mem[DAC + 40] and ad in mine): return mem.get(ad, 0)
         raise Bad(f'load from {ad:08x} at {pc:x}')
     def store(ad, v):
         nonlocal cyc
+        if mem[DAC + 40] and ad in mine: done.append((ad, v)); when.append(cyc); mem[ad] = v; return      # the host's list, after the end
         if ad == DC: cyc += 21; out.append(v)
         if equ['TX_ARM'] <= ad <= equ['TX_ARM'] + 8: cyc += 21; arms.append((ad - equ['TX_ARM'], v))
         if not (ad & 3) and (ad in REGS or MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160): mem[ad] = v; return
@@ -78,6 +82,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
         elif op == 'sethi': r[t[0]] = t[1] << 12 & M32
         elif op == 'ori': r[t[0]] = r[t[1]] | t[2]
         elif op == 'andi': r[t[0]] = r[t[1]] & t[2]
+        elif op == 'bitc': r[t[0]] = r[t[1]] & ~r[t[2]] & M32
         elif op == 'bitci': r[t[0]] = r[t[1]] & ~t[2] & M32
         elif op == 'addi': r[t[0]] = r[t[1]] + t[2] & M32
         elif op == 'add': r[t[0]] = r[t[1]] + r[t[2]] & M32
@@ -101,6 +106,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
         if op == 'bltz' and to < pc and to in prog and sg(r['r1']) < -256 * 64: cyc += (-sg(r['r1']) >> 8) - 60          # don't spin through long waits
         pc = to
     if mem[MB + equ['MB_DONE']] != 8: raise Bad('MB_DONE not raised once')
+    if done != list(off): raise Bad(f'the list that switches TX off: {len(done)} of {len(off)} writes, or others')
+    if min(when[-1] - when[-2], cyc - when[-1]) < 8000: raise Bad('RST_CTRL pulse too short')
     if out[-1] != 0x0ffe0c00: raise Bad('the null was not written last')
     n = (len(out) - 1) // 4096 // rearm if rearm else 0                # whole groups of blocks; the last may be cut short
     if arms[:] != [(0, 0x01010101), (8, 0x01010101), (0, 0x111f1f01), (8, 0x111f1f00)] * (len(arms) // 4) or abs(len(arms) // 4 - n) > 1: raise Bad(f'{len(arms)} re-arm writes, {n} re-arms expected')
@@ -127,6 +134,9 @@ case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e
 for name, kw in (('', {}), (', cycle counter wraps', dict(cyc0=(1 << 32) - 3000000)), (', re-arm every 4 blocks', dict(rearm=4))):
     case('endless, 120000 samples, at most 2 ms late' + name, lambda e, p: e == 4 and 120000 - 4096 - 16 <= p <= 120000, W(120000), 1 << 20, 3e6, maxus=2000, endless=True, **kw)
 case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000, W(120000), 1 << 20, 5e6, maxus=1000, endless=True)
+OFF = [(0x83000000 + 4 * i, random.getrandbits(32)) for i in range(17)] + [(DC, 0x123)] + PULSE
+case('the host\'s list after the last sample', lambda e, p: e == 1 and p == 9000, W(9000), 9000, 5e6, off=OFF)
+case('the same after an empty ring, endless', lambda e, p: e == 4 and p <= 60000, W(60000), 1 << 20, 3e6, maxus=2000, endless=True, off=OFF)
 case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
 case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

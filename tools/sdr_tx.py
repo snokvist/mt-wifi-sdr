@@ -6,11 +6,25 @@ usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN]]        one burst of at most 8 s
        ... | sdr_tx.py - RATE SECONDS [GAIN]            a stream from stdin: continuous if the samples keep coming, silence while
                                                         there are none. SECONDS of samples at most; 0: until stdin ends
 Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each
+Runs on CPUs without busy interrupts at its start, unless taskset has chosen some.
 """
 import ctypes, fcntl, mmap, os, struct, sys, time
 TUNE, TX, TX_GAIN, FMT = 0x40085305, 0xc0285307, 0x40045309, '<Q8I'          # struct mt7921_sdr_tx
 TX_START, TX_STOP, RES = 0x4004530a, 0x8018530b, '<Q4I'                      # struct mt7921_sdr_tx_result
 END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit, or too late', 4: 'fed too slowly', 5: 'no cycle counter', 6: 'nothing to send for 10 s'}
+
+
+def quiet_cpus():
+    """The CPUs whose cores serve no busy device, but at least two: interrupts go before any thread, so where a USB receiver's
+    are served the card is fed too late."""
+    def irqs():
+        rows = [l.split() for l in open('/proc/interrupts')]
+        return {int(c[3:]): sum(int(r[1 + k]) for r in rows[1:] if r[0][:-1].isdigit()) for k, c in enumerate(rows[0])}
+    a = irqs(); time.sleep(.2); b = irqs(); cores = {}; keep = []
+    for c in b: cores.setdefault(open(f'/sys/devices/system/cpu/cpu{c}/topology/core_cpus_list').read(), []).append(c)
+    for rate, cpus in sorted((sum(b[c] - a.get(c, 0) for c in cs) / .2, cs) for cs in cores.values()):
+        if rate < 300 or len(keep) < 2: keep += cpus
+    return keep
 
 
 def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
@@ -73,6 +87,7 @@ def stdin_packets(limit):
 
 if __name__ == '__main__':
     rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+    if len(os.sched_getaffinity(0)) == os.cpu_count(): os.sched_setaffinity(0, quiet_cpus())
     if sys.argv[1] == '-':
         if sec is None: sys.exit(__doc__)
         r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain)

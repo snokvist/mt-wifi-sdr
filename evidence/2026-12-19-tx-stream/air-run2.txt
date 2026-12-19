@@ -1,0 +1,75 @@
+SDR up: /dev/mt7921_sdr
+18:34:38    quiet after nothing: -61.3 dBFS, strongest line -87.8
+18:34:39 interrupts/s by CPU {1: 2644, 3: 654, 4: 12202, 7: 256, 10: 1284} left out [1, 3, 4, 7, 9, 10]
+18:34:41 single burst, 2 s: 2.056 s, {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 225, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+18:34:42    quiet after single burst, 2 s: -61.5 dBFS, strongest line -88.3
+18:34:52 224 packets in 10 s: 10.033 s, {'samples': 15460000, 'end': 1, 'gaps': 223, 'late': 1245, 'ring_low': 18429, 'errno': 0}
+18:34:53    quiet after 224 packets in 10 s: -61.9 dBFS, strongest line -88.1
+18:35:53 continuous, 60 s: 60.017 s, {'samples': 300000000, 'end': 1, 'gaps': 0, 'late': 7039, 'ring_low': 18429, 'errno': 0}
+18:35:54    quiet after continuous, 60 s: -61.5 dBFS, strongest line -88.1
+18:35:56 ended by TX_STOP: 1.513 s, {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 179, 'ring_low': 20477, 'errno': 0}
+18:35:57    quiet after ended by TX_STOP: -61.5 dBFS, strongest line -87.6
+18:35:59 ended by close(): 1.459 s, None
+18:36:00    quiet after ended by close(): -62.2 dBFS, strongest line -89.1
+18:36:01 sender killed: 1.506 s, None
+18:36:03    quiet after sender killed: -61.9 dBFS, strongest line -89.0
+18:36:05    NOT QUIET after the card ended by itself, before TX_STOP: -48.6 dBFS, strongest line -49.0
+18:36:05 STOPPED: RuntimeError('5805 MHz not quiet')
+on-air rc 1
+== txair.py eval
+recording: 93.6 s, 0 breaks, 0 flagged banks
+quiet after nothing: -61.3 dBFS, strongest line -87.8
+single burst, 2 s: level 51.7 dB, on for 2.0001 s; 6 short dips, every 249.0 ms; longer ones (s, ms): []
+quiet after single burst, 2 s: -61.5 dBFS, strongest line -88.3
+224 packets in 10 s: level 51.0 dB, on for 9.9854 s; 8 short dips, every 622.6 ms
+quiet after 224 packets in 10 s: -61.9 dBFS, strongest line -88.1
+continuous, 60 s: level 49.5 dB, on for 60.0034 s; 103 short dips, every 249.0 ms; longer ones (s, ms): []
+quiet after continuous, 60 s: -61.5 dBFS, strongest line -88.1
+ended by TX_STOP: level 49.8 dB, on for 1.5001 s; 3 short dips, every 249.0 ms; longer ones (s, ms): []
+quiet after ended by TX_STOP: -61.5 dBFS, strongest line -87.6
+ended by close(): level 49.9 dB, on for 1.4476 s; 2 short dips; longer ones (s, ms): []; end seen +0.001 s before the program went on
+quiet after ended by close(): -62.2 dBFS, strongest line -89.1
+sender killed: level 49.7 dB, on for 1.4722 s; 3 short dips, every 249.0 ms; longer ones (s, ms): []; end seen +0.002 s before the program went on
+quiet after sender killed: -61.9 dBFS, strongest line -89.0
+quiet after the card ended by itself, before TX_STOP: -48.6 dBFS, strongest line -49.0
+carrier from +16.6 to +24.4 kHz
+packets: carrier +26 kHz, 1546 frames in 224 packets: 0 not received, 0 breaks inside a packet, 8 wrong QPSK bits, 0 frames left over; silence between packets 12.3-50.1 ms
+in the gaps: -51.4 dBFS, strongest line -52.2
+from write() to the air: [3.6 3.9 4.9] ms (host clocks, +-1 ms)
+== bench.py eval
+bench single burst: 979 of 980 frames; SNR 23.6 dB (5-95 %: 19.9-25.3); bit errors 4: 5.0e-06, 16: 1.4e-04, 64: 5.3e-03, 256: 2.9e-02; frames without one 100/65/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +22.7 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 28672) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.3 +0.5 -0.2 +0.1 -0.1
+bench continuous  0-5 s: 2479 of 2480 frames; SNR 23.5 dB (5-95 %: 20.0-25.3); bit errors 4: 8.9e-06, 16: 1.4e-04, 64: 5.3e-03, 256: 2.9e-02; frames without one 100/65/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +17.1 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 4096) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.4 +0.4 -0.1 +0.2 -0.1
+bench continuous  5-10 s: 2479 of 2480 frames; SNR 23.6 dB (5-95 %: 19.9-25.3); bit errors 4: 1.4e-05, 16: 1.5e-04, 64: 5.5e-03, 256: 2.9e-02; frames without one 99/63/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +18.9 kHz; over the 65536-sample re-arm cycle: SNR 22.1 dB typical, 128 samples 6 dB worse (from 6080) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.4 +0.4 -0.1 +0.2 -0.0
+bench continuous 10-15 s: 2479 of 2480 frames; SNR 23.6 dB (5-95 %: 20.0-25.3); bit errors 4: 1.2e-05, 16: 1.4e-04, 64: 5.3e-03, 256: 2.9e-02; frames without one 99/65/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +21.1 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 8064) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.3 +0.4 -0.2 +0.2 -0.0
+bench continuous 15-20 s: 2479 of 2480 frames; SNR 23.5 dB (5-95 %: 20.0-25.3); bit errors 4: 1.2e-05, 16: 1.4e-04, 64: 5.4e-03, 256: 2.9e-02; frames without one 100/63/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +23.7 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 10048) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.3 +0.5 -0.2 +0.1 -0.1
+bench continuous 20-25 s: 2479 of 2480 frames; SNR 23.4 dB (5-95 %: 20.1-25.3); bit errors 4: 1.2e-05, 16: 1.4e-04, 64: 5.2e-03, 256: 2.9e-02; frames without one 99/65/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +26.4 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 12032) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.1 -0.3 +0.5 -0.2 +0.2 -0.1
+bench continuous 25-30 s: 2479 of 2480 frames; SNR 23.4 dB (5-95 %: 20.0-25.2); bit errors 4: 1.1e-05, 16: 1.3e-04, 64: 5.2e-03, 256: 2.9e-02; frames without one 100/67/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +29.1 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 14016) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.2 -0.3 +0.7 -0.2 +0.1 -0.1
+bench continuous 30-35 s: 2479 of 2480 frames; SNR 23.4 dB (5-95 %: 20.0-25.2); bit errors 4: 1.1e-05, 16: 1.4e-04, 64: 5.1e-03, 256: 2.8e-02; frames without one 100/67/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +31.9 kHz; over the 65536-sample re-arm cycle: SNR 22.2 dB typical, 128 samples 6 dB worse (from 16000) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.2 -0.3 +0.8 -0.2 +0.1 -0.1
+bench continuous 35-40 s: 2479 of 2480 frames; SNR 23.7 dB (5-95 %: 20.4-25.2); bit errors 4: 9.5e-06, 16: 1.1e-04, 64: 4.4e-03, 256: 2.6e-02; frames without one 100/69/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +34.6 kHz; over the 65536-sample re-arm cycle: SNR 22.6 dB typical, 128 samples 6 dB worse (from 17984) with 0 % of the bit errors; error by frequency, low to high (dB): -0.2 +0.1 -0.2 -0.3 +0.7 -0.2 +0.1 -0.1
+bench continuous 40-45 s: 2479 of 2480 frames; SNR 23.5 dB (5-95 %: 20.3-25.2); bit errors 4: 1.5e-05, 16: 1.3e-04, 64: 4.8e-03, 256: 2.8e-02; frames without one 99/68/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +37.1 kHz; over the 65536-sample re-arm cycle: SNR 22.4 dB typical, 128 samples 6 dB worse (from 19968) with 0 % of the bit errors; error by frequency, low to high (dB): -0.2 +0.1 -0.2 -0.3 +0.7 -0.2 +0.1 -0.1
+bench continuous 45-50 s: 2479 of 2480 frames; SNR 23.6 dB (5-95 %: 20.4-25.2); bit errors 4: 1.1e-05, 16: 1.3e-04, 64: 4.8e-03, 256: 2.7e-02; frames without one 100/67/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +39.6 kHz; over the 65536-sample re-arm cycle: SNR 22.4 dB typical, 128 samples 6 dB worse (from 21952) with 0 % of the bit errors; error by frequency, low to high (dB): -0.2 +0.1 -0.2 -0.3 +0.8 -0.2 +0.1 -0.1
+bench continuous 50-55 s: 2479 of 2480 frames; SNR 23.6 dB (5-95 %: 20.3-25.1); bit errors 4: 1.1e-05, 16: 1.3e-04, 64: 4.7e-03, 256: 2.7e-02; frames without one 100/67/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +42.0 kHz; over the 65536-sample re-arm cycle: SNR 22.4 dB typical, 128 samples 6 dB worse (from 23936) with 0 % of the bit errors; error by frequency, low to high (dB): -0.2 +0.0 -0.2 -0.3 +0.9 -0.2 +0.1 -0.2
+bench continuous 55-60 s: 2479 of 2480 frames; SNR 23.4 dB (5-95 %: 19.9-25.2); bit errors 4: 1.2e-05, 16: 1.5e-04, 64: 5.4e-03, 256: 2.9e-02; frames without one 99/65/0/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +44.1 kHz; over the 65536-sample re-arm cycle: SNR 22.1 dB typical, 128 samples 6 dB worse (from 25920) with 0 % of the bit errors; error by frequency, low to high (dB): -0.1 +0.1 -0.2 -0.3 +0.6 -0.2 +0.1 -0.1
+== what stays on after the card ended by itself: time from its end, dBFS in 3.2 MHz, strongest line
+quiet after the card ended by itself, before TX_STOP
+-1.50..-1.30 s: [-16.3, -43.1]
+-0.20..-0.10 s: [-17.0, -42.9]
+-0.03..-0.01 s: [-48.7, -50.1]
++0.00..+0.02 s: [-48.6, -49.8]
++0.10..+0.15 s: [-48.5, -49.6]
++0.30..+0.50 s: [-48.6, -49.0]
++0.60..+0.80 s: [-48.6, -48.9]
++0.90..+1.10 s: [-48.6, -49.0]

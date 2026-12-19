@@ -1,0 +1,18 @@
+SDR up: /dev/mt7921_sdr
+19:27:42    quiet after nothing: -70.8 dBFS, strongest line -99.8
+19:27:42 CPUs [0, 6, 2, 8, 5, 11]
+19:27:44 ended by TX_STOP: 1.510 s, {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 148, 'ring_low': 20477, 'errno': 0}
+19:27:45    quiet after ended by TX_STOP: -70.9 dBFS, strongest line -99.9
+19:27:48    quiet after the card ended by itself, before TX_STOP: -70.8 dBFS, strongest line -99.5
+19:27:48 feeder held up: 1.525 s, {'samples': 7364608, 'end': 4, 'gaps': 0, 'late': 150, 'ring_low': 0, 'errno': 0}
+19:27:49    quiet after feeder held up: -70.8 dBFS, strongest line -99.7
+19:27:52    quiet after the card ended by itself, before TX_STOP: -70.9 dBFS, strongest line -99.8
+19:27:52 feeder held up: 1.527 s, {'samples': 7368704, 'end': 4, 'gaps': 0, 'late': 158, 'ring_low': 0, 'errno': 0}
+19:27:53    quiet after feeder held up: -70.7 dBFS, strongest line -99.8
+19:27:56    quiet after the card ended by itself, before TX_STOP: -70.8 dBFS, strongest line -99.9
+19:27:56 feeder held up: 1.525 s, {'samples': 7364608, 'end': 4, 'gaps': 0, 'late': 167, 'ring_low': 0, 'errno': 0}
+19:27:57    quiet after feeder held up: -70.8 dBFS, strongest line -99.6
+19:28:10    quiet after 10 s without a write(), before TX_STOP: -70.8 dBFS, strongest line -99.7
+19:28:10 nothing written: 11.451 s, {'samples': 2500000, 'end': 6, 'gaps': 0, 'late': 1087, 'ring_low': 18429, 'errno': 0}
+19:28:11    quiet after nothing written: -70.8 dBFS, strongest line -99.8
+on-air rc 0
