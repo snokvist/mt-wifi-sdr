@@ -35,10 +35,15 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   - **Why that isn't in the driver:** clearing `+0x124` again takes effect late, sometimes not within 5 s, and until then zero runs come back. Done once at
     bring-up (`tried-not-merged.patch`), it gave 2 to 17 runs in the first 20 ms in 13 of 14 sessions, and some 320 runs/s for 5 s at 5500 MHz in the one
     where that was counted, all in normal use. The fault is rarer and easy to check.
-- **Open: a dip at the centre, wider after a retune.** In the samples, not from Studio (measured by the Studio session, chain 0, gain 40). At 160 MS/s and
-  6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: -6.5 / -2.1 / -0.8 / -0.3 dB staying on one frequency, -17.1 / -9.9 / -5.5 / -2.0 dB in a sweep within the
-  band, the same from 0 to 700 ms after the retune. At 40 MS/s and 5500 MHz, 0.2 / 0.5 MHz off: -0.7 / 0 dB against -6.4 / -1.9 dB. Perhaps the DC loop;
-  not looked into. To try: the same frequency by START, by TUNE while stopped and by TUNE during a stream.
+- **Open: a dip at the centre, with two widths, set per SDR start (2026-12-19, chain 0, `evidence/2026-12-19-dip/`).** It is in the samples. At 160 MS/s, LNA 4, LPF 7,
+  6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: about -7 / -2 / -0.7 / -0.2 dB (narrow) or -17 / -10 / -5 / -1.5 dB (wide). At 160 MS/s, with the gain updates shut since
+  loading, 5 of 19 starts were narrow, 14 wide, none between. Less gain makes both shallower.
+  - **Not the retune:** seven ways by START and TUNE gave the same (one narrow start, 3 s each); 160 MS/s sweeps changed nothing (8 starts). The Studio
+    session's two figures were probably two starts.
+  - **What changes it:** opening and shutting the gain updates (chain 0 CSD `+0x124` [27:24] = 0xf, then 0). At 160 MS/s all 6 wide starts narrowed (-7 to
+    -12 dB at 0.2 MHz). At 40 MS/s and 5500 MHz it was -2 dB in one untouched narrow start, -4 or -8 after a first opening, -8 in all 8 after a second. No way
+    to choose the width, and it brings zero runs.
+  - **Guess:** the PHY's DC removal keeps the bandwidth it had when the updates were shut. Register not found; narrow and wide starts not compared.
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.

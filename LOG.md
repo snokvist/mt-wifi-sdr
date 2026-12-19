@@ -216,3 +216,6 @@
 ## 2026-12-19 — the 10 / 16 dB level fault: found, not fixed
 - In some sessions a chain keeps its old digital gain although the register reads the new one. Three fixes tried on the card; the one that set the gain
   nearly every time brings zero runs into normal use, so the driver stays as it was. FINDINGS has the mechanism, who sees it and how to check.
+
+## 2026-12-19 — the dip at the centre
+- It has two widths, set per SDR start; retuning doesn't matter. Letting the gain updates through changes it, but not to a chosen width. Open (FINDINGS).
