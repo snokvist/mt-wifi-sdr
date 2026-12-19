@@ -25,7 +25,7 @@ is the default) and its Bluetooth (USB `0e8d:0616`). `tools/sdr-up.sh` takes bot
 ## Writing to the chip
 
 - RX only, except owner-approved TX tests (`SDR_TX=1 tools/sdr-up.sh`, then `tools/sdr_tx.py`; or `evidence/2026-12-18-tx/mt_tone.py`: 5805 MHz, chain 0, lowest
-  power, at most 8 s, the 8812bu lock taken). The driver no longer limits a stream: give `sdr_tx.py -` its SECONDS. Its stop must pulse
+  power, at most 8 s, the 8812bu lock taken). The driver doesn't limit a stream, and the SECONDS of `sdr_tx.py -` count samples, not time: run it under `timeout -s INT N`. Its stop must pulse
   `RST_CTRL` (`0x83080014` = `0x38048`, then back): without it a weak carrier stays on until `sdr-down` (FINDINGS
   "TX"). Check 5805 is quiet after (`evidence/2026-12-18-tx/line5805.py`) and finish with `sdr-down.sh`. RAM only: no efuse, no flash.
 - Every A-die, TOP or PHY write goes through the driver's undo log (`sdr_rf.c`), so `rmmod` puts it back.

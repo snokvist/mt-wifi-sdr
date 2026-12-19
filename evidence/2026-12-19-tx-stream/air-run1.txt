@@ -1,0 +1,5 @@
+SDR up: /dev/mt7921_sdr
+18:11:03    quiet after nothing: -61.5 dBFS, strongest line -88.3
+18:11:03 single burst, 2 s: 0.157 s, {'played': 458759, 'us': 91762, 'end': 4, 'late': 13, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:11:03 STOPPED: RuntimeError('unexpected end')
+on-air rc 1

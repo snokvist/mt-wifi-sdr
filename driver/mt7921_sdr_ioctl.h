@@ -76,10 +76,12 @@ struct mt7921_sdr_tx {
  * MT7921_SDR_TX; until TX_STOP, START, TUNE, GAIN, CHAIN, TX and TX_START say -EBUSY. close() cuts the stream off.
  * Whenever nothing is written, silence goes out (the transmitter stays on and a weak carrier remains), and the next write()
  * follows up to 24576 samples later: so either keep writing for a continuous signal (gaps stays 0), or write packets when
- * there are any. A write() of up to 131072 samples has no silence inside. Packets written within 2048 samples of each other, or
- * ahead of time, follow without a gap: for one of an exact length write zeros. After 10 s without a write() the stream ends.
+ * there are any. A write() of up to 131072 samples has no silence inside. Only what is written ahead of time follows without a
+ * gap: a rest of less than 2048 samples may be filled up with silence at any moment. For a gap of an exact length write zeros.
+ * After 10 s without a write() the stream ends; one written just then may be accepted and not sent: compare SAMPLES.
  * write() blocks until its samples fit into a buffer of 262144 (more than 131072 go in pieces); after EPOLLOUT 131072 fit.
- * -EPIPE: no stream, or it ended by itself (end 3, 4 or 6): the transmitter is off then, TX_STOP and start again.
+ * -EPIPE: no stream, or it ended by itself (any end but 1): the transmitter is off then, TX_STOP and start again. After a failed
+ * transfer (end 2 without a signal) TX_START says -EIO until sdr-down.
  * Every 1/8 s the signal dips for about 20 us (the transmitter is armed again). */
 struct mt7921_sdr_tx_result {
 	__u64 samples;		/* taken from write() and sent on to the card */

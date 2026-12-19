@@ -1,0 +1,48 @@
+SDR up: /dev/mt7921_sdr
+18:13:54    quiet after nothing: -61.6 dBFS, strongest line -88.9
+18:13:54 interrupts/s by CPU {1: 2638, 2: 1024, 3: 244, 4: 12190, 9: 384, 11: 128} left out [1, 2, 3, 4, 7, 8, 9, 10]
+18:13:56 quiet CPU {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 206, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:13:57 any CPU  {'played': 1179655, 'us': 235950, 'end': 4, 'late': 29, 'ring_low': 8189, 'restarts': 0, 'errno': 0}
+18:13:59 quiet CPU {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 209, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:13:59 any CPU  {'played': 401415, 'us': 80293, 'end': 4, 'late': 12, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:14:01 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 208, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:02 any CPU  {'played': 3862535, 'us': 772559, 'end': 4, 'late': 81, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:14:04 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 221, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:06 any CPU  {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 209, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:08 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 205, 'ring_low': 16381, 'restarts': 0, 'errno': 0}
+18:14:10 any CPU  {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 200, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:12 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 215, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:12 any CPU  {'played': 2674695, 'us': 534976, 'end': 4, 'late': 53, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:14:15 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 208, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:15 any CPU  {'played': 966663, 'us': 193349, 'end': 4, 'late': 25, 'ring_low': 4093, 'restarts': 0, 'errno': 0}
+18:14:17 quiet CPU {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 219, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:19 any CPU  {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 205, 'ring_low': 14333, 'restarts': 0, 'errno': 0}
+18:14:21 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 244, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:23 any CPU  {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 202, 'ring_low': 16381, 'restarts': 0, 'errno': 0}
+18:14:25 quiet CPU {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 215, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:26 any CPU  {'played': 2052103, 'us': 410450, 'end': 4, 'late': 43, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:14:28 quiet CPU {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 205, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:28 any CPU  {'played': 2887687, 'us': 577578, 'end': 4, 'late': 63, 'ring_low': 6141, 'restarts': 0, 'errno': 0}
+18:14:30 quiet CPU {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 209, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:32 any CPU  {'played': 10000000, 'us': 2000127, 'end': 1, 'late': 196, 'ring_low': 10237, 'restarts': 0, 'errno': 0}
+18:14:34 single burst, 2 s: 2.050 s, {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 204, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+18:14:36    quiet after single burst, 2 s: -61.5 dBFS, strongest line -88.3
+18:14:46 224 packets in 10 s: 10.023 s, {'samples': 15460000, 'end': 1, 'gaps': 223, 'late': 1056, 'ring_low': 16381, 'errno': 0}
+18:14:47    quiet after 224 packets in 10 s: -61.4 dBFS, strongest line -88.7
+18:15:47 continuous, 60 s: 60.014 s, {'samples': 300000000, 'end': 1, 'gaps': 0, 'late': 6229, 'ring_low': 18429, 'errno': 0}
+18:15:48    quiet after continuous, 60 s: -61.6 dBFS, strongest line -88.3
+18:15:50 ended by TX_STOP: 1.510 s, {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 163, 'ring_low': 18429, 'errno': 0}
+18:15:51    quiet after ended by TX_STOP: -61.7 dBFS, strongest line -88.5
+18:15:52 ended by close(): 1.456 s, None
+18:15:54    quiet after ended by close(): -61.7 dBFS, strongest line -88.4
+18:15:55 sender killed: 1.506 s, None
+18:15:56    quiet after sender killed: -61.9 dBFS, strongest line -88.4
+18:15:59    quiet after the card ended by itself, before TX_STOP: -61.5 dBFS, strongest line -88.5
+18:15:59 feeder held up: 1.526 s, {'samples': 7368704, 'end': 4, 'gaps': 0, 'late': 155, 'ring_low': 0, 'errno': 0}
+18:16:00    quiet after feeder held up: -61.4 dBFS, strongest line -88.7
+rehearsal rc 0
+undo: restored 342 rf, 27 mcu registers, 0 failed
+undo: restored 315 rf, 26 mcu registers, 0 failed
+WiFi back: wlp2s0
+wlp2s0:connected
+	Powered: yes

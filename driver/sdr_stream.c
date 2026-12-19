@@ -520,7 +520,8 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 /* Transmit stream: write() fills sdr_txs.fifo, the thread below keeps the card's ring full from it, with silence where nothing
  * was written. If the thread or the PC stops, the ring runs empty and the program switches the transmitter off by itself. */
 #define SDR_TXS_FIFO	SZ_256K		/* samples, a power of two */
-/* With less than a chunk waiting, the writer has until the ring is down to this before silence fills it up. At least 12272
+/* With less than a chunk waiting, the writer has until the ring is down to this before silence fills it up: not long, as the
+ * program reports only every 4096 words. At least 12272
  * words are then still ahead of the program's next check: 2.4 ms at 5 MS/s for the thread to come back in. */
 #define SDR_TXS_LOW	(SDR_DPLAY_WORDS - 2 * SDR_DPLAY_CHUNK)
 #define SDR_TXS_IDLE	(10 * HZ)	/* nothing written for this long: the sender hangs, or a child of a killed one holds the file */

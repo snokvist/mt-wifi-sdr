@@ -467,7 +467,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 
 ## Transmit stream, 2026-12-19 (`evidence/2026-12-19-tx-stream/`)
 
-**Not on air yet:** measured on the card with the transmitter off (debugfs `tx_dry`). How it works: `docs/streaming.md`; the interface: `driver/mt7921_sdr_ioctl.h`.
+**The stream itself was not on air yet:** measured on the card with the transmitter off (debugfs `tx_dry`). How it works: `docs/streaming.md`; the interface: `driver/mt7921_sdr_ioctl.h`.
 
 - **The 8 s of `MT7921_SDR_TX` is the safety rule of the first tests, not a limit of the card.** Its ring holds 4.9 ms at 5 MS/s, so every longer burst was already
   fed while it played. Only the program's time limit (33 s in 32 bits) and sample count (14 min) stood in the way; now both move on with every block.
@@ -475,6 +475,9 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   gap; 1 min of packets of 1 to 131072 samples with pauses, silence only between them. Sender killed: over within 6 ms (0.4 s at 50 kS/s). The sum doesn't show the order of samples.
 - **A thread held up for too long ends the stream** (end 4; it has 2.4 ms or more at 5 MS/s). On a CPU that serves a busy USB 3 receiver's interrupts a sleep
   can last 30 ms, even at real-time priority ("TX", above). The thread runs where the sender may: `taskset` the sender to quiet CPUs. `sdr_tx.py` starts again and counts the cuts.
+  The first on-air test (`air-run1.txt`) ended that way in its opening single burst, after 0.09 s, 5805 MHz quiet before; its sender could run on any CPU. Transmitter off, both
+  8812BUs recording (`rehearsal.txt`, 2 s single bursts in turns): 7 of 12 cut off on any CPU, 0 of 12 away from the cores with more than 300 interrupts/s. The rest of the
+  test went through there too, with 60 s without a gap.
 - **After 10 s without a write() the stream ends** (end 6), so a sender that hangs, or a killed one whose child still holds the file, doesn't leave the carrier on.
 - **In a gap the transmitter stays on** with the null word; a weak carrier remains (-48 dBc in the bursts). No receiving until 0.3 s after `TX_STOP`.
 - **Expected, to be checked on air:** the 18-22 us dip every 1/8 s as in a burst (the dry runs leave re-arming out), and that the transmitter stays on for minutes.

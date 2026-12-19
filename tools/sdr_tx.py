@@ -31,12 +31,13 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
 def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
     """packets: an iterable of int16 I, Q as bytes, sent as they come; each one up to 131072 samples goes out without a gap
     inside. If the PC was held up and the card ran out of samples (end 4), or after 10 s without any (6), the stream starts
-    again. Returns the result fields summed up, the cuts (what end 4 cut off is lost, up to 0.06 s at 5 MS/s) and the errno."""
-    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False
+    again. Returns the result fields summed up, the errno and the cuts: how often samples written were lost (by end 4, up to
+    0.06 s at 5 MS/s, or a packet written just as the 10 s were over)."""
+    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False; written = 0
 
     def start():
-        nonlocal running
-        fcntl.ioctl(fd, TX_START, struct.pack('<I', int(rate))); running = True
+        nonlocal running, written
+        fcntl.ioctl(fd, TX_START, struct.pack('<I', int(rate))); running = True; written = 0
 
     def stop():
         nonlocal running
@@ -44,7 +45,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
         try: fcntl.ioctl(fd, TX_STOP, a, True)
         except OSError as e: res['errno'] = e.errno
         n, res['end'], gaps, late, low = struct.unpack(RES, a)
-        res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] == 4
+        res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] == 4 or n < written
     try:
         fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
@@ -52,7 +53,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
         for p in packets:
             p = memoryview(p)
             while p and running:
-                try: p = p[os.write(fd, p):]
+                try: n = os.write(fd, p); p = p[n:]; written += n // 4
                 except BrokenPipeError:                                     # it ended by itself
                     stop()
                     if res['end'] in (4, 6) and not res['errno']: start()
