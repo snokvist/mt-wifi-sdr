@@ -1,0 +1,30 @@
+locked 16:08:07
+=== start 1 16:08:11
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+=== start 2 16:08:22
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 4   zero runs [1, 0]   off by [] / []
+=== start 3 16:08:35
+  5500 old way      missed ch0   2 ch1   4 of 30   0.7-2.5 dB off 3   zero runs [0, 52821]   off by [16, -4] / [8, -28, 10, -28]
+  *** PRONE, steps [4, 3]  dip -6.7/-2.4
+  old order                       missed ch0  85 ch1   0 of 180   zero runs 0   in force when missed {0: 78, 1: 6, -1: 1} / {}
+  both 0x26, force first          missed ch0   0 ch1  10 of 180   zero runs 0   in force when missed {} / {-26: 6, -25: 4}
+  inverse 47/53, force first      missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  both 47, force first            missed ch0   0 ch1   4 of 180   zero runs 0   in force when missed {} / {-17: 4}
+  ch0 47 force first, ch1 old     missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  ch0 0x26 force first, ch1 old   missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  both 0x26, ch0 first, ch1 last  missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  dip -7.6/-2.6
+=== start 4 16:13:25
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+=== start 5 16:13:36
+  5500 old way      missed ch0   2 ch1   4 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [16, 16] / [10, 10, 10, 9]
+  *** PRONE, steps [4, 3]  dip -6.3/-2.4
+  old order                       missed ch0  99 ch1   0 of 180   zero runs 0   in force when missed {0: 93, -1: 2, 1: 2, 4: 2} / {}
+  both 0x26, force first          missed ch0   0 ch1  12 of 180   zero runs 0   in force when missed {} / {-25: 10, -26: 2}
+  inverse 47/53, force first      missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  both 47, force first            missed ch0   0 ch1   3 of 180   zero runs 0   in force when missed {} / {-18: 3}
+  ch0 47 force first, ch1 old     missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  ch0 0x26 force first, ch1 old   missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  both 0x26, ch0 first, ch1 last  missed ch0   0 ch1   0 of 180   zero runs 0   in force when missed {} / {}
+  dip -7.7/-1.6
+2 faulty of 5 starts

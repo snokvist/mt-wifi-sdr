@@ -36,7 +36,7 @@ bool sdr_cmd(struct mt7921_sdr *s, u32 cmd, unsigned int ms)
 		if (time_after(jiffies, end))
 			break;
 		/* A command takes the program well under a millisecond: poll finely for ~5 ms,
-		 * then every 10 ms as before (a GAIN is ~16 commands: 10 ms each made it ~0.3 s). */
+		 * then every 10 ms as before (a GAIN is ~32 commands: at 10 ms each ~0.3 s). */
 		if (polls++ < 150)
 			usleep_range(20, 50);
 		else

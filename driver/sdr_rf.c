@@ -332,10 +332,23 @@ int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 static const u16 sdr_gain_off[4] = { 0xc4, 0x108, 0x150, 0xd0 };
 static const u32 sdr_gain_mask[4] = { 0x00f7f703, 0x3f000000, 0x8070f000, 0x0f000000 };
 
+/* Force a gain on both chains. The analog clamp first, on both A-die ports (port 1 chain 0, port 0 chain 1): with
+ * chain 0 CSD +0x124 cleared (no zero runs) the PHY applies no gain update, so chain 1 only follows its clamp */
+static void sdr_gain_force(struct mt7921_sdr *s, u32 lna, u32 lpf, u32 dig)
+{
+	u32 v[4] = { 3 | lna << 8 | lpf << 12 | lna << 16 | lpf << 20, (dig & 63) << 24, 0x80000000 | lna << 20, 0 };
+	int c, k;
+
+	for (c = 0; c < 2; c++)
+		sdr_rf_upd(s, c, 0x768, 0xff800000, 0x80000000 | lna << 27 | lpf << 23);
+	for (c = 0; c < 2; c++)
+		for (k = 1; k < 5; k++)		/* +0x108, +0x150, +0xd0, then +0xc4 last */
+			sdr_phy_upd(s, 0x83000000 + (c << 16) + sdr_gain_off[k % 4], sdr_gain_mask[k % 4], v[k % 4]);
+}
+
 /* G: checked by the caller, before it stops a stream */
 int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
 {
-	u32 lna = g->lna, lpf = g->lpf, dig = (u32)g->digital & 63, v[4];
 	int c, k;
 
 	s->err = 0;
@@ -343,29 +356,28 @@ int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g)
 	for (c = 0; c < 2 && !s->gain_saved; c++)
 		for (k = 0; k < 4; k++)
 			s->gain_base[c][k] = sdr_mcu_op(s, 0x83000000 + (c << 16) + sdr_gain_off[k], 0, 0);
-	s->gain_saved = !s->err;
-	v[0] = 3 | lna << 8 | lpf << 12 | lna << 16 | lpf << 20;
-	v[1] = dig << 24;
-	v[2] = 0x80000000 | lna << 20;
-	v[3] = 0;
-	/* analog clamp first, on both A-die ports (port 1 chain 0, port 0 chain 1): with chain 0 CSD +0x124
-	 * cleared (no zero runs) the PHY applies no gain update, so chain 1 only follows its clamp */
-	if (g->manual)
+	if (s->err)
+		return -EIO;
+	s->gain_saved = true;
+	/* In some SDR sessions a change of only some bits of the digital gain is now and then not taken over, though
+	 * +0x108 reads the new value (FINDINGS "One chain 10 or 16 dB too high"). So force one with other bits first:
+	 * all six inverted, or for auto 0x26, which differs enough from the AGC's 16 and 10 */
+	if (g->manual) {
+		sdr_gain_force(s, g->lna, g->lpf, ~g->digital);
+		sdr_gain_force(s, g->lna, g->lpf, g->digital);
+	} else {
+		sdr_gain_force(s, 0, 0, 0x26);
 		for (c = 0; c < 2; c++)
-			sdr_rf_upd(s, c, 0x768, 0xff800000, 0x80000000 | lna << 27 | lpf << 23);
-	for (c = 0; c < 2; c++)
-		for (k = 1; k < 5; k++) {	/* +0x108, +0x150, +0xd0, then +0xc4 last */
-			int i = k % 4;
-			u32 set = g->manual ? v[i] : s->gain_base[c][i] & sdr_gain_mask[i];
+			for (k = 0; k < 4; k++) {
+				int i = (k + c) % 4;	/* +0xc4 first on chain 0, last on chain 1: other orders missed at times */
 
-			if (!g->manual && !s->gain_saved)
-				continue;
-			sdr_phy_upd(s, 0x83000000 + (c << 16) + sdr_gain_off[i], sdr_gain_mask[i], set);
-		}
-	if (!g->manual)		/* release the clamps last */
-		for (c = 0; c < 2; c++)
+				sdr_phy_upd(s, 0x83000000 + (c << 16) + sdr_gain_off[i], sdr_gain_mask[i],
+					    s->gain_base[c][i] & sdr_gain_mask[i]);
+			}
+		for (c = 0; c < 2; c++)		/* release the clamps last */
 			sdr_rf_upd(s, c, 0x768, 0xff800000, 0);
+	}
 	dev_info(s->dev->mt76.dev, "sdr: gain %s lna %u lpf %u digital %d (err %d)\n",
-		 g->manual ? "manual" : "auto", lna, lpf, g->digital, s->err);
+		 g->manual ? "manual" : "auto", g->lna, g->lpf, g->digital, s->err);
 	return s->err ? -EIO : 0;
 }

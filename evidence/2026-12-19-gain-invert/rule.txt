@@ -1,0 +1,44 @@
+per faulty start: missed of n where the last change flips one of the always-bits | where it flips none (changes of 3 dB or more)
+  r1/s5:  ch0 0/324 | 45/128    ch1 2/350 | 48/102
+  r2/s1:  ch0 0/318 | 66/207    ch1 0/392 | 58/133
+  r2/s2:  ch0 0/337 | 38/188    ch1 0/387 | 19/138
+  r3/s3:  ch0 3/791 | 34/135    ch1 2/780 | 53/147
+  r3/s8:  ch0 7/796 | 27/132    ch1 2/779 | 64/149
+  r3/s9:  ch0 4/780 | 34/147    ch1 0/789 | 63/138
+misses the rule does not explain, and all by way of 24: 36
+   r1/s5 gain 31, gain ch1 old -6 via 31 want 4 got 30.8 flips 011011
+   r1/s5 gain 31, gain ch1 old 8 via 31 want 4 got 31.1 flips 011011
+   r2/s1 by 24 ch0 old 4 via 24 want 8 got 23.9 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 23.8 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 23.9 flips 010000
+   r2/s1 by 24 ch0 old 4 via 24 want 8 got 24.0 flips 010000
+   r2/s1 by 24 ch0 old 4 via 24 want 8 got 24.0 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r2/s1 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r2/s2 by 24 ch0 old 0 via 24 want 8 got 23.9 flips 010000
+   r2/s2 by 24 ch0 old 4 via 24 want 8 got 23.9 flips 010000
+   r2/s2 by 24 ch0 old 12 via 24 want 8 got 23.9 flips 010000
+   r2/s2 by 24 ch0 old 4 via 24 want 8 got 23.9 flips 010000
+   r2/s2 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r2/s2 by 24 ch0 old 12 via 24 want 8 got 23.8 flips 010000
+   r2/s2 by 24 ch0 old 0 via 24 want 8 got 24.0 flips 010000
+   r3/s3 old way ch0 old -8 via None want 25 got -7.5 flips 100001
+   r3/s3 old way ch1 old 29 via None want 2 got -0.1 flips 011111
+   r3/s3 old way ch1 old 10 via None want 24 got 9.5 flips 010010
+   r3/s3 old way ch0 old 0 via None want 5 got 0.2 flips 000101
+   r3/s3 old way ch0 old 26 via None want 31 got 26.1 flips 000101
+   r3/s8 old way ch0 old -6 via None want 27 got -5.2 flips 100001
+   r3/s8 fixed ch0 old 31 via 31 want -2 got 30.8 flips 100001
+   r3/s8 fixed, live ch0 old 0 via 31 want 5 got 7.0 flips 011010
+   r3/s8 fixed, live ch1 old 0 via 31 want 5 got 2.1 flips 011010
+   r3/s8 fixed, live ch0 old 7 via 31 want 21 got 18.5 flips 001010
+   r3/s8 fixed ch0 old 7 via 31 want -2 got 30.5 flips 100001
+   r3/s8 old way ch1 old 10 via None want 18 got 9.5 flips 011000
+   r3/s8 old way ch0 old 16 via None want 5 got 15.9 flips 010101
+   r3/s8 fixed ch0 old 9 via 31 want -2 got 30.9 flips 100001
+   r3/s9 fixed ch0 old -22 via 31 want -2 got 29.7 flips 100001
+   r3/s9 fixed ch0 old 16 via 31 want -2 got 30.8 flips 100001
+   r3/s9 fixed, live ch0 old 26 via 31 want -2 got 30.9 flips 100001
+   r3/s9 fixed, live ch0 old -11 via 31 want -2 got 31.0 flips 100001

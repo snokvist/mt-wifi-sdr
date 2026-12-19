@@ -116,8 +116,10 @@ plus A-die port 1 `0x768` bits 31:23 (BirriaSDR's analog clamp): bit 31 enable, 
 29:27, LPF at 26:23.
 
 Order matters. Forcing manual gain sets the analog clamp first, then the PHY words with
-`+0xc4` last. Returning to AGC restores each PHY word to the value saved before the first
-force, then releases the clamp.
+`+0xc4` last, all of it twice: first with the six digital bits inverted, then as wanted
+(FINDINGS "One chain 10 or 16 dB too high"). Returning to AGC first forces
+LNA 0, LPF 0, digital 0x26 the same way, then restores each PHY word to the value saved before
+the first force (`+0xc4` first on chain 0, last on chain 1), then releases the clamps.
 
 Measured step sizes at a quiet frequency: LNA about 6 dB per step (0..4), LPF about 2 dB per
 step (0..9), digital about 1 dB per step (-32..31).

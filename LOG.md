@@ -220,3 +220,9 @@
 ## 2026-12-19 — the dip at the centre
 - Its width follows the AGC's LNA step at the moment the gain updates are shut; retuning doesn't matter. Bring-up now shuts them on a quiet 6 GHz channel and
   checks: narrow on chain 0 in every start, wide on chain 1. The level fault stays (FINDINGS).
+
+## 2026-12-19 — the 10 / 16 dB level fault: solved
+- A changed digital gain is taken over only if certain of its bits change, others per chain. A GAIN now goes by way of a value with other bits; back to AGC, which had the
+  fault too, also in another order. Three faulty sessions: 0 of 2340 manual settings and 0 of 1836 returns missed, the old way 82 and 87 of 540, and 222 and 0 of 450
+  (chain 0, 1). No new zero runs, dip and analog level unchanged, 1.2 ms longer.
+- The narrow dip isn't certain: 1 of 73 starts stayed on LNA step 3 (FINDINGS).

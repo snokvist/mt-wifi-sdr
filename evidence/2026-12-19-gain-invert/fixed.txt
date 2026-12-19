@@ -1,0 +1,204 @@
+built 16:25:31
+=== start 1 16:25:34
+  under AGC before any gain call, dual tap: {6340: [-44.2, -43.2], 2437: [-30.5, -34.7], 5835: [-42.1, -47.7], 5500: [-41.4, -47.7], 5250: [-37.3, -48.0]}
+  first gain call: off by [-0.1, -0.3]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.6/-2.7
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.0, 0.1], [0.2, 0.3]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[-0.0, 0.1], [0.2, 0.5]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  a GAIN takes (median, longest, ms): manual (2.4, 2.53)  auto (2.41, 2.5)
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.1/-2.5
+=== start 2 16:26:14
+  under AGC before any gain call, dual tap: {6340: [-44.3, -43.3], 2437: [-30.9, -34.7], 5835: [-42.1, -47.5], 5500: [-41.4, -47.9], 5250: [-37.3, -48.0]}
+  first gain call: off by [-0.1, -0.3]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.5/-2.8
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[-0.0, 0.2], [0.4, 0.7]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[-0.0, -0.1], [0.4, 0.6]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.3/-2.2
+=== start 3 16:26:54
+  under AGC before any gain call, dual tap: {6340: [-44.4, -43.3], 2437: [-30.6, -34.6], 5835: [-42.0, -47.8], 5500: [-41.4, -47.9], 5250: [-37.4, -48.0]}
+  first gain call: off by [-0.1, -0.2]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.3/-2.1
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.0, 0.1], [0.4, 0.6]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[0.1, 0.1], [0.4, 0.5]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.7/-2.2
+=== start 4 16:27:34
+  under AGC before any gain call, dual tap: {6340: [-44.3, -43.2], 2437: [-30.4, -34.7], 5835: [-42.1, -47.8], 5500: [-41.4, -47.6], 5250: [-37.3, -47.9]}
+  first gain call: off by [0.0, -0.1]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.6/-2.2
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[-0.1, -0.1], [0.1, 0.2]]   zero runs 0   in force when missed {} / {}
+=== start 5 16:27:54
+  under AGC before any gain call, dual tap: {6340: [-44.5, -43.3], 2437: [-30.4, -34.7], 5835: [-42.0, -47.7], 5500: [-41.4, -47.8], 5250: [-37.3, -47.9]}
+  first gain call: off by [-0.0, -0.1]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.7/-2.0
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 5   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[-0.0, 0.1], [0.4, 0.5]]   zero runs 0   in force when missed {} / {}
+=== start 6 16:28:15
+  under AGC before any gain call, dual tap: {6340: [-44.0, -43.2], 2437: [-30.2, -34.2], 5835: [-42.0, -47.6], 5500: [-41.4, -47.6], 5250: [-37.3, -48.0]}
+  first gain call: off by [0.2, -0.2]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.2/-1.9
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.0, -0.1], [0.1, 0.2]]   zero runs 0   in force when missed {} / {}
+=== start 7 16:28:35
+  under AGC before any gain call, dual tap: {6340: [-44.0, -43.2], 2437: [-30.5, -34.8], 5835: [-42.1, -47.7], 5500: [-41.4, -47.6], 5250: [-37.4, -48.1]}
+  first gain call: off by [0.1, -0.1]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.3/-1.8
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.0, 0.1], [0.2, 0.3]]   zero runs 0   in force when missed {} / {}
+=== start 8 16:28:55
+  under AGC before any gain call, dual tap: {6340: [-44.2, -43.2], 2437: [-30.5, -34.7], 5835: [-42.0, -47.6], 5500: [-41.3, -47.6], 5250: [-37.4, -48.0]}
+  first gain call: off by [-0.1, -0.3]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.9/-2.1
+  5500 old way      missed ch0   3 ch1   6 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 16, 16] / [10, 10, 10, 10, 9, 10]
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[-0.1, -0.1], [0.1, 0.4]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  *** PRONE
+  6340 old way      missed ch0   8 ch1   5 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 16, 15, 16, 15, 16, 16, 16] / [-6, 10, 10, 10, 10]
+  6340 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 0   zero runs [1, 1]   off by [] / []
+  6340 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  6340 old auto          missed ch0  14 ch1   0 of 30   analog, median and furthest off [[0.2, 0.8], [0.0, 0.3]]   zero runs 0   in force when missed {0: 13, 1: 1} / {}
+  6340 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.2, 1.0], [0.1, 0.4]]   zero runs 0   in force when missed {} / {}
+  6340 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.1, 0.8], [0.0, 0.4]]   zero runs 0   in force when missed {} / {}
+  2437 old way      missed ch0   4 ch1   4 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [-16, 16, 7, 15] / [9, 9, 9, 8]
+  2437 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 3   zero runs [0, 0]   off by [] / []
+  2437 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  2437 old auto          missed ch0  14 ch1   0 of 30   analog, median and furthest off [[0.2, 0.8], [0.2, 0.9]]   zero runs 0   in force when missed {0: 13, 1: 1} / {}
+  2437 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.4, 0.7], [0.5, 0.8]]   zero runs 0   in force when missed {} / {}
+  2437 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.5, 4.1], [0.6, 5.1]]   zero runs 0   in force when missed {} / {}
+  5835 old way      missed ch0   4 ch1   2 of 30   0.7-2.5 dB off 1   zero runs [0, 1]   off by [16, 16, 16, 16] / [10, 10]
+  5835 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5835 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 3   zero runs [0, 0]   off by [] / []
+  5835 old auto          missed ch0  14 ch1   0 of 30   analog, median and furthest off [[0.4, 2.3], [2.7, 6.8]]   zero runs 0   in force when missed {0: 14} / {}
+  5835 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.1, 1.5], [1.6, 5.9]]   zero runs 0   in force when missed {} / {}
+  5835 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.1, -0.3], [0.8, 2.4]]   zero runs 0   in force when missed {} / {}
+  5500 old way      missed ch0   5 ch1   6 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [15, 16, 16, 16, 16] / [10, 9, 10, 10, 9, 8]
+  5500 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5500 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0  14 ch1   0 of 30   analog, median and furthest off [[-0.1, -0.3], [0.1, 0.4]]   zero runs 0   in force when missed {0: 14} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.2, -0.3], [0.1, 0.9]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.2, -0.3], [0.2, 0.8]]   zero runs 0   in force when missed {} / {}
+  5250 old way      missed ch0   3 ch1   8 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 15, 16] / [10, 10, 10, 9, 10, 10, 10, 10]
+  5250 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 0   zero runs [0, 1]   off by [] / []
+  5250 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5250 old auto          missed ch0  19 ch1   0 of 30   analog, median and furthest off [[-0.5, 1.9], [0.5, 4.3]]   zero runs 0   in force when missed {0: 17, 1: 2} / {}
+  5250 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.7, -0.8], [0.5, 1.0]]   zero runs 0   in force when missed {} / {}
+  5250 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.7, -0.8], [0.5, 0.9]]   zero runs 0   in force when missed {} / {}
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.2/-2.4
+=== start 9 16:36:34
+  under AGC before any gain call, dual tap: {6340: [-45.9, -43.4], 2437: [-30.4, -33.5], 5835: [-42.3, -47.7], 5500: [-41.5, -47.9], 5250: [-38.2, -47.6]}
+  first gain call: off by [-0.1, -0.2]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.6/-2.3
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 3   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[-0.0, -0.1], [0.4, 0.5]]   zero runs 0   in force when missed {} / {}
+=== start 10 16:36:54
+  under AGC before any gain call, dual tap: {6340: [-46.0, -43.3], 2437: [-30.6, -33.5], 5835: [-42.3, -47.6], 5500: [-41.6, -47.8], 5250: [-38.2, -47.5]}
+  first gain call: off by [-0.0, -0.1]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.4/-2.0
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[-0.0, 0.2], [0.3, 0.6]]   zero runs 0   in force when missed {} / {}
+=== start 11 16:37:14
+  under AGC before any gain call, dual tap: {6340: [-45.9, -43.3], 2437: [-30.6, -33.5], 5835: [-42.3, -47.7], 5500: [-41.6, -47.7], 5250: [-38.2, -47.5]}
+  first gain call: off by [-0.1, -0.3]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.9/-1.8
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.0, 0.1], [0.2, 0.4]]   zero runs 0   in force when missed {} / {}
+=== start 12 16:37:33
+  under AGC before any gain call, dual tap: {6340: [-46.1, -43.4], 2437: [-30.6, -33.5], 5835: [-42.3, -47.6], 5500: [-41.6, -48.2], 5250: [-38.1, -47.5]}
+  first gain call: off by [0.1, -0.1]   zero runs per 0.5 s {5500: [0, 1, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.8/-2.2
+  5500 old way      missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0   0 ch1   0 of 8   analog, median and furthest off [[0.5, 1.0], [2.4, 4.1]]   zero runs 0   in force when missed {} / {}
+=== start 13 16:37:58
+  under AGC before any gain call, dual tap: {6340: [-45.2, -43.1], 2437: [-29.3, -32.3], 5835: [-41.8, -45.4], 5500: [-41.0, -45.9], 5250: [-37.9, -47.2]}
+  first gain call: off by [-0.1, -0.6]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -7.1/-1.8
+  5500 old way      missed ch0   4 ch1   5 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [16, 4, 15, 16] / [9, 8, 10, 9, 9]
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[0.1, -0.4], [0.6, -0.8]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 3   zero runs [0, 0]   off by [] / []
+  *** PRONE
+  6340 old way      missed ch0   4 ch1   3 of 30   0.7-2.5 dB off 4   zero runs [0, 0]   off by [16, 15, 16, 16] / [9, 10, 9]
+  6340 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 6   zero runs [0, 0]   off by [] / []
+  6340 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  6340 old auto          missed ch0  15 ch1   0 of 30   analog, median and furthest off [[-0.1, -0.8], [-0.2, -0.4]]   zero runs 0   in force when missed {0: 14, -1: 1} / {}
+  6340 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.1, -0.8], [-0.2, -0.4]]   zero runs 0   in force when missed {} / {}
+  6340 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.2, -0.8], [-0.2, -0.4]]   zero runs 0   in force when missed {} / {}
+  2437 old way      missed ch0   4 ch1   8 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [16, -16, 15, 16] / [9, 9, 9, 9, 9, -8, 10, 10]
+  2437 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 3   zero runs [0, 0]   off by [] / []
+  2437 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  2437 old auto          missed ch0  16 ch1   0 of 30   analog, median and furthest off [[-0.7, -1.1], [-0.6, -1.1]]   zero runs 0   in force when missed {0: 16} / {}
+  2437 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.7, -1.0], [-0.6, -1.0]]   zero runs 0   in force when missed {} / {}
+  2437 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.7, -1.1], [-0.6, -1.1]]   zero runs 0   in force when missed {} / {}
+  5835 old way      missed ch0   4 ch1   4 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [16, 16, 16, 16] / [9, 10, 9, 10]
+  5835 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5835 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  5835 old auto          missed ch0  13 ch1   0 of 30   analog, median and furthest off [[1.1, 2.0], [3.2, 5.1]]   zero runs 0   in force when missed {0: 13} / {}
+  5835 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.2, -0.5], [-1.0, -2.1]]   zero runs 0   in force when missed {} / {}
+  5835 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.3, -0.4], [-1.7, -2.1]]   zero runs 0   in force when missed {} / {}
+  5500 old way      missed ch0   2 ch1   3 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [-5, 16] / [9, 6, 10]
+  5500 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 6   zero runs [0, 0]   off by [] / []
+  5500 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0  16 ch1   0 of 30   analog, median and furthest off [[-0.4, -0.5], [-1.4, -1.6]]   zero runs 0   in force when missed {0: 15, 4: 1} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.3, -0.5], [-1.3, -1.6]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.7, 1.5], [2.7, 4.7]]   zero runs 0   in force when missed {} / {}
+  5250 old way      missed ch0   3 ch1   6 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 16, 16] / [10, 10, 10, 10, 10, 10]
+  5250 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  5250 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5250 old auto          missed ch0  18 ch1   0 of 30   analog, median and furthest off [[-0.1, -0.2], [-0.2, -0.3]]   zero runs 0   in force when missed {0: 18} / {}
+  5250 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[-0.2, 0.3], [-0.2, 0.7]]   zero runs 0   in force when missed {} / {}
+  5250 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.2, -0.2], [-0.2, 0.7]]   zero runs 0   in force when missed {} / {}
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.9/-2.2
+=== start 14 16:46:29
+  under AGC before any gain call, dual tap: {6340: [-46.1, -43.3], 2437: [-30.7, -33.6], 5835: [-42.3, -47.5], 5500: [-41.5, -48.0], 5250: [-38.2, -47.4]}
+  first gain call: off by [-0.1, -0.3]   zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.6/-2.4
+  5500 old way      missed ch0  10 ch1   6 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [16, -20, -16, 16, 16, 16, 28, 16, -20, 16] / [10, 10, 9, 10, -14, 10]
+  5500 fixed auto        missed ch0   0 ch1   0 of 12   analog, median and furthest off [[-0.0, 0.2], [0.5, 1.0]]   zero runs 0   in force when missed {} / {}
+  5500 fixed        missed ch0   0 ch1   0 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  *** PRONE
+  6340 old way      missed ch0   8 ch1   5 of 30   0.7-2.5 dB off 2   zero runs [0, 0]   off by [16, 15, 16, 16, 10, 16, 16, 16] / [10, 10, 10, 10, 10]
+  6340 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 0   zero runs [0, 1]   off by [] / []
+  6340 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  6340 old auto          missed ch0  15 ch1   0 of 30   analog, median and furthest off [[4.6, 5.0], [1.7, 2.0]]   zero runs 0   in force when missed {0: 15} / {}
+  6340 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.9, 5.7], [0.4, 2.5]]   zero runs 0   in force when missed {} / {}
+  6340 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.7, 4.2], [0.3, 1.7]]   zero runs 0   in force when missed {} / {}
+  2437 old way      missed ch0   3 ch1   1 of 30   0.7-2.5 dB off 1   zero runs [0, 0]   off by [16, 15, 31] / [9]
+  2437 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 7   zero runs [0, 0]   off by [] / []
+  2437 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 1   zero runs [0, 0]   off by [] / []
+  2437 old auto          missed ch0  10 ch1   0 of 30   analog, median and furthest off [[0.2, 0.7], [0.2, 0.7]]   zero runs 0   in force when missed {0: 10} / {}
+  2437 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.4, 1.0], [0.5, 1.0]]   zero runs 0   in force when missed {} / {}
+  2437 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.6, 0.9], [0.6, 0.9]]   zero runs 0   in force when missed {} / {}
+  5835 old way      missed ch0   5 ch1   6 of 30   0.7-2.5 dB off 1   zero runs [24878, 0]   off by [16, 16, 16, -31, 16] / [10, -7, 9, 10, 8, 9]
+  5835 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 4   zero runs [0, 0]   off by [] / []
+  5835 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 2   zero runs [0, 0]   off by [] / []
+  5835 old auto          missed ch0  17 ch1   0 of 30   analog, median and furthest off [[-0.0, 0.2], [-0.0, 0.6]]   zero runs 0   in force when missed {0: 17} / {}
+  5835 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.1, 0.3], [0.6, 1.2]]   zero runs 0   in force when missed {} / {}
+  5835 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.1, 0.2], [0.3, 0.9]]   zero runs 0   in force when missed {} / {}
+  5500 old way      missed ch0   3 ch1   6 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 16, 16] / [10, 11, 9, 10, 10, 9]
+  5500 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 14   zero runs [0, 0]   off by [] / []
+  5500 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 4   zero runs [0, 0]   off by [] / []
+  5500 old auto          missed ch0  14 ch1   0 of 30   analog, median and furthest off [[-0.0, 0.2], [0.5, 0.8]]   zero runs 0   in force when missed {0: 14} / {}
+  5500 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.1, 2.0], [0.7, 6.9]]   zero runs 0   in force when missed {} / {}
+  5500 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[-0.0, 0.2], [0.5, 0.9]]   zero runs 0   in force when missed {} / {}
+  5250 old way      missed ch0   5 ch1   3 of 30   0.7-2.5 dB off 0   zero runs [0, 0]   off by [16, 16, 16, 16, 4] / [10, 10, 10]
+  5250 fixed        missed ch0   0 ch1   0 of 100   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5250 fixed, live  missed ch0   0 ch1   0 of 50   0.7-2.5 dB off 0   zero runs [0, 0]   off by [] / []
+  5250 old auto          missed ch0  13 ch1   0 of 30   analog, median and furthest off [[0.1, 0.5], [0.0, 0.3]]   zero runs 0   in force when missed {0: 13} / {}
+  5250 fixed auto        missed ch0   0 ch1   0 of 80   analog, median and furthest off [[0.1, 0.6], [-0.0, 0.6]]   zero runs 0   in force when missed {} / {}
+  5250 fixed auto, live  missed ch0   0 ch1   0 of 40   analog, median and furthest off [[0.1, 0.8], [0.0, 1.5]]   zero runs 0   in force when missed {} / {}
+  under AGC again: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}
+  at the end: zero runs per 0.5 s {5500: [0, 0, 0, 0], 2437: [0, 0, 0, 0], 5250: [0, 0, 0, 0]}   dip -6.9/-2.5
+3 faulty of 14 starts
+--- studio
+dip run rc 0
+160 MHz gain 40 at 6015 all ms after the first row (38 rows): the centre's two 1 MHz cells -2.9 -3.1; dip 0.05:-16.4 0.2:-6.7 0.5:-2.2 1:-0.9 1.5:-0.5 2:-0.4 3:-0.3; curve -0.42..0.42: 1.8 3
+160 MHz gain 40 at 6130 all ms after the first row (34 rows): the centre's two 1 MHz cells -2.9 -3.0; dip 0.05:-16.1 0.2:-6.6 0.5:-2.1 1:-0.9 1.5:-0.5 2:-0.3 3:-0.2; curve -0.42..0.42: 4.1 4
+160 MHz gain 40 at 6240 all ms after the first row (31 rows): the centre's two 1 MHz cells -2.7 -2.8; dip 0.05:-15.3 0.2:-6.3 0.5:-2.0 1:-0.7 1.5:-0.3 2:-0.2 3:-0.1; curve -0.42..0.42: 5.3 4
+160 MHz gain 40 at 6355 all ms after the first row (33 rows): the centre's two 1 MHz cells -2.7 -2.8; dip 0.05:-14.8 0.2:-6.3 0.5:-2.0 1:-0.7 1.5:-0.4 2:-0.2 3:-0.1; curve -0.42..0.42: 3.3 0
+40 MHz gain 40 at 5430 all ms after the first row (32 rows): the centre's two 1 MHz cells -0.8 -0.8; dip 0.05:-5.8 0.2:-1.0 0.5:-0.3 1:-0.2 1.5:-0.1 2:-0.0 3:-0.0; curve -0.42..0.42: 0.0 0.3
+40 MHz gain 40 at 5465 all ms after the first row (33 rows): the centre's two 1 MHz cells -0.4 -0.5; dip 0.05:-5.6 0.2:-0.8 0.5:-0.1 1:0.0 1.5:-0.0 2:-0.0 3:0.1; curve -0.42..0.42: 0.3 0.5 0
+40 MHz gain 40 at 5500 all ms after the first row (33 rows): the centre's two 1 MHz cells -0.7 -0.6; dip 0.05:-5.7 0.2:-0.9 0.5:-0.2 1:-0.1 1.5:0.0 2:0.0 3:0.3; curve -0.42..0.42: -0.1 0.3 0
+40 MHz gain 40 at 5535 all ms after the first row (33 rows): the centre's two 1 MHz cells -0.6 -0.6; dip 0.05:-5.6 0.2:-0.8 0.5:-0.1 1:-0.0 1.5:0.0 2:-0.0 3:0.0; curve -0.42..0.42: 1.7 1.6 -
+ok   160 MS/s at 5250 MHz, gapped true
+ok   Sweep 6 GHz: steps heard 6015 6130 6240 6355; UNII-5 (5945–6425 MHz) · 4 steps of 160 MHz (gapped) · last sweep 1.5 s · 3 sweeps; errors: none
+ok   Sweep 5 GHz: steps heard 5240 5355 5475 5590 5710 5825; All 5 GHz channels · 6 steps of 160 MHz (gapped) · last sweep 2.3 s · 3 sweeps; errors: none
+ok   errors: none
+trial passed
+sweep rc 0
+undo: restored 344 rf, 35 mcu registers, 0 failed

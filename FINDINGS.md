@@ -20,21 +20,26 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   unchanged, and writing them changes the noise floor's shape by no more than about 0.1 dB (chain 0, 160 MS/s, 5250 and 6185 MHz). The driver no longer
   writes them; sessions without any write differ from the others no more than two sessions with the same driver do (up to 2.6 dB, sometimes 0.1).
 - **Level between starts:** chain 1 now and then starts 1-2.5 dB higher or lower, the same at all frequencies, with the old order too. Cause not known.
-- **One chain 10 or 16 dB too high: a digital gain that doesn't take effect (mechanism found, not fixed, 2026-12-19, `evidence/2026-12-19-gain-latch/`).** In some
-  SDR sessions (13 of 57 checked; why only some is unknown) 7 to 30 % of the GAIN calls leave the old digital gain in force on a chain, while `+0x108`
-  [29:24] reads the new one. After loading, and after AGC, the old one is the AGC's: 16 dB on LNA step 4, 10 dB on step 3; that hit the first GAIN call in 6 of
-  77 sessions (3 of 13, 3 of 24, 0 of 40). Signals rise with the noise, LNA and LPF are right. The other sessions missed none in 48-120 calls.
-  - **Who sees it:** taps 4 and 5 only. The dual tap (`MT7921_SDR_CHAIN` 2) comes before the digital gain, so wifi-sdr at 40 MS/s is not affected; at 80 and
-    160 MS/s it uses chain 0 on tap 4 and can be 16 dB too high, from the start or after a change from AGC to manual gain.
-  - **Check:** at digital 0, on 5 or 6 GHz, the noise on the single tap and on the dual tap agree within 0.5 dB (`latch.py`; 2.4 GHz traffic blurs it). If not:
-    `sdr-down.sh`, `sdr-up.sh`.
-  - **What applies it:** a PHY gain update, let through only while chain 0 CSD `+0x124` [27:24] = 0xf. Rewriting the value or toggling the force bits isn't
-    reliable. 0xf for 20 ms fails on quiet frequencies (158 of 1080 missed, chain 0). With steps of the analog gain added: no miss in 959 per chain, 2 unclear
-    (`final-steps-open.txt`, sessions 2 and 14); one possible miss in session 8, disturbed by traffic. Steps with the field at 0 failed in the driver
-    (`final-steps-closed.txt`, one session); that they worked in `trigger.txt` is probably the late clearing, below.
-  - **Why that isn't in the driver:** clearing `+0x124` again takes effect late, sometimes not within 5 s, and until then zero runs come back. Done once at
-    bring-up (`tried-not-merged.patch`), it gave 2 to 17 runs in the first 20 ms in 13 of 14 sessions, and some 320 runs/s for 5 s at 5500 MHz in the one
-    where that was counted, all in normal use. The fault is rarer and easy to check. (`sdr_dip_narrow` reopens the updates under AGC; that doesn't cure it.)
+- **One chain 10 or 16 dB too high: a digital gain that wasn't taken over (solved 2026-12-19, `evidence/2026-12-19-gain-latch/`, `-gain-invert/`).** In some SDR
+  sessions (13 of 57, then 20 of 86, not all kept as evidence; why only some is unknown) 7 to 30 % of the GAIN calls left the old digital gain in force on a chain, while `+0x108` [29:24] read the
+  new one. After loading, and after AGC, the old one is the AGC's: 16 dB on LNA step 4, 10 dB on step 3. The other sessions missed none. Single-tap recordings and levels
+  from before the fix can be that much too high; with an older driver, `sdr-down.sh`, `sdr-up.sh` is the cure.
+  - **What decides it: which of the six bits change (`rule.txt`, six faulty sessions).** If none of bits 0, 1, 3 changes (chain 0) or none of 2, 4, 5 (chain 1), about a third
+    is missed: 244 of 937 and 305 of 807. If one of them does: 14 of 3346 and 6 of 3477; 9 of the 14 with only bits 0 and 5 changing, missed about half the time.
+    So the AGC's 16 to 0 is at times missed on chain 0 and its 10 to 0 on chain 1, setting the same gain again doesn't help (`ways.txt`, "twice"), and going by way of 31
+    isn't enough: 31 to 27 is at times missed on chain 0 (`fixed-by31.txt`).
+  - **Back to AGC had it too, on chain 0:** digital 0 was written while the force was still on, so 0 to 16 came last: missed in about half of the returns, 16 dB too low.
+    Releasing the force (`+0xc4`) first cures chain 0 but misses chain 1 at times (22 of 360), so chain 1 keeps it last: 0 of 360 on both (`auto_ways.txt`).
+  - **In the driver:** every GAIN first forces a digital gain with other bits: manual the wanted one inverted, auto 0x26. In three faulty sessions (`fixed.txt`; five frequencies,
+    digital -26 to 31, half of it after AGC or during a stream), missed on chain 0 / 1: manual 0 / 0 of 2340, the old way 82 / 87 of 540; back to AGC 0 / 0 of 1836, the old way
+    222 / 0 of 450. The register alone with other bits first isn't enough (`taps_ways.txt`, "reg 31"). A GAIN takes 2.4 ms, before about 1.2.
+  - **No side effects found:** the gain updates stay shut (1 zero run in 78 profiles of 2 s, as rare as before) and the dip is as before. Back on AGC the analog gain returns: the
+    dual tap reads within 1.5 dB of its level before the first GAIN in 95 % of the readings (old way 90 %), the rest probably traffic, and never more than 2.1 dB below it.
+    Many zero runs where a low digital gain (-5 to -28) met weak noise are probably rounding.
+  - **Who saw it:** taps 4 and 5; the dual tap comes before the digital gain. Taps 0, 8 and 12 of chain 0 are after it too (`taps_ways.txt`). In wifi-sdr: 80 and 160 MS/s.
+  - **Check:** at digital 0, on 5 or 6 GHz, the noise on the single tap and on the dual tap agree within 0.5 dB (`latch.py`; 2.4 GHz traffic blurs it).
+  - **Tried first, left out:** opening the gain updates (chain 0 CSD `+0x124` [27:24] = 0xf). Alone, for 20 ms, it missed 158 of 1080 on quiet frequencies (chain 0); with steps of the
+    analog gain none of 959, but closing them takes effect late, sometimes not within 5 s, with zero runs until then (`tried-not-merged.patch`).
 - **The dip at the centre follows the AGC state the gain updates were shut in (2026-12-19, `evidence/2026-12-19-dip/`).** It is in the samples. At 160 MS/s, LNA 4,
   LPF 7, 6130 MHz, 0.2 / 0.5 / 1 / 2 MHz off centre: about -7 / -2 / -0.7 / -0.2 dB (narrow) or -17 / -10 / -5 / -1.5 dB (wide). Less gain makes both shallower
   (`notch2.txt`). Shut while on 160 MS/s: about -3 / -0.5 dB (step 4) and -12 / -5.5 dB (step 3) at 0.2 / 0.5 MHz; probably the rate, not tested (`dcstate.txt`).
@@ -48,9 +53,9 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
   - **What it costs:** chain 1 ended on 4 in none of these 28 starts, so it is wide now; before, in some starts, narrow. A program that stays on AGC (SoapySDR's
     default) gets chain 0 at LNA step 4, so a strong signal may clip sooner (not measured). Zero runs: 4 of 28 starts had one in 7 s, before 2 of 10; but one
     start of the version before the wait had 26. Only at this desk, with Wi-Fi traffic at 2437 MHz.
-  - **Not solved by it: the level fault above.** Its 16 and 10 dB are the AGC's digital gain on step 4 and 3 (`dcforce.txt`), so on chain 0 it is now 16 dB when it
-    comes. Forcing LNA 0, LPF 0, digital 0 before shutting had no fault in 40 tries (AGC ways: 14, all in one start), but brought zero runs in 33 and mostly a
-    wide dip (`dclast.txt`).
+  - **Not certain:** in 1 of 73 later starts chain 0 was still on step 3 after the 10 retries (`evidence/2026-12-19-gain-invert/dip-steps.txt`), and the dip was wide
+    (-17.3 / -10.1 dB at 0.2 / 0.5 MHz; `ways.txt`, start 2). The kernel log says so: "LNA step 3 kept after 10 retries".
+  - Forcing LNA 0, LPF 0, digital 0 before shutting brought zero runs in 33 of 40 tries and mostly a wide dip (`dclast.txt`).
 - **Rates:** 40 and 80 MS/s continuous, 0 drops and 0 sequence gaps (2 s runs). 160 MS/s: 372 MB/s of
   640, gapped. PCIe 2.0 x1 carries ~373 MB/s; no 8-bit mode, and the 24-bit packer would need 480 MB/s.
 - **Retune during a stream:** 4 hops in 2 s, no gap.
@@ -191,7 +196,7 @@ Bit by bit through chain 0's CSD (`0x83000000..+0x3dc` without the gain forces a
 60 s at 2437 / 40 MS/s and 5210 / 80 MS/s on tap 4, 60 s at 5190 on tap 5, 10 s at 2437 on tap 5, all
 with 0 drops and gaps (`unblank_60s.txt`). Control: `+0x124` back to 0xf by debugfs brings the runs back
 on both taps (1340-1390/s on tap 4, 730-880/s on tap 5), 0 takes them away again from the second
-capture (not always: "One chain 10 or 16 dB too high"). With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and the dual tap, same
+capture (not always, see "One chain 10 or 16 dB too high"). With it, L-STF 95-100 % at 5190 and 79-93 % at 2437 on taps 4, 5 and the dual tap, same
 beacon SNR as before (`unblank_report.txt`). The first capture at 2437 after a 5 GHz band switch once
 showed a 3.5 dB lower floor and thousands of short bursts; the next was normal. Not followed up.
 
@@ -265,7 +270,7 @@ at 5805 and 6145 MHz; each burst starts and ends on LNA 0 / LPF 0, and the level
 | LPF (spread <= 0.2 dB) | 0.1 | 2.0 | 3.8 | 5.7 | 7.7 | 9.5 | 11.4 | 13.4 | 15.2 | **-2.5** |
 
 - LPF 9 is below LPF 0: not the top step. The ioctl still takes it; wifi-sdr's Receiver uses 0..8.
-- Digital (taps 4 and 5): exactly 1.0 dB a step, -24..+24, both chains, except in the fault "One chain 10 or 16 dB too high"; tap 4 at digital 0 is the dual tap's
+- Digital (taps 4 and 5): exactly 1.0 dB a step, -24..+24, both chains; tap 4 at digital 0 is the dual tap's
   level (within 0.4 dB).
 - C/N0 (tone over noise density): at LPF 0 it rises with the LNA and levels off at LNA 3-4 (chain 0 at
   5805: 107.0, 113.4, 117.2, 118.8, 119.3 dB-Hz): LNA 4 is where the card's own noise stops mattering.

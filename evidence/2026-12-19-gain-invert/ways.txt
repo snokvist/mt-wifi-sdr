@@ -1,0 +1,117 @@
+=== start 1 14:41:47
+  first gain call: off by [15.7, 9.6]   dip -6.5/-2.0
+  5500 present            missed ch0  10 ch1   6 of 30   zero runs [0, 0]   off by [12, 16, 16, 12, 16, 16, -4, 16, 4, -4] / [10, 10, 9, 9, 9, 10]
+  5500 by 31              missed ch0   0 ch1   0 of 12   zero runs [0, 0]   off by [] / []
+  dip after "by 31" -6.3/-1.9
+  zero runs per 0.5 s after "by 31", 5250: [0, 0, 0, 0]
+  zero runs per 0.5 s after "by 31", 5500: [0, 0, 0, 0]
+  zero runs per 0.5 s after "by 31", 2437: [0, 0, 0, 0]
+  *** PRONE
+  zero runs per 0.5 s after "present", 5250: [0, 0, 0, 0]
+  zero runs per 0.5 s after "present", 5500: [0, 0, 0, 0]
+  zero runs per 0.5 s after "present", 2437: [0, 0, 0, 0]
+  6340 present            missed ch0   6 ch1   9 of 45   zero runs [0, 0]   off by [16, 16, -4, -4, 16, -4] / [10, 8, 10, 10, 10, 10, 10, 10, 10]
+      dip -6.4/-2.2
+  6340 twice              missed ch0  17 ch1  19 of 45   zero runs [0, 0]   off by [-4, -4, 16, 16, 16, 16, 12, -4, -4, 4, 4, 4] / [10, 10, -8, 10, 10, 10, 10, 10, 10, 10, -8, 10]
+      dip -7.4/-2.4
+  6340 by 31              missed ch0   0 ch1   0 of 45   zero runs [1, 0]   off by [] / []
+      dip -7.2/-2.0
+  6340 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.8/-2.1
+  6340 31, 31, gain       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -7.1/-2.0
+  6340 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.3/-1.6
+  6340 by 24              missed ch0   3 ch1   0 of 45   zero runs [0, 0]   off by [16, 16, 16] / []
+      dip -6.4/-1.7
+  6340 present            missed ch0   8 ch1   8 of 30   zero runs [0, 0]   off by [4, 16, 4, -4, 16, 16, 16, 12] / [8, 10, 10, 10, 10, 10, 10, 10]
+  5500 present            missed ch0  13 ch1  12 of 45   zero runs [0, 0]   off by [-4, 4, 4, 16, 4, -4, 16, 12, -4, -4, -4, -4] / [10, 9, 10, 10, -8, 10, 9, -8, 10, 10, 10, 10]
+      dip -6.8/-2.1
+  5500 twice              missed ch0   9 ch1   9 of 45   zero runs [0, 0]   off by [4, -4, 16, 16, -4, 4, -4, -4, -4] / [10, 10, 10, 10, 10, 8, 10, 8, 10]
+      dip -7.1/-2.4
+  5500 by 31              missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -7.3/-2.5
+  5500 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -7.1/-2.3
+  5500 31, 31, gain       missed ch0   0 ch1   1 of 45   zero runs [0, 0]   off by [] / [18]
+      dip -7.2/-1.6
+  5500 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -7.6/-2.3
+  5500 by 24              missed ch0   2 ch1   0 of 45   zero runs [0, 0]   off by [16, 16] / []
+      dip -6.7/-1.4
+  5500 present            missed ch0   7 ch1   7 of 30   zero runs [0, 0]   off by [-4, -4, -4, 16, 12, -4, 16] / [8, 10, 10, 10, 10, 10, 10]
+  5835 present            missed ch0   7 ch1  11 of 45   zero runs [0, 0]   off by [16, 16, 16, 16, 12, 16, -4] / [10, 10, 10, 10, 10, 10, 10, 10, 7, 10, 10]
+      dip -6.9/-2.0
+  5835 twice              missed ch0  11 ch1  14 of 45   zero runs [0, 0]   off by [-4, -4, -4, -4, -4, 16, 16, 16, -4, 16, 12] / [10, 10, 10, 10, 10, 10, 10, 10, 10, -8, 10, -8]
+      dip -6.6/-1.7
+  5835 by 31              missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.4/-2.1
+  5835 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.7/-1.9
+  5835 31, 31, gain       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.7/-1.9
+  5835 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -6.2/-2.1
+  5835 by 24              missed ch0   4 ch1   0 of 45   zero runs [0, 0]   off by [16, 16, 16, 16] / []
+      dip -7.2/-1.0
+  5835 present            missed ch0   6 ch1   6 of 30   zero runs [0, 0]   off by [16, 16, 16, 4, 4, 16] / [-8, 10, 10, 10, 8, 10]
+=== start 2 14:45:30
+  first gain call: off by [-0.0, -0.2]   dip -17.3/-10.1
+  5500 present            missed ch0   6 ch1   2 of 30   zero runs [0, 0]   off by [4, -4, 4, -4, -4, 4] / [8, 8]
+  5500 by 31              missed ch0   0 ch1   0 of 12   zero runs [0, 0]   off by [] / []
+  dip after "by 31" -17.4/-9.8
+  zero runs per 0.5 s after "by 31", 5250: [0, 0, 0, 0]
+  zero runs per 0.5 s after "by 31", 5500: [0, 0, 0, 0]
+  zero runs per 0.5 s after "by 31", 2437: [0, 0, 0, 0]
+  *** PRONE
+  zero runs per 0.5 s after "present", 5250: [0, 0, 0, 0]
+  zero runs per 0.5 s after "present", 5500: [0, 0, 0, 0]
+  zero runs per 0.5 s after "present", 2437: [0, 0, 0, 0]
+  6340 present            missed ch0   3 ch1   4 of 45   zero runs [0, 0]   off by [-4, -4, 4] / [-8, 8, -8, 8]
+      dip -17.6/-9.7
+  6340 twice              missed ch0   3 ch1   4 of 45   zero runs [0, 0]   off by [-4, -4, -4] / [-8, 8, -8, 8]
+      dip -17.7/-9.9
+  6340 by 31              missed ch0   0 ch1   0 of 45   zero runs [1, 0]   off by [] / []
+      dip -17.3/-9.3
+  6340 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.3/-9.8
+  6340 31, 31, gain       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.9/-9.8
+  6340 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.1/-9.1
+  6340 by 24              missed ch0   4 ch1   0 of 45   zero runs [0, 0]   off by [16, 16, 16, 16] / []
+      dip -17.6/-9.4
+  6340 present            missed ch0   1 ch1   4 of 30   zero runs [0, 0]   off by [-4] / [8, 8, 8, 8]
+  5500 present            missed ch0   8 ch1   1 of 45   zero runs [0, 0]   off by [-4, 4, -4, 4, -4, -4, -4, 4] / [-8]
+      dip -17.5/-9.9
+  5500 twice              missed ch0   5 ch1   1 of 45   zero runs [0, 0]   off by [4, 4, -4, -4, -4] / [7]
+      dip -17.8/-10.4
+  5500 by 31              missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.7/-9.4
+  5500 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -16.6/-10.0
+  5500 31, 31, gain       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -16.3/-10.3
+  5500 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.2/-9.3
+  5500 by 24              missed ch0   3 ch1   0 of 45   zero runs [0, 0]   off by [16, 16, 16] / []
+      dip -17.7/-9.9
+  5500 present            missed ch0   5 ch1   4 of 30   zero runs [0, 0]   off by [4, -4, -4, -4, -4] / [-8, -8, -8, -8]
+  5835 present            missed ch0   3 ch1   3 of 45   zero runs [0, 0]   off by [-4, -4, -4] / [-8, 5, 7]
+      dip -17.7/-9.6
+  5835 twice              missed ch0   4 ch1   4 of 45   zero runs [0, 0]   off by [-4, 4, -4, -4] / [8, -8, 8, 8]
+      dip -16.6/-9.9
+  5835 by 31              missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.7/-9.9
+  5835 by 31, twice       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.3/-9.8
+  5835 31, 31, gain       missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.0/-9.9
+  5835 by LNA 4 LPF 7 31  missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -16.8/-9.6
+  5835 by 24              missed ch0   0 ch1   0 of 45   zero runs [0, 0]   off by [] / []
+      dip -17.4/-9.7
+  5835 present            missed ch0   5 ch1   1 of 30   zero runs [0, 0]   off by [-4, -4, -4, -4, 4] / [8]
+2 faulty of 2 starts
+
+[exited with code 0]
