@@ -353,16 +353,18 @@ static const struct file_operations sdr_dbg_play_fops = {
 	.llseek = default_llseek,
 };
 
-/* The vendor firmware's TxTone sequence (as github.com/n0p/mt7921-re decompiled it) for chain 0 at power 0, frequency bin 0.
+/* The vendor firmware's TxTone sequence (as github.com/n0p/mt7921-re decompiled it) for chain 0, frequency bin 0.
  * FINDINGS "TX". Each register goes back to its value from before when the burst ends. */
 #define SDR_TX_RXOFF	BIT(9)		/* ARB_SCR, the first entry */
 #define SDR_TX_TONE	0x8308fc00
+#define SDR_TX_POWER	0x8300c508	/* chain 1: + 0x10000 */
+#define SDR_TX_POWER_MAX	80		/* the highest one tested */
 #define SDR_TX_GO	BIT(30)
 static const u32 sdr_tx_on[][3] = {
 	{ 0x820e3000, 0, SDR_TX_RXOFF },	/* MAC receiver off: when it wakes up, as after every RST_CTRL pulse, it takes the radio from TX */
 	{ 0x8300c000, ~0u, 0x00274027 }, { 0x8301c000, ~0u, 0x00274027 },
 	{ 0x830ad4d0, ~0u, 0x111f1f01 }, { 0x830ad4d8, ~0u, 0x111f1f00 },
-	{ 0x8300c508, 0x00ff0000, 0x80008000 }, { 0x8301c508, 0x00ff0000, 0x80008000 },	/* [23:16] power: 0, the lowest */
+	{ SDR_TX_POWER, 0x00ff0000, 0x80008000 }, { SDR_TX_POWER + 0x10000, 0x00ff0000, 0x80008000 },	/* [23:16]: s->tx_power */
 	{ 0x8308fc08, ~0u, SDR_TX_NULL },
 	{ 0x8308fc0c, ~0u, 0x00010122 },
 	{ SDR_TX_TONE, ~0u, 0x80830000 },						/* on, not yet GO */
@@ -378,7 +380,7 @@ static const u32 sdr_tx_on[][3] = {
 
 static bool sdr_tx;
 module_param(sdr_tx, bool, 0444);
-MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX (5805 MHz, lowest power, at most 8 s; owner-approved tests only)");
+MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX (5805 MHz, at most 8 s; owner-approved tests only)");
 
 /* Everything is tried, whatever fails: BEFORE[i] belongs to sdr_tx_on[i], the last one to RST_CTRL. */
 static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
@@ -437,7 +439,8 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 	}
 	for (t->restarts = 0; ; t->restarts++) {
 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
-			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2]);
+			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
+				    ((sdr_tx_on[i][0] & ~0x10000) == SDR_TX_POWER ? s->tx_power << 16 : 0));
 		/* Now and then the PHY switches TX off by itself; the A-die tells (bit 5), and a whole stop and start cures it */
 		ret = s->err ? -EIO : !(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) ? -EAGAIN : 0;
 		if (ret != -EAGAIN || t->restarts == 4)
@@ -547,8 +550,10 @@ static int sdr_fopen(struct inode *inode, struct file *f)
 		ret = -ENODEV;
 	else if (s->open)
 		ret = -EBUSY;		/* one reader: the ring has a single tail */
-	else
+	else {
 		s->open = true;
+		s->tx_power = 0;	/* a program that doesn't ask sends at the lowest */
+	}
 	mutex_unlock(&s->lock);
 	return ret;
 }
@@ -629,7 +634,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	bool was;
 	long ret = 0;
 	u64 hz;
-	u32 chain;
+	u32 chain, power;
 
 	mutex_lock(&s->lock);
 	if (!s->up) {			/* the card is gone, the file still open */
@@ -709,6 +714,14 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		info.chain = s->chain;
 		if (copy_to_user(uarg, &info, sizeof(info)))
 			ret = -EFAULT;
+		break;
+	case MT7921_SDR_TX_GAIN:
+		if (get_user(power, (u32 __user *)uarg))
+			ret = -EFAULT;
+		else if (power > SDR_TX_POWER_MAX)
+			ret = -EINVAL;
+		else
+			s->tx_power = power;
 		break;
 	case MT7921_SDR_BREAKS:
 		ret = put_user(r->read_brk, (u32 __user *)uarg);
