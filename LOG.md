@@ -202,3 +202,7 @@
   on a file still open after the card is gone could hang or touch it. 26 restarts under a waiting `read()`: every one a new number, no early end.
 - 5 MS/s data at 1/4 of full scale is as clean at power 80 as at 0.
 - The TX power field is even at 0.12 dB per step up to 80 (+9.5 dB). The driver still sends at 0.
+
+## 2026-12-19 — transmit gain
+- `MT7921_SDR_TX_GAIN`: 0 (the lowest power, and what every open starts with) to 80, 9.5 dB in all; higher values are refused. `tools/sdr_tx.py` takes it as
+  a fourth argument; wifi-sdr and SoapySDR get it as a TX gain in dB. Six bursts: levels within 0.6 dB of what was asked, quality unchanged.

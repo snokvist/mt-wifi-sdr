@@ -397,3 +397,9 @@ Session 24 (s24/):
     scale): level +9.4 / +9.5 dB at 80, the spectrum beside the signal (2 to 4.5 MHz off) -15.2 dB against it at every setting (-15.1 to -15.2), SNR
     22.1 22.0 / 23.4 23.6 / 24.3 24.7 / 24.7 24.9 / 24.8 24.9 / 24.7 24.7 dB at 0 / 16 / 32 / 48 / 64 / 80, 479 of 480 frames in every burst. No dropout, nothing
     gets worse with power. Not tested: full-scale samples above setting 0.
+
+Session 25 (s25/):
+118. The gain as shipped, MT7921_SDR_TX_GAIN (txgain.py, six 1 s bursts of 5 MS/s data at 1/4 of full scale). sdr_tx.py: no gain asked for, 80, no gain
+    asked for: 0, +10.0, 0.0 dB, so the gain goes back to 0 at open (it also did before the first one, after 80 set by another open). SoapySDR, 5, 9.5,
+    5 dB: +5.6, +9.0, +5.2 dB. SNR 22.1, 24.3, 21.8, 24.4, 24.4, 24.5 dB; beside the signal -15.1 to -15.2 dB each time. 81 and ffffffff: -EINVAL. A module
+    without the ioctl: SoapySDR offers no TX gain, as before. Receive checks (breaks.py, two sweeps) as in 115.

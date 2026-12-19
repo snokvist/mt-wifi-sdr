@@ -1,0 +1,6 @@
+bench 0 tool 0 dB: level -31.29 dBFS, receiver noise in it -71.0; beside the signal (2-4.5 MHz off, noise taken off) -15.1 dB, with noise -46.4, noise alone -68.6; peak 159
+bench 1 tool 9.5 dB: level -21.33 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -36.5, noise alone -68.3; peak 453
+bench 2 tool 0 dB: level -31.33 dBFS, receiver noise in it -70.8; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -46.5, noise alone -68.4; peak 158
+bench 3 soapy 5 dB: level -25.74 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -40.9, noise alone -68.4; peak 277
+bench 4 soapy 9.5 dB: level -22.33 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.1 dB, with noise -37.5, noise alone -68.4; peak 422
+bench 5 soapy 5 dB: level -26.15 dBFS, receiver noise in it -70.9; beside the signal (2-4.5 MHz off, noise taken off) -15.2 dB, with noise -41.3, noise alone -68.4; peak 271
