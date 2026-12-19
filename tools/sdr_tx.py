@@ -11,7 +11,7 @@ Runs on CPUs without busy interrupts at its start, unless taskset has chosen som
 import ctypes, fcntl, mmap, os, struct, sys, time
 TUNE, TX, TX_GAIN, FMT = 0x40085305, 0xc0285307, 0x40045309, '<Q8I'          # struct mt7921_sdr_tx
 TX_START, TX_STOP, RES = 0x4004530a, 0x8018530b, '<Q4I'                      # struct mt7921_sdr_tx_result
-END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit, or too late', 4: 'fed too slowly', 5: 'no cycle counter', 6: 'nothing to send for 10 s'}
+END = {0: 'not started', 1: 'all played', 2: 'stopped', 3: 'time limit, or too late', 4: 'fed too slowly', 5: 'no cycle counter', 6: 'nothing to send for 10 s', 7: 'the transmitter went off'}
 
 
 def quiet_cpus():
@@ -44,9 +44,9 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
 
 def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
     """packets: an iterable of int16 I, Q as bytes, sent as they come; each one up to 131072 samples goes out without a gap
-    inside. If the PC was held up and the card ran out of samples (end 4), or after 10 s without any (6), the stream starts
-    again. Returns the result fields summed up, the errno and the cuts: how often samples written were lost (by end 4, up to
-    0.06 s at 5 MS/s, or a packet written just as the 10 s were over)."""
+    inside. If the PC was held up and the card ran out of samples (end 4), after 10 s without any (6), or if the transmitter went
+    off by itself (7), the stream starts again. Returns the result fields summed up, the errno and the cuts: how often
+    samples written were lost (by end 4 or 7, up to about 0.07 s at 5 MS/s, or a packet written just as the 10 s were over)."""
     fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False; written = 0
 
     def start():
@@ -59,7 +59,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
         try: fcntl.ioctl(fd, TX_STOP, a, True)
         except OSError as e: res['errno'] = e.errno
         n, res['end'], gaps, late, low = struct.unpack(RES, a)
-        res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] == 4 or n < written
+        res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] in (4, 7) or n < written
     try:
         fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
@@ -70,7 +70,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
                 try: n = os.write(fd, p); p = p[n:]; written += n // 4
                 except BrokenPipeError:                                     # it ended by itself
                     stop()
-                    if res['end'] in (4, 6) and not res['errno']: start()
+                    if res['end'] in (4, 6, 7) and not res['errno']: start()
             if not running: break
         if running: stop()
     finally: os.close(fd)                                                   # (cuts a stream off that still runs)

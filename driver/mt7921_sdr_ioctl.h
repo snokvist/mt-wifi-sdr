@@ -48,8 +48,8 @@ struct mt7921_sdr_gain {
 /* One transmit burst from chain 0, for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
  * without), only with 5805 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
- * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). START waits until 0.3 s after a
- * burst: the samples are disturbed before that. */
+ * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). -EIO: the transmitter
+ * failed or went off by itself, the rest wasn't sent. START waits until 0.3 s after a burst: the samples are disturbed before that. */
 struct mt7921_sdr_tx {
 	__u64 samples;		/* user pointer: interleaved __s16 I, Q; full scale is 1/4 of the DAC's (9 bits + sign kept) */
 	__u32 count;		/* samples */
@@ -81,13 +81,12 @@ struct mt7921_sdr_tx {
  * After 10 s without a write() the stream ends; one written just then may be accepted and not sent: compare SAMPLES.
  * write() blocks until its samples fit into a buffer of 262144 (more than 131072 go in pieces); after EPOLLOUT 131072 fit.
  * -EPIPE: no stream, or it ended by itself (any end but 1): the transmitter is off then, TX_STOP and start again. After a failed
- * transfer (end 2 without a signal) TX_START says -EIO until sdr-down.
- * Every 1/8 s the signal dips for about 20 us (the transmitter is armed again). */
+ * transfer (end 2 without a signal) TX_START says -EIO until sdr-down. */
 struct mt7921_sdr_tx_result {
 	__u64 samples;		/* taken from write() and sent on to the card */
 	__u32 end;		/* 1 everything written was sent, 2 cut off (a signal, or a failed transfer), 3 the card fell behind,
-				 * 4 the host fed too slowly, 5 no cycle counter, 6 nothing written for 10 s, 0 the card does not
-				 * answer (-EIO) */
+				 * 4 the host fed too slowly, 5 no cycle counter, 6 nothing written for 10 s, 7 the transmitter
+				 * went off by itself, 0 the card does not answer (-EIO) */
 	__u32 gaps;		/* times silence went out between two samples written */
 	__u32 late;		/* samples more than 125 ns late */
 	__u32 ring_low;		/* fewest samples left in the card's buffer (of 24576) */

@@ -433,7 +433,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
     `MT7921_SDR_TX` now sets ARB_SCR `0x820e3000` bit 9 (RX off) for the burst: 40 provoked 1 s bursts, no dropout (results.txt
     101-105). `mt_tone.py` doesn't. The A-die's `0x1a4` (port 1) tells (`1f4` on, `1d4` off, 66 of 66); `0x8308102c` and A-die `0x160` don't.
     Writing `0x830ad4d0/d8` back and on again brought it back 22 of 25 times; repeating the start or RST_CTRL alone doesn't. DPLAY
-    does it every 1/8 s (debugfs `dplay_rearm`), only as a safety net since the receiver is off: an 18-22 us dip,
+    did it every 1/8 s as a safety net until 2026-12-19 (now only with debugfs `dplay_rearm`; "Transmit stream"): an 18-22 us dip,
     and at every 16 blocks it damaged 5 % of the frames (results.txt 106). **Receiving is disturbed for up to 0.24 s after a
     burst** (wrong level, 1.3 us zero runs; the pulse wakes the receiver), so START waits until 0.3 s after one. The receiver can't stay
     off instead: the samples then freeze or stop (112, 113).
@@ -489,4 +489,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   -70.8 dBFS and no line above -99.7, as before the first transmission; the signal was at -15.5. Same after a normal `TX_STOP`.
 - **`quiet_cpus()` in `sdr_tx.py`**, both 8812BUs recording, transmitter off: 0 of 8 streams of 5 s cut off with it and without it, the ring never under 20477 words with it, down to
   12285 without. So the real-time thread mostly copes by itself; the single burst, fed at the caller's priority, needs it (7 of 12 cut off, above).
+- **No timed re-arming any more** (until 2026-12-19 every 1/8 s, a 20 us hole that hits about 3 % of 4 ms frames). It guarded against the PHY switching TX off, whose trigger, the card's own
+  receiver, is off during a transmission. Instead the feeder reads the A-die's `0x1a4` (port 1) every 10 ms; bit 5 clear twice, 50 us apart, ends a stream with end 7 and a burst with
+  -EIO. Transmitter off (`norearm-dry.txt`): as many late samples as before, 300 bursts of random length without a false alarm. **Not on air yet**; debugfs `dplay_rearm` = 152 brings the
+  re-arming back for one play.
 - The thread waits busily between messages: about 80 % of one CPU at real-time priority while a stream runs (by its timing, not measured).

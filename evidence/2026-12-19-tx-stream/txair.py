@@ -3,6 +3,7 @@
 #   bench.py gen DATA.cs16 5                             5 s of numbered 2 ms frames (evidence/2026-12-18-tx/bench.py)
 #   sudo python3 -I txair.py send RXTEST OUTDIR DATA.cs16   SDR mode up with SDR_TX=1; stops at the first thing that isn't as it should be
 #   ENDS=1 in front of python3: only the ways a stream ends, about 18 s on air
+#   REARM=1 in front of python3: without and with the timed re-arming, 20 s each, ABBA, and a made-up loss of the transmitter; about 82 s on air
 #   DRY=1 in front of python3, SDR mode up without SDR_TX: a rehearsal, nothing goes on air
 #   python3 -I txair.py eval OUTDIR                      then bench.py eval OUTDIR for the signal quality
 #   python3 -I txair.py sim                              the packet receiver against a made-up recording
@@ -66,10 +67,29 @@ def send():
         s = Stream(); s.put(1.5); r = s.stop(); step('ended by TX_STOP', s.t0, s.t1, r, (1,))
         for _ in range(3): held()
         s = Stream(); s.put(.5); time.sleep(11); t1 = time.time(); quiet('10 s without a write(), before TX_STOP'); r = s.stop(); step('nothing written', s.t0, t1, r, (6,))
+    def rearm():                                                             # REARM=1
+        dbg = '/sys/kernel/debug/mt7921_sdr/'
+        if not dry:                                                          # a dry stream, nothing on air; tx_dry taken back makes the feeder see a transmitter that is off
+            open(dbg + 'tx_dry', 'w').write('Y')
+            try:
+                if open(dbg + 'tx_dry').read().strip() != 'Y': raise RuntimeError('tx_dry')
+                s = Stream(); s.put(.5)
+            finally: open(dbg + 'tx_dry', 'w').write('N')
+            t = time.time()
+            try:
+                while time.time() < t + 2: s.put(.1)
+            except BrokenPipeError: pass
+            t1 = time.time(); r = s.stop(); say(f'noticed within {(t1 - t) * 1e3:.0f} ms'); step('made-up loss, nothing on air', s.t0, t1, r, (7,))
+        t0 = time.time(); r = T.burst(data[:1000 * FR * 4], 5e6); step('single burst, 2 s', t0, time.time(), r, (1,))
+        for k, on in enumerate((0, 1, 1, 0)):
+            if on and not dry: open(dbg + 'dplay_rearm', 'w').write('152')      # for one play
+            s = Stream(); s.put(20); r = s.stop(); step(f'continuous {k}, {"re-armed every 1/8 s" if on else "not re-armed"}, 20 s', s.t0, s.t1, r, (1,))
+            if r['gaps']: raise RuntimeError('gaps')
     try:
         if len(ok) < 2 or any(p.poll() is not None for p in procs): raise RuntimeError(f'receivers: only {ok}')
         time.sleep(1); quiet('nothing'); good = T.quiet_cpus(); os.sched_setaffinity(0, good); say('CPUs', good)
-        if os.environ.get('ENDS') == '1': ends(); sys.exit(0)
+        for k, f in (('ENDS', ends), ('REARM', rearm)):
+            if os.environ.get(k) == '1': f(); sys.exit(0)
         if dry:                                                              # the single burst with and without that choice, in turns
             for k in range(24):
                 os.sched_setaffinity(0, cpus if k % 2 else good); r = T.burst(data[:1000 * FR * 4], 5e6); say('any CPU ' if k % 2 else 'quiet CPU', r)
@@ -95,7 +115,7 @@ def send():
         json.dump(J, open(OUT + '/air.json', 'w'))
         q = [dict(name='bench single burst', t1=x['t1'], us=2e6, rate=5e6) for x in J['steps'] if x['name'].startswith('single')]
         for x in J['steps']:                                                 # 5 s at a time: the frame numbers repeat after that
-            if x['name'].startswith('continuous'): q += [dict(name=f'bench continuous {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 60.02 + 5 * k + 5, us=5e6, rate=5e6) for k in range(12)]
+            if x['name'].startswith('continuous'): n = 4 if '20 s' in x['name'] else 12; q += [dict(name=f'bench {x["name"][:27]} {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 5 * n - .02 + 5 * k + 5, us=5e6, rate=5e6) for k in range(n)]
         json.dump(q, open(OUT + '/bursts.json', 'w'))
     sys.exit(rc)
 def packets(z, f, B):

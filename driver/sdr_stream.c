@@ -223,6 +223,31 @@ static bool sdr_dplay_done(struct mt792x_dev *dev, u32 done0)
 	return mt76_rr(dev, SDR_MAILBOX + SDR_MB_DONE) == done0 + 1 && mt76_rr(dev, SDR_MAILBOX + SDR_MB_CANARY) == SDR_CANARY;
 }
 
+static bool sdr_tx;
+module_param(sdr_tx, bool, 0444);
+MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5805 MHz; owner-approved tests only)");
+
+/* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
+static bool sdr_tx_dry;
+
+static unsigned long sdr_tx_look;	/* jiffies of the next look */
+
+/* For the feeders, while the program plays: has the PHY switched the transmitter off by itself? The A-die tells. Not seen since
+ * the card's receiver is off (results.txt 106), but the rest of the signal would be lost unnoticed. Looks every 10 ms, also when
+ * dry, for the timing; with sdr_tx=1, tx_dry taken back during a dry stream makes it look like a loss. */
+static bool sdr_tx_lost(struct mt7921_sdr *s)
+{
+	if (time_before(jiffies, sdr_tx_look))
+		return false;
+	sdr_tx_look = jiffies + HZ / 100;
+	if (sdr_rf_rd(s, 1, 0x1a4) & BIT(5))
+		return false;
+	udelay(50);		/* longer than the dip of a re-arm */
+	/* s->err: the bridge doesn't answer, which says nothing; no more looks in this play then. +40: the program itself, at its end */
+	return !(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) && !s->err && !mt76_rr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 40) &&
+	       sdr_tx && !sdr_tx_dry;
+}
+
 /* Feed DPLAY (program command 8) until it is done: prime the ring, start it, refill as it frees room. LOOP: SRC is exactly
  * one ring and repeats, without any transfer while it plays. IQ: SRC is s16 I/Q, else ready DC words. Called with the lock held
  * and the mailbox set up. */
@@ -248,6 +273,10 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 				mt76_rr(dev, mb + SDR_MB_PHASE));
 			s->dead = true;
 			return -EIO;
+		}
+		if (started && iq && !ret && !stopped && sdr_tx_lost(s)) {
+			dev_err(dev->mt76.dev, "sdr: tx: the transmitter went off\n");
+			ret = -EIO;
 		}
 		if (started && !stopped && (ret || signal_pending(current))) {
 			/* feeding stops, so the program runs out within a ring; a repeated ring gets the wrong tag */
@@ -424,10 +453,6 @@ static const u32 sdr_tx_on[][3] = {
 };
 #define SDR_TX_HZ	5805000000ULL
 
-static bool sdr_tx;
-module_param(sdr_tx, bool, 0444);
-MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5805 MHz; owner-approved tests only)");
-
 /* What switches TX off: every register back, last one first, then the RST_CTRL pulse. BEFORE[i] belongs to sdr_tx_on[i], the
  * last one to RST_CTRL. Returns how many. */
 static int sdr_tx_off_ops(const u32 *before, u32 (*ops)[2])
@@ -467,9 +492,6 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
 	return bad ? -EIO : 0;
 }
 
-/* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
-static bool sdr_tx_dry;
-
 /* The program's period (1/256 cycle) for RATE, or why there can't be a transmission now */
 static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 {
@@ -485,7 +507,7 @@ static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 }
 
 /* Transmitter on, without a signal yet. BEFORE is for sdr_tx_off(), which has been called already if this fails. */
-static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 rate, u32 *restarts)
+static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
 {
 	const bool dry = sdr_tx_dry || !sdr_tx;		/* (debugfs may change between two looks) */
 	u32 ops[SDR_MAX_OPS][2];
@@ -520,8 +542,7 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 rate, u32 *restar
 	}
 	/* the program may be the only one left to switch TX off */
 	sdr_play_after(s->dev, ops, sdr_tx_off_ops(before, ops));
-	/* every 1/8 s: only a safety net since the receiver is off (results.txt 106) */
-	sdr_dplay_rearm = dry ? 0 : max(rate / 8 / 4096, 1U);
+	sdr_tx_look = jiffies;
 	return 0;
 }
 
@@ -538,7 +559,7 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 	/* no waiting for the first samples' pages once TX is on; pages that come late after that only end the burst */
 	if (fault_in_readable(u64_to_user_ptr(t->samples), min(t->count, SDR_DPLAY_WORDS) * 4))
 		return -EFAULT;
-	ret = sdr_tx_begin(s, before, t->rate, &t->restarts);
+	ret = sdr_tx_begin(s, before, &t->restarts);
 	if (ret)
 		return ret;
 	ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
@@ -601,7 +622,7 @@ static int sdr_txs_thread(void *arg)
 		if (n)
 			idle = jiffies + SDR_TXS_IDLE;
 		if (!end)
-			end = stop == 2 ? 2 : time_after(jiffies, idle) ? 6 : 0;
+			end = stop == 2 ? 2 : time_after(jiffies, idle) ? 6 : sdr_tx_lost(s) ? 7 : 0;
 		if (!end)
 			sdr_stat_note(level, true);
 		if (end || level > SDR_DPLAY_WORDS - SDR_DPLAY_CHUNK ||
@@ -667,7 +688,7 @@ static int sdr_txs_start(struct mt7921_sdr *s, u32 rate)
 	for (i = 0; !ret && i < SDR_DPLAY_WORDS; i += SDR_DPLAY_CHUNK)
 		ret = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * i, sdr_txs.buf, SDR_DPLAY_CHUNK * 4, 0);
 	if (!ret)
-		ret = sdr_tx_begin(s, sdr_txs.before, rate, &restarts);
+		ret = sdr_tx_begin(s, sdr_txs.before, &restarts);
 	if (ret) {
 		kthread_stop(t);		/* it has not run */
 		return ret;
