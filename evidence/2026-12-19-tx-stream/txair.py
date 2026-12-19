@@ -4,6 +4,7 @@
 #   sudo python3 -I txair.py send RXTEST OUTDIR DATA.cs16   SDR mode up with SDR_TX=1; stops at the first thing that isn't as it should be
 #   ENDS=1 in front of python3: only the ways a stream ends, about 18 s on air
 #   REARM=1 in front of python3: without and with the timed re-arming, 20 s each, ABBA, and a made-up loss of the transmitter; about 82 s on air
+#   PACE=1 in front of python3: messages to the card at 125 and 150 % of the play rate (debugfs dplay_pace) in turns, and 5.85 and 1 MS/s; about 55 s on air
 #   SOAPY=1 in front of python3, with SOAPY_SDR_PLUGIN_PATH: through wifi-sdr's SoapySDR module and GNU Radio, about 22 s on air (with DRY=1 SDR_TX=1 is needed, else
 #   the module has no TX channel; tx_dry keeps it off the air)
 #   DRY=1 in front of python3, SDR mode up without SDR_TX: a rehearsal, nothing goes on air
@@ -52,9 +53,9 @@ def send():
         if r is not None and (r['errno'] or r['end'] not in ends): raise RuntimeError('unexpected end')
         quiet(name)
     class Stream:                                                            # one stream by hand, to end it in different ways
-        def __init__(s): s.fd = os.open('/dev/mt7921_sdr', os.O_RDWR); fcntl.ioctl(s.fd, T.TUNE, struct.pack('<Q', 5805000000)); s.t0 = time.time(); fcntl.ioctl(s.fd, T.TX_START, struct.pack('<I', 5000000))
+        def __init__(s, rate=5000000): s.rate = rate; s.fd = os.open('/dev/mt7921_sdr', os.O_RDWR); fcntl.ioctl(s.fd, T.TUNE, struct.pack('<Q', 5805000000)); s.t0 = time.time(); fcntl.ioctl(s.fd, T.TX_START, struct.pack('<I', rate))
         def put(s, secs):
-            n = int(secs * 5e6) * 4; k = 0
+            n = int(secs * s.rate) * 4; k = 0
             while k < n: k += os.write(s.fd, memoryview(data)[k % len(data):][:min(262144, n - k)])
         def stop(s):
             a = bytearray(24); e = 0
@@ -87,6 +88,13 @@ def send():
             if on and not dry: open(dbg + 'dplay_rearm', 'w').write('152')      # for one play
             s = Stream(); s.put(20); r = s.stop(); step(f'continuous {k}, {"re-armed every 1/8 s" if on else "not re-armed"}, 20 s', s.t0, s.t1, r, (1,))
             if r['gaps']: raise RuntimeError('gaps')
+    def pace():                                                              # PACE=1
+        knob = '/sys/kernel/debug/mt7921_sdr/dplay_pace'
+        try:
+            for k, (rate, pc, secs) in enumerate(((5000000, 125, 10), (5000000, 150, 10), (5000000, 150, 10), (5000000, 125, 10), (5850000, 125, 5), (5850000, 150, 5), (1000000, 150, 5))):
+                open(knob, 'w').write(str(pc)); s = Stream(rate); s.put(secs); r = s.stop(); step(f'continuous {k} {rate / 1e6:g} MS/s {pc} %, {secs} s', s.t0, s.t1, r, (1,)); J['steps'][-2]['rate'] = rate
+                if r['gaps']: raise RuntimeError('gaps')
+        finally: open(knob, 'w').write('150')
     def soapy():                                                             # SOAPY=1
         import SoapySDR; from SoapySDR import SOAPY_SDR_TX as TX, SOAPY_SDR_CF32, SOAPY_SDR_END_BURST
         def kern(d): l = [l for l in subprocess.run(['dmesg'], capture_output=True, text=True).stdout.splitlines() if 'tx stream stopped' in l][-1]; return dict(zip(('end', 'samples', 'gaps', 'late', 'ring_low'), map(int, re.search(r'end (\d+)\): (\d+) samples, (\d+) gaps, (\d+) late, ring low (\d+)', l).groups())), errno=d)
@@ -131,7 +139,7 @@ post("system", pmt.cons(pmt.intern("done"), pmt.from_long(1))); tb.wait(); print
     try:
         if len(ok) < 2 or any(p.poll() is not None for p in procs): raise RuntimeError(f'receivers: only {ok}')
         time.sleep(1); quiet('nothing'); good = T.quiet_cpus(); os.sched_setaffinity(0, good); say('CPUs', good)
-        for k, f in (('ENDS', ends), ('REARM', rearm), ('SOAPY', soapy)):
+        for k, f in (('ENDS', ends), ('REARM', rearm), ('PACE', pace), ('SOAPY', soapy)):
             if os.environ.get(k) == '1': f(); sys.exit(0)
         if dry:                                                              # the single burst with and without that choice, in turns
             for k in range(24):
@@ -158,7 +166,7 @@ post("system", pmt.cons(pmt.intern("done"), pmt.from_long(1))); tb.wait(); print
         json.dump(J, open(OUT + '/air.json', 'w'))
         q = [dict(name='bench single burst', t1=x['t1'], us=2e6, rate=5e6) for x in J['steps'] if x['name'].startswith('single')]
         for x in J['steps']:                                                 # 5 s at a time: the frame numbers repeat after that
-            if x['name'].startswith('continuous'): n = int(x['name'].split()[-2]) // 5; q += [dict(name=f'bench {x["name"][:27]} {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 5 * n - .02 + 5 * k + 5, us=5e6, rate=5e6) for k in range(n)]
+            if x['name'].startswith('continuous'): n = int(x['name'].split()[-2]) // 5; q += [dict(name=f'bench {x["name"][:27]} {5 * k:2d}-{5 * k + 5} s', t1=x['t1'] - 5 * n - .02 + 5 * k + 5, us=5e6, rate=x.get('rate', 5e6)) for k in range(n)]
         json.dump(q, open(OUT + '/bursts.json', 'w'))
     sys.exit(rc)
 def packets(z, f, B):

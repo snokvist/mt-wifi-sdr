@@ -1,0 +1,41 @@
+# latdry.py, nothing on air: the delay of 2 ms writes at each rate and limit
+load 1.13
+5 MS/s, nothing written: off 2.5 ms after the ring
+2.5 MS/s, nothing written: off 3.5 ms after the ring
+1 MS/s, nothing written: off 5.8 ms after the ring
+23:18:28 ok   5 MS/s, normal writer, TX_AHEAD default: delay median 56.4, worst 56.7 ms (at most 57.3); end 1, 0 gaps, 312 late, ring low 18429; off 2.6 ms after the computed end
+23:18:31 ok   5 MS/s, normal writer, TX_AHEAD 10000: delay median 7.9, worst 8.2 ms (at most 8.9); end 1, 0 gaps, 318 late, ring low 18429; off 2.8 ms after the computed end
+23:18:34 ok   5 MS/s, normal writer, TX_AHEAD 4096: delay median 6.8, worst 7.1 ms (at most 7.7); end 1, 0 gaps, 307 late, ring low 18429; off 2.5 ms after the computed end
+23:18:37 ok   5 MS/s, normal writer, TX_AHEAD 2048: delay not known with gaps (at most 7.3); end 1, 15 gaps, 312 late, ring low 18429; off 5.1 ms after the computed end
+23:18:40 ok   2.5 MS/s, normal writer, TX_AHEAD default: delay median 110.8, worst 111.6 ms (at most 112.2); end 1, 0 gaps, 0 late, ring low 14333; off 3.4 ms after the computed end
+23:18:43 ok   2.5 MS/s, normal writer, TX_AHEAD 10000: delay median 12.0, worst 12.7 ms (at most 13.4); end 1, 0 gaps, 0 late, ring low 14333; off 3.3 ms after the computed end
+23:18:46 ok   2.5 MS/s, normal writer, TX_AHEAD 4096: delay median 9.6, worst 10.3 ms (at most 11.0); end 1, 0 gaps, 0 late, ring low 14333; off 3.5 ms after the computed end
+23:18:49 ok   2.5 MS/s, normal writer, TX_AHEAD 2048: delay median 8.8, worst 9.5 ms (at most 10.2); end 1, 0 gaps, 0 late, ring low 14333; off 3.4 ms after the computed end
+23:18:52 ok   1 MS/s, normal writer, TX_AHEAD default: delay median 275.9, worst 277.8 ms (at most 278.5); end 1, 0 gaps, 0 late, ring low 12285; off 4.3 ms after the computed end
+23:18:55 ok   1 MS/s, normal writer, TX_AHEAD 10000: delay median 25.8, worst 27.7 ms (at most 28.4); end 1, 0 gaps, 0 late, ring low 12285; off 4.2 ms after the computed end
+23:18:58 ok   1 MS/s, normal writer, TX_AHEAD 4096: delay median 19.8, worst 21.8 ms (at most 22.5); end 1, 0 gaps, 0 late, ring low 12285; off 4.3 ms after the computed end
+23:19:01 ok   1 MS/s, normal writer, TX_AHEAD 2048: delay median 17.8, worst 19.6 ms (at most 20.4); end 1, 0 gaps, 0 late, ring low 12285; off 4.2 ms after the computed end
+23:19:04 ok   5 MS/s, real-time writer, TX_AHEAD default: delay median 56.4, worst 56.7 ms (at most 57.3); end 1, 0 gaps, 311 late, ring low 18429; off 2.4 ms after the computed end
+23:19:08 ok   5 MS/s, real-time writer, TX_AHEAD 10000: delay median 7.9, worst 8.2 ms (at most 8.9); end 1, 0 gaps, 311 late, ring low 18429; off 2.5 ms after the computed end
+23:19:11 ok   5 MS/s, real-time writer, TX_AHEAD 4096: delay median 6.7, worst 7.1 ms (at most 7.7); end 1, 0 gaps, 315 late, ring low 18429; off 2.5 ms after the computed end
+23:19:14 ok   5 MS/s, real-time writer, TX_AHEAD 2048: delay not known with gaps (at most 7.3); end 1, 8 gaps, 311 late, ring low 18429; off 3.3 ms after the computed end
+23:19:17 ok   2.5 MS/s, real-time writer, TX_AHEAD default: delay median 110.9, worst 111.5 ms (at most 112.2); end 1, 0 gaps, 0 late, ring low 14333; off 3.4 ms after the computed end
+23:19:20 ok   2.5 MS/s, real-time writer, TX_AHEAD 10000: delay median 12.0, worst 12.7 ms (at most 13.4); end 1, 0 gaps, 0 late, ring low 14333; off 3.3 ms after the computed end
+23:19:23 ok   2.5 MS/s, real-time writer, TX_AHEAD 4096: delay median 9.6, worst 10.3 ms (at most 11.0); end 1, 0 gaps, 0 late, ring low 14333; off 3.3 ms after the computed end
+23:19:26 ok   2.5 MS/s, real-time writer, TX_AHEAD 2048: delay median 8.8, worst 9.5 ms (at most 10.2); end 1, 0 gaps, 0 late, ring low 14333; off 3.4 ms after the computed end
+23:19:29 ok   1 MS/s, real-time writer, TX_AHEAD default: delay median 275.9, worst 277.8 ms (at most 278.5); end 1, 0 gaps, 0 late, ring low 12285; off 4.4 ms after the computed end
+23:19:32 ok   1 MS/s, real-time writer, TX_AHEAD 10000: delay median 25.7, worst 27.7 ms (at most 28.4); end 1, 0 gaps, 0 late, ring low 12285; off 4.3 ms after the computed end
+23:19:35 ok   1 MS/s, real-time writer, TX_AHEAD 4096: delay median 19.9, worst 21.8 ms (at most 22.5); end 1, 0 gaps, 0 late, ring low 12285; off 4.4 ms after the computed end
+23:19:38 ok   1 MS/s, real-time writer, TX_AHEAD 2048: delay median 17.7, worst 19.6 ms (at most 20.4); end 1, 0 gaps, 0 late, ring low 12285; off 4.3 ms after the computed end
+0 refused: Invalid argument
+2047 refused: Invalid argument
+262145 refused: Invalid argument
+all pass
+
+# latdry.py long: 10 s each, first on a quiet PC, then with every core busy at nice 19
+== real-time writer, quiet PC: 30 x 10 s, ends other than 1: 0, gaps 0, worst delay of the runs without gaps 7.1 ms
+== real-time writer, every core busy: 30 x 10 s, ends other than 1: 0, gaps 0, worst delay of the runs without gaps 7.0 ms
+== normal writer, every core busy: 3 x 10 s, ends other than 1: 0, gaps 1423, worst delay of the runs without gaps -1.0 ms
+== 2.5 MS/s, real-time writer, every core busy: 6 x 10 s, ends other than 1: 0, gaps 0, worst delay of the runs without gaps 10.3 ms
+== 1 MS/s, the same: 6 x 10 s, ends other than 1: 0, gaps 0, worst delay of the runs without gaps 21.8 ms
+all pass

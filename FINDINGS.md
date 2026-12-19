@@ -494,4 +494,11 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   -EIO. Transmitter off (`norearm-dry.txt`): as many late samples as before, and 300 bursts of random length without a failure or a bridge timeout (an alarm can't go off there).
   On air (`norearm-air.txt`, 20 s each, ABBA): without re-arming no dip and no dropout in 2 x 20 s and no false alarm; with it (debugfs `dplay_rearm` = 152, for one play) the dips are
   back. SNR 24.8 dB in both, QPSK bit errors 0 against 1.4e-5, 16-QAM 6e-5 against 1.0e-4. A loss made up with `tx_dry` ended the stream with 7 within 5 ms. A real one hasn't been seen since the receiver is off.
-- The thread waits busily between messages: about 80 % of one CPU at real-time priority while a stream runs (by its timing, not measured).
+- **Short delay:** `MT7921_SDR_TX_AHEAD` limits how many samples wait when write() takes the next ones, and below 4.3 MS/s the card's ring is filled only as far as 2.4 ms of protection need
+  (`evidence/2026-12-19-tx-latency/`, not on air with the limit set). Writes of 2 ms by a writer that always has more, limit 4096, from write() to the DAC at most 7.1 ms at 5 MS/s (56.7 without
+  a limit), 10.3 at 2.5 (111.6) and 21.8 at 1 (277.8). Computed from the samples counted, the end checked against TX_STOP's return. 2048 leaves gaps at 5 MS/s.
+  With every core busy it needs a SCHED_FIFO writer: 5 minutes at 5 MS/s without a gap; at normal priority 1423 gaps in 30 s, the stream goes on. The feeder may come 3 ms late (`hold.txt`).
+- **With every core busy the stream broke off (end 4) after 1 to 13 s**, until the messages to the card followed each other faster (`pace.txt`). The feeder can only wait busily between them. At 125 % of
+  the play rate that took 93 % of a CPU at 5 MS/s, and the kernel's fair server then gave the CPU to normal programs for 50 ms. At 150 %, and never slower than at 5 MS/s, it takes 78 % there, about
+  44 at 2.5 and 22 at 1. In turns under load, at most 20 s each: 5 of 6 broke off at 125 %, 0 of 6 at 150 %. On air (ABBA, 10 s each) the same signal: SNR 24.0-24.2 dB at both, no QPSK bit error,
+  no new line in the spectrum; 19.6 and 19.7 dB at 5.85 MS/s; 30.1 at 1 MS/s (new pace only). SCHED_DEADLINE was no way out: at 5.85 MS/s the feeder needed more than the 95 % it allows.

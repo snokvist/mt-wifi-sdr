@@ -233,3 +233,8 @@
   received, but a weak carrier stayed on after the card ended a stream by itself. The program now takes every register back; `sdr_tx.py` picks quiet CPUs.
   Third (18 s, only the ways a stream ends): quiet before `TX_STOP` after all four streams the card ended by itself.
   Then the re-arming every 1/8 s went: the driver looks every 10 ms whether the transmitter is on. Fourth on-air test (82 s, with and without it): no dips and no dropout without it.
+
+## 2026-12-19 — transmit stream: a short delay
+- `MT7921_SDR_TX_AHEAD`: a limit for the samples waiting; the card's ring is filled less at low rates. With nothing on air 7.1 ms at most instead of 56.7 at 5 MS/s, with a real-time writer.
+- Found while testing it: with every core busy a stream broke off after some seconds, on main too. The messages to the card follow each other faster now (150 % of the play rate instead of 125);
+  fifth on-air test (55 s): the signal is as good as before.

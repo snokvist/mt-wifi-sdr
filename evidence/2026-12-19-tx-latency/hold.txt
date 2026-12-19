@@ -1,0 +1,18 @@
+# hold.py, nothing on air
+23:22:41 ok   5 MS/s, feeder held up for 2.4 ms, 20 times end 1, 8003584 of 8003584 samples, 0 gaps, ring low 8189, longest 2.40 ms
+23:22:43 ok   5 MS/s, feeder held up for 3 ms, 20 times end 1, 8060928 of 8060928 samples, 0 gaps, ring low 6141, longest 3.00 ms
+         5 MS/s, 4 ms: end 4, ring low 0
+23:22:46 ok   2.5 MS/s, feeder held up for 2.4 ms, 20 times end 1, 4136960 of 4136960 samples, 0 gaps, ring low 10237, longest 2.40 ms
+23:22:48 ok   2.5 MS/s, feeder held up for 3 ms, 20 times end 1, 4161536 of 4161536 samples, 0 gaps, ring low 8189, longest 3.00 ms
+         2.5 MS/s, 4 ms: end 1, ring low 6141
+         2.5 MS/s, 6 ms: end 4, ring low 0
+23:22:53 ok   1 MS/s, feeder held up for 2.4 ms, 20 times end 1, 1810432 of 1810432 samples, 0 gaps, ring low 10237, longest 2.40 ms
+23:22:55 ok   1 MS/s, feeder held up for 3 ms, 20 times end 1, 1826816 of 1826816 samples, 0 gaps, ring low 10237, longest 3.00 ms
+         1 MS/s, 4 ms: end 1, ring low 10237
+         1 MS/s, 6 ms: end 1, ring low 8189
+         1 MS/s, 8 ms: end 1, ring low 6141
+         1 MS/s, 12 ms: end 4, ring low 0
+23:23:18 ok   2.5 MS/s, 225 packets with pauses end 1, 3729219 of 3729219 samples, 224 gaps, ring low 12285
+23:23:33 ok   1 MS/s, 200 packets with pauses end 1, 2872384 of 2872384 samples, 199 gaps, ring low 10237
+23:23:33 ok   the card played what it was sent
+all pass
