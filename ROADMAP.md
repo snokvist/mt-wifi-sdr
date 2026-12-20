@@ -18,8 +18,8 @@ checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's
 2. **The way back.** *Works, measured once, 2026-12-20, at short distance:* one 8812BU at the far end sends and receives, a second one next to the MT7922 receives (`two.py`, FINDINGS).
    - Why not the MT7922 itself: it received no 5 MHz frame in any of seven settings (0 of 40 each, a second 8812BU 38 to 40). In four of the seven it took no frames at all, so there it may not have been listening; two of those
      were width classes without the pulse of B.1.
-   - Open: 7.5 to 14.8 % of the answers are lost while the MT7922 sends at 40 to 80 % load, mostly those that had to wait for one of its frames; why is not known. Losses 10 ms apart are independent, so copies that far apart should leave about 2 % at 80 % load with two
-     and 0.3 % with three (calculated). Or a short wait after the MT7922's frame before answering (not tried), or pauses in its sending.
+   - 7.5 to 14.8 % of the answers are lost while the MT7922 sends at 40 to 80 % load, mostly those that had to wait for one of its frames; why is not known. Sent twice, 7 ms apart, 2.75 % are lost at 80 % load, three times 0.75 % (measured once, at short distance). That may do for small packets
+     that tolerate about 1 % loss and up to 20 ms delay, such as control commands; with three copies the loss there rises from 0.4 to 1.3 %. Not tried: a short wait after the MT7922's frame before answering, or pauses in its sending.
    - Then: repeats of lost packets there, with existing software.
    - Or ordinary 20 MHz Wi-Fi frames as the way back: the MT7922 took some with the register bits of the 5 MHz transmitter set and nothing sent (85 of other people's in about 1 s, `rx.py ctl`; how well it hears is not measured), so no extra adapter on its side.
      The other end would have to send at 20 MHz while its 8812BU listens at 5, so it has to switch or needs a second one. Not tried as a link, nor in the pauses between the MT7922's own frames.
