@@ -67,8 +67,9 @@ cleaner way for data.
 
 The only SoapySDR module for these cards since `soapy/` was removed here.
 
-1. **Choice of chain at 80 MS/s.** wifi-sdr always takes chain 0 there, but which one hears better varies: beacons at 2437 MHz 13.5 dB on chain 0 and 19.2 on chain 1, a weak carrier 4 dB better on chain 0 (FINDINGS). The driver can do it (`MT7921_SDR_CHAIN`).
-2. **A flag when samples are lost on the card.** The Receiver then restarts the stream, but a SoapySDR program isn't told (read in the code, not provoked).
+1. **Choice of chain at 80 MS/s.** *Done 2026-12-20, wifi-sdr #85:* a stream of channel 1 alone gets chain 1. Which chain hears better varies: beacons at 2437 MHz 13.5 dB on chain 0 and 19.2 on chain 1, a weak carrier 4 dB better on chain 0 (FINDINGS).
+   Checked on the MT7922; left: the MT7921, and a switch in wsdr-studio.
+2. **A flag when samples are lost on the card.** *Done 2026-12-20, wifi-sdr #85:* the program gets one overflow, checked with a provoked loss.
 3. **160 MS/s for SoapySDR programs.** wifi-sdr's Receiver has it, its SoapySDR module doesn't list it. Good for looking at a wide spectrum only: about 58 % of the samples arrive.
 
 ## Closed: don't repeat without a new reason
