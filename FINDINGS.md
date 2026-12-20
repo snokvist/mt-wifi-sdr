@@ -50,8 +50,7 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
     60 were still on 4 (`dcmove.txt`). Narrow on chain 0 in 28 of 28 starts, 17 of 44 with the driver before (four series;
     6 of 10 side by side, `dipfix.txt`). Without the 100 ms before the first
     look 4 of 20 starts went wide afterwards (`dipfix-nowait.txt`).
-  - **What it costs:** chain 1 ended on 4 in none of these 28 starts, so it is wide now; before, in some starts, narrow. A program that stays on AGC (SoapySDR's
-    default) gets chain 0 at LNA step 4, so a strong signal may clip sooner (not measured). Zero runs: 4 of 28 starts had one in 7 s, before 2 of 10; but one
+  - **What it costs:** chain 1 ended on 4 in none of these 28 starts, so it is wide now; before, in some starts, narrow. A program that stays on AGC (the default of the SoapySDR module removed on 2026-12-20) gets chain 0 at LNA step 4, so a strong signal may clip sooner (not measured). Zero runs: 4 of 28 starts had one in 7 s, before 2 of 10; but one
     start of the version before the wait had 26. Only at this desk, with Wi-Fi traffic at 2437 MHz.
   - **Not certain:** in 1 of 73 later starts chain 0 was still on step 3 after the 10 retries (`evidence/2026-12-19-gain-invert/dip-steps.txt`), and the dip was wide
     (-17.3 / -10.1 dB at 0.2 / 0.5 MHz; `ways.txt`, start 2). The kernel log says so: "LNA step 3 kept after 10 retries".

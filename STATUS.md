@@ -7,14 +7,14 @@ _Updated 2026-12-20_
 2.4 GHz (2390-2500 MHz), 5 GHz (5150-5850 MHz) and 6 GHz (5925-6440 MHz) on this die's own tables; 6 GHz
 receives (a radiated CW from an RTL8812BU at 5995 and 6145 MHz on both chains). **Almost no zero runs** (one in 7 s in 4 of 28 starts) on any tap: bring-up clears chain 0 CSD
 `+0x124` [27:24] (FINDINGS "What blanks taps 4/5"). One chain (0 or 1, tap 4/5): 40 and 80 MS/s
-continuous, 160 gapped (pieces of 83968 samples, 58 % kept; `MT7921_SDR_BREAKS` tells them apart). **Both chains at once** (`MT7921_SDR_CHAIN` 2, Soapy channels [0, 1]): 40 MS/s
+continuous, 160 gapped (pieces of 83968 samples, 58 % kept; `MT7921_SDR_BREAKS` tells them apart). **Both chains at once** (`MT7921_SDR_CHAIN` 2): 40 MS/s
 each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s runs clean (40 MS/s on
 2.4 GHz, 40 and 80 on 5 and 6 GHz). Live retune within a band, manual gain, on Ubuntu 7.0.0-48 (FINDINGS). debugfs
 `mt7921_sdr/phy` and `rf` in SDR mode, every write undone at `sdr-down.sh`. Against an RTL8812BU on the
 same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahead at 2.4 GHz.
 
 **MT7921** (`14c3:7961`, 2026-12-20, one card): 40 and 80 MS/s on either chain, 40 each on both at once, 2.4 and 5 GHz, receive only; gain
-steps measured. Open: wifi-sdr and Soapy (they know the MT7922's id, rates, 6 GHz and five LNA steps). FINDINGS "MT7921".
+steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FINDINGS "MT7921".
 
 ## Next
 
@@ -52,7 +52,7 @@ digital gain and headroom at the dual tap (LNA 3 at 2.4 GHz near strong neighbou
 the zero runs (chain 0 CSD `+0x124`; chain 1's gain then through its own A-die clamp), 6 GHz tables and
 reception.
 
-## Gaps against wifi-sdr
+## Gaps against wifi-sdr's USB adapters
 
-See wifi-sdr `notes/mt7922-sdr.md`. Fixed by the hardware: PCIe 2.0 x1 (~373 MB/s), an internal card that
-takes the host's Wi-Fi and Bluetooth.
+No rates below 40 MS/s (nothing decimates yet). Fixed by the hardware: PCIe 2.0 x1 (~373 MB/s), and an internal card that needs
+its own kernel module and takes the host's Wi-Fi and Bluetooth.

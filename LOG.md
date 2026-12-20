@@ -249,3 +249,10 @@
 - Card tables read with the vendor firmware on the owner's second PC (`tools/adie_scan.sh`), then the port: program, tables, LO with VCO
   calibration and 80 MHz filter per chip. First start worked: 40 and 80 MS/s on both chains and bands. Both chains at once ran twice as
   fast as asked; fixed, 60 s on each band clean. Gain steps from beacons. MT7922 rechecked with the merged driver. FINDINGS "MT7921", `evidence/2026-12-20-mt7921/`.
+
+## 2026-12-20: one SoapySDR module
+
+- Removed `soapy/` (`driver=mt7922`, upstream's, MIT, last at `03c93c0`). wifi-sdr's module (`driver=wsdr,pid=0x0616`, GPL-2.0) is the one kept: it also reaches 6 GHz, transmits,
+  knows the MT7921, has gain in measured dB and reports an overflow when the program reads too slowly; the old one had none of that.
+- Only the old one had: chain 1 alone at 80 MS/s, both chains at 80 MS/s each (gapped), 160 MS/s (gapped, without telling where), tuning to any frequency in hardware (wifi-sdr's: 5 MHz steps,
+  the rest shifted digitally), and LNA, LPF and digital gain as separate settings. The driver still has all of them (`MT7921_SDR_START`, `_CHAIN`, `_TUNE`, `_GAIN`). What is worth adding to wifi-sdr: ROADMAP D.

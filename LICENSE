@@ -6,8 +6,7 @@ in LICENSES/.
                         MediaTek's mt76 driver, whose hunks keep their
                         original attribution
   MIT                   everything else: the MCU program and its build script
-                        (firmware/), the SoapySDR module (soapy/), scripts
-                        (tools/) and documentation
+                        (firmware/), scripts (tools/) and documentation
 
 Copyright (c) 2026 unstablerobotgf
 

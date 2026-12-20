@@ -61,6 +61,14 @@ cleaner way for data.
    - Firmware dumps are MediaTek's: never commit them.
 2. **Recordings next to normal Wi-Fi.** By its reading of the MT7921's firmware, [2] has a command (ext `0x56`) that starts a capture without the RF test mode. Untested on the MT7922. Gives short snapshots, no stream: a tool for checks, not a receiver.
 
+## D. wifi-sdr's receiver and SoapySDR module
+
+The only SoapySDR module for these cards since `soapy/` was removed here.
+
+1. **Choice of chain at 80 MS/s.** wifi-sdr always takes chain 0 there, but which one hears better varies: beacons at 2437 MHz 13.5 dB on chain 0 and 19.2 on chain 1, a weak carrier 4 dB better on chain 0 (FINDINGS). The driver can do it (`MT7921_SDR_CHAIN`).
+2. **A flag when samples are lost on the card.** The Receiver then restarts the stream, but a SoapySDR program isn't told (read in the code, not provoked).
+3. **160 MS/s for SoapySDR programs.** wifi-sdr's Receiver has it, its SoapySDR module doesn't list it. Good for looking at a wide spectrum only: about 58 % of the samples arrive.
+
 ## Closed: don't repeat without a new reason
 
 - **5 MHz frames in the MT7921's receiver** ([1], notes/03). On the MT7922 nothing came in the seven settings of A.2; only the retest in B.1 is left. For 10 MHz, [1] (notes/03) tried 1481 single register changes on the MT7921; none worked.
