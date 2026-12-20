@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # mt-wifi-sdr evidence, session.sh rates|rx|live|two prep|air|ctl : loads the test driver (built with driver/mt76-5mhz-frames.patch), sets the lowest power, runs the script, puts the stock driver back. Run as the user.
-# air TRANSMITS at 5805 MHz (rates about 1 s, rx about 1.1 s from an 8812BU, live up to 60 s, with FAST=1 the rates from 9 Mb/s up, two up to 40 s from the MT7922 and an 8812BU): only with the owner's OK. Needs RXTEST, DEVOURER_BUILD, MT76 (folder with the modules), WORK (results), COORD (a lock program: COORD lock|unlock ADAPTER WHO; `true` without one).
+# air TRANSMITS at 5805 MHz (rates about 1 s, rx about 1.1 s from an 8812BU, live up to 60 s, with FAST=1 the rates from 9 Mb/s up, two up to 40 s, with RIST 33, from the MT7922 and an 8812BU): only with the owner's OK. Needs RXTEST, DEVOURER_BUILD, MT76 (folder with the modules), WORK (results), COORD (a lock program: COORD lock|unlock ADAPTER WHO; `true` without one).
 set -u; WHAT=$1; MODE=$2; case $WHAT-$MODE in rates-prep|rates-air|rx-prep|rx-air|rx-ctl|live-prep|live-air|two-prep|two-air) ;; *) exit 2;; esac
 B=$(cd "$(dirname "$0")" && pwd); O=$WORK/$WHAT-$MODE; M=$MT76; IF=wlp2s0; C=$COORD; DOWN=$B/../../tools/sdr-down.sh
 $C lock 8812bu claude "MT7922 5 MHz frames, $WHAT, $([ $MODE = air ] && echo 'ON AIR 5805 MHz, owner-approved' || echo 'nothing sent'), ~1 min" || exit 1
@@ -24,7 +24,7 @@ if [ -e /sys/class/net/$IF ] && sudo sh -c 'ls /sys/kernel/debug/ieee80211/phy*/
 	low=$(awk '/^OFDM \(tmac\)/{m=0; for(i=4;i<=NF;i++) if($i>m) m=$i; print (NF==11 && m>0 && m<=12) ? "yes" : "no"}' $O/sku.txt); echo "lowest power: $low"
 	if [ "$low" = yes ] && iw dev $IF info | grep -q "type monitor" && iw dev $IF info | grep -q "5805 MHz), width: 20 MHz"; then
 		for a in 820b00a0 83081000; do echo "$a 1" | sudo tee $P/mcu_rr >/dev/null; sudo timeout 10 cat $P/mcu_rr; done
-		[ -z "$(sudo dmesg --since "$T" | grep -iE "mt7921e.*(timeout|timed out|reset|error)")" ] && { sudo timeout -s INT -k 5 100 env RXTEST=$RXTEST DEVOURER_BUILD=$DEVOURER_BUILD FREQ=${FREQ:-5805} FAST=${FAST:-0} COPIES=${COPIES:-0} python3 -I $B/$WHAT.py $MODE $O; rc=$?; }
+		[ -z "$(sudo dmesg --since "$T" | grep -iE "mt7921e.*(timeout|timed out|reset|error)")" ] && { sudo timeout -s INT -k 5 100 env RXTEST=$RXTEST DEVOURER_BUILD=$DEVOURER_BUILD FREQ=${FREQ:-5805} FAST=${FAST:-0} COPIES=${COPIES:-0} ${RIST:+RIST=$RIST} python3 -I $B/$WHAT.py $MODE $O; rc=$?; }
 	else echo "not in the mode wanted"; fi
 else echo "the test driver did not come up"; fi
 echo "rc $rc"; off

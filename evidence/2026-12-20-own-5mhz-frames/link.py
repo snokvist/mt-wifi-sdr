@@ -12,11 +12,14 @@ def frame(n, d, rate):
     f = HEAD + struct.pack('<H', (n & 0xfff) << 4) + LLC + struct.pack('<IH', n & 0xffffffff, len(d)) + d
     return struct.pack('<BBHIBxH', 0, 0, 12, 1 << 2 | 1 << 15, rate, 8) + f + bytes(size - 4 - len(f)), size
 def air(size, rate): return 4e-6 * (20 + 4 * math.ceil((22 + 8 * size) / BITS[rate]))                 # s
-def tx(send, rate, port, stop, stat):
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20); s.bind(('127.0.0.1', port)); s.settimeout(.1); n = 0; free = 0
+def udp(port=0): s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20); s.bind(('127.0.0.1', port)); s.settimeout(.1); return s
+def tx(send, rate, port, stop, stat, s=None, peer=None):
+    """s, peer: for programs that want their answers from the address they send to: one socket for both directions, and a list that takes the program's address (for rx)"""
+    s = s or udp(port); n = 0; free = 0
     while not stop.is_set():
-        try: d = s.recv(65535)
+        try: d, a = s.recvfrom(65535)
         except socket.timeout: continue
+        if peer is not None: peer[:] = [a]
         if len(d) > MAX: stat['too_long'] = stat.get('too_long', 0) + 1; continue
         f, size = frame(n, d, rate); now = time.monotonic(); free = max(now, free) + air(size, rate) + 450e-6      # with the pause the MAC keeps at a quarter clock
         if free - now > .015: time.sleep(free - now - .015)                                          # at most 15 ms wait in the card
@@ -24,8 +27,8 @@ def tx(send, rate, port, stop, stat):
 def tail(b):
     """Is the checksum of a frame of ours right but for its last two bits? Those arrive wrong at times from 9 Mb/s on air up, with the data right: the card cuts the tail bits after them."""
     return (zlib.crc32(HEAD + struct.pack('<H', (int.from_bytes(b[8:12], 'little') & 0xfff) << 4) + b[:-4]) ^ int.from_bytes(b[-4:], 'little')) & 0x3fffffff == 0
-def rx(lines, out, stat, llc=LLC):
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); last = []
+def rx(lines, out, stat, llc=LLC, s=None):
+    s = s or udp(); to = out if isinstance(out, list) else [('127.0.0.1', out)]; last = []
     for l in lines:
         if not l.startswith('{"ev":"rx.frame"'): continue
         try: e = json.loads(l); b = bytes.fromhex(e['body'])
@@ -33,7 +36,7 @@ def rx(lines, out, stat, llc=LLC):
         if len(b) < 18 or b[:8] != llc or e.get('crc') and not tail(b): stat['bad'] = stat.get('bad', 0) + 1; continue
         n, k = struct.unpack('<IH', b[8:14])
         if 18 + k > len(b) or n in last: stat['bad'] = stat.get('bad', 0) + 1; continue
-        last = (last + [n])[-64:]; s.sendto(b[14:14 + k], ('127.0.0.1', out)); stat['got'] = stat.get('got', 0) + 1; stat['tail'] = stat.get('tail', 0) + bool(e.get('crc'))
+        last = (last + [n])[-64:]; [s.sendto(b[14:14 + k], a) for a in to]; stat['got'] = stat.get('got', 0) + 1; stat['tail'] = stat.get('tail', 0) + bool(e.get('crc'))
 def rxdemo(bus): return subprocess.Popen([DEV], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(os.environ, DEVOURER_PID='0xb812', DEVOURER_USB_BUS=bus, DEVOURER_USB_PORT='1', DEVOURER_CHANNEL='161', DEVOURER_NB_BW='5', DEVOURER_STREAM_OUT='1', DEVOURER_RX_AGG_SA='02:56:05:05:05:05', DEVOURER_RX_KEEP_CORRUPTED='1'))     # for tail()
 def raw(IF): s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW); s.bind((IF, 0)); return s.send
 def test(rate):
