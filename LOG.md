@@ -260,3 +260,4 @@
 ## 2026-12-20: 5 MHz frames at the faster rates
 
 - The card's own 5 MHz frames at 9, 12 and 13.5 Mb/s on air, 60 each, once: 151 of 180 right, the other 29 wrong only in the checksum's last one or two bits. FINDINGS "The card's own 5 MHz Wi-Fi frames", ROADMAP A.1.
+- The UDP link at these rates, once, 47 s: 32,027 of 32,109 packets, every byte right, up to 4.90 Mb/s of data. The receiver accepts a checksum wrong in the last two bits only; for that devourer's `rxdemo` has to pass damaged frames on (`DEVOURER_RX_KEEP_CORRUPTED`).

@@ -1,5 +1,5 @@
 # mt-wifi-sdr evidence, live.py prep|air OUT : UDP through link.py: MT7922 (5 MHz frames, 5805 MHz, lowest power) -> 8812BU on bus 1. session.sh loads the test driver first; run as root.
-# prep: the whole sequence, but no frame is handed to the card. air: TRANSMITS up to 60 s: 2 s trial, then 20 s at 3, 20 s at 6 and 18 s at 1.5 Mb/s on air; with FAST=1 2 s, then 15 s each at 9, 12 and 13.5. Stops if packets stop arriving. Owner's OK each time.
+# prep: the whole sequence, but no frame is handed to the card. air: TRANSMITS up to 60 s: 2 s trial, then 20 s at 3, 20 s at 6 and 18 s at 1.5 Mb/s on air; with FAST=1 2 s, then 15 s each at 9, 12 and 13.5. Stops if packets stop arriving or arrive wrong. Owner's OK each time.
 import glob, json, os, random, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link; from rec import Rec, psd, band
 MODE, OUT = sys.argv[1:3]; IF = 'wlp2s0'; AIR = MODE == 'air'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; FAST = os.environ.get('FAST') == '1'

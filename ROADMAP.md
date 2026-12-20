@@ -9,19 +9,18 @@ the power is cut. Trials of 1 to 2 minutes.
 ## A. Data link on the card's own 5 MHz Wi-Fi frames
 
 **Where it stands.** With the vendor firmware and `driver/mt76-5mhz-frames.patch`, the card's own transmitter at a quarter of its clock sends clean 5 MHz wide Wi-Fi frames (method: [1], notes 03, 07, 10). One-way UDP to an RTL8812BU: 18,231 of 18,248
-packets in 60 s at 5805 MHz, lowest power, short distance; up to 3.1 Mb/s of data at 6 Mb/s on air. **The card cuts the last symbol of every frame we measured**, so lengths should leave only tail bits there: (16 + 8 * bytes with
+packets in 60 s at 5805 MHz, lowest power, short distance; up to 3.1 Mb/s of data at 6 Mb/s on air, 4.9 at 13.5 (item 1). **The card cuts the last symbol of every frame we measured**, so lengths should leave only tail bits there: (16 + 8 * bytes with
 checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's own 5 MHz Wi-Fi frames" and
 `evidence/2026-12-20-own-5mhz-frames/`.
 
-1. **Use 9, 12 and 13.5 Mb/s on air.** *Measured once, 60 frames each; not in the link yet.*
-   - Result: 54, 50 and 47 of 60 arrived right. The other 29 had every data bit right, only the last bit or two of the checksum wrong, probably because the card cuts the tail bits after it (FINDINGS). So the signal is good enough at short distance, and [1]'s
-     failures at 9 and 13.5 (notes/10; 104 bits of its 119-byte frames lie in the cut symbol) fit the cut as well (inferred).
-   - Next: a receiver that takes a frame whose checksum is wrong in the last two bits only. All 180 would have passed. The price: the check is then 30 bits instead of 32. It needs the damaged frames and their header to recompute the checksum: devourer's `rxdemo` hands out data and checksum, and the header our sender writes is known.
-   - Then: the UDP link at these rates. Sending needs the owner's OK.
+1. **9, 12 and 13.5 Mb/s on air.** *Measured once, 2026-12-20, at short distance:* 32,027 of 32,109 packets in 47 s, up to 4.9 Mb/s of data. The receiver has to accept frames whose checksum is wrong in the last two bits only, probably because the card cuts the tail bits after it;
+   without that, 5 to 16 % would have been lost (FINDINGS). [1]'s failures at 9 and 13.5 (notes/10; 104 bits of its 119-byte frames lie in the cut symbol) fit the cut as well (inferred). Programs that drop every frame with a wrong checksum need a change, or stay at 6 Mb/s.
 2. **The way back.** *Needs a decision by the owner.*
    - Why: the MT7922 received no 5 MHz frame in any of seven settings (0 of 40 each, a second 8812BU 38 to 40). In four of the seven it took no frames at all, so there it may not have been listening; two of those
      were width classes without the pulse of B.1.
    - Simplest: one 8812BU sends, another one next to the MT7922 receives. Both do 5 MHz in hardware. One card for both: see 6.
+   - Or ordinary 20 MHz Wi-Fi frames as the way back: the MT7922 took some with the register bits of the 5 MHz transmitter set and nothing sent (85 of other people's in about 1 s, `rx.py ctl`; how well it hears is not measured), so no extra adapter on its side.
+     The other end would have to send at 20 MHz while its 8812BU listens at 5, so it has to switch or needs a second one. Not tried as a link, nor in the pauses between the MT7922's own frames.
    - Or SDR mode with a receiver in software (gr-ieee802-11 decoded these frames from a recording): not while the card sends, and switching takes seconds.
 3. **Not tested yet:** range, higher power (each needs its own OK), other channels, HT frames with the right lengths.
 4. **Frames stuck in the card.** Once 119 frames left in the queue went out 20 MHz wide when the mode was switched off.
@@ -33,7 +32,7 @@ checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's
    - *2.5 MHz wide frames* (`0x83081000` [30:28] = 7): half the noise bandwidth, so about 3 dB (calculated). Against it: on the MT7921 only about 30 + N/2 of N symbols arrive, so long frames need padding for nearly twice the
      airtime and a checksum of their own; the longest seen took 17.3 ms ([1], notes/10). No receiver in hardware is known to us.
    - *LDPC, STBC over both antennas, or HE-ER*: the MT7921 sends all three at 5 MHz ([1], notes/10, which calls HE-ER the most robust). First check whether the 8812BU receives them at 5 MHz.
-   - *Error correction over packets*, for example [wfb-ng](https://github.com/svpcom/wfb-ng) (not tried): only if losses matter. At short distance 0.09 % were lost without it.
+   - *Error correction over packets*, for example [wfb-ng](https://github.com/svpcom/wfb-ng) (not tried): only if losses matter. At short distance 0.09 % (up to 6 Mb/s on air) and 0.26 % (9 to 13.5) were lost without it.
 6. **Sending and receiving on one card.**
    - MT7921: shown by [1] (notes/09, 10; USB card). A changed vendor firmware streams I/Q to the host between sends, the host decodes it. Two nodes: 54 to 59 of 60 pings with error correction, 0.2 to 0.4 s round trip.
    - MT7922: unlikely. Its firmware is encrypted, so it can't be changed the same way, and it loads a part at `0xe0200000`, where our capture ring lies.

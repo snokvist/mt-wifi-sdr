@@ -1,8 +1,8 @@
 # One run each, 2026-12-20, 5805 MHz, lowest power, MT7922 -> 8812BU (5 MHz mode), another 8812BU recording 40 MHz. The scripts' paths were made general afterwards; rates.py is the version of the third run. Output shortened.
 # Driver: tools/build.sh with MT76_PATCH = mt76-sdr-ubuntu-7.0, mt76-adie-read and mt76-5mhz-frames (all in driver/), loaded without sdr=1. That gives the source of the third run of rates.py, of rx.py and of live.py (but for the SDR mode's files, which were older there and play no part in this mode).
 # The first run's driver had no length check, no wait for the queue and no handling of stuck frames; the second run's had no nb5_rx.
-# session.sh joins the scripts the runs were started with. Run itself only as `live prep` (11:55, nothing sent): rc 0, stock driver, Wi-Fi and Bluetooth back.
-# The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py; with the fourth run the faster rates, eval.py's look at the wrong checksums and ending.py's lower threshold were added (the earlier results stay the same). In live.py's lines "twice" is always 0: link.py drops repeats.
+# session.sh joins the scripts the runs were started with. Run itself for the last live run, at the faster rates, and its rehearsals.
+# The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py; with the fourth run the faster rates, eval.py's look at the wrong checksums and ending.py's lower threshold were added (the earlier results stay the same); for the live run at the faster rates link.py's tolerance for the checksum's last two bits, their rates and a stop at the first wrong packet. In live.py's lines "twice" is always 0: link.py drops repeats.
 
 # rates.py and eval.py, first run: 60 frames a series, 200 and 1200 bytes. HT 0 blocked the queue: of it one frame went out, of OFDM 48 none before the switch-off
 8812BU: 75 frames right byte for byte, 107 with a wrong checksum, 0 with other contents, 0 twice
@@ -82,3 +82,14 @@ RESULT as it is: other frames 95
 10:23:00 1.5 Mb/s on air, 18 s: 2778 frames given to the card, 2774 of 2778 packets arrived (0.14 % lost), 0 wrong, 0 twice, 1.01 Mb/s of data; delay ms: median 9.0, 99 % 11.2, worst 12.8; on air 13.1 s
 10:23:02 switched off: 0 00000000 90000000
 10:23:04 after the switch-off: -69.7 dBFS in our 5 MHz (before: -69.9); loudest 3 us in all 40 MHz around it: -52.7 dBFS
+
+# live.py air with FAST=1 (12:15): 9, 12 and 13.5 Mb/s on air. Packets "with the checksum's last bits wrong" are among those that arrived: without the tolerance they would be lost (5.1, 5.3, 14.4 and 15.6 % in all)
+12:15:51 quiet before: -70.0 dBFS in our 5 MHz
+12:15:56 switched on: 1 0000000a d0000000
+12:15:58 9 Mb/s on air, 2 s: 1178 frames given to the card, 1178 of 1178 packets arrived (0.00 % lost), 0 wrong, 60 with the checksum's last bits wrong, 0 twice, 3.99 Mb/s of data; delay ms: median 2.6, 99 % 3.2, worst 3.6; on air 1.1 s
+12:16:14 9 Mb/s on air, 15 s: 9045 frames given to the card, 9041 of 9045 packets arrived (0.04 % lost), 0 wrong, 472 with the checksum's last bits wrong, 0 twice, 3.98 Mb/s of data; delay ms: median 2.6, 99 % 2.9, worst 4.3; on air 7.9 s
+12:16:29 12 Mb/s on air, 15 s: 10573 frames given to the card, 10517 of 10573 packets arrived (0.53 % lost), 0 wrong, 1471 with the checksum's last bits wrong, 0 twice, 4.62 Mb/s of data; delay ms: median 2.3, 99 % 2.5, worst 3.4; on air 7.2 s
+12:16:45 13.5 Mb/s on air, 15 s: 11313 frames given to the card, 11291 of 11313 packets arrived (0.19 % lost), 0 wrong, 1747 with the checksum's last bits wrong, 0 twice, 4.90 Mb/s of data; delay ms: median 2.1, 99 % 2.5, worst 5.6; on air 6.9 s
+12:16:48 switched off: 0 00000000 90000000
+12:16:49 after the switch-off: -69.7 dBFS in our 5 MHz (before: -70.0); loudest 3 us in all 40 MHz around it: -53.7 dBFS
+of the 82 missing packets 77 stand alone, the others come as a group of 3 and one of 2 (from live.json)
