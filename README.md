@@ -3,8 +3,8 @@
 > `MT76_PATCH`), `tools/nds32-binutils.sh`, **5 GHz (5150-5850 MHz) and 6 GHz (5925-6440 MHz)** on A-die
 > tables read from our own die (`driver/sdr_tables.h`), **both chains at once** (`MT7921_SDR_CHAIN` 2:
 > 40 MS/s each, continuous) or either alone (40/80 MS/s continuous), **almost no zero runs** at frame starts
-> (chain 0 CSD `+0x124`), SoapySDR channels 0, 1 or both, and a benchmark against
-> [wifi-sdr](https://github.com/snokvist/wifi-sdr). See STATUS.md and FINDINGS.md. The text below is
+> (chain 0 CSD `+0x124`), and a benchmark against
+> [wifi-sdr](https://github.com/snokvist/wifi-sdr), which also has the SoapySDR module for these cards. See STATUS.md and FINDINGS.md. The text below is
 > upstream's and still describes 2.4 GHz only.
 >
 > **MT7921** (`14c3:7961`): receives at 40 and 80 MS/s on 2.4 and 5 GHz, both chains at once at 40 each; no transmitting (FINDINGS "MT7921").
@@ -16,7 +16,7 @@
 # mt7922-sdr
 
 Raw IQ capture from the MediaTek MT7922 (PCI `14c3:0616`, sold as the AMD RZ616) WiFi 6E
-adapter, exposed as a character device and a SoapySDR source.
+adapter, exposed as a character device; SoapySDR programs use it through wifi-sdr's module.
 
 The vendor firmware is not loaded. A small NDS32 program is downloaded through the boot ROM
 instead. It powers up the WF PHY, configures the in-chip capture block (ICAP), and streams
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/e588e4c8-e7f4-4daa-860c-82df044ef805
 | Sample rates | 40, 80 MSps continuous; 160 MSps gapped (PCIe 2.0 x1 limit) |
 | Format | 14-bit I/Q in 32-bit words (12 significant bits) |
 | Gain | PHY AGC, or manual LNA (0..4), LPF (0..9), digital (-32..31) |
-| Host interface | `/dev/mt7921_sdr` (read + ioctl), SoapySDR module `mt7922` |
+| Host interface | `/dev/mt7921_sdr` (read + ioctl), SoapySDR through [wifi-sdr](https://github.com/snokvist/wifi-sdr) |
 
 > **Warning.** This replaces the WiFi firmware while it runs and writes analog front-end
 > registers with values read from the vendor firmware on one specific die. The driver refuses
@@ -55,7 +55,7 @@ flowchart LR
     subgraph host["Linux host"]
         rx["mt7921-common<br/>sdr_rx.c"] --> ring["64 MiB ring"]
         ring --> dev["/dev/mt7921_sdr<br/>sdr_stream.c"]
-        dev --> soapy["SoapySDR module"]
+        dev --> soapy["wifi-sdr<br/>SoapySDR module"]
         soapy --> app["SDR++, GNU Radio, ..."]
         ctl["mt7921e<br/>sdr_mcu.c, sdr_rf.c"]
     end
@@ -71,16 +71,15 @@ everything the host cannot reach: the PHY registers at `0x83xxxxxx`, the ICAP gr
 ## Quick start
 
 Requirements: kernel headers and the `drivers/net/wireless/mediatek/mt76` source for the
-running kernel; an NDS32 binutils build (`nds32le-elf-as`, `-ld`, `-objcopy`); Python 3. For
-the plugin: SoapySDR and CMake. For the check script: numpy.
+running kernel; an NDS32 binutils build (`nds32le-elf-as`, `-ld`, `-objcopy`); Python 3. For the
+check script: numpy.
 
 ```sh
 tools/build.sh /path/to/linux/drivers/net/wireless/mediatek/mt76
 sudo tools/sdr-up.sh               # WiFi and Bluetooth go away, /dev/mt7921_sdr appears
 tools/sdr_check.py                 # rates, retune, gain, 802.11b beacon detection
 
-cmake -S soapy -B build/soapy && cmake --build build/soapy
-SOAPY_SDR_PLUGIN_PATH=$PWD/build/soapy SoapySDRUtil --find=driver=mt7922
+# SoapySDR: build wifi-sdr with -DWSDR_SOAPY=ON (its README); device driver=wsdr,pid=0x0616 (MT7922) or pid=0x7961 (MT7921)
 
 sudo tools/sdr-down.sh             # registers restored, WiFi and Bluetooth back
 ```
@@ -106,7 +105,6 @@ driver/
 firmware/
   sdr_fw.S             the MCU program (ops command, stream command)
   build_fw.py          assembler driver, PDA checksum, header generator
-soapy/                 SoapySDR module
 tools/                 build, up/down, end-to-end check
 docs/                  see below
 LICENSE                which licence covers which path

@@ -28,7 +28,7 @@ It calls one ROM function to power up the WF PHY, then serves two mailbox comman
 | `driver/sdr_rf.c` | host, `mt7921e` | A-die access, undo log, tuning, rate and filter width, gain |
 | `driver/sdr_stream.c` | host, `mt7921e` | Character device, stream start/stop, teardown |
 | `driver/sdr_rx.c` | host, `mt7921-common` | Consume sample events from the MCU event ring |
-| `soapy/` | user space | SoapySDR device `driver=mt7922` |
+| [wifi-sdr](https://github.com/snokvist/wifi-sdr) | user space | Receiver library and SoapySDR device `driver=wsdr` |
 
 `sdr_rx.c` lives in `mt7921-common` because MCU events are dispatched from
 `mt7921_mcu_rx_event()` in `mcu.c`, which is part of that module.
