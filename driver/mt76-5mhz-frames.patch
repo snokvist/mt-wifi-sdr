@@ -1,5 +1,5 @@
---- a/mt7921/debugfs.c
-+++ b/mt7921/debugfs.c
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/debugfs.c
 @@ -343,6 +343,207 @@
  	.release = single_release,
  };
@@ -217,8 +217,8 @@
  	}
  	if (mt76_is_sdio(&dev->mt76))
  		debugfs_create_devm_seqfile(dev->mt76.dev, "sched-quota", dir,
---- a/mt7921/main.c
-+++ b/mt7921/main.c
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/main.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/main.c
 @@ -228,6 +228,9 @@
  	struct mt76_phy *mphy = phy->mt76;
  	int err;
@@ -255,8 +255,8 @@
  	if (vif->type == NL80211_IFTYPE_MONITOR)
  		mt7921_mcu_config_sniffer(mvif, ctx);
  	else
---- a/mt7921/mcu.c
-+++ b/mt7921/mcu.c
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c
 @@ -1243,6 +1243,8 @@
  		req.tlv.ch_band = ch_band[chandef->chan->band];
  	if (chandef->width < ARRAY_SIZE(ch_width))
@@ -266,8 +266,8 @@
  
  	if (freq2)
  		req.tlv.center_ch2 = ieee80211_frequency_to_channel(freq2);
---- a/mt7921/mt7921.h
-+++ b/mt7921/mt7921.h
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/mt7921.h
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/mt7921.h
 @@ -268,6 +268,9 @@
  void mt7921_stats_work(struct work_struct *work);
  void mt7921_set_stream_he_caps(struct mt792x_phy *phy);
@@ -278,8 +278,8 @@
  
  int mt7921_mcu_set_beacon_filter(struct mt792x_dev *dev,
  				 struct ieee80211_vif *vif,
---- a/mt7921/pci_mac.c
-+++ b/mt7921/pci_mac.c
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/pci_mac.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/pci_mac.c
 @@ -5,6 +5,37 @@
  #include "../dma.h"
  #include "../mt76_connac2_mac.h"

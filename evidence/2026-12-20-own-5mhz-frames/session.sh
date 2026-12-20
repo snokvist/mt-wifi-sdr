@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mt-wifi-sdr evidence, session.sh rates|rx|live prep|air|ctl : loads the test driver (driver.patch), sets the lowest power, runs the script, puts the stock driver back. Run as the user.
+# mt-wifi-sdr evidence, session.sh rates|rx|live prep|air|ctl : loads the test driver (built with driver/mt76-5mhz-frames.patch), sets the lowest power, runs the script, puts the stock driver back. Run as the user.
 # air TRANSMITS at 5805 MHz (rates about 1 s, rx about 1.1 s from an 8812BU, live up to 60 s): only with the owner's OK. Needs RXTEST, DEVOURER_BUILD, MT76 (folder with the modules), WORK (results), COORD (a lock program: COORD lock|unlock ADAPTER WHO; `true` without one).
 set -u; WHAT=$1; MODE=$2; case $WHAT-$MODE in rates-prep|rates-air|rx-prep|rx-air|rx-ctl|live-prep|live-air) ;; *) exit 2;; esac
 B=$(cd "$(dirname "$0")" && pwd); O=$WORK/$WHAT-$MODE; M=$MT76; IF=wlp2s0; C=$COORD; DOWN=$B/../../tools/sdr-down.sh

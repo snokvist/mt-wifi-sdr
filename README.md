@@ -94,6 +94,7 @@ sources, assembles the firmware into `sdr_fw.h`, and builds `mt7921-common.ko` a
 ```
 driver/
   mt76-sdr.patch       hooks into upstream mt7921 (6 files, 20 lines)
+  mt76-5mhz-frames.patch  optional, experimental: the card's own 5 MHz Wi-Fi frames (needs mt76-adie-read.patch)
   sdr.h                interface between mt7921-common and mt7921e
   sdr_rx.c             mt7921-common: "sdr" parameter, sample event consumer
   sdr_internal.h       state, register addresses, prototypes

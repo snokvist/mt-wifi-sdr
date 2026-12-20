@@ -9,7 +9,8 @@
 # KMAKE_ARGS: extra kbuild arguments, e.g. "CONFIG_DEBUG_INFO_BTF_MODULES=" without pahole.
 # MT76_PATCH: the patches to apply, space-separated (default driver/mt76-sdr.patch, for 7.2;
 #   driver/mt76-sdr-ubuntu-7.0.patch for Ubuntu's 7.0.0 kernels; add driver/mt76-adie-read.patch for the
-#   A-die readback in debugfs).
+#   A-die readback in debugfs, and after it driver/mt76-5mhz-frames.patch for the card's own 5 MHz Wi-Fi
+#   frames: experimental, for monitor mode only, where it TRANSMITS what is injected; Ubuntu 7.0; FINDINGS "own 5 MHz" lists its gaps).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 src=${1:?usage: build.sh MT76_SRC [KDIR]}

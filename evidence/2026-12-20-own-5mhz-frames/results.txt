@@ -1,4 +1,7 @@
 # One run each, 2026-12-20, 5805 MHz, lowest power, MT7922 -> 8812BU (5 MHz mode), another 8812BU recording 40 MHz. The scripts' paths were made general afterwards; rates.py is the version of the third run. Output shortened.
+# Driver: tools/build.sh with MT76_PATCH = mt76-sdr-ubuntu-7.0, mt76-adie-read and mt76-5mhz-frames (all in driver/), loaded without sdr=1. That gives the source of the third run of rates.py, of rx.py and of live.py.
+# The first run's driver had no length check, no wait for the queue and no handling of stuck frames; the second run's had no nb5_rx.
+# session.sh joins the scripts the runs were started with and has not been run itself yet.
 # The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py. In live.py's lines "twice" is always 0: link.py drops repeats.
 
 # rates.py and eval.py, first run: 60 frames a series, 200 and 1200 bytes. HT 0 blocked the queue: of it one frame went out, of OFDM 48 none before the switch-off
