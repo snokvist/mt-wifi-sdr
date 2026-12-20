@@ -1,8 +1,9 @@
 # mt-wifi-sdr evidence, live.py prep|air OUT : UDP through link.py: MT7922 (5 MHz frames, 5805 MHz, lowest power) -> 8812BU on bus 1. session.sh loads the test driver first; run as root.
-# prep: the whole sequence, but no frame is handed to the card. air: TRANSMITS up to 60 s: 2 s trial, then 20 s at 3, 20 s at 6 and 18 s at 1.5 Mb/s on air. Stops if packets stop arriving. Owner's OK each time.
+# prep: the whole sequence, but no frame is handed to the card. air: TRANSMITS up to 60 s: 2 s trial, then 20 s at 3, 20 s at 6 and 18 s at 1.5 Mb/s on air; with FAST=1 2 s, then 15 s each at 9, 12 and 13.5. Stops if packets stop arriving or arrive wrong. Owner's OK each time.
 import glob, json, os, random, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link; from rec import Rec, psd, band
-MODE, OUT = sys.argv[1:3]; IF = 'wlp2s0'; AIR = MODE == 'air'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; PH = [(24, 2), (24, 20), (48, 20), (12, 18)] if AIR else [(24, 1), (48, 1), (12, 1)]
+MODE, OUT = sys.argv[1:3]; IF = 'wlp2s0'; AIR = MODE == 'air'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; FAST = os.environ.get('FAST') == '1'
+PH = ([(72, 2), (72, 15), (96, 15), (108, 15)] if FAST else [(24, 2), (24, 20), (48, 20), (12, 18)]) if AIR else [(r, 1) for r in ((72, 96, 108) if FAST else (24, 48, 12))]
 say = lambda *a: print(time.strftime('%T'), *a, flush=True); P = []; SENT, GOT = {}, {}; end = threading.Event(); rc, log = 1, []
 def nb5(v=None):
     if v is not None: open(D, 'w').write(str(v))
@@ -43,14 +44,15 @@ try:
     if s != ON: raise RuntimeError('did not take')
     out = link.raw(IF) if AIR else (lambda f: None); u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); k = 0; r = random.Random(3)
     for rate, secs in PH:
-        stop, st = threading.Event(), {}; w = threading.Thread(target=link.tx, args=(out, rate, 5310, stop, st), daemon=True); w.start(); time.sleep(.15); k0 = k; t = t0 = time.monotonic(); onair = 0
+        stop, st = threading.Event(), {}; w = threading.Thread(target=link.tx, args=(out, rate, 5310, stop, st), daemon=True); w.start(); time.sleep(.15); k0 = k; c0 = sr.get('tail', 0); t = t0 = time.monotonic(); onair = 0
         while t < t0 + secs:
             n = 1400 if r.random() < .5 else r.randrange(60, 400); SENT[k] = (n, rate); d = load(k, n); u.sendto(d[:4] + struct.pack('<Q', time.monotonic_ns()) + d[12:], ('127.0.0.1', 5310)); k += 1; a = link.air(link.frame(0, d, rate)[1], rate); onair += a; t += (a + 450e-6) / .8 * r.uniform(.6, 1.4)      # 80 % of what fits
-            if AIR and time.monotonic() > t0 + 1 and not any(q in GOT for q in range(max(k0, k - 150), k)): break
+            new = [GOT[q][0][2] for q in range(max(k0, k - 150), k) if q in GOT]
+            if AIR and (time.monotonic() > t0 + 1 and not new or not all(new)): break
             time.sleep(max(0, t - time.monotonic()))
         time.sleep(.3); stop.set(); w.join(); T = time.monotonic() - t0; g = [q for q in range(k0, k) if q in GOT]; s = nb5(); dl = np.array([GOT[q][0][0] for q in g]) / 1e6; wrong = sum(not v[2] for q in g for v in GOT[q]); twice = sum(len(GOT[q]) - 1 for q in g); by = sum(SENT[q][0] for q in g)
-        say(f'{rate / 8:g} Mb/s on air, {secs} s: {st.get("sent", 0)} frames given to {"the card" if AIR else "nobody"}, {len(g)} of {k - k0} packets arrived' + (f' ({100 * (1 - len(g) / (k - k0)):.2f} % lost), {wrong} wrong, {twice} twice, {by * 8 / secs / 1e6:.2f} Mb/s of data; delay ms: median {np.median(dl):.1f}, 99 % {np.percentile(dl, 99):.1f}, worst {dl.max():.1f}' if g else '') + f'; on air {onair if AIR else 0:.1f} s')
-        log.append(dict(rate=rate, secs=secs, k0=k0, k1=k, sent=st, got=len(g), wrong=wrong, twice=twice, bytes=by, onair=onair, missing=[q for q in range(k0, k) if q not in GOT][:200]))
+        say(f'{rate / 8:g} Mb/s on air, {secs} s: {st.get("sent", 0)} frames given to {"the card" if AIR else "nobody"}, {len(g)} of {k - k0} packets arrived' + (f' ({100 * (1 - len(g) / (k - k0)):.2f} % lost), {wrong} wrong, {sr.get("tail", 0) - c0} with the checksum\'s last bits wrong, {twice} twice, {by * 8 / secs / 1e6:.2f} Mb/s of data; delay ms: median {np.median(dl):.1f}, 99 % {np.percentile(dl, 99):.1f}, worst {dl.max():.1f}' if g else '') + f'; on air {onair if AIR else 0:.1f} s')
+        log.append(dict(rate=rate, secs=secs, tail=sr.get('tail', 0) - c0, k0=k0, k1=k, sent=st, got=len(g), wrong=wrong, twice=twice, bytes=by, onair=onair, missing=[q for q in range(k0, k) if q not in GOT][:200]))
         if s != ON: raise RuntimeError(f'the registers did not stay: {s}')
         if AIR and (len(g) < .9 * (k - k0) or wrong): raise RuntimeError('too many packets lost')
         if not AIR and g: raise RuntimeError('something arrived, though nothing was sent')
