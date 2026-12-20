@@ -264,4 +264,4 @@
 - Both directions at 5 MHz, once, 39 s: one 8812BU at the far end sends and receives (devourer's `duplex`), a second one next to the MT7922 receives. There 0.3 % lost, back up to 14.8 % while the MT7922 sends, nothing lost with only one side sending; round trip 2.2 ms. ROADMAP A.2.
 - Answers sent once, twice and three times (7 ms apart) while the MT7922 sends at 80 % load, once, 36 s: 14.6, 2.75 and 0.75 % lost; there 0.4, 0.7 and 1.3 %.
 - Repeats of lost packets over a simulated link: RIST and SRT compared (`arq.py`), RIST is the first choice for the real link: as good with a 100 ms buffer, always starts at once, fewer packets back. ROADMAP A.2.
-- RIST over the real 5 MHz link, both ways, once on air (`two.py` with `RIST`): 8550 of 8550 packets at 3 Mb/s; no frame was lost in the first half, 5 % thrown away in the second; delay 104 ms. ROADMAP A.2.
+- RIST over the real 5 MHz link, both ways, once on air (`two.py` with `RIST`): 8550 of 8550 packets at 3 Mb/s; no frame was lost in the first half, 5 % thrown away in the second; delay 104 ms. Once more with RIST's encryption, which hides the PC's name and hardware address: the same result. ROADMAP A.2.
