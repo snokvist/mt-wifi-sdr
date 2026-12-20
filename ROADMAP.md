@@ -15,10 +15,12 @@ checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's
 
 1. **9, 12 and 13.5 Mb/s on air.** *Measured once, 2026-12-20, at short distance:* 32,027 of 32,109 packets in 47 s, up to 4.9 Mb/s of data. The receiver has to accept frames whose checksum is wrong in the last two bits only, probably because the card cuts the tail bits after it;
    without that, 5 to 16 % would have been lost (FINDINGS). [1]'s failures at 9 and 13.5 (notes/10; 104 bits of its 119-byte frames lie in the cut symbol) fit the cut as well (inferred). Programs that drop every frame with a wrong checksum need a change, or stay at 6 Mb/s.
-2. **The way back.** *Needs a decision by the owner.*
-   - Why: the MT7922 received no 5 MHz frame in any of seven settings (0 of 40 each, a second 8812BU 38 to 40). In four of the seven it took no frames at all, so there it may not have been listening; two of those
+2. **The way back.** *Works, measured once, 2026-12-20, at short distance:* one 8812BU at the far end sends and receives, a second one next to the MT7922 receives (`two.py`, FINDINGS).
+   - Why not the MT7922 itself: it received no 5 MHz frame in any of seven settings (0 of 40 each, a second 8812BU 38 to 40). In four of the seven it took no frames at all, so there it may not have been listening; two of those
      were width classes without the pulse of B.1.
-   - Simplest: one 8812BU sends, another one next to the MT7922 receives. Both do 5 MHz in hardware. One card for both: see 6.
+   - Open: 7.5 to 14.8 % of the answers are lost while the MT7922 sends at 40 to 80 % load, mostly those that had to wait for one of its frames; why is not known. Losses 10 ms apart are independent, so copies that far apart should leave about 2 % at 80 % load with two
+     and 0.3 % with three (calculated). Or a short wait after the MT7922's frame before answering (not tried), or pauses in its sending.
+   - Then: repeats of lost packets there, with existing software.
    - Or ordinary 20 MHz Wi-Fi frames as the way back: the MT7922 took some with the register bits of the 5 MHz transmitter set and nothing sent (85 of other people's in about 1 s, `rx.py ctl`; how well it hears is not measured), so no extra adapter on its side.
      The other end would have to send at 20 MHz while its 8812BU listens at 5, so it has to switch or needs a second one. Not tried as a link, nor in the pauses between the MT7922's own frames.
    - Or SDR mode with a receiver in software (gr-ieee802-11 decoded these frames from a recording): not while the card sends, and switching takes seconds.

@@ -1,7 +1,7 @@
 # One run each, 2026-12-20, 5805 MHz, lowest power, MT7922 -> 8812BU (5 MHz mode), another 8812BU recording 40 MHz. The scripts' paths were made general afterwards; rates.py is the version of the third run. Output shortened.
 # Driver: tools/build.sh with MT76_PATCH = mt76-sdr-ubuntu-7.0, mt76-adie-read and mt76-5mhz-frames (all in driver/), loaded without sdr=1. That gives the source of the third run of rates.py, of rx.py and of live.py (but for the SDR mode's files, which were older there and play no part in this mode).
 # The first run's driver had no length check, no wait for the queue and no handling of stuck frames; the second run's had no nb5_rx.
-# session.sh joins the scripts the runs were started with. Run itself for the last live run, at the faster rates, and its rehearsals.
+# session.sh joins the scripts the runs were started with. Run itself for the live run at the faster rates, for two.py and for their rehearsals.
 # The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py; with the fourth run the faster rates, eval.py's look at the wrong checksums and ending.py's lower threshold were added (the earlier results stay the same); for the live run at the faster rates link.py's tolerance for the checksum's last two bits, their rates and a stop at the first wrong packet. In live.py's lines "twice" is always 0: link.py drops repeats.
 
 # rates.py and eval.py, first run: 60 frames a series, 200 and 1200 bytes. HT 0 blocked the queue: of it one frame went out, of OFDM 48 none before the switch-off
@@ -93,3 +93,17 @@ RESULT as it is: other frames 95
 12:16:48 switched off: 0 00000000 90000000
 12:16:49 after the switch-off: -69.7 dBFS in our 5 MHz (before: -70.0); loudest 3 us in all 40 MHz around it: -53.7 dBFS
 of the 82 missing packets 77 stand alone, the others come as a group of 3 and one of 2 (from live.json)
+
+# two.py air (12:30): both directions, one 8812BU at the far end. There 6 Mb/s on air, 60 to 1400 bytes; back 1.5 Mb/s on air, 60 bytes, 100 a second. devourer aa669e8 (a build from before its #589 can go deaf when switched to 5 MHz).
+# "bad" under back counts the MT7922's own frames, which the near 8812BU hears too. Delays: one way, for round trips both ways
+12:30:03 switched on: 1 0000000a d0000000
+12:30:08 there alone, 5 s, there: 1141 of 1141 packets arrived (0.0 % lost), 0 wrong, 1.55 Mb/s; ms: median 2.5, 99 % 2.8, worst 3.9
+12:30:14 back alone, 5 s, back: 500 of 500 packets arrived (0.0 % lost), 0 wrong, 0.05 Mb/s; ms: median 1.3, 99 % 3.7, worst 5.0
+12:30:26 both, 40 % load, 12 s, there: 2767 of 2774 packets arrived (0.3 % lost), 0 wrong, 1.54 Mb/s; ms: median 2.5, 99 % 3.3, worst 5.7
+12:30:26 both, 40 % load, 12 s, back: 1110 of 1200 packets arrived (7.5 % lost), 0 wrong, 0.04 Mb/s; ms: median 1.2, 99 % 4.3, worst 5.9
+12:30:38 both, 80 % load, 12 s, there: 5598 of 5617 packets arrived (0.3 % lost), 0 wrong, 3.07 Mb/s; ms: median 2.5, 99 % 3.3, worst 6.6
+12:30:38 both, 80 % load, 12 s, back: 1022 of 1200 packets arrived (14.8 % lost), 0 wrong, 0.04 Mb/s; ms: median 1.4, 99 % 4.5, worst 7.6
+12:30:44 round trips, 5 s, trip: 251 of 251 packets arrived (0.0 % lost), 0 wrong, 0.02 Mb/s; ms: median 2.2, 99 % 4.4, worst 5.1
+12:30:44 handed over {'sent': 9783} {'sent': 3151} ; received there {'got': 9757, 'tail': 11} back {'bad': 9654, 'got': 2883, 'tail': 0}
+12:30:44 switched off: 0 00000000 90000000
+lost packets back: 77 of 83 groups are single at 40 % load, 125 of 150 at 80 %; after a lost one the next was lost in 8 and 16 % of the cases, about as often as any other (from two.json)
