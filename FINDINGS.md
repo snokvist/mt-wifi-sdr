@@ -527,6 +527,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   ports) at its 80 MHz codes or halved, and the narrow class codes 4, 5 and 6 of `0x83081000` [27:24], which slow down Wi-Fi frames on the MT7921: tone within 1.2 dB, copies within 2.1 dB of the first normal burst,
   as the two normal bursts differ among themselves (2.1 dB at -14 MHz). Without bit 7 of `0x8300d030` the tone is gone and only the leftover carrier stays. Not tried: the divider switched on while the tone
   runs, and other sources in `0x830ad4d8`; both need a change in the driver.
+  **Limit of both tests:** the class codes were written without the pulse on `0x8300c008` [31] (chain 1 `+0x10000`) that takes the class over on the MT7921 (`sdr_filter_mt7961`; Mtk79ICAP does the same). Whether the
+  MT7922 needs it is not known, so the classes may not have taken effect.
 
 ## Transmit channels, 2026-12-20 (`evidence/2026-12-20-tx-channels/`)
 
@@ -563,7 +565,7 @@ transmitter at a quarter of the clock); off in reverse order. All at 5805 MHz, l
 - **Frames left in the card go out about 20 MHz wide when the mode is switched off.** Seen once: a 1200-byte HT MCS 0 frame (6.1 ms; the standard allows HT frames 5.484 ms, possibly the cause; legacy frames of 7.8 ms went out) blocked the queue, and at the
   switch-off 119 frames followed within 81 ms. The patch now refuses such frames, waits for the queue and, if it doesn't empty, switches the MAC's transmitter off first. **None of this has been tested with
   HT or stuck frames.** Two known gaps: stop the sender first, since frames that come while the mode goes off aren't held back; and if switching the transmitter off fails, the patch only logs it and goes on.
-- **The MT7922 can't receive 5 MHz frames in any setting tried:** the clock bits, class codes 4 and 5 of `0x83081000` [27:24], the firmware's sniffer widths 4 (5 MHz) and 5 (10 MHz). 0 of 40 each, while a second 8812BU got 38 to 40. Normally and
+- **The MT7922 can't receive 5 MHz frames in any setting tried:** the clock bits, class codes 4 and 5 of `0x83081000` [27:24] (without the pulse named under "TX filter"), the firmware's sniffer widths 4 (5 MHz) and 5 (10 MHz). 0 of 40 each, while a second 8812BU got 38 to 40. Normally and
   with only the clock bits set it was listening: it took other people's 20 MHz frames (`rx.py ctl`, nothing sent). In the other four settings it took nothing at all, so there it may not have been receiving. The same as on the MT7921. So the way back needs another adapter, or SDR mode with a receiver in software.
 - Not tested: range, higher power, other channels, HT with the right lengths, suspend with the mode on.
 
