@@ -119,3 +119,20 @@ lost packets back: 77 of 83 groups are single at 40 % load, 125 of 150 at 80 %; 
 12:40:21 handed over {'sent': 16851} {'sent': 3600} ; received there {'got': 16718, 'tail': 8} back {'bad': 18823, 'got': 3383, 'tail': 0}
 12:40:21 switched off: 0 00000000 90000000
 if the copies were lost independently, 26 and 4 of 1200 answers would be missing with two and three; measured 33 and 9
+
+# arq.py, SIMULATED link, three runs per case with different random losses, 18 side by side (PC 13 to 17 % busy). Lost for good, counted from the first packet through (3847 packets when at once); delay median / worst in ms
+lost there 0.4 %, back 14.6 %, buffer 50 ms, rist: 0 of 3847, 0 of 3847, 0 of 3847; delay 55 / 64; packets back a second 26 to 27; channel up to 74 % full
+lost there 0.4 %, back 14.6 %, buffer 50 ms, srt: 0 of 3847, 0 of 3847, 0 of 3847; delay 57 / 67; packets back a second 80 to 81; channel up to 79 % full
+lost there 0.4 %, back 14.6 %, buffer 100 ms, rist: 0 of 3847, 0 of 3847, 0 of 3847; delay 104 / 107; packets back a second 26 to 27; channel up to 74 % full
+lost there 0.4 %, back 14.6 %, buffer 100 ms, srt: 0 of 3847, 0 of 3847, 1 of 3847; delay 106 / 111; packets back a second 80 to 81; channel up to 79 % full
+lost there 5.0 %, back 20.0 %, buffer 50 ms, rist: 5 of 3847, 8 of 3847, 19 of 3847; delay 56 / 64; packets back a second 47 to 50; channel up to 82 % full
+lost there 5.0 %, back 20.0 %, buffer 50 ms, srt: 4 of 3847, 6 of 3847, 8 of 3847; delay 56 / 68; packets back a second 91 to 93; channel up to 84 % full
+lost there 5.0 %, back 20.0 %, buffer 100 ms, rist: 0 of 3847, 0 of 3847, 0 of 3847; delay 104 / 108; packets back a second 47 to 48; channel up to 81 % full
+lost there 5.0 %, back 20.0 %, buffer 100 ms, srt: 0 of 3847, 1 of 3847, 1 of 3847; delay 106 / 114; packets back a second 92 to 93; channel up to 84 % full
+lost there 10.0 %, back 30.0 %, buffer 50 ms, rist: 41 of 3847, 48 of 3846, 52 of 3847; delay 56 / 74; packets back a second 71 to 71; channel up to 88 % full
+lost there 10.0 %, back 30.0 %, buffer 50 ms, srt: 29 of 2696 (first after 4.0 s), 32 of 3847, 47 of 3847; delay 56 / 72; packets back a second 100 to 103 (late run counted from its start); channel up to 89 % full
+lost there 10.0 %, back 30.0 %, buffer 100 ms, rist: 2 of 3847, 4 of 3847, 7 of 3847; delay 104 / 110; packets back a second 71 to 74; channel up to 89 % full
+lost there 10.0 %, back 30.0 %, buffer 100 ms, srt: 1 of 2417 (first after 5.0 s), 10 of 3847, 11 of 3847; delay 106 / 111; packets back a second 101 to 103 (late run counted from its start); channel up to 89 % full
+longest group lost in a row: rist 14 and 10 at 50 ms, 1 at 100 ms; srt 2
+no packet with wrong data in any run
+in 7 earlier srt runs the connection broke while being set up twice, once at 0.4 and 14.6 % lost (log: "CONFUSED: expected UMSG_HANDSHAKE", a keepalive came before the handshake's answer)
