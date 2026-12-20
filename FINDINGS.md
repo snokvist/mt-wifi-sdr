@@ -546,7 +546,9 @@ One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive
   is BirriaSDR's; the grant hooks and the busy function come from the vendor firmware's code, which is not encrypted on this chip.
 - **The LO is port 0's second synthesizer** (`0xca8`, count `0xcac`) for both chains, with the MT7922's formulas. Its tables hold no VCO
   band code, so every tune runs the VCO calibration (BirriaSDR's order). Its result agrees with the vendor's on all 38 channels.
-  DONE can be left from the last run, so the driver also waits for a steady result; a tune takes 4 to 18 ms.
+  A tune takes 4 to 18 ms.
+- **Where the LO ends** (test build without the band limits, `calfail.py`): calibrated at 2300 to 2660 and 4400 to 6250 MHz, failed at 2200, 2700, 4200 and 6400. A failed one
+  sets DONE too and shows only in `0xd74` [31:16], 0 or 0xffff; the low bits are 0x400 at 2.4 and 0x500 at 5 GHz. The next tune is right.
 - **40 and 80 MS/s are continuous on either chain, 2.4 and 5 GHz**, 60 s without a gap. 80 MS/s needs the vendor's 80 MHz filter words
   (`sdr_filter_mt7961()`). 160 is refused: the chip is 80 MHz wide. This card has no 6 GHz tables.
 - **No zero runs** seen with `0x83000124` [27:24] cleared, as on the MT7922.

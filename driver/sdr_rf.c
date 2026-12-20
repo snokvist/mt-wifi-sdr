@@ -227,8 +227,8 @@ int sdr_rf_stock_band(struct mt7921_sdr *s)
 
 /* The MT7921's LO is port 0's second synthesizer, for both chains. Its tables hold no VCO band code (the MT7922's do), so every
  * tune runs the VCO calibration, in BirriaSDR's order (mt7921_tune.c, MIT, Copyright (c) 2026 Luigi C.): load the word, start,
- * wait, take the result over, stop. A-die only, so also while streaming. DONE (0xd7c bit 21) may still be set from the last run,
- * so the wait also wants the same result twice, 1 ms apart. */
+ * wait, take the result over, stop. A-die only, so also while streaming. DONE (0xd7c bit 21) falls with
+ * go and is set again within 1 ms, also when no VCO band fits; the wait also wants the same result twice, 1 ms apart. */
 static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
 {
 	u32 back, diag = 0, last, code = 0, code0;
