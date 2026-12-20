@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 /* Copyright (c) 2026 unstablerobotgf */
-/* MT7922 SDR mode: /dev/mt7921_sdr and the stream command. */
+/* MT7922 / MT7921 SDR mode: /dev/mt7921_sdr and the stream command. */
 
 #include <linux/debugfs.h>
 #include <linux/fs.h>
@@ -510,6 +510,8 @@ static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 {
 	int i;
 
+	if (s->chip->mt7961)		/* never tried there */
+		return -EOPNOTSUPP;
 	if (!sdr_tx && !sdr_tx_dry)
 		return -EPERM;
 	for (i = 0; i < ARRAY_SIZE(sdr_tx_mhz) && s->hz != sdr_tx_mhz[i] * 1000000ULL; i++)
@@ -997,7 +999,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		was = s->streaming && sdr_rf_band_of(hz) >= 0 && (sdr_rf_band_of(hz) != s->band || !s->hz);
+		was = s->streaming && sdr_rf_band_of(s, hz) >= 0 && (sdr_rf_band_of(s, hz) != s->band || !s->hz);
 		if (was)
 			ret = sdr_stream_stop(s);
 		if (!ret)
@@ -1011,7 +1013,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		if (g.manual && (g.lna > 4 || g.lpf > 9 || g.digital < -32 || g.digital > 31)) {
+		if (g.manual && (g.lna > (s->chip->mt7961 ? 5 : 4) || g.lpf > 9 || g.digital < -32 || g.digital > 31)) {
 			ret = -EINVAL;
 			break;
 		}
@@ -1112,7 +1114,7 @@ static const struct file_operations sdr_fops = {
 /* debugfs mt7921_sdr/: register access for experiments, every write logged for undo.
  *   phy: write "ADDR CLEAR SET" (hex) for a read-modify-write through the program ("ADDR 0 0" only
  *        reads); refused while streaming (the program is busy). Read: "ADDR VALUE" after the op.
- *   rf:  write "PORT REG" or "PORT REG VALUE" (hex; A-die bridge, also while streaming). */
+ *   rf:  write "PORT REG" or "PORT REG VALUE" (hex; A-die bridge, also while streaming). Port 5 (TOP) only reads. */
 static struct dentry *sdr_dbg;
 static u32 sdr_dbg_addr, sdr_dbg_val;
 
@@ -1136,7 +1138,7 @@ static ssize_t sdr_dbg_write(struct file *f, const char __user *ub, size_t n, lo
 	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
 		return -EINVAL;
 	k = sscanf(buf, "%x %x %x", &a, &b, &c);
-	if (phy ? k != 3 || a & 3 : k < 2 || a > 1 || b > 0xffc || b & 3)
+	if (phy ? k != 3 || a & 3 : k < 2 || (a > 1 && (a != 5 || k == 3)) || b > 0xffc || b & 3)
 		return -EINVAL;
 	mutex_lock(&s->lock);
 	if (!s->up || sdr_txs_task || (phy && s->streaming)) {
@@ -1222,12 +1224,14 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	sdr_dbg = debugfs_create_dir("mt7921_sdr", NULL);
 	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
-	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
-	debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
-	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
-	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
-	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
-	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
+	if (!s->chip->mt7961) {
+		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
+		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
+		debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
+		debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
+	}
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
 	return 0;
 }

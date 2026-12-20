@@ -75,6 +75,9 @@ fractional bits. At 2437 MHz this gives `0x0513bbbc`, identical to the vendor's.
 All of these are bridge writes, so tuning works during a stream. Per-write readback and
 logging are suppressed while tuning so a retune takes a few milliseconds.
 
+On the MT7921 the word goes to port 0 `0xca8` and the count to `0xcac`, and the VCO calibration runs at every tune
+(`sdr_lo_mt7961()`), which waits for DONE and a result that stays the same for 1 ms. The rest of this section is the MT7922.
+
 No VCO calibration is triggered. The calibration's DONE bit (`0xd7c` bit 21) reads set even
 before a calibration is started, so polling it proves nothing, and the replayed state
 already carries the vendor's calibration results for each channel.

@@ -1,0 +1,54 @@
+== Scan with the vendor firmware
+MT7921 (14c3:7961, ASIC 79610010) in the Radxa X2L, stock firmware 20260224110949, read-only, 2026-12-20.
+38 channels (2412-2472, 5180-5825 MHz), both A-die banks twice; PHY ranges at 2437/5180/5500/5785. No 6 GHz on this card.
+- Crystal trim 1/0xe1c [9:0] = 0xd4 (40 MHz), as on the MT7922.
+- LO word is in port 0 0xca8 (count 0xcac, readback 0xdac), not port 1 0xc68. Same law: f*2^21/60 MHz and f*2^21/100 MHz,
+  within 2 units on all 38 channels. Port 1 0x184 = kHz, as on the MT7922.
+- Band PHY fields: 8 of our 9 at the same address with the same bits; 0x830ad468 reads 0 here.
+- A-die against our MT7922 at 2437: 1193 of 2048 words equal. Own tables: scan.tar.xz adie/ -> driver/sdr_tables_mt7961.h.
+- Not read: die ID (TOP 0x02c) and the ROM pointers 0x822fe4/fe8/0x823014. REG_READ returns 0 for memory and 0x9994002c
+  while the control 0x83081000 reads right (ids2.txt).
+
+== First SDR start, receive only, same day (one start; kernel-session.txt)
+- Gate passed: die TOP 0x02c = 79728a10, crystal 0xd4, the three ROM pointers in ROM. PHY power-on returned 0.
+- sdr_check.py PASS: 40 and 80 MS/s at 160.0 and 320.0 MB/s, no gaps; retune while streaming; digital gain 12.0 dB for 12 steps.
+- 60 s at 40 MS/s (2437 MHz) and at 80 (5210 MHz): no drops, gaps or bad events; reader 18 % and 41 % of one J4125 core (more.txt).
+- 28 captures, chain 0 and 1, 11 centres at 40 MS/s and 3 at 80 (cases.py, ana.py): no gaps. The networks an RTL8812BU on the
+  same PC found (passive scan) are where they should be: channel 1 at 2412, channel 36 at 5180, its 80 MHz filling 5210, channel 149
+  at 5745 and at -30 MHz in 5775. Carrier offsets of their frames +3 to +63 kHz.
+- 80 MS/s: no repeated samples (0.0-0.1 % equal neighbours), noise flat within 1 dB to the edges. 40 MS/s the same on quiet channels.
+- Zero runs: none of 16 words or more in the 9 captures looked at, chain 0 and 1, 2.4 and 5 GHz; the longest is 2.
+- VCO calibration (more.txt): on all 38 scanned channels the same latch code as the vendor's; result 0xd74 [31:16] at most 128 of
+  65536 away. A tune takes 2.7 ms on 2.4 GHz, 11-12 on 5 GHz, 16 across bands.
+- Tuning limits: 2390, 2500, 5150 and 5850 MHz accepted; 2389, 5900 and 6130 refused. TX and TX_START refused (EOPNOTSUPP).
+- Both chains at once (chain 2) at "40" MS/s: 398 of 320 MB/s with 405 device gaps in one short capture, and a 40 MHz signal looks 18 MHz wide:
+  each chain ran at 80 MS/s. RATE0 (0x830ad448 [17:16]) was 2, right for the MT7922. The driver writes 3 since (next section).
+- sdr-down: 331 A-die and 37 PHY registers restored, 0 failed; stock driver, Wi-Fi and Bluetooth back, no reboot.
+
+== Second and third start, RATE0 3 and LNA step 5 (session3.txt: the driver with main's c331acb merged in)
+- Both chains at once, 40 MS/s each: 320.0 MB/s, 60 s at 5210 and 60 s at 2437 MHz without a gap, in both starts; noise flat to the edges.
+  80 each: gapped, 398-399 of 640 MB/s.
+- Gain from access points' beacons, receive only (gaincal.py), every step against its reference in turn, 10 times:
+  LNA 0 -> 1 +8.1 / +8.0 dB (chain 0 / 1), 1 -> 2 +6.0 / +6.0, 2 -> 3 +5.5 / +6.0, 3 -> 4 +6.6 / +6.5, 4 -> 5 +5.8 / no usable level
+  LPF 1..8 over 0: 2.0 3.9 5.9 7.9 9.8 11.7 13.7 15.5 dB, 9: -2.0, the chains within 0.1 dB
+  Half of the repeats lie within 0.0-0.3 dB. 5180 MHz agrees only roughly (+4.8 to +7.1 a step, spread 0.5-2.2): that signal was unsteady.
+  A first version without the back-to-back reference (second start) was off by some dB on the unsteady signals; not kept.
+- Digital gain +12 -> +24: 12.0-12.1 dB, 80 of 80 repeats within 0.3 (digital.py, 5500 and 2450 MHz, both chains). sdr_check.py had
+  failed once in the second start: 19.0 dB at 2450 MHz. Cause not found; it passed in the first and third start.
+- MT7922 with the merged driver (mt7922-merged.txt; on this card main's filter writes now come after the ICAP stop): sdr_check and two.py
+  PASS, 40/80/160 MS/s, chains 0, 1, both, 2437/5210/6000 MHz, 60 s with both chains at 40 on two bands; undo without failures.
+- Transmit filter words, MT7921, vendor firmware, monitor mode at 5745 MHz, read only (txregs.sh, txregs.txt): 0x8300d030-044 and
+  0x830076bc-7d8 are mapped; two passes identical. The second range is 9 groups of 8 words, 14-bit taps, main tap 4018-4042 in [29:16]
+  of every group's fourth word.
+
+== Fourth start, after the code review (session4.txt; mt7922-review.txt for the MT7922, 5 s instead of 60 for the long runs)
+- VCO calibration: the wait now also wants the same result twice 1 ms apart, the range check looks at [31:16] only (the low bits are 0x400 at
+  2.4 and 0x500 at 5 GHz). lo_sim.c: the code before accepted unfinished and out-of-range results and stayed wrong after 17 of 18 bridge errors;
+  now none. On the card only good calibrations were seen, so the error paths are simulated only.
+- tunecal.py, 190 tunes over the 38 scanned channels, in order, shuffled and while streaming: none failed, result within 129 of 65536 of the
+  vendor's, no gap in the streams. Median 12.7 and 17.4 ms a tune idle, 4.3 (2.4 GHz) and 15.6 ms (5 GHz) while streaming.
+  It printed FAIL: 140. That was the test: it wanted the vendor's LO word exactly, and 28 channels differ by 1 or 2 steps (95 Hz at most),
+  as the driver rounds to the nearest. Those 28 x 5 tunes were flagged, no other; the script allows 2 steps since, not run again. So for these
+  tunes latch, 0x240 and 0xcc4 weren't judged on their own; for the other 50 they are as the vendor's.
+- sdr_check.py and two.py PASS on both cards. MT7922: 0x8300d034 = 0x80 and 0x8300d044 = 0x100 read back after bring-up.
+Not tried: sensitivity, absolute gain, load on every CPU, TX (refused).

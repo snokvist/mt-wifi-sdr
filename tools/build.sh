@@ -23,7 +23,7 @@ for p in ${MT76_PATCH:-$here/driver/mt76-sdr.patch}; do
 	patch -d "$out/.." -p5 --quiet < "$p" ||
 		{ echo "$p does not apply to $src"; exit 1; }
 done
-cp "$here"/driver/{sdr.h,sdr_internal.h,sdr_rx.c,sdr_mcu.c,sdr_rf.c,sdr_stream.c,sdr_stock_2g.h,sdr_tables.h,mt7921_sdr_ioctl.h} \
+cp "$here"/driver/{sdr.h,sdr_internal.h,sdr_rx.c,sdr_mcu.c,sdr_rf.c,sdr_stream.c,sdr_stock_2g.h,sdr_tables.h,sdr_tables_mt7961.h,mt7921_sdr_ioctl.h} \
 	"$out/mt7921/"
 python3 "$here/firmware/build_fw.py" "$here/firmware/sdr_fw.S" "$out/mt7921/sdr_fw.h" \
 	--cross "${NDS32_CROSS:-nds32le-elf-}" ${NDS32_AS:+--as "$NDS32_AS"} \

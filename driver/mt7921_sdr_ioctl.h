@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause-Clear */
 /* Copyright (c) 2026 unstablerobotgf */
-/* /dev/mt7921_sdr: MT7922 IQ streaming. read() returns raw little-endian 32-bit words:
+/* /dev/mt7921_sdr: MT7922 and MT7921 IQ streaming. read() returns raw little-endian 32-bit words:
  * I in bits 29:16, Q in bits 13:0, 14-bit two's complement with bits 1:0 always zero. */
 #ifndef __MT7921_SDR_IOCTL_H
 #define __MT7921_SDR_IOCTL_H
@@ -9,8 +9,9 @@
 #include <linux/types.h>
 
 struct mt7921_sdr_start {
-	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped */
-	__u32 freq_mhz;		/* 2390..2500, 5150..5850 or 5925..6440 */
+	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped.
+				 * MT7921: 40 or 80 (-EINVAL above) */
+	__u32 freq_mhz;		/* 2390..2500, 5150..5850 or (MT7922 only) 5925..6440 */
 };
 
 struct mt7921_sdr_info {
@@ -25,7 +26,8 @@ struct mt7921_sdr_info {
 /* manual = 0 hands gain back to the PHY's AGC. Steps are approximate (measured). */
 struct mt7921_sdr_gain {
 	__u32 manual;
-	__u32 lna;		/* 0..4: 0, 7.6, 13.4, 20.2, 26.1 dB (measured, +-1.5) */
+	__u32 lna;		/* 0..4: 0, 7.6, 13.4, 20.2, 26.1 dB (measured, +-1.5).
+				 * MT7921: 0..5: 0, 8.1, 14.1, 19.8, 26.4, 32.2 */
 	__u32 lpf;		/* 0..8: 1.9 dB per step; 9 is 2.5 dB *below* 0 (measured) */
 	__s32 digital;		/* -32..31, 1.0 dB per step (taps 4 / 5 only) */
 };
@@ -45,8 +47,9 @@ struct mt7921_sdr_gain {
  * stops and restarts a running stream. */
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 
-/* One transmit burst from chain 0, for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
- * without), only with 2422, 2437, 2452, 5745, 5765, 5785, 5805 or 5825 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
+/* One transmit burst from chain 0, for owner-approved tests. MT7922 only (-EOPNOTSUPP on the MT7921), and
+ * only with the module parameter mt7921e.sdr_tx=1 (-EPERM without), only with 2422, 2437, 2452, 5745, 5765, 5785,
+ * 5805 or 5825 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
  * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). -EIO: the transmitter
  * failed or went off by itself, the rest wasn't sent. START waits until 0.3 s after a burst: the samples are disturbed before that. */

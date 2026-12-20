@@ -2,7 +2,8 @@
 /* Copyright (c) 2026 unstablerobotgf */
 /* Portions Copyright (c) 2026 Luigi C. (BirriaSDR) */
 /* MT7922 SDR program: runs on the WF MCU (NDS32) in place of the vendor firmware.
- * Downloaded to ILM 0x0091b000 by the unpatched ROM; talks to the host through a SYSRAM mailbox.
+ * (Or on the MT7921's MT7961, with MT7961 defined: other ROM addresses, the same registers.)
+ * Downloaded to ILM (build_fw.py CHIPS) by the unpatched ROM; talks to the host through a SYSRAM mailbox.
  *
  * Commands (host writes MB_CMD, waits for MB_DONE to increment):
  *   1 OPS     apply up to 20 {addr, clear, set} read-modify-writes; clear == set == 0 reads only
@@ -16,15 +17,24 @@
 .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
 .equ BOOT_MAGIC, 0x41495242
 .equ RESPONSE_XOR, 0xb1771a5d
-.equ PHY_POWER_ON, 0x00836eae /* ROM: WF PHY power-on, no arguments */
 .equ TIMER, 0x89020068        /* free-running 1 MHz counter */
 .equ ICAP_GRANT, 0x88009004   /* [27:24] = 0xf hands SYSRAM's bus to ICAP */
 .equ ICAP_CR0, 0x80021090
 .equ ICAP_CR9, 0x800210b4     /* producer cursor, ring units (4 B) */
 .equ RING_MCU, 0xe0200000     /* ICAP ring, 256 KiB, MCU view */
-.equ ICAP_HOOK0, 0x00821b4c   /* ROM function pointers the vendor calls around a grant change */
+/* PHY_POWER_ON: ROM function, WF PHY power-on, no arguments. ICAP_HOOK0/1: pointers to the ROM functions the vendor calls
+ * around a grant change; ICAP_BUSY: to the ROM's ICAP status function, 0 = idle (sdr_chips[] has the pointers too) */
+.ifdef MT7961
+.equ PHY_POWER_ON, 0x00837142 /* from BirriaSDR */
+.equ ICAP_HOOK0, 0x00822fe4   /* these three from the vendor firmware's grant code */
+.equ ICAP_HOOK1, 0x00822fe8
+.equ ICAP_BUSY, 0x00823014
+.else
+.equ PHY_POWER_ON, 0x00836eae
+.equ ICAP_HOOK0, 0x00821b4c
 .equ ICAP_HOOK1, 0x00821b50
-.equ ICAP_BUSY, 0x00821b7c    /* ROM ICAP status function: 0 = idle */
+.equ ICAP_BUSY, 0x00821b7c
+.endif
 .equ DMA_ERR, 0x54000110      /* MCU DMA0 (device side of WFDMA PCIE0) */
 .equ DMA_INT_MASK, 0x54000204
 .equ DMA_GLO_CFG, 0x54000208

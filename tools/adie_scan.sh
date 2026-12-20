@@ -9,8 +9,8 @@
 set -uo pipefail
 out=${1:?usage: adie_scan.sh OUTDIR [MHZ...]}; shift
 mkdir -p "$out"
-ifc=wlp2s0
-dbg=$(ls -d /sys/kernel/debug/ieee80211/phy*/mt76 2>/dev/null | head -1)
+ifc=${IFC:-wlp2s0}	# the card's interface; sudo IFC=wlp3s0 tools/adie_scan.sh ...
+dbg=/sys/kernel/debug/ieee80211/$(cat "/sys/class/net/$ifc/phy80211/name")/mt76
 [ -r "$dbg/adie" ] || { echo "no $dbg/adie: load the readback build"; exit 1; }
 echo 0 > "$dbg/runtime-pm"; echo 0 > "$dbg/deep-sleep"	# else each register read takes 2x as long
 

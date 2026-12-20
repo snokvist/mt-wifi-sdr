@@ -7,7 +7,9 @@ gain, and 802.11b beacon detection (11-chip Barker, 1 us symbols) as proof of re
 usage: sdr_check.py [--save DIR]      (needs numpy; SDR mode up, nothing else holding the device)
 """
 import argparse
+import errno
 import fcntl
+import glob
 import os
 import struct
 import time
@@ -80,7 +82,14 @@ def main():
     ok = True
     try:
         for rate in (40, 80, 160):
-            fcntl.ioctl(fd, START, struct.pack('<II', rate, 2437))
+            try:
+                fcntl.ioctl(fd, START, struct.pack('<II', rate, 2437))
+            except OSError as e:
+                chips = {open(p).read().strip() for p in glob.glob('/sys/bus/pci/drivers/mt7921e/*/device')}
+                if rate < 160 or e.errno != errno.EINVAL or chips != {'0x7961'}:
+                    raise
+                print(f'{rate:3d} MSps: not offered (MT7921)')
+                continue
             bps, raw = stream(fd, 2)
             stop(fd)
             st = info(fd)

@@ -244,3 +244,8 @@
 - Transmitting also at 5745, 5765, 5785 and 5825 MHz. One on-air test for both (12 s): the new channels are as good as 5805.
 - Transmitting also at 2422, 2437 and 2452 MHz, with a carrier null and an I/Q correction of its own for 2.4 GHz, found in one 8 s on-air test and checked in a second one.
 - A second TX filter exists, but only one of I and Q passes through it: no use against the copies.
+
+## 2026-12-20 — MT7921
+- Card tables read with the vendor firmware on the owner's second PC (`tools/adie_scan.sh`), then the port: program, tables, LO with VCO
+  calibration and 80 MHz filter per chip. First start worked: 40 and 80 MS/s on both chains and bands. Both chains at once ran twice as
+  fast as asked; fixed, 60 s on each band clean. Gain steps from beacons. MT7922 rechecked with the merged driver. FINDINGS "MT7921", `evidence/2026-12-20-mt7921/`.

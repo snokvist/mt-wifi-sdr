@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 /* Copyright (c) 2026 unstablerobotgf */
 /* Copyright (C) 2021 MediaTek Inc. (boot sequence after mt7921e pci_mcu.c) */
-/* MT7922 SDR mode: boot the SDR program from the ROM, mailbox commands, radio bring-up. */
+/* MT7922 / MT7921 SDR mode: boot the SDR program from the ROM, mailbox commands, radio bring-up. */
 
 #include <linux/delay.h>
 #include <linux/random.h>
@@ -10,6 +10,13 @@
 #include "sdr_fw.h"
 
 static struct mt7921_sdr sdr_instance;
+
+static const struct sdr_chip sdr_chips[] = {
+	{ "MT7922", 0x7922, false, SDR_ENTRY_MT7922, sdr_fw_mt7922, sizeof(sdr_fw_mt7922),
+	  { 0x00821b4c, 0x00821b50, 0x00821b7c }, 0x79228a00 },
+	{ "MT7921", 0x7961, true, SDR_ENTRY_MT7961, sdr_fw_mt7961, sizeof(sdr_fw_mt7961),
+	  { 0x00822fe4, 0x00822fe8, 0x00823014 }, 0x79728a10 },
+};
 
 /* Issue one mailbox command and wait for the program to finish it. */
 bool sdr_cmd(struct mt7921_sdr *s, u32 cmd, unsigned int ms)
@@ -115,21 +122,25 @@ static const u32 sdr_capture_ops[][3] = {
 	{ 0x830a1008, ~0u, 0 },
 	{ 0x830a3008, 3 << 21, 0 },
 	{ 0x820e3000, 0x200, 0x100 },		/* ARB_SCR: MAC receiver on, transmitter off */
-	/* Chain 0's transmit filter, 17 taps at about 250 MHz: 1/4 on the two outer ones, 1/2 in the middle instead of 1 there (0x200).
-	 * Lowers the copies of what TX sends, every sample rate beside it, most around 15 MHz from the centre (FINDINGS "TX filter") */
+	{ 0x80021090, ~0u, 0x4f1 },		/* stopped, cursor reset */
+};
+
+/* Chain 0's transmit filter, 17 taps at about 250 MHz: 1/4 on the two outer ones, 1/2 in the middle instead of 1 there (0x200).
+ * Lowers the copies of what TX sends, every sample rate beside it, most around 15 MHz from the centre (FINDINGS "TX filter").
+ * Not on the MT7921: not checked there. */
+static const u32 sdr_txfilter_ops[][3] = {
 	{ 0x8300d034, 0x07ff07ff, 0x80 },
 	{ 0x8300d044, 0x7ff, 0x100 },
-	{ 0x80021090, ~0u, 0x4f1 },		/* stopped, cursor reset */
 };
 
 /* The ROM pointers the vendor calls around a grant change must still point into ROM. */
 static bool sdr_rom_hooks_ok(struct mt7921_sdr *s)
 {
-	static const u32 ptrs[] = { 0x00821b4c, 0x00821b50, 0x00821b7c };
-	u32 v[ARRAY_SIZE(ptrs)];
+	const u32 *ptrs = s->chip->rom_ptrs;
+	u32 v[ARRAY_SIZE(s->chip->rom_ptrs)];
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(ptrs); i++) {
+	for (i = 0; i < ARRAY_SIZE(v); i++) {
 		v[i] = sdr_mcu_op(s, ptrs[i], 0, 0);
 		if (s->err || v[i] < 0x800000 || v[i] >= 0x840000) {
 			dev_err(s->dev->mt76.dev, "sdr: ROM hook %08x -> %08x is not in ROM\n",
@@ -174,9 +185,9 @@ static int sdr_bringup(struct mt7921_sdr *s)
 	u32 die = sdr_rf_rd(s, 5, 0x02c), xtal = sdr_rf_rd(s, 1, 0xe1c);
 	int ret;
 
-	if (s->err || die != SDR_DIE_ID || (xtal & 0x3ff) != SDR_XTAL_40M) {
-		dev_err(d, "sdr: die %08x crystal trim %08x: not the verified 40 MHz MT7922, no writes\n",
-			die, xtal);
+	if (s->err || die != s->chip->die || (xtal & 0x3ff) != SDR_XTAL_40M) {
+		dev_err(d, "sdr: die %08x crystal trim %08x: not the verified 40 MHz %s, no writes\n",
+			die, xtal, s->chip->name);
 		return -ENODEV;
 	}
 	if (!sdr_rom_hooks_ok(s))
@@ -184,11 +195,13 @@ static int sdr_bringup(struct mt7921_sdr *s)
 	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_HOOKS, 1);
 
 	ret = sdr_mcu_ops(s, sdr_capture_ops, ARRAY_SIZE(sdr_capture_ops));
+	if (!ret && !s->chip->mt7961)
+		ret = sdr_mcu_ops(s, sdr_txfilter_ops, ARRAY_SIZE(sdr_txfilter_ops));
 	if (!ret)
 		ret = sdr_rf_stock_band(s);
 	if (!ret)
 		ret = sdr_rf_tune(s, 2437000000ULL);
-	if (!ret)
+	if (!ret && !s->chip->mt7961)		/* it works on a 6 GHz channel */
 		ret = sdr_dip_narrow(s);
 	if (!ret)
 		ret = sdr_rf_rate(s, 40);
@@ -206,19 +219,26 @@ int mt7921e_sdr_boot(struct mt792x_dev *dev)
 	struct {
 		__le32 option;
 		__le32 addr;
-	} start = {
-		.option = cpu_to_le32(FW_START_OVERRIDE),
-		.addr = cpu_to_le32(SDR_ENTRY),
-	};
+	} start = { .option = cpu_to_le32(FW_START_OVERRIDE) };
 	struct mt7921_sdr *s = &sdr_instance;
 	struct mt76_dev *mdev = &dev->mt76;
+	const struct sdr_chip *chip = NULL;
 	u32 mb = SDR_MAILBOX, nonce;
 	int i, ret;
 
 	if (s->up)
 		return -EBUSY;
+	for (i = 0; i < ARRAY_SIZE(sdr_chips); i++)
+		if (sdr_chips[i].id == mt76_chip(mdev))
+			chip = &sdr_chips[i];
+	if (!chip) {
+		dev_err(mdev->dev, "sdr: no program for chip %04x\n", mt76_chip(mdev));
+		return -ENODEV;
+	}
 	memset(s, 0, sizeof(*s));
 	s->dev = dev;
+	s->chip = chip;
+	start.addr = cpu_to_le32(chip->entry);
 	mutex_init(&s->lock);
 
 	mt76_connac_mcu_restart(mdev);
@@ -252,19 +272,19 @@ int mt7921e_sdr_boot(struct mt792x_dev *dev)
 		}
 	}
 
-	ret = mt76_connac_mcu_init_download(mdev, SDR_ENTRY, sizeof(sdr_fw_image),
+	ret = mt76_connac_mcu_init_download(mdev, chip->entry, chip->image_size,
 					    DL_MODE_NEED_RSP);
 	if (!ret)
-		ret = mt76_mcu_send_firmware(mdev, MCU_CMD(FW_SCATTER), sdr_fw_image,
-					     sizeof(sdr_fw_image));
+		ret = mt76_mcu_send_firmware(mdev, MCU_CMD(FW_SCATTER), chip->image,
+					     chip->image_size);
 	if (ret) {
 		dev_err(mdev->dev, "sdr: download = %d\n", ret);
 		return ret;
 	}
 	msleep(10);
-	dev_info(mdev->dev, "sdr: PDA %08x %08x, %zu bytes to %08x\n",
+	dev_info(mdev->dev, "sdr: PDA %08x %08x, %u bytes to %08x\n",
 		 mt76_rr(dev, SDR_PDA_STATUS), mt76_rr(dev, SDR_PDA_ERROR),
-		 sizeof(sdr_fw_image), SDR_ENTRY);
+		 chip->image_size, chip->entry);
 
 	mt7921_sdr_rx_state.nonce = nonce;
 	/* The ROM jumps without an ACK, so don't wait for one. */

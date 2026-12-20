@@ -7,7 +7,9 @@
 > [wifi-sdr](https://github.com/snokvist/wifi-sdr). See STATUS.md and FINDINGS.md. The text below is
 > upstream's and still describes 2.4 GHz only.
 >
-> Tested on one card in one PC. The 5 and 6 GHz tables hold that die's calibration, so another card may need its own
+> **MT7921** (`14c3:7961`): receives at 40 and 80 MS/s on 2.4 and 5 GHz, both chains at once at 40 each; no transmitting (FINDINGS "MT7921").
+>
+> Tested on one MT7922 and one MT7921. The 5 and 6 GHz tables hold that die's calibration, so another card may need its own
 > (`tools/adie_scan.sh`, `tools/gen_tables.py`). Transmitting is off unless the module is loaded with `SDR_TX=1`; it is experimental,
 > its power was never measured, and keeping to the local radio rules is up to you.
 
