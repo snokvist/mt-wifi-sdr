@@ -1,0 +1,120 @@
+# Both cards with wifi-sdr's Receiver (wsdr_rxtest, branch mt-5g9), then top5.py, while an analog video transmitter sent at 5806 MHz. fm5806.py reads the dumps:
+# two RTL8812BUs at gain 10 put its sync tip at -2.88 to -2.98 MHz, line repeat 0.94-0.95. 'channel not whole inside the span': only that the stream runs.
+
+== MT7922
+driver D699C042A3DA27ECFF5ACF4
+40 MS/s chain 0 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -59.5 dBFS,  28.1 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+40 MS/s chain 0 centre 5800 (exit 0, "centre":5800000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -64.7 dBFS,  23.2 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+40 MS/s chain 0 centre 5810 (exit 0, "centre":5810000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -65.4 dBFS,  22.5 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+40 MS/s chain 0 centre 5815 (exit 0, "centre":5815000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -50.2 dBFS,  37.3 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -50.8 dBFS,  36.8 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5820 (exit 0, "centre":5820000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -54.3 dBFS,  33.7 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5825 (exit 0, "centre":5825000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -57.6 dBFS,  31.2 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5830 (exit 0, "centre":5830000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -69.7 dBFS,  19.4 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5835 (exit 0, "centre":5835000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -55.5 dBFS,  33.5 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -47.7 dBFS,  40.3 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5820 (exit 0, "centre":5820000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -47.3 dBFS,  40.6 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5825 (exit 0, "centre":5825000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -44.9 dBFS,  43.0 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5830 (exit 0, "centre":5830000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -46.2 dBFS,  43.3 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5835 (exit 0, "centre":5835000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -49.7 dBFS,  39.8 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+-- new range through the library
+40 MS/s chain 0 centre 5855 (exit 0, "centre":5855000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5855 (exit 0, "centre":5855000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5880 (exit 0, "centre":5880000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5880 (exit 0, "centre":5880000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5900 (exit 0, "centre":5900000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5900 (exit 0, "centre":5900000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5920 (exit 0, "centre":5920000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5920 (exit 0, "centre":5920000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5925 (exit 0, "centre":5925000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5925 (exit 0, "centre":5925000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5940 (exit 0, "centre":5940000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5940 (exit 0, "centre":5940000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+{"ev":"rxtest","banks":24055,"msps":32.84,"gens":22,"restarts":0,"drops":0,"gap_banks":0,"gap_events":0,"seq_bad":0,"stale":0,"stale_seen":0,"stalls":0,"rxdma_stalls":0,"rxdma_pulses":0,"gain_retries":0,"sink_mean_us":1.14,"sink_max_us":30.7,"stamp_err_max_us":7.9,"stamp_age_max_us":50.8,"t_utc_first":1797795074.038021,"state":"closed","gave_up":"none","error":"","last_fault":""}
+-- own lines
+5790: floor    0.2 dBFS  5800 MHz  +0.4 dB at +50.0 kHz  code 1110
+5810: floor    1.6 dBFS  5800 MHz  +0.2 dB at -45.2 kHz  code 1104
+   old codes 1271: floor  -38.5 dBFS  5800 MHz  +0.6 dB at +25.6 kHz
+5814: floor    2.2 dBFS  5800 MHz  -0.4 dB at -39.9 kHz  code 1103
+   old codes 1403: floor  -36.1 dBFS  5800 MHz  +0.9 dB at +59.6 kHz
+5816: floor    1.9 dBFS  5800 MHz  +0.9 dB at -53.5 kHz  code 1774
+5825: floor    1.1 dBFS  5840 MHz  +0.2 dB at +47.6 kHz  code 1769
+5830: floor  -16.5 dBFS  5840 MHz  +3.4 dB at +0.0 kHz  code 1766
+   old codes 1935: floor  -35.0 dBFS  5840 MHz  +0.9 dB at +10.4 kHz
+5835: floor   -9.4 dBFS  5840 MHz  +4.5 dB at +0.0 kHz  code 1763
+   old codes 2047: floor  -38.7 dBFS  5840 MHz  +0.9 dB at -0.6 kHz
+5845: floor  -30.1 dBFS  5840 MHz  +6.6 dB at +0.0 kHz  code 1757
+   old codes 2047: floor  -38.6 dBFS  5840 MHz  +1.2 dB at -48.8 kHz
+5850: floor  -32.0 dBFS  5840 MHz  +6.9 dB at +0.0 kHz  code 1754
+   old codes 2047: floor  -38.6 dBFS  5840 MHz  +1.2 dB at -59.2 kHz
+5855: floor  -31.8 dBFS  5840 MHz  +6.8 dB at +0.0 kHz  code 1750
+5865: floor  -31.6 dBFS  5880 MHz  +4.0 dB at +0.0 kHz  code 1744
+5870: floor  -31.7 dBFS  5880 MHz  +2.6 dB at +0.0 kHz  code 1741
+5885: floor  -32.2 dBFS  5880 MHz  +1.2 dB at +0.0 kHz  code 1731
+5890: floor  -32.4 dBFS  5880 MHz  +1.1 dB at -48.2 kHz  code 1728
+5895: floor  -32.7 dBFS  5880 MHz  +1.7 dB at +0.0 kHz  code 1725
+5905: floor  -33.4 dBFS  5920 MHz  +3.2 dB at +0.0 kHz  code 1718
+5910: floor  -33.8 dBFS  5920 MHz  +4.2 dB at +0.0 kHz  code 1715
+5915: floor  -33.8 dBFS  5920 MHz  +4.3 dB at +0.0 kHz  code 1712
+5917: floor  -33.7 dBFS  5920 MHz  +4.1 dB at -0.1 kHz  code 1711
+5924: floor  -33.2 dBFS  5920 MHz  +3.9 dB at -0.2 kHz  code 1706
+5925: floor  -33.5 dBFS  5920 MHz  +5.0 dB at +0.0 kHz  code 1705
+5930: floor  -33.0 dBFS  5920 MHz  +4.9 dB at +0.0 kHz  code 1702
+5935: floor  -32.7 dBFS  5920 MHz  +5.2 dB at +0.0 kHz  code 1699
+5945: floor  -31.9 dBFS  5960 MHz  +2.8 dB at +0.0 kHz  code 1692
+hop 5180: floor  -35.0 dBFS  no line in the span
+hop 5830: floor   -0.3 dBFS  5840 MHz  +0.7 dB at -6.1 kHz
+hop 5500: floor  -37.7 dBFS  no line in the span
+hop 5917: floor  -33.9 dBFS  5920 MHz  +4.2 dB at -0.1 kHz
+hop 5180: floor  -35.4 dBFS  no line in the span
+
+== MT7921
+driver D699C042A3DA27ECFF5ACF4
+40 MS/s chain 0 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -54.7 dBFS,  24.9 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+40 MS/s chain 0 centre 5810 (exit 0, "centre":5810000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -57.3 dBFS,  22.2 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+40 MS/s chain 0 centre 5815 (exit 0, "centre":5815000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -57.0 dBFS,  23.0 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -65.2 dBFS,  25.0 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5820 (exit 0, "centre":5820000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -58.3 dBFS,  31.9 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5830 (exit 0, "centre":5830000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -62.8 dBFS,  28.6 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 0 centre 5835 (exit 0, "centre":5835000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -53.2 dBFS,  38.3 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5795 (exit 0, "centre":5795000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -42.4 dBFS,  46.6 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5820 (exit 0, "centre":5820000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -37.9 dBFS,  51.3 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5830 (exit 0, "centre":5830000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -40.7 dBFS,  49.9 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+80 MS/s chain 1 centre 5835 (exit 0, "centre":5835000000, "restarts":0 "drops":0 "gap_banks":0 ): level  -40.9 dBFS,  49.9 dB over noise, sync tip at -2.92 MHz, line repeat 0.95
+-- new range through the library
+40 MS/s chain 0 centre 5855 (exit 0, "centre":5855000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5855 (exit 0, "centre":5855000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5880 (exit 0, "centre":5880000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5880 (exit 0, "centre":5880000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5920 (exit 0, "centre":5920000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5920 (exit 0, "centre":5920000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+40 MS/s chain 0 centre 5945 (exit 0, "centre":5945000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+80 MS/s chain 1 centre 5945 (exit 0, "centre":5945000000, "restarts":0 "drops":0 "gap_banks":0 ): channel not whole inside the span
+-- one step too far, must be refused
+"error":"MT7921: centre 5960 MHz is outside its bands (2390-2500, 5150-5945 MHz)"
+-- own lines
+5790: floor   -0.6 dBFS  5800 MHz  +0.3 dB at +44.6 kHz  calibration 2ccb
+5810: floor    2.2 dBFS  5800 MHz  +0.4 dB at +43.9 kHz  calibration 2aca
+5814: floor    1.5 dBFS  5800 MHz  +0.6 dB at +46.8 kHz  calibration 2a8a
+5816: floor    1.8 dBFS  5800 MHz  +0.6 dB at +3.9 kHz  calibration 2a4a
+5825: floor    1.4 dBFS  5840 MHz  +0.1 dB at +36.0 kHz  calibration 298a
+5830: floor    0.2 dBFS  5840 MHz  +1.0 dB at +59.2 kHz  calibration 294a
+5835: floor  -12.2 dBFS  5840 MHz  +3.1 dB at +0.0 kHz  calibration 28ca
+5845: floor  -28.4 dBFS  5840 MHz  +5.5 dB at +0.0 kHz  calibration 2789
+5850: floor  -36.4 dBFS  5840 MHz  +3.9 dB at +0.0 kHz  calibration 2709
+5855: floor  -38.2 dBFS  5840 MHz  +1.7 dB at +0.0 kHz  calibration 26c9
+5865: floor  -38.4 dBFS  5880 MHz  +3.5 dB at +0.0 kHz  calibration 25c9
+5870: floor  -38.5 dBFS  5880 MHz  +6.1 dB at +0.0 kHz  calibration 2589
+5885: floor  -38.3 dBFS  5880 MHz  +8.0 dB at +0.0 kHz  calibration 2449
+5890: floor  -38.4 dBFS  5880 MHz  +7.4 dB at +0.0 kHz  calibration 2449
+5895: floor  -38.3 dBFS  5880 MHz  +6.8 dB at +0.0 kHz  calibration 2348
+5905: floor  -38.4 dBFS  5920 MHz  +4.6 dB at +0.0 kHz  calibration 2248
+5910: floor  -38.4 dBFS  5920 MHz  +3.0 dB at +0.0 kHz  calibration 2208
+5915: floor  -38.4 dBFS  5920 MHz  +2.9 dB at +0.0 kHz  calibration 21c8
+5917: floor  -38.4 dBFS  5920 MHz  +2.0 dB at -0.1 kHz  calibration 2188
+5924: floor  -38.3 dBFS  5920 MHz  +1.3 dB at -0.2 kHz  calibration 2108
+5925: floor  -38.3 dBFS  5920 MHz  +2.0 dB at +0.0 kHz  calibration 20c8
+5930: floor  -38.2 dBFS  5920 MHz  +2.8 dB at +0.0 kHz  calibration 2088
+5935: floor  -38.0 dBFS  5920 MHz  +3.4 dB at +0.0 kHz  calibration 1ec7
+5945: floor  -37.4 dBFS  5960 MHz  +6.1 dB at +0.0 kHz  calibration 1e07
+hop 5180: floor  -39.4 dBFS  no line in the span

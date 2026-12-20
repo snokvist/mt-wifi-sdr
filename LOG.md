@@ -266,3 +266,8 @@
 - Repeats of lost packets over a simulated link: RIST and SRT compared (`arq.py`), RIST is the first choice for the real link: as good with a 100 ms buffer, always starts at once, fewer packets back. ROADMAP A.2.
 - RIST over the real 5 MHz link, both ways, once on air (`two.py` with `RIST`): 8550 of 8550 packets at 3 Mb/s; no frame was lost in the first half, 5 % thrown away in the second; delay 104 ms. Once more with RIST's encryption, which hides the PC's name and hardware address: the same for packets and delay. ROADMAP A.2.
 - Telemetry over the 5 MHz link, once on air (`two.py` with `TELEM=1`): small plain UDP packets both ways at 1.5 Mb/s, 3 of 3000 lost, delay about 1.4 ms. ROADMAP A.2.
+
+## 2026-12-20: 5 GHz up to 5945 MHz
+
+- The limit at 5850 MHz raised: MT7922 5150-6440 without a gap, MT7921 to 5945. Found and fixed on the way: no lock on the MT7922 at some centres in 5810-5850 MHz. Received on both cards (own lines, analog video at
+  5806 MHz), 6 + 6 s sent at 5825 MHz; nothing received yet that was sent above 5850. FINDINGS "The top of 5 GHz".

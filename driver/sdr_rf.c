@@ -137,7 +137,7 @@ void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
  * and its synthesizer: word = hz * 2^21 / word_den (VCO at 2f on 2.4 GHz, 1.2f on 5 and 6 GHz; 60 MHz
  * reference, 20 fractional bits), calibration count 0xc6c = hz * cal_num / cal_den - 2. 6 GHz uses the
  * 5 GHz synthesizer law (the vendor's readback matches on 5955, 6175 and 6415 MHz) with its own channel
- * table: the VCO band code there falls with frequency. phy: column of sdr_phy_band (0/1/2). */
+ * table. phy: column of sdr_phy_band (0/1/2). */
 struct sdr_band {
 	const char *name;
 	u64 lo, hi;
@@ -161,12 +161,12 @@ struct sdr_band {
 #define SDR_BAND_6G	2
 static const struct sdr_band sdr_bands[] = {
 	SDR_BAND(2g, , 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
-	SDR_BAND(5g, , 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(5g, , 5150000000ULL, 5924999999ULL, 100000000, 3, 625000, 1),
 	SDR_BAND(6g, , 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
 };
 static const struct sdr_band sdr_bands_mt7961[] = {
 	SDR_BAND(2g, _mt7961, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
-	SDR_BAND(5g, _mt7961, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(5g, _mt7961, 5150000000ULL, 5945000000ULL, 100000000, 3, 625000, 1),
 };
 
 /* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 and 5955/6175/6415 MHz, the
@@ -323,7 +323,8 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 	for (i = 1; i < bd->nch; i++)
 		if (abs(khz - bd->mhz[i] * 1000) < abs(khz - bd->mhz[ch] * 1000))
 			ch = i;
-	for (lo = 0; lo < bd->nch - 2 && khz >= bd->mhz[lo + 1] * 1000; lo++)
+	/* 5 GHz: not up to the last channel, 5825 MHz, which is on another VCO */
+	for (lo = 0; lo < bd->nch - (bd->phy == 1 ? 3 : 2) && khz >= bd->mhz[lo + 1] * 1000; lo++)
 		;
 	for (i = 0; i < bd->nreg && !s->err; i++) {
 		u8 port = bd->reg[i].port;
@@ -335,8 +336,16 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 			 * measured channels around hz (extrapolate past the ends). */
 			u32 v0 = bd->val[i * bd->nch + lo], v1 = bd->val[i * bd->nch + lo + 1];
 			s64 m0 = bd->mhz[lo] * 1000, m1 = bd->mhz[lo + 1] * 1000;
-			s64 f0 = v0 >> 21, f1 = v1 >> 21;
+			s64 f0, f1;
 
+			if (bd->phy == 1 && ch == bd->nch - 1) {	/* 5825 MHz: the next on its VCO is 5955 (sdr_6g_val) */
+				v0 = v;
+				v1 = 1686U << 21;
+				m0 = 5825000;
+				m1 = 5955000;
+			}
+			f0 = v0 >> 21;
+			f1 = v1 >> 21;
 			f0 += div_s64((f1 - f0) * (khz - m0), m1 - m0);
 			v = (v0 & 0x1fffff) | (u32)clamp_t(s64, f0, 0, 0x7ff) << 21;
 		}

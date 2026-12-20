@@ -1,0 +1,36 @@
+5790: floor  -32.7 dBFS  5800 MHz  +5.5 dB at +0.0 kHz  code 1110
+5810: floor  -33.7 dBFS  5800 MHz  +5.7 dB at +0.0 kHz  code 1104
+   old codes 1271: floor  -38.6 dBFS  5800 MHz  +0.9 dB at +54.9 kHz
+5814: floor  -33.7 dBFS  5800 MHz  +5.1 dB at -0.2 kHz  code 1103
+   old codes 1403: floor  -37.8 dBFS  5800 MHz  +0.6 dB at +31.5 kHz
+5816: floor  -33.5 dBFS  5800 MHz  +5.6 dB at +0.2 kHz  code 1774
+5825: floor  -33.3 dBFS  5840 MHz  +7.1 dB at +0.0 kHz  code 1769
+5830: floor  -33.1 dBFS  5840 MHz  +7.2 dB at +0.0 kHz  code 1766
+   old codes 1935: floor  -35.4 dBFS  5840 MHz  +0.8 dB at -23.8 kHz
+5835: floor  -33.0 dBFS  5840 MHz  +7.4 dB at +0.0 kHz  code 1763
+   old codes 2047: floor  -38.9 dBFS  5840 MHz  +0.5 dB at -20.8 kHz
+5845: floor  -32.5 dBFS  5840 MHz  +7.4 dB at +0.0 kHz  code 1757
+   old codes 2047: floor  -38.7 dBFS  5840 MHz  +1.0 dB at -32.3 kHz
+5850: floor  -32.0 dBFS  5840 MHz  +7.4 dB at +0.0 kHz  code 1754
+   old codes 2047: floor  -38.9 dBFS  5840 MHz  +1.2 dB at -36.0 kHz
+5855: floor  -32.0 dBFS  5840 MHz  +7.4 dB at +0.0 kHz  code 1750
+5865: floor  -31.8 dBFS  5880 MHz  +4.7 dB at +0.0 kHz  code 1744
+5870: floor  -31.8 dBFS  5880 MHz  +3.1 dB at +0.0 kHz  code 1741
+5885: floor  -32.2 dBFS  5880 MHz  +2.0 dB at +0.0 kHz  code 1731
+5890: floor  -32.6 dBFS  5880 MHz  +1.5 dB at +0.0 kHz  code 1728
+5895: floor  -33.0 dBFS  5880 MHz  +0.8 dB at +0.0 kHz  code 1725
+5905: floor  -33.5 dBFS  5920 MHz  +1.1 dB at -17.7 kHz  code 1718
+5910: floor  -33.9 dBFS  5920 MHz  +1.1 dB at +0.0 kHz  code 1715
+5915: floor  -34.0 dBFS  5920 MHz  +1.3 dB at +0.0 kHz  code 1712
+5917: floor  -33.9 dBFS  5920 MHz  +1.0 dB at -0.1 kHz  code 1711
+5924: floor  -33.6 dBFS  5920 MHz  +1.4 dB at -0.2 kHz  code 1706
+5925: floor  -33.4 dBFS  5920 MHz  +1.5 dB at +0.0 kHz  code 1705
+5930: floor  -33.2 dBFS  5920 MHz  +1.2 dB at +0.0 kHz  code 1702
+5935: floor  -32.8 dBFS  5920 MHz  +1.4 dB at +30.5 kHz  code 1699
+5945: floor  -32.0 dBFS  5960 MHz  +1.5 dB at +0.0 kHz  code 1692
+hop 5180: floor  -35.5 dBFS  no line in the span
+hop 5830: floor  -33.2 dBFS  5840 MHz  +7.2 dB at +0.0 kHz
+hop 5500: floor  -37.8 dBFS  no line in the span
+hop 5917: floor  -33.9 dBFS  5920 MHz  +1.7 dB at -0.1 kHz
+hop 5180: floor  -35.6 dBFS  no line in the span
+lost since the start (drops, seq gaps, device gaps; a band change restarts the stream): [0, 0, 0]
