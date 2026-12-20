@@ -104,7 +104,6 @@ int sdr_mcu_ops(struct mt7921_sdr *s, const u32 (*ops)[3], int n)
 
 /* ICAP and digital front-end setup (BirriaSDR's capture configuration), ICAP left stopped.
  * The grant (0x88009004) is not here: the stream command holds it for the whole stream. */
-#define SDR_TXFILTER_OPS 2
 static const u32 sdr_capture_ops[][3] = {
 	{ 0x80021090, ~0u, 0xf1 },		/* ICAP CR0 */
 	{ 0x80021098, ~0u, 0 },			/* CR2 ring start */
@@ -124,9 +123,12 @@ static const u32 sdr_capture_ops[][3] = {
 	{ 0x830a3008, 3 << 21, 0 },
 	{ 0x820e3000, 0x200, 0x100 },		/* ARB_SCR: MAC receiver on, transmitter off */
 	{ 0x80021090, ~0u, 0x4f1 },		/* stopped, cursor reset */
-	/* Chain 0's transmit filter, 17 taps at about 250 MHz: 1/4 on the two outer ones, 1/2 in the middle instead of 1 there (0x200).
-	 * Lowers the copies of what TX sends, every sample rate beside it, most around 15 MHz from the centre (FINDINGS "TX filter").
-	 * The last SDR_TXFILTER_OPS, left out on the MT7921: not checked there */
+};
+
+/* Chain 0's transmit filter, 17 taps at about 250 MHz: 1/4 on the two outer ones, 1/2 in the middle instead of 1 there (0x200).
+ * Lowers the copies of what TX sends, every sample rate beside it, most around 15 MHz from the centre (FINDINGS "TX filter").
+ * Not on the MT7921: not checked there. */
+static const u32 sdr_txfilter_ops[][3] = {
 	{ 0x8300d034, 0x07ff07ff, 0x80 },
 	{ 0x8300d044, 0x7ff, 0x100 },
 };
@@ -192,8 +194,9 @@ static int sdr_bringup(struct mt7921_sdr *s)
 		return -ENODEV;
 	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_HOOKS, 1);
 
-	ret = sdr_mcu_ops(s, sdr_capture_ops,
-			  ARRAY_SIZE(sdr_capture_ops) - (s->chip->mt7961 ? SDR_TXFILTER_OPS : 0));
+	ret = sdr_mcu_ops(s, sdr_capture_ops, ARRAY_SIZE(sdr_capture_ops));
+	if (!ret && !s->chip->mt7961)
+		ret = sdr_mcu_ops(s, sdr_txfilter_ops, ARRAY_SIZE(sdr_txfilter_ops));
 	if (!ret)
 		ret = sdr_rf_stock_band(s);
 	if (!ret)

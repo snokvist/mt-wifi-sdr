@@ -227,10 +227,12 @@ int sdr_rf_stock_band(struct mt7921_sdr *s)
 
 /* The MT7921's LO is port 0's second synthesizer, for both chains. Its tables hold no VCO band code (the MT7922's do), so every
  * tune runs the VCO calibration, in BirriaSDR's order (mt7921_tune.c, MIT, Copyright (c) 2026 Luigi C.): load the word, start,
- * wait for DONE, take the result over, stop. A-die only, so also while streaming. */
+ * wait, take the result over, stop. A-die only, so also while streaming. DONE (0xd7c bit 21) may still be set from the last run,
+ * so the wait also wants the same result twice, 1 ms apart. */
 static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
 {
-	u32 route = sdr_rf_rd(s, 0, 0x240) & 0xf0000000, back, diag;
+	u32 back, diag = 0, last, code = 0, code0;
+	bool done = false;
 	int i;
 
 	sdr_rf_upd(s, 0, 0x240, 0, 0xf0000000);
@@ -241,28 +243,33 @@ static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
 	sdr_rf_wr(s, 0, 0xcac, count);
 
 	sdr_rf_upd(s, 0, 0xd20, 4, 0);
-	sdr_rf_upd(s, 0, 0xcc4, 0, BIT(30));
+	sdr_rf_upd(s, 0, 0xcc4, BIT(29), BIT(30));	/* go off: a tune that failed halfway may have left it on */
 	sdr_rf_wr(s, 0, 0xce0, 0x42956473);
 	sdr_rf_upd(s, 0, 0xcc8, 0, 1);
 	sdr_rf_upd(s, 0, 0xcc4, 0, BIT(29));		/* go */
-	for (i = 0; i < 100 && !s->err; i++) {
-		usleep_range(1000, 1200);		/* before the first look too: DONE may still be the last run's */
-		if (sdr_rf_rd(s, 0, 0xd7c) & BIT(21))
-			break;
+	for (i = 0; i < 100 && !s->err && !done; i++) {
+		usleep_range(1000, 1200);
+		last = diag;
+		code0 = code;
+		diag = sdr_rf_rd(s, 0, 0xd74) >> 16;
+		code = sdr_rf_rd(s, 0, 0xd78) & 7;
+		/* neighbouring channels are 448 or more apart in the vendor's scan */
+		done = i && code == code0 && abs((int)diag - (int)last) < 64 && (sdr_rf_rd(s, 0, 0xd7c) & BIT(21));
 	}
 	sdr_rf_upd(s, 0, 0xcc4, BIT(29), 0);
 	sdr_rf_upd(s, 0, 0xcc4, BIT(30), 0);
-	sdr_rf_upd(s, 0, 0xc0c, 7 << 22, (sdr_rf_rd(s, 0, 0xd78) & 7) << 22);
+	sdr_rf_upd(s, 0, 0xc0c, 7 << 22, code << 22);
 	sdr_rf_upd(s, 0, 0xcc8, 1, 0);
 	sdr_rf_upd(s, 0, 0xd20, 0, 4);
 	sdr_rf_wr(s, 0, 0xce0, 0);
-	sdr_rf_upd(s, 0, 0x240, 0xf0000000, route);
+	sdr_rf_upd(s, 0, 0x240, 0xf0000000, 0);		/* 0 on every channel of the vendor's */
 
 	back = sdr_rf_rd(s, 0, 0xca8);
-	diag = sdr_rf_rd(s, 0, 0xd74);			/* at either end of its range: no usable VCO band (BirriaSDR) */
-	if (!s->err && (i == 100 || back != word || diag == 0xfffff400 || diag == 0x00000400)) {
+	diag = sdr_rf_rd(s, 0, 0xd74);
+	/* [31:16] at either end of its range: no usable VCO band (BirriaSDR, which compares the whole word at 2.4 GHz) */
+	if (!s->err && (!done || back != word || diag >> 16 == 0xffff || diag >> 16 == 0)) {
 		dev_err(s->dev->mt76.dev, "sdr: LO calibration failed: done %d, word %08x of %08x, result %08x\n",
-			i < 100, back, word, diag);
+			done, back, word, diag);
 		s->err = -EIO;
 	}
 }

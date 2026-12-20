@@ -9,6 +9,7 @@ usage: sdr_check.py [--save DIR]      (needs numpy; SDR mode up, nothing else ho
 import argparse
 import errno
 import fcntl
+import glob
 import os
 import struct
 import time
@@ -84,7 +85,8 @@ def main():
             try:
                 fcntl.ioctl(fd, START, struct.pack('<II', rate, 2437))
             except OSError as e:
-                if rate < 160 or e.errno != errno.EINVAL:
+                chips = {open(p).read().strip() for p in glob.glob('/sys/bus/pci/drivers/mt7921e/*/device')}
+                if rate < 160 or e.errno != errno.EINVAL or chips != {'0x7961'}:
                     raise
                 print(f'{rate:3d} MSps: not offered (MT7921)')
                 continue

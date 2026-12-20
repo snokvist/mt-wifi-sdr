@@ -1,5 +1,5 @@
-"""Receive check without files: every chain mode, rate and band; counters, true width, zero runs; then 60 s with both chains.
-usage: two.py mt7921|mt7922"""
+"""Receive check without files: every chain mode, rate and band; counters, true width, zero runs; then 60 s (or SECS) with both chains.
+usage: two.py mt7921|mt7922 [SECS]"""
 import fcntl, os, struct, sys, time, numpy as np
 START, STOP, INFO, GAIN, TUNE, CHAIN = 0x40085301, 0x5302, 0x80385303, 0x40105304, 0x40085305, 0x40045306
 fd = os.open('/dev/mt7921_sdr', os.O_RDONLY); bad = 0
@@ -28,6 +28,6 @@ try:
     for mhz in (2437, 5210) + ((6000,) if sys.argv[1] == 'mt7922' else ()):
         for chain in (0, 1, 2):
             for rate in (40, 80) + ((160,) if sys.argv[1] == 'mt7922' else ()): run(chain, rate, mhz)
-    run(2, 40, 5210, 60, False); run(2, 40, 2437, 60, False)
+    for mhz in (5210, 2437): run(2, 40, mhz, int(sys.argv[2]) if len(sys.argv) > 2 else 60, False)
 finally: os.close(fd)
 print('PASS' if not bad else f'FAIL: {bad}'); sys.exit(bad > 0)
