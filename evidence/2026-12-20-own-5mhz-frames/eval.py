@@ -1,16 +1,18 @@
 # mt-wifi-sdr evidence, eval.py OUT SHORT LONG : for a recording of rates.py: what the 8812BU got of each series (contents compared), and the spectrum of each from the other 8812BU's recording (40 MS/s around 5795 MHz)
-import collections, json, os, sys, numpy as np
+import json, os, sys, zlib, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from rec import Rec, spec, band, NB
-SHORT, LONG = int(sys.argv[2]), int(sys.argv[3]); O = sys.argv[1]; J = json.load(open(O + '/log.json')); m = dict(J['marks']); names = [w for w, _ in J['marks']]; G = {}; bad = twice = other = 0; CHIP = {'HT': 12, 12: 4, 24: 6, 48: 8}
+SHORT, LONG = int(sys.argv[2]), int(sys.argv[3]); O = sys.argv[1]; J = json.load(open(O + '/log.json')); m = dict(J['marks']); names = [w for w, _ in J['marks']]; G = {}; bad = twice = other = tail = 0; CHIP = {'HT': 12, 12: 4, 24: 6, 48: 8, 72: 9, 96: 10, 108: 11}
 def want(k, size): n = size - 28; b = bytes.fromhex('aaaa0300000088b5') + k.to_bytes(4, 'little'); return b + np.random.default_rng(k).bytes(n - len(b))
 for l in open(O + '/chip.jsonl'):
     if not l.startswith('{"ev":"rx.frame"'): continue
     e = json.loads(l); b = bytes.fromhex(e['body']); k = int.from_bytes(b[8:12], 'little')
-    if e['crc']: bad += 1; continue
     size = 200 if k < 100 else SHORT if (k - 100) % 2 == 0 else LONG; w = want(k, size)
+    if e['crc']:
+        c = zlib.crc32(bytes.fromhex('08000000' + 'ff' * 6 + '025605050505' * 2) + ((k & 0xfff) << 4).to_bytes(2, 'little') + w) ^ int.from_bytes(b[len(w):len(w) + 4], 'little')     # rates.py's frame
+        bad += 1; tail += b[:len(w)] == w and c & 0x3fffffff == 0; continue
     if b[:len(w)] != w: other += 1; continue
     twice += k in G; G[k] = e
-print(f'8812BU: {len(G)} frames right byte for byte, {bad} with a wrong checksum, {other} with other contents, {twice} twice')
+print(f'8812BU: {len(G)} frames right byte for byte, {bad} with a wrong checksum ({tail} of them right but for the checksum\'s last two bits), {other} with other contents, {twice} twice')
 r = Rec(O); q0 = np.mean([spec(r.z(k)) for k in range(*np.searchsorted(r.t[:r.n], [m['on'] - .6, m['on']]), 4)], 0)
 for k0, n, kind, v in J.get('sent', []):
     g = [k for k in range(k0, k0 + n) if k in G]; a = m[f'{kind} {v}']; i, j = np.searchsorted(r.t[:r.n], [a, a + .6]); S = []

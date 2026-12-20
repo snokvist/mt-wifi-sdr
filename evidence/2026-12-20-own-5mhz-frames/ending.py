@@ -1,12 +1,12 @@
 # mt-wifi-sdr evidence, ending.py OUT SHORT LONG : is the last symbol of each legacy frame whole? Level and error vector of the last symbols, and how much data they carry. Offline.
 import os, sys, numpy as np
 src = open(os.path.dirname(os.path.abspath(__file__)) + '/settle.py').read(); head, loop = src.split("for k0, n, kind, v in J['sent']:")
-exec(head); import math; SHORT, LONG = int(sys.argv[2]), int(sys.argv[3]); BIT = {12: 24, 24: 48, 48: 96}
+exec(head); import math; SHORT, LONG = int(sys.argv[2]), int(sys.argv[3]); BIT = {r: 2 * r for r in (12, 24, 48, 72, 96, 108)}
 chk = lambda L, N: ((16 + 8 * L) % N, N)
 for k0, n, kind, v in J['sent']:
     if kind != 'OFDM': continue
     e = min([x for x in ms if x > m[f'{kind} {v}']] + [m[f'{kind} {v}'] + .5]); i, j = np.searchsorted(t, [m[f'{kind} {v}'] - .01, e]); z = np.concatenate([r.z(k) for k in range(i, j)]); z = z * np.array([1, -1j, -1, 1j], np.complex64)[np.arange(len(z)) % 4]
-    x = resample_poly(z, 1, 8, window=TAPS); p = np.convolve(abs(x) ** 2, np.ones(16) / 16, 'same'); on = p > 10 ** -3; ed = np.flatnonzero(np.diff(np.r_[0, on, 0])); B = [(a, b) for a, b in zip(ed[::2], ed[1::2]) if b - a > 300]
+    x = resample_poly(z, 1, 8, window=TAPS); p = np.convolve(abs(x) ** 2, np.ones(16) / 16, 'same'); on = p > 10 ** -3.6; ed = np.flatnonzero(np.diff(np.r_[0, on, 0])); B = [(a, b) for a, b in zip(ed[::2], ed[1::2]) if b - a > 300]
     for q, size in ((0, SHORT), (1, LONG)):
         N = math.ceil((22 + 8 * size) / BIT[v]); want = 400 + 80 * N; F = [b for b in B if abs(b[1] - b[0] - want) < 120]; D = []; V = []
         for a, b in F:

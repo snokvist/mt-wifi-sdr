@@ -559,6 +559,9 @@ experimental and not in the default build (`tools/build.sh` says how to add it);
 - **The card ends its frames about 5 us early, inside the last 16 us symbol** (`ending.py`, measured on the legacy series; what arrived of the HT series fits it). mt7921-re also counts one symbol less on the MT7921 (notes/10)
   and takes it as tail and padding only, which depends on the length. Series that went out whole, with at most 8 bits of the frame in that symbol: 29 or 30 of 30 arrived at an 8812BU in 5 MHz mode; with 22 to 80 bits: 0 to 24.
   So choose lengths that leave only tail bits there: (16 + 8 * bytes with checksum) a multiple of the data bits per symbol. Then 180 of 180 frames arrived, 60 each at 1.5, 3 and 6 Mb/s on air.
+- **9, 12 and 13.5 Mb/s on air work too, but some checksums arrive wrong in the last bit or two** (60 frames each, 214 and 1078 bytes, only tail bits in the last symbol): 54, 50 and 47 arrived right, the other 29 with every data bit
+  right and only the checksum's last bit (22) or last two bits (7) wrong. The cut is the same there. Probable reason: the decoder needs the tail bits to settle the last bits before them, and the cut spoils the tail; the slower rates get through on their
+  stronger code (rate 1/2 against 2/3 and 3/4; 12 and 13.5 also use the denser 64-QAM). A receiver that lets those two bits differ would have had all 180.
 - **UDP link, one way, 58 + 2 s** (`link.py`, `live.py`; one packet per frame, no repeats, no error correction, 60 to 1400 bytes, 80 % of what fits with
   450 us between frames, 59 to 73 % of the time on air): 18,231 of 18,248 packets arrived (0.09 % lost), every byte right. Data rate and
   median delay: 1.01 Mb/s and 9.0 ms at 1.5 Mb/s on air, 1.83 and 5.2 at 3, 3.09 and 3.2 at 6; worst delay 12.8 ms.

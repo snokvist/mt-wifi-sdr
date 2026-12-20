@@ -13,9 +13,11 @@ packets in 60 s at 5805 MHz, lowest power, short distance; up to 3.1 Mb/s of dat
 checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's own 5 MHz Wi-Fi frames" and
 `evidence/2026-12-20-own-5mhz-frames/`.
 
-1. **Faster rates: 9, 12 and 13.5 Mb/s on air.** *Next; test approved and prepared.*
-   - Why: [1] (notes/10) never decoded 9 and 13.5 and blames the signal quality. But its 119-byte frames leave 104 bits in the last symbol at those two rates and only 8 at 3, 6 and 12, which worked. So the cut may be the real cause (inferred).
-   - How: 60 frames per rate, half of 214 and half of 1078 bytes; both lengths fit all three rates.
+1. **Use 9, 12 and 13.5 Mb/s on air.** *Measured once, 60 frames each; not in the link yet.*
+   - Result: 54, 50 and 47 of 60 arrived right. The other 29 had every data bit right, only the last bit or two of the checksum wrong, probably because the card cuts the tail bits after it (FINDINGS). So the signal is good enough at short distance, and [1]'s
+     failures at 9 and 13.5 (notes/10; 104 bits of its 119-byte frames lie in the cut symbol) fit the cut as well (inferred).
+   - Next: a receiver that takes a frame whose checksum is wrong in the last two bits only. All 180 would have passed. The price: the check is then 30 bits instead of 32. It needs the damaged frames and their header to recompute the checksum: devourer's `rxdemo` hands out data and checksum, and the header our sender writes is known.
+   - Then: the UDP link at these rates. Sending needs the owner's OK.
 2. **The way back.** *Needs a decision by the owner.*
    - Why: the MT7922 received no 5 MHz frame in any of seven settings (0 of 40 each, a second 8812BU 38 to 40). In four of the seven it took no frames at all, so there it may not have been listening; two of those
      were width classes without the pulse of B.1.
@@ -65,8 +67,9 @@ cleaner way for data.
 
 The only SoapySDR module for these cards since `soapy/` was removed here.
 
-1. **Choice of chain at 80 MS/s.** wifi-sdr always takes chain 0 there, but which one hears better varies: beacons at 2437 MHz 13.5 dB on chain 0 and 19.2 on chain 1, a weak carrier 4 dB better on chain 0 (FINDINGS). The driver can do it (`MT7921_SDR_CHAIN`).
-2. **A flag when samples are lost on the card.** The Receiver then restarts the stream, but a SoapySDR program isn't told (read in the code, not provoked).
+1. **Choice of chain at 80 MS/s.** *Done 2026-12-20, wifi-sdr #85:* a stream of channel 1 alone gets chain 1. Which chain hears better varies: beacons at 2437 MHz 13.5 dB on chain 0 and 19.2 on chain 1, a weak carrier 4 dB better on chain 0 (FINDINGS).
+   Checked on the MT7922; left: the MT7921, and a switch in wsdr-studio.
+2. **A flag when samples are lost on the card.** *Done 2026-12-20, wifi-sdr #85:* the program gets one overflow, checked with a provoked loss.
 3. **160 MS/s for SoapySDR programs.** wifi-sdr's Receiver has it, its SoapySDR module doesn't list it. Good for looking at a wide spectrum only: about 58 % of the samples arrive.
 
 ## Closed: don't repeat without a new reason
