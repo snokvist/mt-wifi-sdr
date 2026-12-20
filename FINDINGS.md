@@ -527,6 +527,8 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   ports) at its 80 MHz codes or halved, and the narrow class codes 4, 5 and 6 of `0x83081000` [27:24], which slow down Wi-Fi frames on the MT7921: tone within 1.2 dB, copies within 2.1 dB of the first normal burst,
   as the two normal bursts differ among themselves (2.1 dB at -14 MHz). Without bit 7 of `0x8300d030` the tone is gone and only the leftover carrier stays. Not tried: the divider switched on while the tone
   runs, and other sources in `0x830ad4d8`; both need a change in the driver.
+  **Limit of both tests:** the class codes were written without the pulse on `0x8300c008` [31] (chain 1 `+0x10000`) that takes the class over on the MT7921 (`sdr_filter_mt7961`; Mtk79ICAP does the same). Whether the
+  MT7922 needs it is not known, so the classes may not have taken effect.
 
 ## Transmit channels, 2026-12-20 (`evidence/2026-12-20-tx-channels/`)
 
@@ -545,6 +547,30 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 - **On air, 2 s each at the lowest power, with this correction made in the samples, not yet by the driver** (`cal2g.txt`): image -43 dB on all three, carrier -42 dB at 2437, -26 at 2422, -30 at 2452, SNR 22.9-25.0 dB,
   every frame received, no wrong QPSK bit, quiet after each. About as good as 5.8 GHz. One position, one run; the power in dBm is not measured.
 - **The same with the driver's own correction, after another bring-up** (2 s at 2437): image -43 dB, SNR 23.9 dB, every frame; the carrier is only at -26 dB, so the null is good to about 7 DAC steps from one bring-up to the next.
+
+## The card's own 5 MHz Wi-Fi frames, 2026-12-20 (`evidence/2026-12-20-own-5mhz-frames/`, `results.txt`)
+
+With the vendor firmware and a normal Wi-Fi driver in monitor mode, not SDR mode. The method is n0p/mt7921-re's (notes/03, 07, 10, for the MT7921): MAC tick `0x820b00a0` = 0xa first, then `0x83081000` bit 30 (the
+transmitter at a quarter of the clock); off in reverse order. All at 5805 MHz, lowest power, short distance, one run each. The driver part is `driver/mt76-5mhz-frames.patch`,
+experimental and not in the default build (`tools/build.sh` says how to add it); it is switched in debugfs (`nb5`).
+
+- **They are clean:** 5 MHz channels next to ours at -35 to -38 dB, error vector about -36 dB in the first symbols (`settle.py`). It reads -32, -28
+  and -22 dB at symbols 32, 64 and 128, as calculated for the 4.9 ppm between the two clocks, which the script doesn't follow. Our own samples (SDR TX) can't do that, see "TX filter".
+- **The rate can be chosen.** mt76 sends injected broadcast frames at the lowest basic rate; the patch takes the one from the radiotap header, also at 20 MHz with `nb5` off.
+- **The card ends its frames about 5 us early, inside the last 16 us symbol** (`ending.py`, measured on the legacy series; what arrived of the HT series fits it). mt7921-re also counts one symbol less on the MT7921 (notes/10)
+  and takes it as tail and padding only, which depends on the length. Series that went out whole, with at most 8 bits of the frame in that symbol: 29 or 30 of 30 arrived at an 8812BU in 5 MHz mode; with 22 to 80 bits: 0 to 24.
+  So choose lengths that leave only tail bits there: (16 + 8 * bytes with checksum) a multiple of the data bits per symbol. Then 180 of 180 frames arrived, 60 each at 1.5, 3 and 6 Mb/s on air.
+- **UDP link, one way, 58 + 2 s** (`link.py`, `live.py`; one packet per frame, no repeats, no error correction, 60 to 1400 bytes, 80 % of what fits with
+  450 us between frames, 59 to 73 % of the time on air): 18,231 of 18,248 packets arrived (0.09 % lost), every byte right. Data rate and
+  median delay: 1.01 Mb/s and 9.0 ms at 1.5 Mb/s on air, 1.83 and 5.2 at 3, 3.09 and 3.2 at 6; worst delay 12.8 ms.
+- **Frames left in the card go out about 20 MHz wide when the mode is switched off.** Seen once: a 1200-byte HT MCS 0 frame (6.1 ms; the standard allows HT frames 5.484 ms, possibly the cause; legacy frames of 7.8 ms went out) blocked the queue, and at the
+  switch-off 119 frames followed within 81 ms. The patch now refuses such frames, waits for the queue and, if it doesn't empty, switches the MAC's transmitter off first. **None of this has been tested with
+  HT or stuck frames.** Two known gaps: stop the sender first, since frames that come while the mode goes off aren't held back; and if switching the transmitter off fails, the patch only logs it and goes on.
+- **The MT7922 can't receive 5 MHz frames in any setting tried:** the clock bits, class codes 4 and 5 of `0x83081000` [27:24] (without the pulse named under "TX filter"), the firmware's sniffer widths 4 (5 MHz) and 5 (10 MHz). 0 of 40 each, while a second 8812BU got 38 to 40. Normally and
+  with only the clock bits set it was listening: it took other people's 20 MHz frames (`rx.py ctl`, nothing sent). In the other four settings it took nothing at all, so there it may not have been receiving. The same as on the MT7921. So the way back needs another adapter, or SDR mode with a receiver in software.
+- **Limits of the patch, from reading it:** only for monitor mode, which it doesn't check: a normal client would send everything at the slowed clock. One card only: its state is kept once for all cards. If the driver resets the card by
+  itself, `nb5` still says on although the card is probably back at 20 MHz; the two register words it prints show it. After `nb5_rx` write 0, or the driver refuses every frame. Used on Ubuntu's 7.0 kernel only.
+- Not tested: range, higher power, other channels, HT with the right lengths, suspend or a card reset with the mode on.
 
 ## MT7921, 2026-12-20 (`evidence/2026-12-20-mt7921/`)
 

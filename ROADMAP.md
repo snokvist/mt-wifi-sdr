@@ -8,10 +8,10 @@ the power is cut. Trials of 1 to 2 minutes.
 
 ## A. Data link on the card's own 5 MHz Wi-Fi frames
 
-**Where it stands.** With the vendor firmware and a test driver, the card's own transmitter at a quarter of its clock sends clean 5 MHz wide Wi-Fi frames (method: [1], notes 03, 07, 10). One-way UDP to an RTL8812BU: 18,231 of 18,248
+**Where it stands.** With the vendor firmware and `driver/mt76-5mhz-frames.patch`, the card's own transmitter at a quarter of its clock sends clean 5 MHz wide Wi-Fi frames (method: [1], notes 03, 07, 10). One-way UDP to an RTL8812BU: 18,231 of 18,248
 packets in 60 s at 5805 MHz, lowest power, short distance; up to 3.1 Mb/s of data at 6 Mb/s on air. **The card cuts the last symbol of every frame we measured**, so lengths should leave only tail bits there: (16 + 8 * bytes with
-checksum) a multiple of the data bits per symbol. Write-up and scripts are not published yet: they follow as
-`evidence/2026-12-20-own-5mhz-frames/` once the scripts have been rehearsed. Until then the numbers without a source here rest on them.
+checksum) a multiple of the data bits per symbol. Write-up: FINDINGS "The card's own 5 MHz Wi-Fi frames" and
+`evidence/2026-12-20-own-5mhz-frames/`.
 
 1. **Faster rates: 9, 12 and 13.5 Mb/s on air.** *Next; test approved and prepared.*
    - Why: [1] (notes/10) never decoded 9 and 13.5 and blames the signal quality. But its 119-byte frames leave 104 bits in the last symbol at those two rates and only 8 at 3, 6 and 12, which worked. So the cut may be the real cause (inferred).
@@ -23,9 +23,10 @@ checksum) a multiple of the data bits per symbol. Write-up and scripts are not p
    - Or SDR mode with a receiver in software (gr-ieee802-11 decoded these frames from a recording): not while the card sends, and switching takes seconds.
 3. **Not tested yet:** range, higher power (each needs its own OK), other channels, HT frames with the right lengths.
 4. **Frames stuck in the card.** Once 119 frames left in the queue went out 20 MHz wide when the mode was switched off.
-   - The test driver now waits for the queue and, if it doesn't empty, switches the transmitter off first. Untested with stuck frames, and it has two gaps: frames that come during the switch-off aren't held back, and if switching
-     the transmitter off fails, it goes on. Close both before anybody else uses the driver. Suspend with the mode on is untested too.
-   - The driver part is only a debugfs test patch. Where it should live is still to be decided by the owner.
+   - The driver patch now waits for the queue and, if it doesn't empty, switches the transmitter off first. Untested with stuck frames, and it has two gaps: frames that come during the switch-off aren't held back, and if switching
+     the transmitter off fails, it goes on. Close both before anybody else uses the driver, and the limits listed in FINDINGS (monitor mode only, one card, card reset). Suspend with the mode on is untested too.
+   - The patch stays optional and out of the default build until then. Its receive experiment (`nb5_rx`) can go once the retest in B.1 is done or dropped. Choosing the rate of an injected frame
+     has nothing to do with 5 MHz and could go to mt76 upstream.
 5. **More reach.**
    - *2.5 MHz wide frames* (`0x83081000` [30:28] = 7): half the noise bandwidth, so about 3 dB (calculated). Against it: on the MT7921 only about 30 + N/2 of N symbols arrive, so long frames need padding for nearly twice the
      airtime and a checksum of their own; the longest seen took 17.3 ms ([1], notes/10). No receiver in hardware is known to us.
