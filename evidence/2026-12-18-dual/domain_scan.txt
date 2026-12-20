@@ -256,16 +256,16 @@ mode 11 act 21 sel fe:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, s
 mode 11 act 21 sel ff:  40.0 Mw/s, zero   0.0 %, mod4  76.1  73.3  76.1  73.3, spread  2.8 same as before
 Exception ignored while finalizing file <_io.TextIOWrapper name='/sys/kernel/debug/mt7921_sdr/phy' mode='w' encoding='UTF-8'>:
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
     open(P, 'w').write(f'{a:x} {c:x} {s:x}')
 OSError: [Errno 16] Device or resource busy
 Exception ignored while finalizing file <_io.TextIOWrapper name='/sys/kernel/debug/mt7921_sdr/phy' mode='w' encoding='UTF-8'>:
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 15, in phy
     open(P, 'w').write(f'{a:x} {c:x} {s:x}')
 OSError: [Errno 16] Device or resource busy
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 34, in cap
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 34, in cap
     b += os.read(fd, 4 << 20)
          ~~~~~~~^^^^^^^^^^^^^
 KeyboardInterrupt
@@ -273,12 +273,12 @@ KeyboardInterrupt
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 37, in <module>
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 37, in <module>
     main()
     ~~~~^^
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 23, in main
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/domain_scan.py", line 23, in main
     w = L.cap(fd, 0.15)
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 38, in cap
+  File "~/mt-wifi-sdr/evidence/2026-12-18-dual/lane_scan.py", line 38, in cap
     signal.setitimer(signal.ITIMER_REAL, 0)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 KeyboardInterrupt

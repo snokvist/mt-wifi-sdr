@@ -4,6 +4,7 @@ import fcntl, os, signal, struct, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lane_scan as L                                                     # noqa: E402
+CAPS = os.path.abspath(__file__ + '/../../../captures/dual')
 FREQ = 2437
 B = 0x830ad400
 signal.signal(signal.SIGALRM, L.on_alarm)
@@ -38,11 +39,11 @@ try:
                 print(f'START {rate}, RATE0 {r0}: mux {got:08x} STALL', flush=True); continue
             f = L.floors(w, 2)
             print(f'START {rate}, RATE0 {r0}: mux {got:08x}, {len(w) / 0.5 / 1e6:5.1f} Mw/s, even/odd floor {f[0]:5.1f}/{f[1]:5.1f}', flush=True)
-            np.save(f'/home/snokvist/mt-wifi-sdr/captures/dual/sel0e_{rate}_{r0}.npy', w[:16000000])
+            np.save(f'{CAPS}/sel0e_{rate}_{r0}.npy', w[:16000000])
     for rate in (40, 80):
         L.phy(B + 0x40, 0xffffffff, keep[0x40]); L.phy(B + 0x48, 0x0fffffff, keep[0x48])
         w, dt = cap(rate)
-        np.save(f'/home/snokvist/mt-wifi-sdr/captures/dual/tap4_{rate}.npy', w[:16000000])
+        np.save(f'{CAPS}/tap4_{rate}.npy', w[:16000000])
         print(f'tap4 START {rate}: {len(w) / 0.5 / 1e6:5.1f} Mw/s', flush=True)
 finally:
     for o, v in keep.items():

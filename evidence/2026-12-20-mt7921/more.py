@@ -13,7 +13,8 @@ def info(): return struct.unpack('<QQQ7I4x',fcntl.ioctl(fd,INFO,bytes(56)))
 def gain(*g): fcntl.ioctl(fd,GAIN,struct.pack('<IIIi',*g))
 try:
     # 1. VCO calibration against the vendor's result on every scanned channel
-    scan='/home/snokvist/mt7921-scan/adie/'; fs=sorted(int(n[:-2]) for n in os.listdir(scan) if n.endswith('.a')); worst=[]
+    scan=sys.argv[1]+'/adie/';                     # the folder scan.tar.xz is unpacked in
+    fs=sorted(int(n[:-2]) for n in os.listdir(scan) if n.endswith('.a')); worst=[]
     for f in fs:
         v={r:int(x,16) for b,r,x in (l.split() for l in open(f'{scan}{f}.a') if l.strip()) if b=='1'}
         tune(f*10**6); d=dbg('rf',0,0xd74); worst.append((abs((d>>16)-(int(v['d74'])>>16)),f,d,v['d74'],dbg('rf',0,0xd78)&7,v['d78']&7,dbg('rf',0,0xdac)&0x3fffffff==v['dac']&0x3fffffff or hex(dbg('rf',0,0xdac))))
