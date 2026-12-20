@@ -30,9 +30,9 @@ def quiet(what, base=None, secs=.8):
     if not ok: raise RuntimeError('not quiet')
     return l
 SA = bytes.fromhex('025605050505')
-SERIES = [('OFDM', 12), ('OFDM', 24), ('OFDM', 48)]; SIZES = (202, 1006)                  # (16 + 8 size) is a whole number of symbols at all three rates: the card cuts the last one          # HT: MCS; OFDM: 500 kb/s units at 20 MHz timing
-BITS = {('HT', m): b for m, b in enumerate((26, 52, 78, 104))} | {('OFDM', r): 2 * r for r in (12, 24, 48)}       # data bits a symbol
-CHIP = {('HT', m): 12 + m for m in range(4)} | {('OFDM', 12): 4, ('OFDM', 24): 6, ('OFDM', 48): 8}              # the 8812BU's rate number
+SERIES = [('OFDM', 12), ('OFDM', 24), ('OFDM', 48)]; SIZES = (202, 1006)                  # (16 + 8 size) is a whole number of symbols at all three rates: the card cuts the last one          # HT: MCS; OFDM: 500 kb/s units at 20 MHz timing. Fourth run: OFDM 72, 96, 108, sizes 214 and 1078
+BITS = {('HT', m): b for m, b in enumerate((26, 52, 78, 104))} | {('OFDM', r): 2 * r for r in (12, 24, 48, 72, 96, 108)}       # data bits a symbol
+CHIP = {('HT', m): 12 + m for m in range(4)} | {('OFDM', 12): 4, ('OFDM', 24): 6, ('OFDM', 48): 8, ('OFDM', 72): 9, ('OFDM', 96): 10, ('OFDM', 108): 11}              # the 8812BU's rate number
 def frame(k, kind, size):
     if kind[0] == 'HT': rt = struct.pack('<BBHIHBBB', 0, 0, 13, 1 << 15 | 1 << 19, 8, 7, 0, kind[1])              # no ACK; MCS, 20 MHz, long guard interval
     else: rt = struct.pack('<BBHIBxH', 0, 0, 12, 1 << 2 | 1 << 15, kind[1], 8)

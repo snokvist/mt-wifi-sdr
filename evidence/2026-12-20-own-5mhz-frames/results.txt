@@ -1,8 +1,8 @@
 # One run each, 2026-12-20, 5805 MHz, lowest power, MT7922 -> 8812BU (5 MHz mode), another 8812BU recording 40 MHz. The scripts' paths were made general afterwards; rates.py is the version of the third run. Output shortened.
-# Driver: tools/build.sh with MT76_PATCH = mt76-sdr-ubuntu-7.0, mt76-adie-read and mt76-5mhz-frames (all in driver/), loaded without sdr=1. That gives the source of the third run of rates.py, of rx.py and of live.py.
+# Driver: tools/build.sh with MT76_PATCH = mt76-sdr-ubuntu-7.0, mt76-adie-read and mt76-5mhz-frames (all in driver/), loaded without sdr=1. That gives the source of the third run of rates.py, of rx.py and of live.py (but for the SDR mode's files, which were older there and play no part in this mode).
 # The first run's driver had no length check, no wait for the queue and no handling of stuck frames; the second run's had no nb5_rx.
-# session.sh joins the scripts the runs were started with and has not been run itself yet.
-# The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py. In live.py's lines "twice" is always 0: link.py drops repeats.
+# session.sh joins the scripts the runs were started with. Run itself only as `live prep` (11:55, nothing sent): rc 0, stock driver, Wi-Fi and Bluetooth back.
+# The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py; with the fourth run the faster rates, eval.py's look at the wrong checksums and ending.py's lower threshold were added (the earlier results stay the same). In live.py's lines "twice" is always 0: link.py drops repeats.
 
 # rates.py and eval.py, first run: 60 frames a series, 200 and 1200 bytes. HT 0 blocked the queue: of it one frame went out, of OFDM 48 none before the switch-off
 8812BU: 75 frames right byte for byte, 107 with a wrong checksum, 0 with other contents, 0 twice
@@ -38,6 +38,21 @@ calculated from the carrier offset (28.6 kHz at 5805 MHz, one clock for carrier 
 OFDM 12: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [4] (asked 4), SNR [57.5, 57.5]: -13.6 dBFS, 5 MHz below -37.3 dB, above -38.0 dB (noise -57.2)
 OFDM 24: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [6] (asked 6), SNR [58.0, 55.5]: -13.0 dBFS, 5 MHz below -36.9 dB, above -37.8 dB (noise -57.8)
 OFDM 48: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [8] (asked 8), SNR [57.0, 56.0]: -13.1 dBFS, 5 MHz below -37.1 dB, above -37.7 dB (noise -57.7)
+
+# rates.py, fourth run (11:56): the faster rates (36, 48 and 54 Mb/s at 20 MHz: 9, 12 and 13.5 on air), 214 and 1078 bytes, whole symbols. Driver of the third run. The recorder got 14 dB less than in the third run, the receiving 8812BU about the same (median RSSI 81 / 86 to 88 against 81 to 82 / 88.5 to 89)
+8812BU: 152 frames right byte for byte, 29 with a wrong checksum (29 of them right but for the checksum's last two bits), 0 with other contents, 0 twice
+OFDM 72: 214 bytes 27 of 30, 1078 bytes 27 of 30, rates [9] (asked 9), SNR [55.5, 61.5]: -27.7 dBFS, 5 MHz below -36.9 dB, above -37.2 dB (noise -43.2)
+OFDM 96: 214 bytes 27 of 30, 1078 bytes 23 of 30, rates [10] (asked 10), SNR [56.0, 63.0]: -27.0 dBFS, 5 MHz below -37.0 dB, above -37.4 dB (noise -43.9)
+OFDM 108: 214 bytes 26 of 30, 1078 bytes 21 of 30, rates [11] (asked 11), SNR [57.0, 63.0]: -27.1 dBFS, 5 MHz below -37.2 dB, above -37.8 dB (noise -43.8)
+of the 29: only the checksum's last bit wrong in 22, its last two bits in 7 (separate analysis, script not here)
+
+# ending.py on it
+OFDM 72, 214 bytes: 30 frames of 13 symbols; the last one carries 0 bits of the frame (of 144); level in steps of 1 us, last symbol: -2 -1 0 1 -1 -2 0 1 -1 -2 -3 -31 -39 -42 -43 -43 | after it: -43 -43 -43 -43 -43 -42
+OFDM 72, 1078 bytes: 27 frames of 61 symbols; the last one carries 0 bits of the frame (of 144); level in steps of 1 us, last symbol: -2 -1 -0 1 -1 -1 0 1 -1 -1 -4 -34 -40 -42 -44 -43 | after it: -43 -43 -42 -43 -43 -43
+OFDM 96, 214 bytes: 30 frames of 10 symbols; the last one carries 0 bits of the frame (of 192); level in steps of 1 us, last symbol: -2 -0 -1 -1 -0 1 0 0 -1 -1 -4 -33 -40 -43 -43 -43 | after it: -43 -43 -43 -43 -43 -44
+OFDM 96, 1078 bytes: 30 frames of 46 symbols; the last one carries 0 bits of the frame (of 192); level in steps of 1 us, last symbol: -1 -1 0 0 -1 -1 -1 -1 -1 -0 -4 -32 -41 -44 -43 -44 | after it: -43 -43 -44 -44 -43 -44
+OFDM 108, 214 bytes: 30 frames of 9 symbols; the last one carries 0 bits of the frame (of 216); level in steps of 1 us, last symbol: -0 -2 0 1 0 -1 0 1 0 -1 -4 -30 -39 -42 -43 -42 | after it: -42 -42 -43 -43 -43 -43
+OFDM 108, 1078 bytes: 30 frames of 41 symbols; the last one carries 0 bits of the frame (of 216); level in steps of 1 us, last symbol: -1 -2 -1 -0 0 -1 1 1 0 -1 -5 -34 -41 -42 -43 -44 | after it: -43 -43 -43 -43 -43 -44
 
 # rx.py air
 RESULT as it is: MT7922 got 0 of 40 (witness 8812BU: 38), other frames 0

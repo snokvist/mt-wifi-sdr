@@ -256,3 +256,7 @@
   knows the MT7921, has gain in measured dB and reports an overflow when the program reads too slowly; the old one had none of that.
 - Only the old one had: chain 1 alone at 80 MS/s, both chains at 80 MS/s each (gapped), 160 MS/s (gapped, without telling where), tuning to any frequency in hardware (wifi-sdr's: 5 MHz steps,
   the rest shifted digitally), and LNA, LPF and digital gain as separate settings. The driver still has all of them (`MT7921_SDR_START`, `_CHAIN`, `_TUNE`, `_GAIN`). What is worth adding to wifi-sdr: ROADMAP D.
+
+## 2026-12-20: 5 MHz frames at the faster rates
+
+- The card's own 5 MHz frames at 9, 12 and 13.5 Mb/s on air, 60 each, once: 151 of 180 right, the other 29 wrong only in the checksum's last one or two bits. FINDINGS "The card's own 5 MHz Wi-Fi frames", ROADMAP A.1.
