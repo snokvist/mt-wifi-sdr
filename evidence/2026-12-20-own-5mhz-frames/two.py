@@ -1,11 +1,13 @@
 # mt-wifi-sdr evidence, two.py prep|air OUT : both directions on one 5 MHz channel (5805 MHz, lowest power). There: MT7922 -> an 8812BU (not the one on bus 8). Back: that same 8812BU (devourer's duplex, 1.5 Mb/s on air) -> 8812BU on bus 8 next to the MT7922.
-# session.sh loads the test driver first; run as root. prep: the whole sequence, but no frame is handed to either. air: TRANSMITS up to 40 s from both: there alone, back alone, both at once with the MT7922 at 40 and 80 % load, round trips. Owner's OK each time.
+# session.sh loads the test driver first; run as root. prep: the whole sequence, but no frame is handed to either. air: TRANSMITS up to 40 s from both: there alone, back alone, both at once with the MT7922 at 40 and 80 % load, round trips; with COPIES=1 instead up to 36 s: both at once at 80 % load, each answer sent once, twice, three times, 7 ms apart. Owner's OK each time.
 import glob, json, os, random, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link
 MODE, OUT = sys.argv[1:3]; AIR = MODE == 'air'; IF = 'wlp2s0'; DEV = os.environ['DEVOURER_BUILD'] + '/'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; RATE = 48
 SA = bytes.fromhex('57427505d600'); link.HEAD = bytes.fromhex('08000000') + b'\xff' * 6 + SA + SA       # duplex only hands out frames from this address, and sends from it itself:
 BACK = bytes.fromhex('aaaa0300000088b6')                                                                # the way back has a type of its own
 PH = [('there alone', 5, .4, 0, 0), ('back alone', 5, 0, 100, 0), ('both, 40 % load', 12, .4, 100, 0), ('both, 80 % load', 12, .8, 100, 0), ('round trips', 5, 0, 0, 50)]      # name, s, load of the MT7922, packets/s back, round trips/s
+if os.environ.get('COPIES') == '1': PH = [(f'both, 80 % load, answers {w}', 12, .8, 100, 0) for w in ('once', 'twice', 'three times')]
+copies = 1
 if not AIR: PH = [(n, 1, *x) for n, _, *x in PH]
 say = lambda *a: print(time.strftime('%T'), *a, flush=True); P = []; got = {'there': {}, 'back': {}, 'trip': {}}; sent = {'there': {}, 'back': {}, 'trip': {}}; end = threading.Event(); rc, log = 1, []
 def nb5(v=None):
@@ -39,7 +41,8 @@ def back(write, stat):
     while not end.is_set():
         try: d = s.recv(65535)
         except socket.timeout: continue
-        b = BACK + struct.pack('<IH', n, len(d)) + d; write(struct.pack('<I', len(b)) + b); n += 1; stat['sent'] = n
+        b = BACK + struct.pack('<IH', n, len(d)) + d; b = struct.pack('<I', len(b)) + b; write(b); n += 1; stat['sent'] = n
+        for c in range(1, copies): threading.Timer(.007 * c, write, (b,)).start()                         # link.rx drops what it has already; at 10 ms they would queue behind the next answer
 load = lambda k, n: random.Random(k).randbytes(n - 13)
 def sink(port, way):
     s = udp(port); o = udp()
@@ -62,7 +65,7 @@ try:
     time.sleep(.5); _, T0, M0 = nb5(); s = nb5(1); say('switched on: %d %08x %08x' % s); ON = (1, T0 | 10, M0 | 1 << 30)
     if s != ON: raise RuntimeError('did not take')
     for name, secs, ld, bps, trips in PH:
-        r = random.Random(3); k0 = {w: len(sent[w]) for w in sent}; F = []
+        copies = 2 if 'twice' in name else 3 if 'three' in name else 1; r = random.Random(3); k0 = {w: len(sent[w]) for w in sent}; F = []
         if ld: F.append((secs, lambda n: (link.air(link.frame(0, bytes(n), RATE)[1], RATE) + 450e-6) / ld * r.uniform(.6, 1.4), lambda: packet(0, 'there', 1400 if r.random() < .5 else r.randrange(60, 400)), 5310))
         if bps: F.append((secs, lambda n: 1 / bps, lambda: packet(0, 'back', 60), 5312))
         if trips: F.append((secs, lambda n: 1 / trips, lambda: packet(1, 'trip', 60), 5310))
