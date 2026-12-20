@@ -153,3 +153,15 @@ as it is, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 105.1, w
 RIST's own count over both: 237 data packets missing at first, all 237 recovered, 52 arrived twice
 both ends log that they use a 128-bit key; the frames' contents were not recorded, so that nothing is readable on air rests on the test over loopback above
 both runs: frame counts are good to about one at the borders of the 15 s; outside them, probably while RIST starts, 3 of 47 (13:47) and 6 of 48 (14:04) frames there were lost
+
+# two.py with TELEM=1, ON AIR once, 2026-12-20 15:32, 5805 MHz, lowest power, short distance: telemetry-like traffic, plain UDP, 80 bytes, 50 packets a second each way at once, 1.5 Mb/s on air both ways; every packet sent once, twice (there 5 ms apart, back 7) and three times. No RIST, no encryption
+15:32:50 switched on: 1 0000000a d0000000
+15:33:00 telemetry once, 10 s, there: 499 of 499 packets arrived (0.0 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.4, 99 % 2.2, worst 2.5
+15:33:00 telemetry once, 10 s, back: 498 of 501 packets arrived (0.6 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.4, 99 % 4.1, worst 5.1
+15:33:10 telemetry twice, 10 s, there: 499 of 499 packets arrived (0.0 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.3, 99 % 2.1, worst 6.5
+15:33:10 telemetry twice, 10 s, back: 501 of 501 packets arrived (0.0 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.3, 99 % 8.5, worst 10.6
+15:33:21 telemetry three times, 10 s, there: 499 of 499 packets arrived (0.0 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.3, 99 % 2.1, worst 6.5
+15:33:21 telemetry three times, 10 s, back: 501 of 501 packets arrived (0.0 % lost), 0 wrong, 0.03 Mb/s; ms: median 1.3, 99 % 8.5, worst 8.5
+15:33:21 handed over {'sent': 1497} {'sent': 1503} ; received there {'got': 1497, 'tail': 0, 'bad': 1489} back {'bad': 4386, 'got': 1500, 'tail': 0}
+15:33:21 switched off: 0 00000000 90000000
+the 3 answers missing were single ones. "bad" also counts the copies not needed and, under back, the MT7922's own frames. Too few losses to tell twice from three times; nothing shown about range
