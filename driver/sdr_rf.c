@@ -159,14 +159,16 @@ struct sdr_band {
 	.val = &sdr_##n##_val##t[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg##t) }
 
 #define SDR_BAND_6G	2
+/* MT7922 port 1 0xc04 and 0xc08 [31:21] at 5955 MHz, the same in both (sdr_6g_val) */
+static const u32 sdr_vco_5955 = 1686U << 21;
 static const struct sdr_band sdr_bands[] = {
 	SDR_BAND(2g, , 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
-	SDR_BAND(5g, , 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(5g, , 5150000000ULL, 5924999999ULL, 100000000, 3, 625000, 1),
 	SDR_BAND(6g, , 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
 };
 static const struct sdr_band sdr_bands_mt7961[] = {
 	SDR_BAND(2g, _mt7961, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
-	SDR_BAND(5g, _mt7961, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(5g, _mt7961, 5150000000ULL, 5945000000ULL, 100000000, 3, 625000, 1),
 };
 
 /* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 and 5955/6175/6415 MHz, the
@@ -332,9 +334,14 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 
 		if (port == 1 && (a == 0xc04 || a == 0xc08)) {
 			/* [31:21] is a VCO band code, ~linear in frequency: interpolate between the
-			 * measured channels around hz (extrapolate past the ends). */
-			u32 v0 = bd->val[i * bd->nch + lo], v1 = bd->val[i * bd->nch + lo + 1];
-			s64 m0 = bd->mhz[lo] * 1000, m1 = bd->mhz[lo + 1] * 1000;
+			 * measured channels around hz (extrapolate past the ends). On 5 GHz the vendor changes to
+			 * another VCO between the last two channels, 5805 and 5825 MHz, and stays on it through
+			 * 6 GHz: never interpolate across that. Nearer to 5825 its line goes to the first 6 GHz
+			 * channel, nearer to 5805 the one below goes on. */
+			bool top = bd->phy == 1 && ch == bd->nch - 1;
+			int k0 = top ? ch : bd->phy == 1 ? min(lo, bd->nch - 3) : lo;
+			u32 v0 = bd->val[i * bd->nch + k0], v1 = top ? sdr_vco_5955 : bd->val[i * bd->nch + k0 + 1];
+			s64 m0 = bd->mhz[k0] * 1000, m1 = top ? 5955000 : bd->mhz[k0 + 1] * 1000;
 			s64 f0 = v0 >> 21, f1 = v1 >> 21;
 
 			f0 += div_s64((f1 - f0) * (khz - m0), m1 - m0);

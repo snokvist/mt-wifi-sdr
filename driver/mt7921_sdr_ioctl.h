@@ -11,7 +11,7 @@
 struct mt7921_sdr_start {
 	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped.
 				 * MT7921: 40 or 80 (-EINVAL above) */
-	__u32 freq_mhz;		/* 2390..2500, 5150..5850 or (MT7922 only) 5925..6440 */
+	__u32 freq_mhz;		/* 2390..2500, 5150..5945 or (MT7922) 5150..6440 */
 };
 
 struct mt7921_sdr_info {
@@ -37,7 +37,7 @@ struct mt7921_sdr_gain {
 #define MT7921_SDR_INFO		_IOR('S', 3, struct mt7921_sdr_info)
 /* Stops and restarts a running stream around the change (a few ms gap). */
 #define MT7921_SDR_GAIN		_IOW('S', 4, struct mt7921_sdr_gain)
-/* Centre frequency in Hz, 2390..2500, 5150..5850 or 5925..6440 MHz; retunes a running stream without
+/* Centre frequency in Hz, 2390..2500, 5150..5945 (MT7922: ..6440) MHz; retunes a running stream without
  * stopping it, except across bands, where it stops and restarts it (a PHY write). */
 #define MT7921_SDR_TUNE		_IOW('S', 5, __u64)
 /* 0 or 1: one antenna chain (capture tap 4 or 5, after the digital gain). 2: both chains, words
