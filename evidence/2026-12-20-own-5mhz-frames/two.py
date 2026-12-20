@@ -50,7 +50,8 @@ def thin(lines):
         else: yield l
 def rist():
     """the sender next to the MT7922, the receiver at the far end; only once the 5 MHz mode is on: they send at once.
-    RIST puts the PC's name (cname) and a network card's hardware address into its packets in clear text: hence the neutral name and the encryption"""
+    RIST puts the PC's name (cname) and a network card's hardware address into its packets in clear text: hence the neutral name and the encryption.
+    Its logs in OUT still hold the address, written without leading zeros: never publish them"""
     opt = '?buffer=100&rtt-min=5&cname=link&aes-type=128&secret=' + secrets.token_hex(16)
     u = {k: int(os.environ[v]) for k, v in (('user', 'SUDO_UID'), ('group', 'SUDO_GID')) if v in os.environ}; env = dict(os.environ, LD_LIBRARY_PATH=':'.join(glob.glob(RIST + '/../lib/*/'))); R = []
     for n, i, o in (('ristreceiver', 'rist://@127.0.0.1:5314' + opt, 'udp://127.0.0.1:5311'), ('ristsender', 'udp://@127.0.0.1:5320', 'rist://127.0.0.1:5310' + opt)):
