@@ -519,6 +519,14 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 - **The second filter (`0x830076bc` to `0x830077d8`) is no transmit filter:** 9 groups of 8 words, all zero but the main tap, `0x10000000` (1.0) in each group's 4th word. With the main tap halved in all groups
   (2 s at 5805 MHz, `evidence/2026-12-20-tx-2g/cal2g.txt`) the tone falls by 2.0 dB and an image comes up at -9.0 dB (halving only I or only Q: -2.5 and -9.5): one of the two passes through it, not both.
   It probably serves to match I and Q. Put back afterwards; the driver leaves it alone.
+- **The PHY's width mode and TX clock divider don't help either** (`evidence/2026-12-20-tx-width/`, a +1 MHz tone of 1 s each at 5805 MHz, lowest power, one run). Digital width class 20, 40 or 80 MHz
+  (`0x83081000` [27:24], at 80 with the analog filter `0x160` at 80 too): tone within 1.3 dB, copies within 1 dB (-14: 1.4 dB). Divider by 4 or 8 ([30], [30:29]; it makes Wi-Fi frames 5 or 2.5 MHz wide): the tone
+  is gone, only a carrier as weak as the usual leftover stays, though the program played every sample. So the divider doesn't slow the 17-tap filter for us, it cuts the tone generator off.
+  All of it went off with the burst as usual.
+- **Nor do these** (`modes.txt` there, the same tone, 10 x 1 s, one run): the filter's control word `0x8300d030` without bit 4 or bit 6, the A-die's converter class (`0xb00` [29:24], `0xb04` [28:24] and [7:6], both
+  ports) at its 80 MHz codes or halved, and the narrow class codes 4, 5 and 6 of `0x83081000` [27:24], which slow down Wi-Fi frames on the MT7921: tone within 1.2 dB, copies within 2.1 dB of the first normal burst,
+  as the two normal bursts differ among themselves (2.1 dB at -14 MHz). Without bit 7 of `0x8300d030` the tone is gone and only the leftover carrier stays. Not tried: the divider switched on while the tone
+  runs, and other sources in `0x830ad4d8`; both need a change in the driver.
 
 ## Transmit channels, 2026-12-20 (`evidence/2026-12-20-tx-channels/`)
 

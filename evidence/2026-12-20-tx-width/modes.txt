@@ -1,0 +1,36 @@
+# modes.py send, on air once at the lowest power, 2026-12-20, mt-wifi-sdr 0e40f0a. 'as found': 0x83081000, 0x83091000, 0x8300d030, A-die 0xb00 (port 0, 1), 0xb04 (port 0, 1); per setting the first and third of them
+09:39:15 as found: 91000000 81000000 000000d1 10402000 10402000 0f0f8740 0f0f8740
+09:39:22 before, dBFS: [-71.2, -94.7, -90.6]
+09:39:23 normal: 91000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 107, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.6, -90.2]
+09:39:25 filter control bit 4 off: 91000000 000000c1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 98, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.7, -90.0]
+09:39:27 filter control bit 6 off: 91000000 00000091: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 100, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.6, -89.8]
+09:39:29 filter control bit 7 off: 91000000 00000051: {'played': 5000000, 'us': 1000066, 'end': 1, 'late': 107, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.7, -90.5]
+09:39:31 A-die converter class of 80 MHz: 91000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 108, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.5, -90.1]
+09:39:33 A-die converter class halved: 91000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 109, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.6, -90.2]
+09:39:35 class 4: 94000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 110, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.7, -89.6]
+09:39:37 class 5: 95000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 106, 'ring_low': 16381, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.5, -90.6]
+09:39:39 class 6: 96000000 000000d1: {'played': 5000000, 'us': 1000066, 'end': 1, 'late': 104, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.6, -89.9]
+09:39:41 normal again: 91000000 000000d1: {'played': 5000000, 'us': 1000065, 'end': 1, 'late': 109, 'ring_low': 18429, 'restarts': 0, 'errno': 0}; settings held: True; afterwards [-71.2, -94.7, -90.2]
+09:39:41 settings back: True
+
+# modes.py eval
+normal: {'offset_khz': 27.8, 'ppm': 4.79, 'level': -20.0, 'carrier': -34.8, 'image': -43.0, 'other_line': -42.2, 'copies': {'-4': -14.0, '+6': -21.5, '-9': -31.3, '-14': -68.3, '-19': -52.6, '-24': -52.2}}
+   strongest: +0.96: -21, -4.04: -35, +5.96: -43, -0.04: -47, -9.04: -52, -2.26: -63, -10.96: -63, -0.79: -63, +10.96: -64 dBFS
+filter control bit 4 off: {'offset_khz': 27.8, 'ppm': 4.79, 'level': -20.4, 'carrier': -33.7, 'image': -42.6, 'other_line': -42.0, 'copies': {'-4': -13.9, '+6': -21.6, '-9': -31.1, '-14': -68.3, '-19': -52.3, '-24': -51.8}}
+   strongest: +0.96: -21, -4.04: -35, +5.96: -43, -0.04: -48, -9.04: -52, -2.26: -63, -0.82: -63, -10.96: -63, +10.96: -64 dBFS
+filter control bit 6 off: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -21.2, 'carrier': -32.5, 'image': -42.9, 'other_line': -41.2, 'copies': {'-4': -13.7, '+6': -21.7, '-9': -30.8, '-14': -67.7, '-19': -51.7, '-24': -51.2}}
+   strongest: +0.96: -21, -4.04: -35, +5.96: -43, -0.04: -48, -9.04: -52, -0.79: -62, -2.26: -62, -10.96: -63, +2.71: -64 dBFS
+filter control bit 7 off: {'offset_khz': -96.7, 'ppm': -16.65, 'level': -99.5, 'carrier': -0.0, 'image': -0.6, 'other_line': 49.6, 'copies': {'-4': 1.1, '+6': -1.8, '-9': -0.7, '-14': -1.5, '-19': -2.3, '-24': -3.5}}
+   strongest: -0.04: -48, -9.96: -77, +4.92: -82, -14.92: -84, +1.96: -87, -2.04: -87, -1.04: -88, -5.06: -88, -19.88: -89 dBFS
+A-die converter class of 80 MHz: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.3, 'carrier': -34.2, 'image': -42.7, 'other_line': -42.2, 'copies': {'-4': -13.6, '+6': -21.8, '-9': -30.5, '-14': -66.9, '-19': -51.2, '-24': -50.6}}
+   strongest: +0.96: -22, -4.04: -36, +5.96: -44, -0.04: -48, -9.04: -53, -2.26: -62, -0.82: -63, -10.96: -64, +2.74: -64 dBFS
+A-die converter class halved: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.3, 'carrier': -34.9, 'image': -42.7, 'other_line': -42.0, 'copies': {'-4': -13.5, '+6': -21.8, '-9': -30.4, '-14': -66.4, '-19': -51.0, '-24': -50.4}}
+   strongest: +0.96: -22, -4.04: -36, +5.96: -44, -0.04: -48, -9.04: -53, -2.26: -62, -0.82: -63, +4.18: -64, -10.96: -64 dBFS
+class 4: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.4, 'carrier': -34.7, 'image': -42.8, 'other_line': -42.3, 'copies': {'-4': -13.6, '+6': -21.8, '-9': -30.3, '-14': -67.2, '-19': -50.9, '-24': -50.2}}
+   strongest: +0.96: -22, -4.04: -36, +5.96: -44, -0.04: -49, -9.04: -53, -2.29: -63, -0.79: -63, +2.71: -64, -10.96: -64 dBFS
+class 5: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.4, 'carrier': -34.2, 'image': -42.7, 'other_line': -40.6, 'copies': {'-4': -13.5, '+6': -21.8, '-9': -30.3, '-14': -66.2, '-19': -51.0, '-24': -50.2}}
+   strongest: +0.96: -23, -4.04: -36, +5.96: -44, -0.04: -49, -9.04: -53, -2.26: -63, -0.82: -63, -10.96: -64, +4.18: -64 dBFS
+class 6: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.5, 'carrier': -34.3, 'image': -42.4, 'other_line': -41.6, 'copies': {'-4': -13.6, '+6': -21.9, '-9': -30.3, '-14': -66.4, '-19': -50.9, '-24': -50.3}}
+   strongest: +0.96: -23, -4.04: -36, +5.96: -44, -0.04: -49, -9.04: -53, -2.26: -63, -0.82: -63, -10.96: -64, +2.74: -64 dBFS
+normal again: {'offset_khz': 25.4, 'ppm': 4.37, 'level': -20.5, 'carrier': -34.9, 'image': -42.7, 'other_line': -41.9, 'copies': {'-4': -13.5, '+6': -21.8, '-9': -30.3, '-14': -66.2, '-19': -50.9, '-24': -50.3}}
+   strongest: +0.96: -23, -4.04: -36, +5.96: -44, -0.04: -49, -9.04: -53, -2.29: -63, -0.80: -63, -10.96: -64, +2.71: -65 dBFS
