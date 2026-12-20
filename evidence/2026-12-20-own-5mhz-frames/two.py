@@ -1,5 +1,5 @@
 # mt-wifi-sdr evidence, two.py prep|air OUT : both directions on one 5 MHz channel (5805 MHz, lowest power). There: MT7922 -> an 8812BU (not the one on bus 8). Back: that same 8812BU (devourer's duplex, 1.5 Mb/s on air) -> 8812BU on bus 8 next to the MT7922.
-# session.sh loads the test driver first; run as root. prep: the whole sequence, but no frame is handed to either. air: TRANSMITS up to 40 s from both: there alone, back alone, both at once with the MT7922 at 40 and 80 % load, round trips; with COPIES=1 instead up to 36 s: both at once at 80 % load, each answer sent once, twice, three times, 7 ms apart; with RIST=folder of ristsender and ristreceiver up to 33 s: 3 Mb/s through RIST (repeats of lost packets, 100 ms buffer), 15 s as it is and 15 s with 5 % of the frames thrown away at the far end. Owner's OK each time.
+# session.sh loads the test driver first; run as root. prep: the whole sequence, but no frame is handed to either. air: TRANSMITS up to 40 s from both: there alone, back alone, both at once with the MT7922 at 40 and 80 % load, round trips; with COPIES=1 instead up to 36 s: both at once at 80 % load, each answer sent once, twice, three times, 7 ms apart; with RIST=folder of ristsender and ristreceiver up to 33 s: 3 Mb/s through RIST (repeats of lost packets, 100 ms buffer), 15 s as it is and 15 s with 5 % of the frames thrown away at the far end; with TELEM=1 up to 32 s: telemetry, small plain UDP packets both ways at 1.5 Mb/s, each sent once, twice, three times. Owner's OK each time.
 import glob, json, os, random, secrets, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link
 MODE, OUT = sys.argv[1:3]; AIR = MODE == 'air'; IF = 'wlp2s0'; DEV = os.environ['DEVOURER_BUILD'] + '/'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; RATE = 48
@@ -9,6 +9,8 @@ PH = [('there alone', 5, .4, 0, 0), ('back alone', 5, 0, 100, 0), ('both, 40 % l
 if os.environ.get('COPIES') == '1': PH = [(f'both, 80 % load, answers {w}', 12, .8, 100, 0) for w in ('once', 'twice', 'three times')]
 copies = 1; RIST = os.environ.get('RIST'); drop = 0; dice = random.Random(7); thrown = [0]; peer = []
 if RIST: PH = [('RIST', 15, 0, 0, 0), ('RIST, 5 % thrown away', 15, 0, 0, 0)]
+TELEM = os.environ.get('TELEM') == '1'                                                                   # telemetry: plain UDP, 80 bytes, 50 a second each way at once, 1.5 Mb/s on air both ways, every packet sent once, twice, three times
+if TELEM: RATE = 12; PH = [(f'telemetry {w}', 10, 0, 50, 0) for w in ('once', 'twice', 'three times')]
 if not AIR: PH = [(n, 1, *x) for n, _, *x in PH]
 say = lambda *a: print(time.strftime('%T'), *a, flush=True); P = []; got = {'there': {}, 'back': {}, 'trip': {}}; sent = {'there': {}, 'back': {}, 'trip': {}}; end = threading.Event(); rc, log = 1, []
 def nb5(v=None):
@@ -57,6 +59,11 @@ def rist():
     for n, i, o in (('ristreceiver', 'rist://@127.0.0.1:5314' + opt, 'udp://127.0.0.1:5311'), ('ristsender', 'udp://@127.0.0.1:5320', 'rist://127.0.0.1:5310' + opt)):
         R.append(subprocess.Popen([f'{RIST}/{n}', '-p', '1', '-i', i, '-o', o], stdout=open(f'{OUT}/{n}.log', 'w'), stderr=subprocess.STDOUT, env=env, **u)); P.append(R[-1])
     time.sleep(1.5); return R
+def again(write):
+    def send(x):
+        write(x)
+        for c in range(1, copies): threading.Timer(.005 * c, write, (x,)).start()                    # not the 7 ms of the way back: copies of two packets that met would meet again
+    return send
 load = lambda k, n: random.Random(k).randbytes(n - 13)
 def sink(port, way):
     s = udp(port); o = udp()
@@ -72,7 +79,7 @@ def flow(secs, gap, make, port):
     while t < t0 + secs: d = make(); s.sendto(d, ('127.0.0.1', port)); t += gap(len(d)); time.sleep(max(0, t - time.monotonic()))
 try:
     f, fl, fr = far(); n, nl, nr = near(); sf, sn, st, sb = {}, {}, {}, {}; stop = threading.Event()
-    send = link.raw(IF) if AIR else (lambda x: None); put = (lambda x: (f.stdin.write(x), f.stdin.flush())) if AIR else (lambda x: None)
+    send = link.raw(IF) if AIR else (lambda x: None); send = again(send) if TELEM else send; put = (lambda x: (f.stdin.write(x), f.stdin.flush())) if AIR else (lambda x: None)
     A, B = (udp(5310), udp(5312)) if RIST else (None, None)                                             # RIST answers to the address the packets came from: one socket an end
     for t, a in ((link.rx, (thin(fl), 5314 if RIST else 5311, sf, link.LLC, B)), (link.rx, (nl, peer if RIST else 5313, sn, BACK, A)), (sink, (5311, 'there')), (sink, (5313, 'back')), (back, (put, sb, B))): threading.Thread(target=t, args=a, daemon=True).start()
     tx = threading.Thread(target=link.tx, args=(send, RATE, 5310, stop, st, A, peer), daemon=True); tx.start()
@@ -83,7 +90,8 @@ try:
     for name, secs, ld, bps, trips in PH:
         copies = 2 if 'twice' in name else 3 if 'three' in name else 1; r = random.Random(3); k0 = {w: len(sent[w]) for w in sent}; F = []; drop = .05 if 'thrown' in name else 0; c = lambda: np.array([st.get('sent', 0), sf.get('got', 0), thrown[0], sb.get('sent', 0), sn.get('got', 0)]); c0 = c()
         if ld: F.append((secs, lambda n: (link.air(link.frame(0, bytes(n), RATE)[1], RATE) + 450e-6) / ld * r.uniform(.6, 1.4), lambda: packet(0, 'there', 1400 if r.random() < .5 else r.randrange(60, 400)), 5310))
-        if bps: F.append((secs, lambda n: 1 / bps, lambda: packet(0, 'back', 60), 5312))
+        if bps: F.append((secs, lambda n: 1 / bps, lambda: packet(0, 'back', 80 if TELEM else 60), 5312))
+        if TELEM: F.append((secs, lambda n: r.uniform(.6, 1.4) / 50, lambda: packet(0, 'there', 80), 5310))      # uneven, or both ends would send at the same moments
         if RIST: F.append((secs, lambda n: n * 8 / 3e6, lambda: packet(0, 'there', 1316), 5320))
         if trips: F.append((secs, lambda n: 1 / trips, lambda: packet(1, 'trip', 60), 5310))
         F = [threading.Thread(target=flow, args=a, daemon=True) for a in F]; [x.start() for x in F]; [x.join() for x in F]; time.sleep(.4); e = dict(name=name, secs=secs)
