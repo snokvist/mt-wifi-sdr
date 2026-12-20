@@ -1,6 +1,6 @@
 # mt-wifi-sdr evidence, arq.py srt|rist BUFFER_MS LOSS_THERE LOSS_BACK PORT BIN : repeats of lost packets by existing programs over a SIMULATED 5 MHz link, no radio. Losses as fractions, e.g. .05.
 # 3 Mb/s of data in packets of 1316 bytes for 14 s through srt-live-transmit or ristsender/ristreceiver (folder BIN; Ubuntu's srt-tools 1.5.4, rist-tools 0.2.11). Both directions share one channel with the real link's air times
-# (there 6, back 1.5 Mb/s on air); packets are lost at random, one by one. Uses UDP ports PORT to PORT + 3 and writes KIND-PORT.log and .json into the current folder: run it outside the repository, RIST's logs contain the PC's name.
+# (there 6, back 1.5 Mb/s on air); packets are lost at random, one by one. Uses UDP ports PORT to PORT + 3 and writes KIND-PORT.log and .json into the current folder: run it outside the repository, RIST's logs contain the PC's name and a network card's hardware address.
 import heapq, json, os, random, select, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link
 KIND, BUF, LT, LB, P, BIN = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), int(sys.argv[5]), sys.argv[6]; RATE, SECS, N = 3e6, float(os.environ.get('SECS', 14)), 1316; L = '127.0.0.1'

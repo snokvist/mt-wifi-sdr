@@ -136,3 +136,20 @@ lost there 10.0 %, back 30.0 %, buffer 100 ms, srt: 1 of 2417 (first after 5.0 s
 longest group lost in a row: rist 14 and 10 at 50 ms, 1 at 100 ms; srt 2
 no packet with wrong data in any run
 in 7 earlier srt runs the connection broke while being set up twice, once at 0.4 and 14.6 % lost (log: "CONFUSED: expected UMSG_HANDSHAKE", a keepalive came before the handshake's answer)
+
+# two.py with RIST, ON AIR once, 2026-12-20 13:47, 5805 MHz, lowest power, short distance: 3 Mb/s of data (1316-byte packets) through ristsender -> MT7922 -> far 8812BU -> ristreceiver, RIST's answers back through the far 8812BU; buffer 100 ms, rtt-min 5, without RIST's encryption (two.py has it since)
+as it is, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 105.1, worst 107.5 ms; frames there 4594 sent, 0 lost; back 319 sent (21 a second), 36 lost (11.3 %)
+5 % of the frames thrown away at the far end, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 106.3, worst 107.5 ms; frames there 4962 sent, 252 thrown away, 20 lost on air (0.4 %); back 737 sent (49 a second), 113 lost (15.3 %)
+RIST's own count over both: 236 data packets missing at first, all 236 recovered, 129 arrived twice
+
+# RIST's encryption (aes-type=128, secret), 2026-12-20, SIMULATED, no radio: ristsender and ristreceiver 0.2.11 with two.py's options over loopback, every packet captured
+all 2507 packets there and 218 back encrypted from the first one on, no name or hardware address readable (without it: the address in 17 there, 14 back); still readable: RIST's header, a nonce, the packet number, sizes and times
+4 bytes more a packet (largest 1348); delay median 101.9 ms with and without it; with 5 % lost there and 15 % back 3420 of 3420 packets arrived either way
+secret missing at the sender only: no data arrives, but the sender's name and address go out in clear text
+
+# the same on air with RIST's encryption, ON AIR once, 2026-12-20 14:04, otherwise as at 13:47
+as it is, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 105.1, worst 107.5 ms; frames there 4592 sent, 1 lost; back 316 sent (21 a second), 29 lost (9.2 %)
+5 % of the frames thrown away at the far end, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 106.3, worst 107.5 ms; frames there 4869 sent, 249 thrown away, 24 lost on air (0.5 %); back 649 sent (43 a second), 95 lost (14.6 %)
+RIST's own count over both: 237 data packets missing at first, all 237 recovered, 52 arrived twice
+both ends log that they use a 128-bit key; the frames' contents were not recorded, so that nothing is readable on air rests on the test over loopback above
+both runs: frame counts are good to about one at the borders of the 15 s; outside them, probably while RIST starts, 3 of 47 (13:47) and 6 of 48 (14:04) frames there were lost
