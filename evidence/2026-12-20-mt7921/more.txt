@@ -1,0 +1,34 @@
+calibration result, card against vendor, largest differences of [31:16]:
+  diff 128 at 2457 MHz: 60581400 vendor 60d83400, latch 1 vendor 1, word as vendor: 0x51e6666
+  diff 128 at 2447 MHz: 65595400 vendor 65d97400, latch 1 vendor 1, word as vendor: 0x5191111
+  diff 64 at 5805 MHz: 2b4ad500 vendor 2b8ae500, latch 3 vendor 3, word as vendor: 0x741999a
+  diff 64 at 5600 MHz: 3e8fa500 vendor 3ecfb500, latch 3 vendor 3, word as vendor: True
+  diff 64 at 5240 MHz: 66d9b500 vendor 6719c500, latch 3 vendor 3, word as vendor: 0x68ccccd
+  diff 64 at 5180 MHz: 6e9ba500 vendor 6edbb500, latch 3 vendor 3, word as vendor: 0x679999a
+  latch differs on []
+tuned 2390000000 04faaaab
+tuned 2500000000 05355555
+tuned 5150000000 06700000
+tuned 5850000000 07500000
+tuned 2437000100 0513bbbf
+refused 2389000000 Numerical result out of range
+refused 5900000000 Numerical result out of range
+refused 6130000000 Numerical result out of range
+chain 0: LNA 0..4 (LPF 8, dig 20) 45.7 46.0 45.9 49.1 53.0 | LPF 0..9 (LNA 4, dig 20) 44.5 44.8 45.0 46.3 47.5 48.7 50.1 51.6 53.0 44.1 | dig 0 8 16 24 (LNA 4, LPF 8) 33.1 41.2 49.3 57.3
+chain 1: LNA 0..4 (LPF 8, dig 20) 45.0 45.2 45.5 47.2 48.6 | LPF 0..9 (LNA 4, dig 20) 44.3 44.6 44.7 45.0 45.5 46.0 47.0 48.1 48.7 44.3 | dig 0 8 16 24 (LNA 4, LPF 8) 28.9 36.7 44.7 52.7
+TX_START refused: Operation not supported
+TX refused: Inappropriate ioctl for device
+debugfs: ['phy', 'rf']
+60 s at 40 MS/s, 2437 MHz: 160.0 MB/s, drops 0, seq 0, device 0, bad 0, reader CPU 18 %
+60 s at 80 MS/s, 5210 MHz: 320.0 MB/s, drops 0, seq 0, device 0, bad 0, reader CPU 41 %
+both chains at 40: 830ad448 002e000e 440 80000011
+CSD 124: 00000000
+c0_40_2412.bin longest zero run 1 runs>=16: 0
+c0_40_5180.bin longest zero run 2 runs>=16: 0
+c0_40_5180_agc.bin longest zero run 2 runs>=16: 0
+c0_40_5200.bin longest zero run 2 runs>=16: 0
+c0_80_5210.bin longest zero run 2 runs>=16: 0
+c1_40_2412.bin longest zero run 1 runs>=16: 0
+c1_40_5180.bin longest zero run 2 runs>=16: 0
+c1_40_5200.bin longest zero run 2 runs>=16: 0
+c1_80_5210.bin longest zero run 2 runs>=16: 0

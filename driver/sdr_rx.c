@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 /* Copyright (c) 2026 unstablerobotgf */
-/* MT7922 SDR mode: module parameter and the sample-event consumer (mt7921-common). */
+/* MT7922 / MT7921 SDR mode: module parameter and the sample-event consumer (mt7921-common). */
 
 #include <linux/module.h>
 #include <linux/unaligned.h>
@@ -8,7 +8,7 @@
 
 bool mt7921_sdr;
 module_param_named(sdr, mt7921_sdr, bool, 0444);
-MODULE_PARM_DESC(sdr, "boot the SDR program instead of the vendor firmware (MT7922 PCIe only)");
+MODULE_PARM_DESC(sdr, "boot the SDR program instead of the vendor firmware (MT7922 or MT7921, PCIe only)");
 EXPORT_SYMBOL_GPL(mt7921_sdr);
 
 struct mt7921_sdr_rx mt7921_sdr_rx_state;

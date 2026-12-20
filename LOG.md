@@ -238,3 +238,8 @@
 - `MT7921_SDR_TX_AHEAD`: a limit for the samples waiting; the card's ring is filled less at low rates. With nothing on air 7.1 ms at most instead of 56.7 at 5 MS/s, with a real-time writer.
 - Found while testing it: with every core busy a stream broke off after some seconds, on main too. The messages to the card follow each other faster now (150 % of the play rate instead of 125);
   fifth on-air test (55 s): the signal is as good as before.
+
+## 2026-12-20 — MT7921
+- Card tables read with the vendor firmware on the owner's second PC (`tools/adie_scan.sh`), then the port: program, tables, LO with VCO
+  calibration and 80 MHz filter per chip. First start worked: 40 and 80 MS/s on both chains and bands. Both chains at once ran twice as
+  fast as asked; fixed in the code, not run yet. FINDINGS "MT7921", `evidence/2026-12-20-mt7921/`.

@@ -1,0 +1,27 @@
+== Scan with the vendor firmware
+MT7921 (14c3:7961, ASIC 79610010) in the Radxa X2L, stock firmware 20260224110949, read-only, 2026-12-20.
+38 channels (2412-2472, 5180-5825 MHz), both A-die banks twice; PHY ranges at 2437/5180/5500/5785. No 6 GHz on this card.
+- Crystal trim 1/0xe1c [9:0] = 0xd4 (40 MHz), as on the MT7922.
+- LO word is in port 0 0xca8 (count 0xcac, readback 0xdac), not port 1 0xc68. Same law: f*2^21/60 MHz and f*2^21/100 MHz,
+  within 2 units on all 38 channels. Port 1 0x184 = kHz, as on the MT7922.
+- Band PHY fields: 8 of our 9 at the same address with the same bits; 0x830ad468 reads 0 here.
+- A-die against our MT7922 at 2437: 1193 of 2048 words equal. Own tables: scan.tar.xz adie/ -> driver/sdr_tables_mt7961.h.
+- Not read: die ID (TOP 0x02c) and the ROM pointers 0x822fe4/fe8/0x823014. REG_READ returns 0 for memory and 0x9994002c
+  while the control 0x83081000 reads right (ids2.txt).
+
+== First SDR start, receive only, same day (one start; kernel-session.txt)
+- Gate passed: die TOP 0x02c = 79728a10, crystal 0xd4, the three ROM pointers in ROM. PHY power-on returned 0.
+- sdr_check.py PASS: 40 and 80 MS/s at 160.0 and 320.0 MB/s, no gaps; retune while streaming; digital gain 12.0 dB for 12 steps.
+- 60 s at 40 MS/s (2437 MHz) and at 80 (5210 MHz): no drops, gaps or bad events; reader 18 % and 41 % of one J4125 core (more.txt).
+- 28 captures, chain 0 and 1, 11 centres at 40 MS/s and 3 at 80 (cases.py, ana.py): no gaps. The networks an RTL8812BU on the
+  same PC found (passive scan) are where they should be: channel 1 at 2412, channel 36 at 5180, its 80 MHz filling 5210, channel 149
+  at 5745 and at -30 MHz in 5775. Carrier offsets of their frames +3 to +63 kHz.
+- 80 MS/s: no repeated samples (0.0-0.1 % equal neighbours), noise flat within 1 dB to the edges. 40 MS/s the same on quiet channels.
+- Zero runs: none of 16 words or more in the 9 captures looked at, chain 0 and 1, 2.4 and 5 GHz; the longest is 2.
+- VCO calibration (more.txt): on all 38 scanned channels the same latch code as the vendor's; result 0xd74 [31:16] at most 128 of
+  65536 away. A tune takes 2.7 ms on 2.4 GHz, 11-12 on 5 GHz, 16 across bands.
+- Tuning limits: 2390, 2500, 5150 and 5850 MHz accepted; 2389, 5900 and 6130 refused. TX and TX_START refused (EOPNOTSUPP).
+- Both chains at once (chain 2) at "40" MS/s: 398 of 320 MB/s with 405 device gaps in one short capture, and a 40 MHz signal looks 18 MHz wide:
+  each chain ran at 80 MS/s. RATE0 (0x830ad448 [17:16]) was 2, right for the MT7922. The driver now writes 3 here: NOT RUN YET.
+- sdr-down: 331 A-die and 37 PHY registers restored, 0 failed; stock driver, Wi-Fi and Bluetooth back, no reboot.
+Not tried: RATE0 3, gain in dB against a known signal, LNA code 5, sensitivity, load on every CPU, TX (refused).

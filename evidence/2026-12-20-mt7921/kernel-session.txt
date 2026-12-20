@@ -1,0 +1,256 @@
+[ 1203.972931] mt7921e 0000:03:00.0: ASIC revision: 79610010
+[ 1204.078914] mt7921e 0000:03:00.0: sdr: PDA 00000025 00000000, 2944 bytes to 00915000
+[ 1204.089920] mt7921e 0000:03:00.0: sdr: program running, PHY power-on returned 0x0
+[ 1204.104027] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1204.119512] mt7921e 0000:03:00.0: sdr: up: /dev/mt7921_sdr
+[ 1211.149060] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1213.163021] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 39235 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 39235 packets, 0 seq gaps, 0 B dropped
+[ 1213.548481] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 2437000000 Hz
+[ 1215.558048] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 78286 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 78286 packets, 0 seq gaps, 0 B dropped
+[ 1215.563109] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2412000000 Hz
+[ 1217.596075] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 39594 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 39594 packets, 0 seq gaps, 0 B dropped
+[ 1217.599462] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 9 digital 24 (err 0)
+[ 1217.601707] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2450000000 Hz
+[ 1218.048100] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 8610 packets, 0 device gaps, max backlog 3076, max poll 2 us, DMA err 0x0; host 8610 packets, 0 seq gaps, 0 B dropped
+[ 1218.050700] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 9 digital 12 (err 0)
+[ 1218.052690] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2450000000 Hz
+[ 1218.485075] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 8341 packets, 0 device gaps, max backlog 2940, max poll 2 us, DMA err 0x0; host 8341 packets, 0 seq gaps, 0 B dropped
+[ 1218.487611] mt7921e 0000:03:00.0: sdr: gain auto lna 0 lpf 0 digital 0 (err 0)
+[ 1218.489620] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2450000000 Hz
+[ 1218.920080] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 8303 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 8303 packets, 0 seq gaps, 0 B dropped
+[ 1247.217822] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1247.222473] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2412000000 Hz
+[ 1247.878364] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2800, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1248.130664] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1248.135327] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1248.791403] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1248.977779] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1248.982418] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2442000000 Hz
+[ 1249.638377] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2784, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1249.824618] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1249.829267] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2462000000 Hz
+[ 1250.485377] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2796, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1250.672556] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1250.677119] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1250.690254] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5180000000 Hz
+[ 1251.346391] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2812, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1251.533526] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1251.547127] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5200000000 Hz
+[ 1252.202397] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2804, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1252.390111] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1252.403341] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5260000000 Hz
+[ 1253.059407] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2792, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1253.248684] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1253.262281] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1253.918414] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2804, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1254.107910] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1254.121158] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5580000000 Hz
+[ 1254.776427] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1254.965409] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1254.978830] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5745000000 Hz
+[ 1255.634437] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1255.824236] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1255.837481] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5785000000 Hz
+[ 1256.493448] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2796, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1256.663912] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1256.677119] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1256.681629] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 2437000000 Hz
+[ 1257.187441] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19534 packets, 0 device gaps, max backlog 3572, max poll 2 us, DMA err 0x0; host 19534 packets, 0 seq gaps, 0 B dropped
+[ 1257.412245] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1257.416844] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1257.430024] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 5210000000 Hz
+[ 1257.935448] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19534 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 19534 packets, 0 seq gaps, 0 B dropped
+[ 1258.160428] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1258.173898] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 5775000000 Hz
+[ 1258.679454] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19534 packets, 0 device gaps, max backlog 3572, max poll 2 us, DMA err 0x0; host 19534 packets, 0 seq gaps, 0 B dropped
+[ 1258.909180] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1258.922546] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1258.927072] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2412000000 Hz
+[ 1259.582469] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1259.772186] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1259.776767] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1260.432479] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2800, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1260.622226] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1260.626795] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2442000000 Hz
+[ 1261.283493] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1261.474608] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1261.479229] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2462000000 Hz
+[ 1262.134489] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2792, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1262.304904] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1262.309472] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1262.322752] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5180000000 Hz
+[ 1262.978502] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2804, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1263.168484] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1263.181668] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5200000000 Hz
+[ 1263.837535] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1264.027294] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1264.040464] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5260000000 Hz
+[ 1264.696551] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1264.886575] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1264.900243] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1265.555527] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12697 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12697 packets, 0 seq gaps, 0 B dropped
+[ 1265.745099] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1265.758361] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5580000000 Hz
+[ 1266.414566] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1266.605073] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1266.618292] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5745000000 Hz
+[ 1267.273545] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2812, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1267.463784] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1267.477409] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5785000000 Hz
+[ 1268.133547] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2772, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1268.301093] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1268.314335] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1268.318878] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 2437000000 Hz
+[ 1268.824557] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19535 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 19535 packets, 0 seq gaps, 0 B dropped
+[ 1269.049721] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1269.054308] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1269.067445] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 5210000000 Hz
+[ 1269.573570] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19535 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 19535 packets, 0 seq gaps, 0 B dropped
+[ 1269.806762] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1269.820372] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 5775000000 Hz
+[ 1270.325564] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19535 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 19535 packets, 0 seq gaps, 0 B dropped
+[ 1270.555209] mt7921e 0000:03:00.0: sdr: gain auto lna 0 lpf 0 digital 0 (err 0)
+[ 1270.568398] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1270.572948] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1271.228583] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2812, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1271.399297] mt7921e 0000:03:00.0: sdr: gain auto lna 0 lpf 0 digital 0 (err 0)
+[ 1271.404020] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1271.417569] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5180000000 Hz
+[ 1272.073590] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 12698 packets, 0 device gaps, max backlog 2804, max poll 2 us, DMA err 0x0; host 12698 packets, 0 seq gaps, 0 B dropped
+[ 1272.268780] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1272.282072] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1272.286706] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1272.694589] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19535 packets, 405 device gaps, max backlog 61592, max poll 2 us, DMA err 0x0; host 19535 packets, 0 seq gaps, 0 B dropped
+[ 1272.926176] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 12 (err 0)
+[ 1272.930750] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1272.943975] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5180000000 Hz
+[ 1273.351598] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 19535 packets, 405 device gaps, max backlog 61592, max poll 2 us, DMA err 0x0; host 19535 packets, 0 seq gaps, 0 B dropped
+[ 1370.425899] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1370.487782] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1370.833393] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1370.843608] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1370.880497] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1370.885759] mt7921e 0000:03:00.0: sdr: gain manual lna 0 lpf 8 digital 20 (err 0)
+[ 1370.890468] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1370.903963] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1370.961555] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1026 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 1026 packets, 0 seq gaps, 0 B dropped
+[ 1370.977323] mt7921e 0000:03:00.0: sdr: gain manual lna 1 lpf 8 digital 20 (err 0)
+[ 1370.979292] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.037556] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 2788, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1371.041535] mt7921e 0000:03:00.0: sdr: gain manual lna 2 lpf 8 digital 20 (err 0)
+[ 1371.043501] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.102557] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2780, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.106968] mt7921e 0000:03:00.0: sdr: gain manual lna 3 lpf 8 digital 20 (err 0)
+[ 1371.108986] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.167556] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.171814] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 20 (err 0)
+[ 1371.173882] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.232562] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2944, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1371.237500] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 0 digital 20 (err 0)
+[ 1371.239626] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.298558] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2996, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1371.303268] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 1 digital 20 (err 0)
+[ 1371.305337] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.363564] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.368167] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 2 digital 20 (err 0)
+[ 1371.370283] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.428566] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 3028, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.433001] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 3 digital 20 (err 0)
+[ 1371.435156] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.493569] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.498270] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 20 (err 0)
+[ 1371.500310] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.558565] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1371.563087] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 5 digital 20 (err 0)
+[ 1371.565188] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.623560] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.628169] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 6 digital 20 (err 0)
+[ 1371.630283] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.688564] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.693515] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 7 digital 20 (err 0)
+[ 1371.695632] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.754563] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.759304] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 20 (err 0)
+[ 1371.761426] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.819570] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.823941] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 9 digital 20 (err 0)
+[ 1371.826076] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.884567] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1371.889019] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 0 (err 0)
+[ 1371.891167] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1371.949571] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 3024, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1371.953982] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 8 (err 0)
+[ 1371.956090] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.014565] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1372.018986] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 16 (err 0)
+[ 1372.021090] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.079565] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 2940, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1372.083859] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 24 (err 0)
+[ 1372.085938] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.144568] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1372.149265] mt7921e 0000:03:00.0: sdr: gain manual lna 0 lpf 8 digital 20 (err 0)
+[ 1372.151315] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.209574] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.214469] mt7921e 0000:03:00.0: sdr: gain manual lna 1 lpf 8 digital 20 (err 0)
+[ 1372.216599] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.275571] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2988, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.280172] mt7921e 0000:03:00.0: sdr: gain manual lna 2 lpf 8 digital 20 (err 0)
+[ 1372.282290] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.341578] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1040 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1040 packets, 0 seq gaps, 0 B dropped
+[ 1372.346951] mt7921e 0000:03:00.0: sdr: gain manual lna 3 lpf 8 digital 20 (err 0)
+[ 1372.349093] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.407571] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.412218] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 20 (err 0)
+[ 1372.414328] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.472595] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.477244] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 0 digital 20 (err 0)
+[ 1372.479368] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.537575] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1372.542397] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 1 digital 20 (err 0)
+[ 1372.544507] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.603575] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 3020, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.608254] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 2 digital 20 (err 0)
+[ 1372.610366] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.668573] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2940, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.673128] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 3 digital 20 (err 0)
+[ 1372.675247] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.733575] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2940, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.738249] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 4 digital 20 (err 0)
+[ 1372.740410] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.798572] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.803005] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 5 digital 20 (err 0)
+[ 1372.805102] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.863572] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1372.868168] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 6 digital 20 (err 0)
+[ 1372.870248] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.928573] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1041 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1041 packets, 0 seq gaps, 0 B dropped
+[ 1372.934528] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 7 digital 20 (err 0)
+[ 1372.936643] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1372.995576] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1373.000491] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 20 (err 0)
+[ 1373.002634] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.061585] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2984, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1373.066346] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 9 digital 20 (err 0)
+[ 1373.068477] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.127575] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1037 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1037 packets, 0 seq gaps, 0 B dropped
+[ 1373.132257] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 0 (err 0)
+[ 1373.134355] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.192580] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1373.197240] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 8 (err 0)
+[ 1373.199326] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.257579] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1373.262069] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 16 (err 0)
+[ 1373.264178] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.322603] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1036 packets, 0 device gaps, max backlog 2944, max poll 2 us, DMA err 0x0; host 1036 packets, 0 seq gaps, 0 B dropped
+[ 1373.327266] mt7921e 0000:03:00.0: sdr: gain manual lna 4 lpf 8 digital 24 (err 0)
+[ 1373.329383] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5500000000 Hz
+[ 1373.387585] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1035 packets, 0 device gaps, max backlog 2980, max poll 2 us, DMA err 0x0; host 1035 packets, 0 seq gaps, 0 B dropped
+[ 1373.392301] mt7921e 0000:03:00.0: sdr: gain auto lna 0 lpf 0 digital 0 (err 0)
+[ 1373.406482] mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+[ 1373.411094] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+[ 1433.417184] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 1171861 packets, 0 device gaps, max backlog 2808, max poll 2 us, DMA err 0x0; host 1171861 packets, 0 seq gaps, 0 B dropped
+[ 1433.422169] mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+[ 1433.436458] mt7921e 0000:03:00.0: sdr: stream started, 80 MSps at 5210000000 Hz
+[ 1493.442787] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 2343721 packets, 0 device gaps, max backlog 3576, max poll 2 us, DMA err 0x0; host 2343721 packets, 0 seq gaps, 0 B dropped
+[ 1493.444902] mt7921e 0000:03:00.0: sdr: stream started, 40 MSps at 5210000000 Hz
+[ 1493.450781] mt7921e 0000:03:00.0: sdr: stream stopped (state 1): 5 packets, 0 device gaps, max backlog 10472, max poll 2 us, DMA err 0x0; host 5 packets, 0 seq gaps, 0 B dropped

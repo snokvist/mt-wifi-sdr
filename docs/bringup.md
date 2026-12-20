@@ -90,6 +90,9 @@ Before writing anything, `sdr_bringup()` reads two A-die values over the SPI bri
 The stock register tables and the synthesizer formula were measured on a die and crystal
 matching these. On a mismatch the driver stops with no writes done.
 
+These are the MT7922's. `sdr_chips[]` in `sdr_mcu.c` has the MT7921's die ID (`0x79728a10`), load address and ROM pointers; the
+ASIC ID picks the entry before the download.
+
 ## 6. ROM hook check
 
 The vendor firmware calls two ROM function pointers, `*(0x821b4c)` and `*(0x821b50)`, with

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 /* Copyright (c) 2026 unstablerobotgf */
-/* MT7922 SDR mode: A-die and PHY state. Every write is logged in an undo log first. */
+/* MT7922 / MT7921 SDR mode: A-die and PHY state. Every write is logged in an undo log first. */
 
 #include "sdr_internal.h"
 
 struct sdr_rfv { u8 port; u16 addr; u32 val; };
 struct sdr_rfr { u8 port; u16 addr; };
 #include "sdr_tables.h"
+#include "sdr_tables_mt7961.h"
 
 /* A-die SPI bridge (BirriaSDR): command/data/result at +0x10, or +0x50 for TOP (port 5).
  * Writing the data word launches the transfer. Port 1 = firmware bank 0, port 0 = bank 1. */
@@ -151,17 +152,21 @@ struct sdr_band {
 	int nreg;
 };
 
-#define SDR_BAND(n, lo_, hi_, den, cn, cd, p) {					\
+#define SDR_BAND(n, t, lo_, hi_, den, cn, cd, p) {				\
 	.name = #n, .lo = lo_, .hi = hi_, .word_den = den, .cal_num = cn, .cal_den = cd,	\
-	.phy = p, .band = sdr_##n##_band, .nband = ARRAY_SIZE(sdr_##n##_band),	\
-	.mhz = sdr_##n##_mhz, .nch = ARRAY_SIZE(sdr_##n##_mhz), .reg = sdr_##n##_reg,	\
-	.val = &sdr_##n##_val[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg) }
+	.phy = p, .band = sdr_##n##_band##t, .nband = ARRAY_SIZE(sdr_##n##_band##t),	\
+	.mhz = sdr_##n##_mhz##t, .nch = ARRAY_SIZE(sdr_##n##_mhz##t), .reg = sdr_##n##_reg##t,	\
+	.val = &sdr_##n##_val##t[0][0], .nreg = ARRAY_SIZE(sdr_##n##_reg##t) }
 
 #define SDR_BAND_6G	2
 static const struct sdr_band sdr_bands[] = {
-	SDR_BAND(2g, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
-	SDR_BAND(5g, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
-	SDR_BAND(6g, 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
+	SDR_BAND(2g, , 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
+	SDR_BAND(5g, , 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
+	SDR_BAND(6g, , 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
+};
+static const struct sdr_band sdr_bands_mt7961[] = {
+	SDR_BAND(2g, _mt7961, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
+	SDR_BAND(5g, _mt7961, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
 };
 
 /* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 and 5955/6175/6415 MHz, the
@@ -177,6 +182,7 @@ static const u32 sdr_phy_band[][5] = {
 	{ 0x830a0004, 0x10000000, 0x10000000, 0, 0 },
 	{ 0x830a0050, 0x00000004, 0x00000004, 0, 0 },
 	{ 0x830ad464, 0x00010000, 0, 0x00010000, 0x00010000 },
+	/* from here on not on the MT7921 (SDR_PHY_MT7961_ROWS): its vendor firmware leaves this one 0 */
 	{ 0x830ad468, 0x00010000, 0, 0x00010000, 0x00010000 },
 	/* 6 GHz only: the vendor also changes 0x83081034, 0x83081160, 0x83081164 and twelve 0x830a00xx words,
 	 * but in SDR mode those read 0 or a live value and keep no write; this one does. Written only when
@@ -186,13 +192,14 @@ static const u32 sdr_phy_band[][5] = {
 };
 
 #define SDR_PHY_6G_ROW 9
+#define SDR_PHY_MT7961_ROWS 8
 
-int sdr_rf_band_of(u64 hz)
+int sdr_rf_band_of(struct mt7921_sdr *s, u64 hz)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(sdr_bands); i++)
-		if (hz >= sdr_bands[i].lo && hz <= sdr_bands[i].hi)
+	for (i = 0; i < s->nbands; i++)
+		if (hz >= s->bands[i].lo && hz <= s->bands[i].hi)
 			return i;
 	return -1;
 }
@@ -212,8 +219,52 @@ static void sdr_rf_restore(struct mt7921_sdr *s, u8 port, u16 addr)
 /* Bring-up: no band written yet; the first tune writes one. */
 int sdr_rf_stock_band(struct mt7921_sdr *s)
 {
+	s->bands = s->chip->mt7961 ? sdr_bands_mt7961 : sdr_bands;
+	s->nbands = s->chip->mt7961 ? ARRAY_SIZE(sdr_bands_mt7961) : ARRAY_SIZE(sdr_bands);
 	s->band = -1;
 	return 0;
+}
+
+/* The MT7921's LO is port 0's second synthesizer, for both chains. Its tables hold no VCO band code (the MT7922's do), so every
+ * tune runs the VCO calibration, in BirriaSDR's order (mt7921_tune.c, MIT, Copyright (c) 2026 Luigi C.): load the word, start,
+ * wait for DONE, take the result over, stop. A-die only, so also while streaming. */
+static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
+{
+	u32 route = sdr_rf_rd(s, 0, 0x240) & 0xf0000000, back, diag;
+	int i;
+
+	sdr_rf_upd(s, 0, 0x240, 0, 0xf0000000);
+	sdr_rf_upd(s, 0, 0x204, 0, 0x00c00000);		/* second synthesizer */
+	sdr_rf_upd(s, 0, 0x21c, 0, 0x00060000);
+	sdr_rf_wr(s, 0, 0xcf8, 0x90);
+	sdr_rf_wr(s, 0, 0xca8, 0x80000000 | word);	/* bit 31 LOAD self-clears */
+	sdr_rf_wr(s, 0, 0xcac, count);
+
+	sdr_rf_upd(s, 0, 0xd20, 4, 0);
+	sdr_rf_upd(s, 0, 0xcc4, 0, BIT(30));
+	sdr_rf_wr(s, 0, 0xce0, 0x42956473);
+	sdr_rf_upd(s, 0, 0xcc8, 0, 1);
+	sdr_rf_upd(s, 0, 0xcc4, 0, BIT(29));		/* go */
+	for (i = 0; i < 100 && !s->err; i++) {
+		usleep_range(1000, 1200);		/* before the first look too: DONE may still be the last run's */
+		if (sdr_rf_rd(s, 0, 0xd7c) & BIT(21))
+			break;
+	}
+	sdr_rf_upd(s, 0, 0xcc4, BIT(29), 0);
+	sdr_rf_upd(s, 0, 0xcc4, BIT(30), 0);
+	sdr_rf_upd(s, 0, 0xc0c, 7 << 22, (sdr_rf_rd(s, 0, 0xd78) & 7) << 22);
+	sdr_rf_upd(s, 0, 0xcc8, 1, 0);
+	sdr_rf_upd(s, 0, 0xd20, 0, 4);
+	sdr_rf_wr(s, 0, 0xce0, 0);
+	sdr_rf_upd(s, 0, 0x240, 0xf0000000, route);
+
+	back = sdr_rf_rd(s, 0, 0xca8);
+	diag = sdr_rf_rd(s, 0, 0xd74);			/* at either end of its range: no usable VCO band (BirriaSDR) */
+	if (!s->err && (i == 100 || back != word || diag == 0xfffff400 || diag == 0x00000400)) {
+		dev_err(s->dev->mt76.dev, "sdr: LO calibration failed: done %d, word %08x of %08x, result %08x\n",
+			i < 100, back, word, diag);
+		s->err = -EIO;
+	}
 }
 
 /* Band state when the band changes (A-die, plus the PHY's 5 GHz bit, an MCU op: the caller stops
@@ -221,14 +272,14 @@ int sdr_rf_stock_band(struct mt7921_sdr *s)
  * then the exact synthesizer word for hz. */
 int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 {
-	int b = sdr_rf_band_of(hz), ch = 0, lo, i, j, k;
+	int b = sdr_rf_band_of(s, hz), ch = 0, lo, i, j, k;
 	const struct sdr_band *bd;
 	s64 khz = div_u64(hz, 1000);
-	u32 word;
+	u32 word, count;
 
 	if (b < 0)
 		return -ERANGE;
-	bd = &sdr_bands[b];
+	bd = &s->bands[b];
 	s->err = 0;
 	s->quiet = true;
 	if (b != s->band || !s->hz) {		/* hz 0: the last tune failed, perhaps halfway through a band */
@@ -236,10 +287,10 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 			s->quiet = false;
 			return -EBUSY;
 		}
-		if (s->band >= 0 && (sdr_bands[s->band].phy == 2 || !s->hz) && bd->phy != 2) {
+		if (s->nbands > SDR_BAND_6G && s->band >= 0 && (s->bands[s->band].phy == 2 || !s->hz) && bd->phy != 2) {
 			/* leaving 6 GHz: its table also holds registers 2.4 / 5 GHz never write (some
 			 * override chain 1's forced gain there), so put back all it wrote first */
-			const struct sdr_band *o = &sdr_bands[SDR_BAND_6G];
+			const struct sdr_band *o = &s->bands[SDR_BAND_6G];
 
 			for (i = 0; i < o->nband && !s->err; i++)
 				sdr_rf_restore(s, o->band[i].port, o->band[i].addr);
@@ -248,7 +299,7 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 		}
 		for (i = 0; i < bd->nband && !s->err; i++)
 			sdr_rf_wr(s, bd->band[i].port, bd->band[i].addr, bd->band[i].val);
-		for (j = 0; j < ARRAY_SIZE(sdr_phy_band) && !s->err; j++) {
+		for (j = 0; j < (s->chip->mt7961 ? SDR_PHY_MT7961_ROWS : ARRAY_SIZE(sdr_phy_band)) && !s->err; j++) {
 			if (j < SDR_PHY_6G_ROW || bd->phy == 2) {
 				sdr_phy_upd(s, sdr_phy_band[j][0], sdr_phy_band[j][1],
 					    sdr_phy_band[j][2 + bd->phy]);
@@ -284,10 +335,15 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 		sdr_rf_wr(s, port, a, v);
 	}
 	word = (u32)DIV_ROUND_CLOSEST_ULL(hz << 21, bd->word_den);
-	sdr_rf_wr(s, 1, 0x184, (u32)khz);					/* frequency in kHz */
-	sdr_rf_wr(s, 1, 0xc6c, (u32)div_u64(hz * bd->cal_num, bd->cal_den) - 2);	/* calibration count */
-	sdr_rf_wr(s, 1, 0xc28, 0x40000000 | word);
-	sdr_rf_wr(s, 1, 0xc68, 0x80000000 | word);		/* bit 31 LOAD self-clears */
+	count = (u32)div_u64(hz * bd->cal_num, bd->cal_den) - 2;
+	sdr_rf_wr(s, 1, 0x184, (u32)khz);			/* frequency in kHz */
+	if (s->chip->mt7961) {
+		sdr_lo_mt7961(s, word, count);
+	} else {
+		sdr_rf_wr(s, 1, 0xc6c, count);			/* calibration count */
+		sdr_rf_wr(s, 1, 0xc28, 0x40000000 | word);
+		sdr_rf_wr(s, 1, 0xc68, 0x80000000 | word);	/* bit 31 LOAD self-clears */
+	}
 	s->quiet = false;
 	if (s->err) {
 		s->hz = 0;		/* unknown: the next START or burst has to tune */
@@ -298,27 +354,49 @@ int sdr_rf_tune(struct mt7921_sdr *s, u64 hz)
 	return 0;
 }
 
+/* The rest of the MT7921's filter width, 40 or 80 MHz: what its vendor firmware writes (BirriaSDR issue 1). Without it the
+ * 80 MSps tap repeats 40 MSps samples (BirriaSDR). The pulse takes the digital class over. */
+static void sdr_filter_mt7961(struct mt7921_sdr *s, bool wide)
+{
+	int p;
+
+	for (p = 0; p < 2; p++) {
+		sdr_rf_upd(s, p, 0xb00, 0x3f000000, wide ? 0x20000000 : 0x10000000);
+		sdr_rf_upd(s, p, 0xb04, 0x1f0000c0, wide ? 0x1f000080 : 0x0f000040);
+	}
+	sdr_phy_upd(s, 0x83080000, BIT(12), 0);			/* set only at 20 MHz */
+	sdr_phy_upd(s, 0x830a0080, 0xf0, 0x60);			/* 6 at 80 MHz, else the 2.4 GHz channel */
+	for (p = 0; p < 2; p++) {
+		sdr_phy_upd(s, 0x8300c008 + (p << 16), 0, BIT(31));
+		sdr_phy_upd(s, 0x8300c008 + (p << 16), BIT(31), 0);
+	}
+}
+
 /* Rate = 320 MHz >> tap divider (3/2/1/0 = 40/80/160/320 MSps). Filter width code w
  * (0..3 = 20/40/80/160 MHz) goes to the analog filter on both ports and the digital class.
  * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain); 2 = mode
  * 0x11, SEL 0x0e (both chains, words alternate chain 0 / chain 1, before the digital gain), its own
- * rate field RATE0 [17:16] = divider - 1 so each chain runs at rate (FINDINGS "Two chains at once"). */
+ * rate field RATE0 [17:16] = divider - 1 so each chain runs at rate (FINDINGS "Two chains at once").
+ * The MT7921 is an 80 MHz chip: 40 and 80 MSps only. There RATE0 2 gave 80 MSps per chain, so it is the divider itself
+ * (FINDINGS "MT7921"; RATE0 3 not run yet). */
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 {
 	int div = rate == 40 ? 3 : rate == 80 ? 2 : rate == 160 ? 1 : rate == 320 ? 0 : -1;
 	u32 w = div == 3 ? 1 : div == 2 ? 2 : 3;
 	bool both = s->chain == 2;
 
-	if (div < 0 || (both && div == 0))
+	if (div < 0 || (both && div == 0) || (s->chip->mt7961 && div < 2))
 		return -EINVAL;
 	s->err = 0;
 	sdr_rf_upd(s, 0, 0x160, 0xc0000000, w << 30);
 	sdr_rf_upd(s, 1, 0x160, 0xc0000000, w << 30);
 	sdr_phy_upd(s, 0x83081000, 0x0f000000, w << 24);
 	sdr_phy_upd(s, 0x83091000, 0x0f000000, w << 24);
+	if (s->chip->mt7961)
+		sdr_filter_mt7961(s, div == 2);
 	sdr_phy_upd(s, 0x830ad448, 0x000c0000, div << 18);
 	sdr_phy_upd(s, 0x830ad440, 0xff, both ? 0x11 : 0x13);
-	sdr_phy_upd(s, 0x830ad448, 0x00a3ffff, both ? 0x00200000 | (div - 1) << 16 | 0x0e :
+	sdr_phy_upd(s, 0x830ad448, 0x00a3ffff, both ? 0x00200000 | (div - !s->chip->mt7961) << 16 | 0x0e :
 						  0x00800000 | (4 + s->chain) << 8);
 	if (s->err)
 		return -EIO;

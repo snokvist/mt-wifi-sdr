@@ -502,3 +502,20 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   the play rate that took 93 % of a CPU at 5 MS/s, and the kernel's fair server then gave the CPU to normal programs for 50 ms. At 150 %, and never slower than at 5 MS/s, it takes 78 % there, about
   44 at 2.5 and 22 at 1. In turns under load, at most 20 s each: 5 of 6 broke off at 125 %, 0 of 6 at 150 %. On air (ABBA, 10 s each) the same signal: SNR 24.0-24.2 dB at both, no QPSK bit error,
   no new line in the spectrum; 19.6 and 19.7 dB at 5.85 MS/s; 30.1 at 1 MS/s (new pace only). SCHED_DEADLINE was no way out: at 5.85 MS/s the feeder needed more than the 95 % it allows.
+
+## MT7921, 2026-12-20 (`evidence/2026-12-20-mt7921/`)
+
+One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive only; one SDR start.
+
+- **The program runs with four other ROM addresses and another load address** (`0x00915000`; `firmware/sdr_fw.S`, `MT7961`). Power-on
+  is BirriaSDR's; the grant hooks and the busy function come from the vendor firmware's code, which is not encrypted on this chip.
+- **The LO is port 0's second synthesizer** (`0xca8`, count `0xcac`) for both chains, with the MT7922's formulas. Its tables hold no VCO
+  band code, so every tune runs the VCO calibration (BirriaSDR's order). Its result agrees with the vendor's on all 38 channels.
+- **40 and 80 MS/s are continuous on either chain, 2.4 and 5 GHz**, 60 s without a gap. 80 MS/s needs the vendor's 80 MHz filter words
+  (`sdr_filter_mt7961()`). 160 is refused: the chip is 80 MHz wide. This card has no 6 GHz tables.
+- **No zero runs** seen with `0x83000124` [27:24] cleared, as on the MT7922.
+- **Both chains at once: RATE0 counts differently.** 2 gives 80 MS/s per chain here, 40 on the MT7922. The driver writes the tap
+  divider itself now (3 for 40): inferred, not run yet.
+- The PHY's band fields are the MT7922's, without `0x830ad468`, which the vendor firmware leaves 0.
+- LNA steps are smaller than the MT7922's in noise level (chain 0: 0, 0.3, 0.2, 3.4, 7.3 dB at LPF 8 on a quiet channel). That is noise, not
+  gain: not calibrated.

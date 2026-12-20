@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause-Clear */
 /* Copyright (c) 2026 unstablerobotgf */
-/* /dev/mt7921_sdr: MT7922 IQ streaming. read() returns raw little-endian 32-bit words:
+/* /dev/mt7921_sdr: MT7922 and MT7921 IQ streaming. read() returns raw little-endian 32-bit words:
  * I in bits 29:16, Q in bits 13:0, 14-bit two's complement with bits 1:0 always zero. */
 #ifndef __MT7921_SDR_IOCTL_H
 #define __MT7921_SDR_IOCTL_H
@@ -9,8 +9,9 @@
 #include <linux/types.h>
 
 struct mt7921_sdr_start {
-	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped */
-	__u32 freq_mhz;		/* 2390..2500, 5150..5850 or 5925..6440 */
+	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped.
+				 * MT7921: 40 or 80 (-EINVAL above) */
+	__u32 freq_mhz;		/* 2390..2500, 5150..5850 or (MT7922 only) 5925..6440 */
 };
 
 struct mt7921_sdr_info {
@@ -45,7 +46,7 @@ struct mt7921_sdr_gain {
  * stops and restarts a running stream. */
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 
-/* One transmit burst from chain 0, for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
+/* One transmit burst from chain 0 (MT7922 only: -EOPNOTSUPP on the MT7921), for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
  * without), only with 5805 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
  * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). -EIO: the transmitter

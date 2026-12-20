@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause-Clear */
 /* Copyright (c) 2026 unstablerobotgf */
-/* MT7922 SDR mode: state and helpers shared by sdr_mcu.c, sdr_rf.c and sdr_stream.c. */
+/* MT7922 / MT7921 SDR mode: state and helpers shared by sdr_mcu.c, sdr_rf.c and sdr_stream.c. */
 #ifndef __MT7921_SDR_INTERNAL_H
 #define __MT7921_SDR_INTERNAL_H
 
@@ -24,8 +24,19 @@
 #define SDR_DPLAY_WORDS		24576
 #define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides SDR_DPLAY_WORDS */
 
-/* Identity gate: the A-die revision and 40 MHz crystal trim the stock tables were taken on. */
-#define SDR_DIE_ID		0x79228a00	/* TOP 0x02c */
+/* What differs between the chips; sdr_mcu.c has the list, mt7961 decides in the rest */
+struct sdr_chip {
+	const char *name;
+	u16 id;				/* mt76_chip() */
+	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, receive only */
+	u32 entry;			/* the program's load address */
+	const u8 *image;
+	u32 image_size;
+	u32 rom_ptrs[3];		/* ICAP_HOOK0, ICAP_HOOK1, ICAP_BUSY of sdr_fw.S */
+	u32 die;			/* identity gate: the A-die the tables were taken on, TOP 0x02c */
+};
+
+/* The other half of the gate: the crystal trim. */
 #define SDR_XTAL_40M		0xd4		/* A-die port 1 0xe1c[9:0]; 0x113 = 52 MHz */
 
 #define SDR_RING_SIZE		SZ_64M
@@ -38,8 +49,13 @@ struct sdr_undo {
 	u32 addr, val;
 };
 
+struct sdr_band;
+
 struct mt7921_sdr {
 	struct mt792x_dev *dev;
+	const struct sdr_chip *chip;
+	const struct sdr_band *bands;	/* the chip's, sdr_rf_stock_band() */
+	int nbands;
 	int err;			/* first failure; every later register access is skipped */
 	bool dead;			/* a command timed out: the program may still be busy, send it no more (sdr-down) */
 	bool quiet;			/* no readback or log line per A-die write */
@@ -49,7 +65,7 @@ struct mt7921_sdr {
 	bool undo_full;
 
 	u64 hz;
-	int band;			/* index into sdr_bands[], -1 before the first tune */
+	int band;			/* index into bands[], -1 before the first tune */
 	ktime_t tx_end;			/* of the last TX burst, 0: none */
 	u32 tx_ahead;			/* write() lets the next samples in once no more than this wait; SDR_TXS_FIFO at every open */
 	u32 tx_power;			/* tone power field, 0..SDR_TX_POWER_MAX; 0 at every open */
@@ -76,7 +92,7 @@ void sdr_undo_note(struct mt7921_sdr *s, u8 kind, u8 port, u32 addr, u32 val);
 void sdr_undo_restore(struct mt7921_sdr *s);
 int sdr_rf_stock_band(struct mt7921_sdr *s);
 void sdr_phy_upd(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set);
-int sdr_rf_band_of(u64 hz);
+int sdr_rf_band_of(struct mt7921_sdr *s, u64 hz);
 int sdr_rf_tune(struct mt7921_sdr *s, u64 hz);
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate);
 int sdr_rf_gain(struct mt7921_sdr *s, const struct mt7921_sdr_gain *g);
