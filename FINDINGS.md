@@ -82,7 +82,7 @@ Measured on the desk PC's MT7922 (02:00.0, ASIC `79220010`, PCIe 2.0 x1) unless 
 - **Band state:** 311 A-die registers differ between channels; 2.4 GHz is 281 band + 30 per channel,
   5 GHz 61 band + 250 per channel. Nine PHY fields change with band (results.txt), among them
   `0x83081000` bit 28; chain 1's `0x83091000` bit 28 stays clear in the vendor's state.
-- **5 GHz works** (5150-5850 MHz): the home AP's beacons on ch 36 (5180), its 80 MHz channel at 5210
+- **5 GHz works** (5150-5805 MHz and at 5825; between and above only since "The top of 5 GHz"): the home AP's beacons on ch 36 (5180), its 80 MHz channel at 5210
   (80 MS/s, spectra-80msps.png), and another session's camera on ch 140 as a 20 MHz block ~40 dB up.
   A tune across bands stops and restarts the stream (the PHY fields are MCU ops).
 - **Chain 1:** ICAP tap `0x830ad448 [11:8]`: bits 1:0 choose the chain, bits 3:2 one of four points in
@@ -602,3 +602,22 @@ One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive
   chain 0 only). LPF 0..8 about 1.95 dB a step, 9 is 2.0 dB below 0. Within the spread of the MT7922's table, plus a sixth LNA step.
 - **The transmit filter registers are there** (`0x8300d030`-`44`, `0x830076bc`-`7d8`): read once with the vendor firmware, never written.
   main's two filter writes are left out on this chip.
+
+## The top of 5 GHz, 5805-5945 MHz, 2026-12-20 (`evidence/2026-12-20-5ghz-top/`)
+
+For analog FPV, whose channels go up to 5945 MHz. Receive only, no transmitter.
+
+- **The MT7922 changes VCO between 5805 and 5825 MHz.** The codes in port 1 `0xc04` / `0xc08` [31:21] fall with frequency on both: 1355 / 1374 at 5180 to
+  1105 / 1125 at 5805, then 1769 at 5825 and on the same line 1686 at 5955 (0.64 a MHz between them, 0.65 from 5955 to 5975). `0xc00`, `0xc10`, `0xc3c`, `0xc64`, `0xc70`
+  and `0xcc8` change with it and are the same or nearly so at 5825 and 5955.
+- **The driver interpolated across that**, so it had no lock where it wrote codes of neither VCO: with those codes the card's own line (5800 or 5840 MHz) is gone at 5810, 5814, 5830, 5835,
+  5845 and 5850 MHz and the floor 2 to 7 dB lower (`mt7922.txt`, "old codes"). 5825 itself was right. Now the lower line goes on up to 5815 and the upper one, from 5825 to 5955, holds above.
+  Where between 5805 and 5825 the vendor changes over is not known.
+- **5826-5924 MHz uses the registers of 5825**; the vendor firmware was never read there. 5845-5885 are refused by mt76 itself (`mt7921_regd_channel_update()`, the firmware's
+  `clc_chan_conf` bit 0), also under NL, whose rule goes to 5875.
+- **The MT7921 needed only a higher limit:** it calibrates its VCO at every tune, and no register differs between 5805 and 5825 MHz.
+- **The LO is right at every centre tried on both cards,** 5790 to 5945 MHz, 24 of them, chain 0, 40 MS/s: the card's own lines at n x 40 MHz show within 0.2 kHz of their place
+  (`mt7922.txt`, `mt7921.txt`). On the MT7922 they are weak from 5880 MHz up (1 to 5 dB over the floor) and missed at 2 centres, 5905 and 5935, whose neighbours are right. The floor
+  stays within 2.2 dB on the MT7922 and 0.9 dB on the MT7921.
+- **Not shown:** a real signal above 5850 MHz, its level against an 8812BU, chain 1, 80 MS/s. The drops `top5.py` reports are its own pauses between reads.
+- **Transmitting at 5825 MHz** now gets the vendor's own low bits of `0xc04` / `0xc08` instead of 5805's; not sent on air since.

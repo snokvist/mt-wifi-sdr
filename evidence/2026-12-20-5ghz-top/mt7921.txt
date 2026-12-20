@@ -1,0 +1,30 @@
+5790: floor  -37.7 dBFS  5800 MHz  +7.0 dB at +0.0 kHz  calibration 2d0b
+5810: floor  -37.9 dBFS  5800 MHz  +7.6 dB at +0.0 kHz  calibration 2b0a
+5814: floor  -37.9 dBFS  5800 MHz  +6.3 dB at -0.2 kHz  calibration 2a8a
+5816: floor  -37.8 dBFS  5800 MHz  +6.5 dB at +0.2 kHz  calibration 2a8a
+5825: floor  -37.5 dBFS  5840 MHz  +6.3 dB at +0.0 kHz  calibration 298a
+5830: floor  -37.5 dBFS  5840 MHz  +6.5 dB at +0.0 kHz  calibration 294a
+5835: floor  -37.6 dBFS  5840 MHz  +6.6 dB at +0.0 kHz  calibration 290a
+5845: floor  -37.5 dBFS  5840 MHz  +6.9 dB at +0.0 kHz  calibration 280a
+5850: floor  -37.5 dBFS  5840 MHz  +7.3 dB at +0.0 kHz  calibration 2749
+5855: floor  -37.2 dBFS  5840 MHz  +7.4 dB at +0.0 kHz  calibration 26c9
+5865: floor  -37.2 dBFS  5880 MHz  +7.5 dB at +0.0 kHz  calibration 2609
+5870: floor  -37.2 dBFS  5880 MHz  +7.1 dB at +0.0 kHz  calibration 2589
+5885: floor  -37.2 dBFS  5880 MHz  +5.7 dB at +0.0 kHz  calibration 2449
+5890: floor  -37.2 dBFS  5880 MHz  +4.8 dB at +0.0 kHz  calibration 2388
+5895: floor  -37.4 dBFS  5880 MHz  +3.8 dB at +0.0 kHz  calibration 2388
+5905: floor  -37.1 dBFS  5920 MHz  +1.7 dB at +0.0 kHz  calibration 2288
+5910: floor  -37.0 dBFS  5920 MHz  +3.6 dB at +0.0 kHz  calibration 2248
+5915: floor  -37.2 dBFS  5920 MHz  +4.6 dB at +0.0 kHz  calibration 2188
+5917: floor  -37.0 dBFS  5920 MHz  +5.2 dB at -0.1 kHz  calibration 2188
+5924: floor  -37.1 dBFS  5920 MHz  +4.8 dB at -0.2 kHz  calibration 2108
+5925: floor  -37.0 dBFS  5920 MHz  +5.6 dB at +0.0 kHz  calibration 2108
+5930: floor  -37.2 dBFS  5920 MHz  +5.0 dB at +0.0 kHz  calibration 2088
+5935: floor  -37.0 dBFS  5920 MHz  +4.3 dB at +0.0 kHz  calibration 1ec7
+5945: floor  -37.1 dBFS  5960 MHz  +5.9 dB at +0.0 kHz  calibration 1e07
+hop 5180: floor  -38.6 dBFS  no line in the span
+hop 5830: floor  -37.8 dBFS  5840 MHz  +6.4 dB at +0.0 kHz
+hop 5500: floor  -36.0 dBFS  no line in the span
+hop 5917: floor  -37.3 dBFS  5920 MHz  +5.0 dB at -0.1 kHz
+hop 5180: floor  -38.7 dBFS  no line in the span
+lost since the start (drops, seq gaps, device gaps; a band change restarts the stream): [6813384704, 0, 0]

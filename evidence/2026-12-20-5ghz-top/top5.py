@@ -78,7 +78,7 @@ def main():
                 print(f'   old codes {old(f, 1105, 1769)}: {text(look(read(0.4), f))}', flush=True)
         for f in (5180, 5830, 5500, 5917, 5180):            # hops back and forth
             fcntl.ioctl(fd, TUNE, struct.pack('<Q', f * 10**6)); print(f'hop {f}: {text(look(read(0.3), f))}', flush=True)
-        print('lost since the start (drops, seq gaps, device gaps; a band change restarts the stream):', [a - b for a, b in zip(info(), g0)])
+        print('drops (B: this script reads nothing while it calculates), seq gaps, device gaps since the last band change:', [a - b for a, b in zip(info(), g0)])
         fcntl.ioctl(fd, STOP)
     finally:
         os.close(fd)
