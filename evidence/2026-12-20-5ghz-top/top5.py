@@ -4,9 +4,9 @@
 n x 40 MHz (5800, 5840, 5880, 5920) have to show at their place from several centres. On the MT7922 also with the VCO codes the
 driver wrote before (its line through 5805 and 5825 MHz, which lie on two VCOs).
 usage: sudo python3 -I top5.py        (top5.py --selftest: the line finder on made-up samples, no card)"""
-import fcntl, os, struct, sys, time
+import fcntl, glob, os, struct, sys, time
 import numpy as np
-START, STOP, INFO, GAIN, TUNE, CHAIN = 0x40085301, 0x5302, 0x80385303, 0x40105304, 0x40085305, 0x40045306
+START, STOP, GAIN, TUNE, CHAIN = 0x40085301, 0x5302, 0x40105304, 0x40085305, 0x40045306
 RF = '/sys/kernel/debug/mt7921_sdr/rf'
 N = 1 << 16                                     # 610 Hz bins at 40 MS/s
 
@@ -52,9 +52,6 @@ def main():
     def wr(p, a, v):
         with open(RF, 'w') as h: h.write(f'{p} {a:x} {v:x}')
 
-    def info():
-        i = struct.unpack('<QQQ7I4x', fcntl.ioctl(fd, INFO, bytes(56))); return i[2:5]          # drops, seq gaps, device gaps
-
     def read(secs, skip=0.1):
         b = bytearray(); t0 = time.monotonic()
         while (t := time.monotonic() - t0) < skip + secs:
@@ -62,12 +59,11 @@ def main():
             if t > skip: b += r
         return iq(np.frombuffer(bytes(b[:len(b) // 8 * 8]), '<u4'))
 
-    mt7922 = open('/sys/module/mt7921_common/parameters/sdr').read().strip() == 'Y' and os.path.exists('/sys/bus/pci/devices/0000:02:00.0') \
-        and open('/sys/bus/pci/devices/0000:02:00.0/device').read().strip() == '0x0616'
+    mt7922 = any(open(p).read().strip() == '0x0616' for p in glob.glob('/sys/bus/pci/drivers/mt7921e/0*/device'))
     old = lambda f, a, b: max(0, min(2047, a + int((b - a) * (f - 5805) / 20)))
     try:
         fcntl.ioctl(fd, CHAIN, struct.pack('<I', 0)); fcntl.ioctl(fd, GAIN, struct.pack('<IIIi', 1, 4, 4, 12))
-        fcntl.ioctl(fd, START, struct.pack('<II', 40, 5790)); g0 = info()
+        fcntl.ioctl(fd, START, struct.pack('<II', 40, 5790))
         for f in (5790, 5810, 5814, 5816, 5825, 5830, 5835, 5845, 5850, 5855, 5865, 5870, 5885, 5890, 5895, 5905, 5910, 5915, 5917, 5924, 5925, 5930, 5935, 5945):
             try: fcntl.ioctl(fd, TUNE, struct.pack('<Q', f * 10**6))
             except OSError as e: print(f'{f}: tune failed, {e}', flush=True); continue
@@ -78,7 +74,6 @@ def main():
                 print(f'   old codes {old(f, 1105, 1769)}: {text(look(read(0.4), f))}', flush=True)
         for f in (5180, 5830, 5500, 5917, 5180):            # hops back and forth
             fcntl.ioctl(fd, TUNE, struct.pack('<Q', f * 10**6)); print(f'hop {f}: {text(look(read(0.3), f))}', flush=True)
-        print('drops (B: this script reads nothing while it calculates), seq gaps, device gaps since the last band change:', [a - b for a, b in zip(info(), g0)])
         fcntl.ioctl(fd, STOP)
     finally:
         os.close(fd)

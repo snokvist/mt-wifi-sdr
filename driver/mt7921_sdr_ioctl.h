@@ -11,7 +11,7 @@
 struct mt7921_sdr_start {
 	__u32 rate_msps;	/* 40, 80, 160 or 320; above 80 exceeds PCIe 2.0 x1 and is gapped.
 				 * MT7921: 40 or 80 (-EINVAL above) */
-	__u32 freq_mhz;		/* 2390..2500, 5150..5945 or (MT7922) 5150..6440 */
+	__u32 freq_mhz;		/* 2390..2500, 5150..5945 (MT7922: ..6440) */
 };
 
 struct mt7921_sdr_info {

@@ -1,0 +1,18 @@
+# tx5825.py, owner-approved, 2026-12-20, video transmitter off; before it 3 x 2 s of the new value only, beside the video: level -32 to -34, carrier -22 to -23, SNR 6-13 dB
+driver D699C042A3DA27ECFF5ACF4, sdr_tx Y
+20:41:30 sender on CPUs [0, 3, 6, 9]
+20:41:32 new c04 dd203ff0
+20:41:33 5825 MHz, filter on: {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 157, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; filter registers unchanged: True; afterwards -71.3 dBFS, strongest line 7.6 (before: -71.3, 7.7)
+20:41:35 old c04 dd203450
+20:41:36 5825 MHz, filter on: {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 142, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; filter registers unchanged: True; afterwards -71.3 dBFS, strongest line 7.6 (before: -71.3, 7.7)
+20:41:37 old c04 dd203450
+20:41:38 5825 MHz, filter on: {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 158, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; filter registers unchanged: True; afterwards -71.3 dBFS, strongest line 7.6 (before: -71.3, 7.7)
+20:41:39 new c04 dd203ff0
+20:41:40 5825 MHz, filter on: {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 157, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; filter registers unchanged: True; afterwards -71.3 dBFS, strongest line 7.5 (before: -71.3, 7.7)
+on air exit 0
+
+# eval (as chair.txt)
+new 5825 MHz, filter on : {'offset_khz': np.float64(27.8), 'ppm': np.float64(4.78), 'level': -29.9, 'carrier': -21.5, 'image': -43.5, 'other_line': -42.9, 'copies': {'-4': -13.7, '+6': -21.3, '-9': -30.2, '-14': -65.1, '-19': -51.0, '-24': -50.4}}; {'frames': 245, 'slots': 245, 'snr': 20.6, 'qpsk_errors': 0, 'qam16_errors': 140}; breaks 0
+old 5825 MHz, filter on : {'offset_khz': np.float64(27.8), 'ppm': np.float64(4.78), 'level': -29.5, 'carrier': -21.0, 'image': -42.8, 'other_line': -41.0, 'copies': {'-4': -14.0, '+6': -21.6, '-9': -31.4, '-14': -66.2, '-19': -52.8, '-24': -52.1}}; {'frames': 245, 'slots': 245, 'snr': 20.7, 'qpsk_errors': 0, 'qam16_errors': 127}; breaks 0
+old 5825 MHz, filter on : {'offset_khz': np.float64(25.4), 'ppm': np.float64(4.36), 'level': -31.6, 'carrier': -19.1, 'image': -43.5, 'other_line': -43.1, 'copies': {'-4': -14.0, '+6': -21.6, '-9': -31.3, '-14': -66.5, '-19': -52.8, '-24': -52.3}}; {'frames': 245, 'slots': 245, 'snr': 20.6, 'qpsk_errors': 0, 'qam16_errors': 130}; breaks 0
+new 5825 MHz, filter on : {'offset_khz': np.float64(25.4), 'ppm': np.float64(4.36), 'level': -30.8, 'carrier': -20.4, 'image': -42.8, 'other_line': -41.8, 'copies': {'-4': -14.1, '+6': -21.6, '-9': -31.5, '-14': -67.5, '-19': -53.1, '-24': -52.6}}; {'frames': 245, 'slots': 245, 'snr': 20.1, 'qpsk_errors': 0, 'qam16_errors': 140}; breaks 0

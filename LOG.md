@@ -269,5 +269,5 @@
 
 ## 2026-12-20: 5 GHz up to 5945 MHz
 
-- The limit at 5850 MHz raised: the MT7922 has no hole before 6 GHz any more, the MT7921 goes to 5945. On the way a fault: the MT7922 had no lock at 5810-5814 and 5830-5850 MHz (the points tried), as its VCO
-  codes were interpolated across a change of VCO. One receive-only run on each card, FINDINGS "The top of 5 GHz".
+- The limit at 5850 MHz raised: MT7922 5150-6440 without a gap, MT7921 to 5945. Found and fixed on the way: no lock on the MT7922 at some centres in 5810-5850 MHz. Received on both cards (own lines, analog video at
+  5806 MHz), 6 + 6 s sent at 5825 MHz; nothing received yet that was sent above 5850. FINDINGS "The top of 5 GHz".

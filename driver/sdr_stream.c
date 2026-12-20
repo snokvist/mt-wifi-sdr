@@ -462,7 +462,8 @@ static const u32 sdr_tx_on[][3] = {
 	{ 0x8308fc0c, 0, 1 }, { 0x8308fc0c, 1, 0 },					/* load pulse */
 	{ SDR_TX_TONE, 0, SDR_TX_GO },
 };
-/* Where transmitting is allowed, MHz: channels whose A-die state is in sdr_2g_val or sdr_5g_val. One sdr_tx_cal a band does (FINDINGS "Transmit channels", "2.4 GHz"). */
+/* Where transmitting is allowed, MHz: channels whose A-die state is in sdr_2g_val or sdr_5g_val. One sdr_tx_cal a band
+ * does (FINDINGS "Transmit channels", "2.4 GHz"). */
 static const u16 sdr_tx_mhz[] = { 2422, 2437, 2452, 5745, 5765, 5785, 5805, 5825 };
 
 /* What switches TX off: every register back, last one first, then the RST_CTRL pulse. BEFORE[i] belongs to sdr_tx_on[i], the
