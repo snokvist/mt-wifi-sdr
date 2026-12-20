@@ -516,14 +516,27 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 - Set once at bring-up, so sdr-down puts it back. With the transmitter off (`firdry.txt`): still set after tuning across all bands, receiving, a burst, a stream and a killed sender.
   Also after each of six real transmissions. The received noise spectrum
   is the same with and without it (within 0.3 dB at 5805 MHz, 0.6 at 2437, as between two runs without it).
+- **The second filter (`0x830076bc` to `0x830077d8`) is no transmit filter:** 9 groups of 8 words, all zero but the main tap, `0x10000000` (1.0) in each group's 4th word. With the main tap halved in all groups
+  (2 s at 5805 MHz, `evidence/2026-12-20-tx-2g/cal2g.txt`) the tone falls by 2.0 dB and an image comes up at -9.0 dB (halving only I or only Q: -2.5 and -9.5): one of the two passes through it, not both.
+  It probably serves to match I and Q. Put back afterwards; the driver leaves it alone.
 
 ## Transmit channels, 2026-12-20 (`evidence/2026-12-20-tx-channels/`)
 
-- **5745, 5765, 5785, 5805 and 5825 MHz** may transmit; every other frequency stays -ERANGE (`chdry.txt`: 18 tried, transmitter off). No other change: TUNE sets the channel's A-die state as for receiving
+- **5745, 5765, 5785, 5805 and 5825 MHz** may transmit; every other frequency was refused then (`chdry.txt`: 18 tried, transmitter off). No other change: TUNE sets the channel's A-die state as for receiving
   (at 5825 bits [20:0] of port 1's `0xc04` / `0xc08` come from 5805, as `sdr_rf_tune()` interpolates from the last channel but one; good on air).
 - **On air, 2 s each at the lowest power** (`chair.txt`, 5 MS/s, a tone and `bench.py` frames, driver with the TX filter change; without the filter only 5805 was sent): as good as 5805 on all. Level within 1.3 dB, SNR 23.8-24.9 dB, no wrong QPSK bit in ~245 frames a channel,
   image -43 dB, frequency +25.4 kHz against the receiver at first, +20.5 from the third on, quiet again after each. So the image correction found at 5805 fits; the carrier left over by its null is
   -28 to -35 dB, lowest at 5825. One position, one run.
+
+### 2.4 GHz (`evidence/2026-12-20-tx-2g/`)
+
+- **2422, 2437 and 2452 MHz** may transmit too. 2437 is clear of the Wi-Fi networks at this desk (2412 and 2462 MHz), the others lie at their edges. The switch-on sequence is the same; tuning, streams and bursts
+  change between the bands without trouble (`dry2g.txt`, transmitter off).
+- **The 5805 MHz null and image correction don't fit:** at 2437 the carrier is at -15 dB and the image at -29 dB to the tone. `cal2g.py` varied null, Q gain and I-to-Q cross term in one 1.8 s tone and took the lowest
+  point of the fitted parabolas: null (-1045, -16), Q' = 1.034 Q + 0.003 I. The driver uses these at 2.4 GHz (`sdr_tx_cal`).
+- **On air, 2 s each at the lowest power, with this correction made in the samples, not yet by the driver** (`cal2g.txt`): image -43 dB on all three, carrier -42 dB at 2437, -26 at 2422, -30 at 2452, SNR 22.9-25.0 dB,
+  every frame received, no wrong QPSK bit, quiet after each. About as good as 5.8 GHz. One position, one run; the power in dBm is not measured.
+- **The same with the driver's own correction, after another bring-up** (2 s at 2437): image -43 dB, SNR 23.9 dB, every frame; the carrier is only at -26 dB, so the null is good to about 7 DAC steps from one bring-up to the next.
 
 ## MT7921, 2026-12-20 (`evidence/2026-12-20-mt7921/`)
 

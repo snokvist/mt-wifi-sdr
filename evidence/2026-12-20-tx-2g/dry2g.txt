@@ -1,0 +1,76 @@
+# dry2g.py, transmitter off, 2026-12-20, driver with the 2.4 GHz null and correction
+08:48:42 ok   2422 MHz refused without sdr_tx
+08:48:42 ok   2437 MHz refused without sdr_tx
+08:48:42 ok   2452 MHz refused without sdr_tx
+08:48:42 ok   5745 MHz refused without sdr_tx
+08:48:42 ok   5765 MHz refused without sdr_tx
+08:48:42 ok   5785 MHz refused without sdr_tx
+08:48:42 ok   5805 MHz refused without sdr_tx
+08:48:42 ok   5825 MHz refused without sdr_tx
+08:48:42 ok   2422 MHz tuned: the synthesizer register holds its frequency
+08:48:43 ok   2422 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:43 ok   2422 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:43 ok   2422 MHz, registers back
+08:48:43 ok   5805 MHz tuned: the synthesizer register holds its frequency
+08:48:44 ok   5805 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:45 ok   5805 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:45 ok   5805 MHz, registers back
+08:48:45 ok   2437 MHz tuned: the synthesizer register holds its frequency
+08:48:45 ok   2437 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:46 ok   2437 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:46 ok   2437 MHz, registers back
+08:48:46 ok   5825 MHz tuned: the synthesizer register holds its frequency
+08:48:46 ok   5825 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:47 ok   5825 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:47 ok   5825 MHz, registers back
+08:48:47 ok   2452 MHz tuned: the synthesizer register holds its frequency
+08:48:47 ok   2452 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:48 ok   2452 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:48 ok   2452 MHz, registers back
+08:48:48 ok   2437 MHz tuned: the synthesizer register holds its frequency
+08:48:48 ok   2437 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:49 ok   2437 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:49 ok   2437 MHz, registers back
+08:48:49 ok   5745 MHz tuned: the synthesizer register holds its frequency
+08:48:49 ok   5745 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+08:48:50 ok   5745 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+08:48:50 ok   5745 MHz, registers back
+08:48:50 ok   2422 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   2437 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   2452 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   5745 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 3, 'ring_low': 18429, 'restarts': 0, 'errno': 0}
+08:48:50 ok   5765 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   5785 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 3, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   5805 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   5825 MHz, single burst, with the correction of its band: {'played': 65536, 'us': 13113, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+08:48:50 ok   2390.000000 MHz refused
+08:48:50 ok   2402.000000 MHz refused
+08:48:50 ok   2412.000000 MHz refused
+08:48:50 ok   2417.000000 MHz refused
+08:48:50 ok   2427.000000 MHz refused
+08:48:50 ok   2432.000000 MHz refused
+08:48:50 ok   2442.000000 MHz refused
+08:48:50 ok   2447.000000 MHz refused
+08:48:50 ok   2457.000000 MHz refused
+08:48:50 ok   2462.000000 MHz refused
+08:48:50 ok   2472.000000 MHz refused
+08:48:50 ok   2484.000000 MHz refused
+08:48:50 ok   5180.000000 MHz refused
+08:48:50 ok   5500.000000 MHz refused
+08:48:50 ok   5720.000000 MHz refused
+08:48:50 ok   5725.000000 MHz refused
+08:48:50 ok   5744.000000 MHz refused
+08:48:50 ok   5746.000000 MHz refused
+08:48:50 ok   5755.000000 MHz refused
+08:48:50 ok   5800.000000 MHz refused
+08:48:50 ok   5806.000000 MHz refused
+08:48:50 ok   5824.000000 MHz refused
+08:48:50 ok   5845.000000 MHz refused
+08:48:50 ok   5850.000000 MHz refused
+08:48:50 ok   5955.000000 MHz refused
+08:48:50 ok   6145.000000 MHz refused
+08:48:50 ok   5805.000001 MHz refused
+08:48:50 ok   5744.999999 MHz refused
+08:48:50 ok   2437.000001 MHz refused
+08:48:50 ok   2421.999999 MHz refused
+all pass

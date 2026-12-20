@@ -42,5 +42,5 @@ for m in OK + OK[::-1]:
 os.close(fd)
 for m in OK: r = T.burst(data, 5000000, mhz=m); check(f'{m} MHz, single burst', r['played'] == 65536 and r['end'] == 1 and not r['errno'], r)
 fd = os.open(DEV, os.O_RDWR)
-for m, off in [(x, 0) for x in (2412, 2437, 5180, 5500, 5720, 5725, 5744, 5746, 5755, 5800, 5806, 5824, 5845, 5850, 5955, 6145)] + [(5805, 1), (5745, -1)]: tune(m, off); check(f'{m + off / 1e6:.6f} MHz refused', start(5000000) == errno.ERANGE)
+for m, off in [(x, 0) for x in (2412, 5180, 5500, 5720, 5725, 5744, 5746, 5755, 5800, 5806, 5824, 5845, 5850, 5955, 6145)] + [(5805, 1), (5745, -1)]: tune(m, off); check(f'{m + off / 1e6:.6f} MHz refused', start(5000000) == errno.ERANGE)
 os.close(fd); print('all pass' if not bad else f'{bad} FAILED'); sys.exit(bad > 0)

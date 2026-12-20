@@ -54,13 +54,13 @@ def demod(y, p):
     for M, q, i in zip(MODS, POS, ix):
         v = e[q] * norm(M); got = np.clip(np.round((np.stack([v.real, v.imag]) + side(M) - 1) / 2), 0, side(M) - 1).astype(int); bad[q] = ONES[gray(got) ^ gray(i)].sum(0)
     return dict(n=n, err=(e - s).astype(np.complex64), bad=bad, lev=float(np.sqrt(np.mean(np.abs(y[p:p + 4 * N]) ** 2))))
-def rx(z, fs, fc, rate, f=None):
-    """z: contiguous samples, fc: nominal carrier. Returns frames, whole frame slots in z, carrier (Hz)"""
+def rx(z, fs, fc, rate, f=None, rf=5805e6):
+    """z: contiguous samples, fc: nominal carrier in them, rf: on air (both clocks' error follows from it). Returns frames, whole frame slots in z, carrier (Hz)"""
     r0 = true(rate) * 2
     if f is None:
         y = resample(z[:int(fs * 3.2 * N / r0 * 4)], fs, fc, r0); f = fc + max(np.arange(-80e3, 80.1e3, 3e3), key=lambda d: find(y, d, r0)[0].max())
     for _ in range(2):
-        r4 = r0 * (1 + (f - fc) / 5805e6); y = resample(z, fs, f, r4); c, raw = find(y, 0, r4); L = 4 * N
+        r4 = r0 * (1 + (f - fc) / rf); y = resample(z, fs, f, r4); c, raw = find(y, 0, r4); L = 4 * N
         m = c[:len(c) // L * L].reshape(-1, L); p0 = int(np.argmax(np.median(m, 0) if len(m) > 2 else m.max(0))); P = []
         for p in range(p0 if p0 > 24 else p0 + L, len(y) - L - 24, L): w = c[p - 4:p + 5]; P.append((p - 4 + int(np.argmax(w)), float(w.max()) if len(w) else 0))
         ok = [p for p, v in P if v > 0.25]
