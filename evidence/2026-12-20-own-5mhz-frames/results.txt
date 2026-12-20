@@ -137,7 +137,7 @@ longest group lost in a row: rist 14 and 10 at 50 ms, 1 at 100 ms; srt 2
 no packet with wrong data in any run
 in 7 earlier srt runs the connection broke while being set up twice, once at 0.4 and 14.6 % lost (log: "CONFUSED: expected UMSG_HANDSHAKE", a keepalive came before the handshake's answer)
 
-# two.py with RIST, ON AIR once, 2026-12-20 13:47, 5805 MHz, lowest power, short distance: 3 Mb/s of data (1316-byte packets) through ristsender -> MT7922 -> far 8812BU -> ristreceiver, RIST's answers back through the far 8812BU; buffer 100 ms, rtt-min 5
+# two.py with RIST, ON AIR once, 2026-12-20 13:47, 5805 MHz, lowest power, short distance: 3 Mb/s of data (1316-byte packets) through ristsender -> MT7922 -> far 8812BU -> ristreceiver, RIST's answers back through the far 8812BU; buffer 100 ms, rtt-min 5, without RIST's encryption (two.py has it since)
 as it is, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 105.1, worst 107.5 ms; frames there 4594 sent, 0 lost; back 319 sent (21 a second), 36 lost (11.3 %)
 5 % of the frames thrown away at the far end, 15 s: 4275 of 4275 packets, 0 wrong; delay median 104.3, 99 % 106.3, worst 107.5 ms; frames there 4962 sent, 252 thrown away, 20 lost on air (0.4 %); back 737 sent (49 a second), 113 lost (15.3 %)
 RIST's own count over both: 236 data packets missing at first, all 236 recovered, 129 arrived twice

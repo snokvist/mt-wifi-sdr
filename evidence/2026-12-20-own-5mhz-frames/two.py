@@ -1,6 +1,6 @@
 # mt-wifi-sdr evidence, two.py prep|air OUT : both directions on one 5 MHz channel (5805 MHz, lowest power). There: MT7922 -> an 8812BU (not the one on bus 8). Back: that same 8812BU (devourer's duplex, 1.5 Mb/s on air) -> 8812BU on bus 8 next to the MT7922.
 # session.sh loads the test driver first; run as root. prep: the whole sequence, but no frame is handed to either. air: TRANSMITS up to 40 s from both: there alone, back alone, both at once with the MT7922 at 40 and 80 % load, round trips; with COPIES=1 instead up to 36 s: both at once at 80 % load, each answer sent once, twice, three times, 7 ms apart; with RIST=folder of ristsender and ristreceiver up to 33 s: 3 Mb/s through RIST (repeats of lost packets, 100 ms buffer), 15 s as it is and 15 s with 5 % of the frames thrown away at the far end. Owner's OK each time.
-import glob, json, os, random, socket, struct, subprocess, sys, threading, time, numpy as np
+import glob, json, os, random, secrets, socket, struct, subprocess, sys, threading, time, numpy as np
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import link
 MODE, OUT = sys.argv[1:3]; AIR = MODE == 'air'; IF = 'wlp2s0'; DEV = os.environ['DEVOURER_BUILD'] + '/'; D = glob.glob('/sys/kernel/debug/ieee80211/phy*/mt76/nb5')[0]; RATE = 48
 SA = bytes.fromhex('57427505d600'); link.HEAD = bytes.fromhex('08000000') + b'\xff' * 6 + SA + SA       # duplex only hands out frames from this address, and sends from it itself:
@@ -49,11 +49,13 @@ def thin(lines):
         if drop and l.startswith('{"ev":"rx.frame"') and dice.random() < drop: thrown[0] += 1
         else: yield l
 def rist():
-    """the sender next to the MT7922, the receiver at the far end; only once the 5 MHz mode is on: they send at once"""
+    """the sender next to the MT7922, the receiver at the far end; only once the 5 MHz mode is on: they send at once.
+    RIST puts the PC's name (cname) and a network card's hardware address into its packets in clear text: hence the neutral name and the encryption"""
+    opt = '?buffer=100&rtt-min=5&cname=link&aes-type=128&secret=' + secrets.token_hex(16)
     u = {k: int(os.environ[v]) for k, v in (('user', 'SUDO_UID'), ('group', 'SUDO_GID')) if v in os.environ}; env = dict(os.environ, LD_LIBRARY_PATH=':'.join(glob.glob(RIST + '/../lib/*/'))); R = []
-    for n, i, o in (('ristreceiver', 'rist://@127.0.0.1:5314?buffer=100&rtt-min=5&cname=link', 'udp://127.0.0.1:5311'), ('ristsender', 'udp://@127.0.0.1:5320', 'rist://127.0.0.1:5310?buffer=100&rtt-min=5&cname=link')):
+    for n, i, o in (('ristreceiver', 'rist://@127.0.0.1:5314' + opt, 'udp://127.0.0.1:5311'), ('ristsender', 'udp://@127.0.0.1:5320', 'rist://127.0.0.1:5310' + opt)):
         R.append(subprocess.Popen([f'{RIST}/{n}', '-p', '1', '-i', i, '-o', o], stdout=open(f'{OUT}/{n}.log', 'w'), stderr=subprocess.STDOUT, env=env, **u)); P.append(R[-1])
-    time.sleep(1.5); return R                                                                           # cname: without it RIST sends the PC's name in clear text
+    time.sleep(1.5); return R
 load = lambda k, n: random.Random(k).randbytes(n - 13)
 def sink(port, way):
     s = udp(port); o = udp()
