@@ -1,0 +1,123 @@
+sdr-up.sh: line 22: rfkill: command not found
+SDR up: /dev/mt7921_sdr
+  2.4 GHz 2480: ok, result 54d53400, latch 1, word 052aaaab
+ok   2480 MHz: error exactly when out of range 
+  2.4 GHz 2500: ok, result 4ad2b400, latch 1, word 05355555
+ok   2500 MHz: error exactly when out of range 
+  2.4 GHz 2540: ok, result 364d9400, latch 1, word 054aaaab
+ok   2540 MHz: error exactly when out of range 
+  2.4 GHz 2580: ok, result 24491400, latch 1, word 05600000
+ok   2580 MHz: error exactly when out of range 
+  2.4 GHz 2620: ok, result 13c4f400, latch 1, word 05755555
+ok   2620 MHz: error exactly when out of range 
+  2.4 GHz 2660: ok, result 03c0f400, latch 1, word 058aaaab
+ok   2660 MHz: error exactly when out of range 
+  2.4 GHz 2700: EIO, result 00000400, latch 1, word 05a00000
+ok   2700 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 2800: EIO, result 00000400, latch 1, word 05d55555
+ok   2800 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 3000: EIO, result 00000400, latch 1, word 06400000
+ok   3000 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 3200: EIO, result 00000400, latch 1, word 06aaaaab
+ok   3200 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 2400: ok, result 81605400, latch 1, word 05000000
+ok   2400 MHz: error exactly when out of range 
+  2.4 GHz 2300: ok, result bbeef400, latch 1, word 04caaaab
+ok   2300 MHz: error exactly when out of range 
+  2.4 GHz 2200: EIO, result fffff400, latch 1, word 04955555
+ok   2200 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 2100: EIO, result fffff400, latch 1, word 04600000
+ok   2100 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 2000: EIO, result fffff400, latch 1, word 042aaaab
+ok   2000 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 1900: EIO, result fffff400, latch 1, word 03f55555
+ok   1900 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  2.4 GHz 1800: EIO, result fffff400, latch 1, word 03c00000
+ok   1800 MHz: error exactly when out of range 
+ok   2437 MHz right after it 0
+  5 GHz 5850: ok, result 2749d500, latch 3, word 07500000
+ok   5850 MHz: error exactly when out of range 
+  5 GHz 5950: ok, result 1dc77500, latch 3, word 07700000
+ok   5950 MHz: error exactly when out of range 
+  5 GHz 6050: ok, result 15856500, latch 3, word 07900000
+ok   6050 MHz: error exactly when out of range 
+  5 GHz 6150: ok, result 0d435500, latch 3, word 07b00000
+ok   6150 MHz: error exactly when out of range 
+  5 GHz 6250: ok, result 06018500, latch 3, word 07d00000
+ok   6250 MHz: error exactly when out of range 
+  5 GHz 6400: EIO, result 00000500, latch 3, word 08000000
+ok   6400 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 6600: EIO, result 00000500, latch 3, word 08400000
+ok   6600 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 6900: EIO, result 00000500, latch 3, word 08a00000
+ok   6900 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 7200: EIO, result 00000500, latch 3, word 09000000
+ok   7200 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 5150: ok, result 72dcb500, latch 3, word 06700000
+ok   5150 MHz: error exactly when out of range 
+  5 GHz 5000: ok, result 89224500, latch 5, word 06400000
+ok   5000 MHz: error exactly when out of range 
+  5 GHz 4800: ok, result a7a9e500, latch 5, word 06000000
+ok   4800 MHz: error exactly when out of range 
+  5 GHz 4600: ok, result cab2a500, latch 5, word 05c00000
+ok   4600 MHz: error exactly when out of range 
+  5 GHz 4400: ok, result f27c9500, latch 5, word 05800000
+ok   4400 MHz: error exactly when out of range 
+  5 GHz 4200: EIO, result fffff500, latch 5, word 05400000
+ok   4200 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 4000: EIO, result fffff500, latch 5, word 05000000
+ok   4000 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+  5 GHz 3800: EIO, result fffff500, latch 5, word 04c00000
+ok   3800 MHz: error exactly when out of range 
+ok   5500 MHz right after it 0
+failed calibrations at {2437: [2700, 2800, 3000, 3200, 2200, 2100, 2000, 1900, 1800], 5500: [6400, 6600, 6900, 7200, 4200, 4000, 3800]}
+ok   START at 2700 MHz refused 
+ok   START at 2437 after it 
+ok   samples come 160 MB/s {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 2437}
+ok   TUNE to 2700 while streaming: EIO {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 0}
+ok   TUNE back to 2437 while streaming 
+ok   the stream goes on 160 MB/s {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 2437}
+ok   TUNE to 6400 in the other band while streaming: EIO {'drops': 0, 'seq': 0, 'dev': 0, 'on': 0, 'mhz': 0}
+ok   back at 2437 0 {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 2437}
+ok   START at 6400 MHz refused 
+ok   START at 5500 after it 
+ok   samples come 160 MB/s {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 5500}
+ok   TUNE to 6400 while streaming: EIO {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 0}
+ok   TUNE back to 5500 while streaming 
+ok   the stream goes on 160 MB/s {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 5500}
+ok   TUNE to 2700 in the other band while streaming: EIO {'drops': 0, 'seq': 0, 'dev': 0, 'on': 0, 'mhz': 0}
+ok   back at 5500 0 {'drops': 0, 'seq': 0, 'dev': 0, 'on': 1, 'mhz': 5500}
+ok   60 failures, each followed by a tune to a random channel wrong 0
+PASS
+calfail exit 0
+ 40 MSps:  160.0 MB/s of 160, {'packets': 39212, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+         802.11b windows by channel: {9: 50}
+ 80 MSps:  320.0 MB/s of 320, {'packets': 78243, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+160 MSps: not offered (MT7921)
+retune 2412 -> 2437 -> 2462 -> 2450 while streaming: {'packets': 39646, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 1}  ok
+gain: noise floor 613 at DIG +24, 147 at DIG +12 (12.4 dB, want ~12), 1412 on AGC  ok
+PASS
+sdr_check exit 0
+stream stopped (state 1): 8259 packets, 0 device gaps, max backlog 2828, max poll 2 us, DMA err 0x0; host 8259 packets, 0 seq gaps, 0 B dropped
+undo: restored 331 rf, 37 mcu registers, 0 failed
+WiFi back: wlp3s0
+sdr-down.sh: line 29: rfkill: command not found
+sdr-down exit 0
+srcversion 1041C0FD920461BE72E38DE
+wlp3s0 DOWN
+hci0
+JOB-END

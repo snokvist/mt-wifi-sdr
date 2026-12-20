@@ -1,0 +1,48 @@
+diff --git a/driver/sdr_rf.c b/driver/sdr_rf.c
+index 2ca164e..5910880 100644
+--- a/driver/sdr_rf.c
++++ b/driver/sdr_rf.c
+@@ -165,8 +165,8 @@ static const struct sdr_band sdr_bands[] = {
+ 	SDR_BAND(6g, , 5925000000ULL, 6440000000ULL, 100000000, 3, 625000, 2),
+ };
+ static const struct sdr_band sdr_bands_mt7961[] = {
+-	SDR_BAND(2g, _mt7961, 2390000000ULL, 2500000000ULL, 60000000, 1, 125000, 0),
+-	SDR_BAND(5g, _mt7961, 5150000000ULL, 5850000000ULL, 100000000, 3, 625000, 1),
++	SDR_BAND(2g, _mt7961, 1800000000ULL, 3200000000ULL, 60000000, 1, 125000, 0),
++	SDR_BAND(5g, _mt7961, 3800000000ULL, 7200000000ULL, 100000000, 3, 625000, 1),
+ };
+ 
+ /* PHY fields the vendor firmware sets per band (2437 against 5180/5500/5785 and 5955/6175/6415 MHz, the
+@@ -234,6 +234,7 @@ static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
+ 	u32 back, diag = 0, last, code = 0, code0;
+ 	bool done = false;
+ 	int i;
++	u32 t0[3], tr[6][3];	/* TEST BUILD */
+ 
+ 	sdr_rf_upd(s, 0, 0x240, 0, 0xf0000000);
+ 	sdr_rf_upd(s, 0, 0x204, 0, 0x00c00000);		/* second synthesizer */
+@@ -247,15 +248,24 @@ static void sdr_lo_mt7961(struct mt7921_sdr *s, u32 word, u32 count)
+ 	sdr_rf_wr(s, 0, 0xce0, 0x42956473);
+ 	sdr_rf_upd(s, 0, 0xcc8, 0, 1);
+ 	sdr_rf_upd(s, 0, 0xcc4, 0, BIT(29));		/* go */
++	t0[0] = sdr_rf_rd(s, 0, 0xd74); t0[1] = sdr_rf_rd(s, 0, 0xd78); t0[2] = sdr_rf_rd(s, 0, 0xd7c);
+ 	for (i = 0; i < 100 && !s->err && !done; i++) {
+ 		usleep_range(1000, 1200);
+ 		last = diag;
+ 		code0 = code;
+ 		diag = sdr_rf_rd(s, 0, 0xd74) >> 16;
+ 		code = sdr_rf_rd(s, 0, 0xd78) & 7;
++		if (i < 6) {
++			tr[i][0] = diag;
++			tr[i][1] = code;
++			tr[i][2] = sdr_rf_rd(s, 0, 0xd7c) >> 21 & 1;
++		}
+ 		/* neighbouring channels are 448 or more apart in the vendor's scan */
+ 		done = i && code == code0 && abs((int)diag - (int)last) < 64 && (sdr_rf_rd(s, 0, 0xd7c) & BIT(21));
+ 	}
++	dev_info(s->dev->mt76.dev, "sdr: CAL word %08x go %08x %08x %08x looks %d done %d\n", word, t0[0], t0[1], t0[2], i, done);
++	for (last = 0; last < i && last < 6; last++)
++		dev_info(s->dev->mt76.dev, "sdr: CAL  look %u: %04x code %u DONE %u\n", last, tr[last][0], tr[last][1], tr[last][2]);
+ 	sdr_rf_upd(s, 0, 0xcc4, BIT(29), 0);
+ 	sdr_rf_upd(s, 0, 0xcc4, BIT(30), 0);
+ 	sdr_rf_upd(s, 0, 0xc0c, 7 << 22, code << 22);

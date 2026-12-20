@@ -104,12 +104,13 @@ mid-packet gain state.
 **Status.** Verified: with the registers excluded, loud windows dropped to 3 or 4 per burst
 and beacons appeared on channel 1.
 
-## VCO calibration DONE is sticky
+## VCO calibration DONE is sticky (MT7922)
 
 `0xd7c` bit 21 reads set before a calibration has been started, so polling it does not prove a
 calibration ran. The driver does not run one. The replayed per-channel state includes the
 vendor's calibration results, and the synthesizer word written is bit-identical to the
 vendor's. Status: verified (readback before start).
+On the MT7921 it falls at every start ([rf.md](rf.md)).
 
 ## CR0 reads back partially
 
