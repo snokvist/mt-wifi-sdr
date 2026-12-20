@@ -60,4 +60,8 @@ MT7921 (14c3:7961, ASIC 79610010) in the Radxa X2L, stock firmware 2026022411094
   other band it stops the stream. A good TUNE or START after either streams at 160 MB/s without a gap.
 - DONE read 0 right after go and 1 at the first look 1 ms later in all 189 calibrations, the failed ones too. So it isn't left over from the last
   run here, as the review feared; a calibration that never ends is still only simulated (lo_sim.c).
+== Through wifi-sdr's Soapy module, 40 MS/s on both chains, gain 25 and 40 dB
+- A network on Wi-Fi channel 11 is at 2462 MHz from centres 2447, 2457 and 2467 on both chains, carrier +22 to +24 kHz; its beacons say channel 11.
+- Signals outside the 40 MHz fold in: "2452 MHz" at centres 2437 and 2447 was a network whose beacons say channel 1 (2412 MHz), and channel 11 shows at 2422 from
+  2437. So the "channel 9" that sdr_check.py prints here at 2437 is that channel 1 network: real reception, wrong label. Rejection not measured.
 Not tried: sensitivity, absolute gain, load on every CPU, TX (refused).
