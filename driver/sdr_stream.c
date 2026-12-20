@@ -1000,7 +1000,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 			break;
 		}
-		if (g.manual && (g.lna > 4 || g.lpf > 9 || g.digital < -32 || g.digital > 31)) {
+		if (g.manual && (g.lna > (s->chip->mt7961 ? 5 : 4) || g.lpf > 9 || g.digital < -32 || g.digital > 31)) {
 			ret = -EINVAL;
 			break;
 		}
