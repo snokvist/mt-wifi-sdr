@@ -62,7 +62,7 @@ def rist():
 def again(write):
     def send(x):
         write(x)
-        for c in range(1, copies): threading.Timer(.007 * c, write, (x,)).start()
+        for c in range(1, copies): threading.Timer(.005 * c, write, (x,)).start()                    # not the 7 ms of the way back: copies of two packets that met would meet again
     return send
 load = lambda k, n: random.Random(k).randbytes(n - 13)
 def sink(port, way):
