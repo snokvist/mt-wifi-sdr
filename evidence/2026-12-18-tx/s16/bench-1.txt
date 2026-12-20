@@ -19,7 +19,7 @@ bench5: 1479 of 1480 frames; SNR 24.8 dB (5-95 %: 20.5-25.2); bit errors 4: 1.3e
 bench5 r0: 1479 of 1480 frames; SNR 24.8 dB (5-95 %: 24.3-25.3); bit errors 4: 0, 16: 6.1e-05, 64: 2.4e-03, 256: 1.2e-02; frames without one 100/76/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
      carrier +28.7 kHz; over the 65536-sample re-arm cycle: SNR 24.7 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.6 +0.3 -0.0 -0.4 +0.8 -0.1 +0.3 -0.5
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-tx/bench.py", line 108, in <module>
+  File "~/mt-wifi-sdr/evidence/2026-12-18-tx/bench.py", line 108, in <module>
     if len(sys.argv) > 3: json.dump(R, open(sys.argv[3], 'w'), indent=1)
                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/json/__init__.py", line 181, in dump

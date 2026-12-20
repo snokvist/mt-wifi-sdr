@@ -10,7 +10,7 @@ for b in 1 8; do
 done
 for i in $(seq 300); do [ $(jobs -rp | wc -l) = 2 ] || break; [ $(grep -l '"streaming"' $O/log1 $O/log8 2>/dev/null | wc -l) = 2 ] && break; sleep 0.05; done
 for b in 1 8; do grep -q '"streaming"' $O/log$b && echo "receiver on bus $b: streaming" || echo "receiver on bus $b: NOT STREAMING"; done
-cd /home/snokvist/mt-wifi-sdr/evidence/2026-12-18-tx || exit 1
+cd "$(dirname "$0")" || exit 1
 # CPU=quiet|busy: pin the feeder to that CPU, as quiet_cpu.py finds it with the receivers running
 [ -n "${CPU:-}" ] && { read -r q b < <(python3 -I quiet_cpu.py); [ $CPU = quiet ] && c=$q || c=$b; echo "feeder on cpu $c ($CPU)"; set -- taskset -c $c "$@"; }
 KEEP=1 "$@" python3 -I dplay_dry.py 7 $(yes 5 | head -$N); echo "rc $?"

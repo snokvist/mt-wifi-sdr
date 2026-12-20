@@ -1,12 +1,12 @@
-/home/snokvist/.cache/mt-tx/load/log1:1
-/home/snokvist/.cache/mt-tx/load/log8:3
+~/.cache/mt-tx/load/log1:1
+~/.cache/mt-tx/load/log8:3
 Traceback (most recent call last):
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-tx/dplay_dry.py", line 14, in <module>
+  File "~/mt-wifi-sdr/evidence/2026-12-18-tx/dplay_dry.py", line 14, in <module>
     stream()
     ~~~~~~^^
-  File "/home/snokvist/mt-wifi-sdr/evidence/2026-12-18-tx/dplay_dry.py", line 12, in stream
+  File "~/mt-wifi-sdr/evidence/2026-12-18-tx/dplay_dry.py", line 12, in stream
     fcntl.ioctl(f, 0x5302); os.close(f)
     ~~~~~~~~~~~^^^^^^^^^^^
 OSError: [Errno 5] Input/output error
 rc 1
-14G	/home/snokvist/.cache/mt-tx/load
+14G	~/.cache/mt-tx/load

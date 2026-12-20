@@ -5,6 +5,7 @@ import fcntl, os, signal, struct, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lane_scan as L                                                     # noqa: E402
+CAPS = os.path.abspath(__file__ + '/../../../captures/dual')
 FREQ = L.FREQ = int(sys.argv[1]) if len(sys.argv) > 1 else 5180
 
 def iq(w):
@@ -43,7 +44,7 @@ def main():
             rq, rl, nl, sd = corr(w)
             print(f'{name}: quiet even/odd corr {rq:.3f}, loud median {rl:.3f} over {nl} blocks, '
                   f'phase spread {sd:.2f} rad', flush=True)
-            np.save(f'/home/snokvist/mt-wifi-sdr/captures/dual/{name.replace(" ", "_")}.npy', w[:8000000])
+            np.save(f'{CAPS}/{name.replace(" ", "_")}.npy', w[:8000000])
     finally:
         L.phy(0x830ad440, 0xffffffff, m0); L.phy(0x830ad448, 0x0fffffff, x0); os.close(fd)
 

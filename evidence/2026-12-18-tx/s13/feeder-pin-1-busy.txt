@@ -1,5 +1,5 @@
-/home/snokvist/.cache/mt-tx/load/log1:0
-/home/snokvist/.cache/mt-tx/load/log8:15
+~/.cache/mt-tx/load/log1:0
+~/.cache/mt-tx/load/log8:15
 feeder on cpu 4 (busy)
  5.00 MS/s: 35000000 of 35000000 in 7000432 us = 4.9997 MS/s, end 1, 16+ cycles late 757 (0.002%), worst 152 ns, sum OK
    low 14333 words at 4176922 us
@@ -42,4 +42,4 @@ feeder on cpu 4 (busy)
    idle after   max    37147 ns at  5610220 us cpu  4 switches 0+0, total 179907 us
    sleep        max   882050 ns at  3612059 us cpu  4 switches 1+0, total 113723 us
 rc 0
-7.1G	/home/snokvist/.cache/mt-tx/load
+7.1G	~/.cache/mt-tx/load
