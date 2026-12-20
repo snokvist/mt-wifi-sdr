@@ -1,0 +1,25 @@
+01:01:43 ok   set after bring-up
+01:01:43 ok   after tuning to 2412 MHz
+01:01:43 ok   after tuning to 2484 MHz
+01:01:43 ok   after tuning to 5180 MHz
+01:01:43 ok   after tuning to 5500 MHz
+01:01:43 ok   after tuning to 5805 MHz
+01:01:43 ok   after tuning to 6145 MHz
+01:01:43 ok   after tuning to 5825 MHz
+01:01:43 ok   after tuning to 2437 MHz
+01:01:43 ok   after tuning to 5805 MHz
+01:01:43 ok   after receiving, chain setting 0, 40 MS/s
+01:01:43 ok   after receiving, chain setting 0, 80 MS/s
+01:01:44 ok   after receiving, chain setting 1, 40 MS/s
+01:01:44 ok   after receiving, chain setting 1, 80 MS/s
+01:01:44 ok   after receiving, chain setting 2, 40 MS/s
+01:01:45 ok   after receiving, chain setting 2, 80 MS/s
+01:01:45 ok   after a single burst (end 1)
+01:01:45 ok   after a stream (end 1, 2000000 samples)
+01:01:45 ok   after a killed sender
+01:01:48 ok   receiving at 5805 MHz, 40 MHz wide, without and with the filter: noise spectrum differs by 0.29 dB at most, between two halves without it 0.18; drops and gaps 0
+01:01:50 ok   receiving at 2437 MHz, 40 MHz wide, without and with the filter: noise spectrum differs by 0.60 dB at most, between two halves without it 0.75; drops and gaps 0
+01:01:50 ok   at the end
+all pass
+In an earlier run of the same evening, main's module (without the change) loaded after this one:
+01:01:26 ok   both chains as the card comes up without the change: 0xd1 0x0 0x0 0x0 0x0 0x200 0xd1 0x0 0x0 0x0 0x0 0x200

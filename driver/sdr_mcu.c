@@ -115,6 +115,10 @@ static const u32 sdr_capture_ops[][3] = {
 	{ 0x830a1008, ~0u, 0 },
 	{ 0x830a3008, 3 << 21, 0 },
 	{ 0x820e3000, 0x200, 0x100 },		/* ARB_SCR: MAC receiver on, transmitter off */
+	/* Chain 0's transmit filter, 17 taps at about 250 MHz: 1/4 on the two outer ones, 1/2 in the middle instead of 1 there (0x200).
+	 * Lowers the copies of what TX sends, every sample rate beside it, most around 15 MHz from the centre (FINDINGS "TX filter") */
+	{ 0x8300d034, 0x07ff07ff, 0x80 },
+	{ 0x8300d044, 0x7ff, 0x100 },
 	{ 0x80021090, ~0u, 0x4f1 },		/* stopped, cursor reset */
 };
 

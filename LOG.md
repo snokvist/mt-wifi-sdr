@@ -238,3 +238,6 @@
 - `MT7921_SDR_TX_AHEAD`: a limit for the samples waiting; the card's ring is filled less at low rates. With nothing on air 7.1 ms at most instead of 56.7 at 5 MS/s, with a real-time writer.
 - Found while testing it: with every core busy a stream broke off after some seconds, on main too. The messages to the card follow each other faster now (150 % of the play rate instead of 125);
   fifth on-air test (55 s): the signal is as good as before.
+
+## 2026-12-20 — a transmit filter
+- The wsdr-studio session found the 17-tap filter TX passes; the driver sets two of its values at bring-up. The copies of the signal 9 to 20 MHz from the channel fall by 9 to 39 dB, the nearest ones hardly.

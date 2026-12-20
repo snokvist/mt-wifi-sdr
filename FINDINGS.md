@@ -502,3 +502,17 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   the play rate that took 93 % of a CPU at 5 MS/s, and the kernel's fair server then gave the CPU to normal programs for 50 ms. At 150 %, and never slower than at 5 MS/s, it takes 78 % there, about
   44 at 2.5 and 22 at 1. In turns under load, at most 20 s each: 5 of 6 broke off at 125 %, 0 of 6 at 150 %. On air (ABBA, 10 s each) the same signal: SNR 24.0-24.2 dB at both, no QPSK bit error,
   no new line in the spectrum; 19.6 and 19.7 dB at 5.85 MS/s; 30.1 at 1 MS/s (new pace only). SCHED_DEADLINE was no way out: at 5.85 MS/s the feeder needed more than the 95 % it allows.
+
+## TX filter, 2026-12-20 (`evidence/2026-12-20-tx-filter/`)
+
+- **What TX sends passes a 17-tap FIR that can be set:** `0x8300d034`-`d044` (chain 1 `+0x10000`), two taps a word in [10:0] and [26:16], outermost first, the centre one in `d044`; `d030` = `0xd1` is its control
+  word. The layout is the MT7996's as in the public w1700k-sdr project (`include/hw/mt7996/phy_cal.h`); n0p/mt7921-re's MT7921 snapshot has values there too. As found all 0 but the centre (0x200 = 1).
+- With 0x80 outermost and 0x100 in the centre (sum 0x200, so the null word stays right) the copies beside a +1 MHz tone at 5 MS/s changed, by offset from the centre: -4 MHz -1.2 dB, +6 -2.3, -9 -9.5, +11 -13.6,
+  -14 -37.5, -19 -17.0, -24 -5.8 (one burst with, one without, 5805 MHz, lowest power; the tone itself changed by +0.7 dB; `air.txt`, `eval.py`). That fits
+  0.5 + 0.5 cos(2 pi 8 f / F) with a filter clock F of about 240 to 265 MHz (0.8 dB rms at 253, without the deep null); in theory it passes everything again at 32 MHz and costs 0.5 dB at 2.5 MHz.
+  The copies at +-5 MHz stay: 17 taps at this clock are too short for them.
+  A second pair at 5805 MHz (`../2026-12-20-tx-channels/chair.txt`), to the tone, without -> with: -4 MHz -12.4 -> -13.7 dB, +6 -18.1 -> -21.7, -9 -21.8 -> -30.7, -14 -28.8 -> -67.8, -19 -36.5 -> -51.6,
+  -24 -42.6 -> -51.1; the same on the other four channels within 1 dB (-14: 2.3 dB). The tone rose by 0.7 dB again, SNR 23.8 dB both ways.
+- Set once at bring-up, so sdr-down puts it back. With the transmitter off (`firdry.txt`): still set after tuning across all bands, receiving, a burst, a stream and a killed sender.
+  Also after each of six real transmissions. The received noise spectrum
+  is the same with and without it (within 0.3 dB at 5805 MHz, 0.6 at 2437, as between two runs without it).
