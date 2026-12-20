@@ -24,13 +24,13 @@ def tx(send, rate, port, stop, stat):
 def tail(b):
     """Is the checksum of a frame of ours right but for its last two bits? Those arrive wrong at times from 9 Mb/s on air up, with the data right: the card cuts the tail bits after them."""
     return (zlib.crc32(HEAD + struct.pack('<H', (int.from_bytes(b[8:12], 'little') & 0xfff) << 4) + b[:-4]) ^ int.from_bytes(b[-4:], 'little')) & 0x3fffffff == 0
-def rx(lines, out, stat):
+def rx(lines, out, stat, llc=LLC):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); last = []
     for l in lines:
         if not l.startswith('{"ev":"rx.frame"'): continue
         try: e = json.loads(l); b = bytes.fromhex(e['body'])
         except (ValueError, KeyError): continue
-        if len(b) < 18 or b[:8] != LLC or e.get('crc') and not tail(b): stat['bad'] = stat.get('bad', 0) + 1; continue
+        if len(b) < 18 or b[:8] != llc or e.get('crc') and not tail(b): stat['bad'] = stat.get('bad', 0) + 1; continue
         n, k = struct.unpack('<IH', b[8:14])
         if 18 + k > len(b) or n in last: stat['bad'] = stat.get('bad', 0) + 1; continue
         last = (last + [n])[-64:]; s.sendto(b[14:14 + k], ('127.0.0.1', out)); stat['got'] = stat.get('got', 0) + 1; stat['tail'] = stat.get('tail', 0) + bool(e.get('crc'))

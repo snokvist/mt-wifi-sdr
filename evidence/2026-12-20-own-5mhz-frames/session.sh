@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# mt-wifi-sdr evidence, session.sh rates|rx|live prep|air|ctl : loads the test driver (built with driver/mt76-5mhz-frames.patch), sets the lowest power, runs the script, puts the stock driver back. Run as the user.
-# air TRANSMITS at 5805 MHz (rates about 1 s, rx about 1.1 s from an 8812BU, live up to 60 s, with FAST=1 the rates from 9 Mb/s up): only with the owner's OK. Needs RXTEST, DEVOURER_BUILD, MT76 (folder with the modules), WORK (results), COORD (a lock program: COORD lock|unlock ADAPTER WHO; `true` without one).
-set -u; WHAT=$1; MODE=$2; case $WHAT-$MODE in rates-prep|rates-air|rx-prep|rx-air|rx-ctl|live-prep|live-air) ;; *) exit 2;; esac
+# mt-wifi-sdr evidence, session.sh rates|rx|live|two prep|air|ctl : loads the test driver (built with driver/mt76-5mhz-frames.patch), sets the lowest power, runs the script, puts the stock driver back. Run as the user.
+# air TRANSMITS at 5805 MHz (rates about 1 s, rx about 1.1 s from an 8812BU, live up to 60 s, with FAST=1 the rates from 9 Mb/s up, two up to 40 s from the MT7922 and an 8812BU): only with the owner's OK. Needs RXTEST, DEVOURER_BUILD, MT76 (folder with the modules), WORK (results), COORD (a lock program: COORD lock|unlock ADAPTER WHO; `true` without one).
+set -u; WHAT=$1; MODE=$2; case $WHAT-$MODE in rates-prep|rates-air|rx-prep|rx-air|rx-ctl|live-prep|live-air|two-prep|two-air) ;; *) exit 2;; esac
 B=$(cd "$(dirname "$0")" && pwd); O=$WORK/$WHAT-$MODE; M=$MT76; IF=wlp2s0; C=$COORD; DOWN=$B/../../tools/sdr-down.sh
 $C lock 8812bu claude "MT7922 5 MHz frames, $WHAT, $([ $MODE = air ] && echo 'ON AIR 5805 MHz, owner-approved' || echo 'nothing sent'), ~1 min" || exit 1
 quit() { echo "$1: nothing done"; $C unlock 8812bu claude; exit 1; }
