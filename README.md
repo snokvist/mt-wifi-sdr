@@ -123,6 +123,7 @@ LICENSES/              full texts: BSD-3-Clause-Clear, MIT
 | [teardown.md](docs/teardown.md) | Stop, undo log, module removal, recovery |
 | [registers.md](docs/registers.md) | Register and mailbox reference |
 | [quirks.md](docs/quirks.md) | Hardware quirks and lessons learned, with evidence |
+| [ROADMAP.md](ROADMAP.md) | Open ideas with reasons, obstacles and sources |
 
 ## Status and limitations
 
