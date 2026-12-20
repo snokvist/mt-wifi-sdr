@@ -202,16 +202,21 @@ static void sdr_stat_note(u32 level, bool more)
 	sdr_stat.last = now;
 }
 
-/* The tone's DC word that gives no carrier, and s16 I/Q (full scale 512 steps) around it, corrected for the modulator's I/Q
- * imbalance: Q' = 0.96 Q + 0.01 I (FINDINGS "TX": image -54 dBc). */
-#define SDR_TX_NULL	((-1024 & 0xfff) | (-2 & 0xfff) << 16)
-static u32 sdr_tx_word(u32 x)
+/* By s->band: the tone's DC word that gives no carrier (I0, Q0), and the correction of the modulator's I/Q imbalance,
+ * Q' = (QQ Q + QI I) / 16384. No transmitting in the 6 GHz band, sdr_tx_mhz[]. */
+static const struct { s16 i0, q0, qq, qi; } sdr_tx_cal[] = {
+	{ -1045, -16, 16938, 46 },	/* measured at 2437 MHz, FINDINGS "2.4 GHz" */
+	{ -1024, -2, 15729, 164 },	/* at 5805 MHz, FINDINGS "TX" */
+};
+
+/* s16 I/Q (full scale 512 steps) as a DC word for the band that is tuned; 0 gives the null word */
+static u32 sdr_tx_word(const struct mt7921_sdr *s, u32 x)
 {
 	s32 i = (s16)x, q = (s16)(x >> 16);
 
-	q = (q * 15729 + i * 164 + (1 << 19)) >> 20;
+	q = (q * sdr_tx_cal[s->band].qq + i * sdr_tx_cal[s->band].qi + (1 << 19)) >> 20;
 	i = (i + 32) >> 6;
-	return ((i - 1024) & 0xfff) | ((q - 2) & 0xfff) << 16;
+	return ((i + sdr_tx_cal[s->band].i0) & 0xfff) | ((q + sdr_tx_cal[s->band].q0) & 0xfff) << 16;
 }
 
 static void sdr_dplay_go(struct mt792x_dev *dev)
@@ -230,7 +235,7 @@ static bool sdr_dplay_done(struct mt792x_dev *dev, u32 done0)
 
 static bool sdr_tx;
 module_param(sdr_tx, bool, 0444);
-MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5745 to 5825 MHz in steps of 20; owner-approved tests only)");
+MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START on the channels in sdr_tx_mhz (owner-approved tests only)");
 
 /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
 static bool sdr_tx_dry;
@@ -300,7 +305,7 @@ static int sdr_dplay(struct mt7921_sdr *s, const u32 __user *src, u32 count, u32
 			memset(buf + k, 0, (pad - k) * 4);
 			err = copy_from_user(buf, src + wr, k * 4) ? -EFAULT : 0;
 			for (i = 0; iq && i < k; i++)
-				buf[i] = sdr_tx_word(buf[i]);
+				buf[i] = sdr_tx_word(s, buf[i]);
 			for (i = 0; i < pad; i++)
 				buf[i] = (buf[i] & ~SDR_DPLAY_TAG) | (wr / SDR_DPLAY_WORDS % 2 ? SDR_DPLAY_TAG : 0);
 			if (!err)
@@ -438,6 +443,7 @@ static const struct file_operations sdr_dbg_play_fops = {
  * FINDINGS "TX". Each register goes back to its value from before when the burst ends. */
 #define SDR_TX_RXOFF	BIT(9)		/* ARB_SCR, the first entry */
 #define SDR_TX_TONE	0x8308fc00
+#define SDR_TX_DC	0x8308fc08
 #define SDR_TX_POWER	0x8300c508	/* chain 1: + 0x10000 */
 #define SDR_TX_POWER_MAX	80		/* the highest one tested */
 #define SDR_TX_GO	BIT(30)
@@ -446,7 +452,7 @@ static const u32 sdr_tx_on[][3] = {
 	{ 0x8300c000, ~0u, 0x00274027 }, { 0x8301c000, ~0u, 0x00274027 },
 	{ 0x830ad4d0, ~0u, 0x111f1f01 }, { 0x830ad4d8, ~0u, 0x111f1f00 },
 	{ SDR_TX_POWER, 0x00ff0000, 0x80008000 }, { SDR_TX_POWER + 0x10000, 0x00ff0000, 0x80008000 },	/* [23:16]: s->tx_power */
-	{ 0x8308fc08, ~0u, SDR_TX_NULL },
+	{ SDR_TX_DC, ~0u, 0 },		/* the band's null word */
 	{ 0x8308fc0c, ~0u, 0x00010122 },
 	{ SDR_TX_TONE, ~0u, 0x80830000 },						/* on, not yet GO */
 	{ 0x8300d008, 0xffff, 0x1dd0 }, { 0x8301d008, 0xffff, 0x1d90 },
@@ -456,10 +462,9 @@ static const u32 sdr_tx_on[][3] = {
 	{ 0x8308fc0c, 0, 1 }, { 0x8308fc0c, 1, 0 },					/* load pulse */
 	{ SDR_TX_TONE, 0, SDR_TX_GO },
 };
-/* Where transmitting is allowed, MHz: channels whose A-die state is in sdr_5g_val (5825 takes the low
- * bits of port 1's 0xc04 and 0xc08 from 5805, see sdr_rf_tune()). The null and the image correction in
- * sdr_tx_word() were measured at 5805 and do for all of them (FINDINGS "Transmit channels"). */
-static const u16 sdr_tx_mhz[] = { 5745, 5765, 5785, 5805, 5825 };
+/* Where transmitting is allowed, MHz: channels whose A-die state is in sdr_2g_val or sdr_5g_val (5825 takes the low bits of
+ * port 1's 0xc04 and 0xc08 from 5805, see sdr_rf_tune()). One sdr_tx_cal a band does (FINDINGS "Transmit channels", "2.4 GHz"). */
+static const u16 sdr_tx_mhz[] = { 2422, 2437, 2452, 5745, 5765, 5785, 5805, 5825 };
 
 /* What switches TX off: every register back, last one first, then the RST_CTRL pulse. BEFORE[i] belongs to sdr_tx_on[i], the
  * last one to RST_CTRL. Returns how many. */
@@ -539,7 +544,8 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
 	for (*restarts = 0; !dry; ++*restarts) {
 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
-				    ((sdr_tx_on[i][0] & ~0x10000) == SDR_TX_POWER ? s->tx_power << 16 : 0));
+				    ((sdr_tx_on[i][0] & ~0x10000) == SDR_TX_POWER ? s->tx_power << 16 :
+				     sdr_tx_on[i][0] == SDR_TX_DC ? sdr_tx_word(s, 0) : 0));
 		/* Now and then the PHY switches TX off by itself; the A-die tells (bit 5), and a whole stop and start cures it */
 		ret = s->err ? -EIO : !(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) ? -EAGAIN : 0;
 		if (!ret)
@@ -574,7 +580,7 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 	ret = sdr_tx_begin(s, before, &t->restarts);
 	if (ret)
 		return ret;
-	ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, SDR_TX_NULL, false, true);
+	ret = sdr_play(s, u64_to_user_ptr(t->samples), t->count, period, us, sdr_tx_word(s, 0), false, true);
 	t->played = sdr_play_res[0];
 	t->elapsed_us = sdr_play_res[1];
 	t->end = sdr_play_res[2];
@@ -617,7 +623,7 @@ static int sdr_txs_thread(void *arg)
 	struct mt7921_sdr *s = arg;
 	struct mt792x_dev *dev = s->dev;
 	struct mt7921_sdr_tx_result *r = &sdr_txs.res;
-	const u32 mb = SDR_MAILBOX + SDR_MB_DAC, null = sdr_tx_word(0);
+	const u32 mb = SDR_MAILBOX + SDR_MB_DAC, null = sdr_tx_word(s, 0);
 	u32 sum = SDR_DPLAY_WORDS * null, quiet = 0, end = 0, stop, level, n, i, pos, tag, w;
 	u64 fed = SDR_DPLAY_WORDS, tail = 0;
 	unsigned long limit = jiffies + 2 * HZ, idle = jiffies + SDR_TXS_IDLE;	/* (a ring lasts 0.5 s at most) */
@@ -652,7 +658,7 @@ static int sdr_txs_thread(void *arg)
 		}
 		tag = div_u64_rem(fed, SDR_DPLAY_WORDS, &pos) & 1 ? SDR_DPLAY_TAG : 0;
 		for (i = 0; i < SDR_DPLAY_CHUNK; i++) {
-			w = i < n ? sdr_tx_word(sdr_txs_fifo[(tail + i) % SDR_TXS_FIFO]) : null;
+			w = i < n ? sdr_tx_word(s, sdr_txs_fifo[(tail + i) % SDR_TXS_FIFO]) : null;
 			sum += w;
 			sdr_txs.buf[i] = w | tag;
 		}
@@ -701,7 +707,7 @@ static int sdr_txs_start(struct mt7921_sdr *s, u32 rate)
 	cpumask_copy(&sdr_txs.cpus, current->cpus_ptr);
 	/* a ring of silence first: 5 ms at 5 MS/s before the first sample */
 	for (i = 0; i < SDR_DPLAY_CHUNK; i++)
-		sdr_txs.buf[i] = sdr_tx_word(0);
+		sdr_txs.buf[i] = sdr_tx_word(s, 0);
 	for (i = 0; !ret && i < SDR_DPLAY_WORDS; i += SDR_DPLAY_CHUNK)
 		ret = sdr_pda_send(dev, SDR_DPLAY_RING + 4 * i, sdr_txs.buf, SDR_DPLAY_CHUNK * 4, 0);
 	if (!ret)
@@ -711,7 +717,7 @@ static int sdr_txs_start(struct mt7921_sdr *s, u32 rate)
 		return ret;
 	}
 	/* 50 ms: the program's lateness is a signed 32-bit number of 1/256 cycles, 65 ms */
-	sdr_play_setup(dev, period, 0, 50000, SDR_TX_NULL, SDR_DPLAY_TAG);
+	sdr_play_setup(dev, period, 0, 50000, sdr_tx_word(s, 0), SDR_DPLAY_TAG);
 	s->done0 = mt76_rr(dev, SDR_MAILBOX + SDR_MB_DONE);
 	sdr_txs_count++;
 	sdr_txs.on = true;

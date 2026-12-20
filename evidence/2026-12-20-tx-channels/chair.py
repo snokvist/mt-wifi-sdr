@@ -75,9 +75,9 @@ def tone(z8, z1, ch):
     g, q = spectrum(z1, 40e6); m = np.abs(g - ft) < 60e3; gt = g[m][q[m].argmax()]; lq = pk(g, q, gt, 15e3); fs = 32768e6 / 6554; cp = {f'{1 + k * 5:+d}': round(float(db(pk(g, q, gt + k * fs) / lq)), 1) for k in (-1, 1, -2, -3, -4, -5)}
     near = np.abs(f - c) < 2.4e6; away = near & (np.abs(f - ft) > 60e3) & (np.abs(f - c) > 30e3) & (np.abs(f - 2 * c + ft) > 30e3)
     return dict(offset_khz=round((c - 5e6) / 1e3, 1), ppm=round((c - 5e6) / ch, 2), level=round(float(db(l / 2048 ** 2)), 1), carrier=round(float(db(pk(f, p, c) / l)), 1), image=round(float(db(pk(f, p, 2 * c - ft) / l)), 1), other_line=round(float(db(p[away].max() / l)), 1), copies=cp)
-def quality(z):
+def quality(z, rf=5805e6):
     """z: 20 MS/s with bench frames"""
-    F, slots, f = B.rx(z - z.mean(), 20e6, 5e6, RATE); e = np.concatenate([np.abs(x['err'][B.DATA]) ** 2 for x in F]) if F else np.ones(1)
+    F, slots, f = B.rx(z - z.mean(), 20e6, 5e6, RATE, rf=rf); e = np.concatenate([np.abs(x['err'][B.DATA]) ** 2 for x in F]) if F else np.ones(1)
     return dict(frames=len(F), slots=slots, snr=round(float(-db(e.mean())), 1), qpsk_errors=int(sum(x['bad'][B.POS[0]].sum() for x in F)), qam16_errors=int(sum(x['bad'][B.POS[1]].sum() for x in F)))
 class Any:
     def __init__(s, pre): s.ix = np.fromfile(pre + '.banks', A.DT); s.w = np.memmap(pre + '.u64', '<u8', mode='r'); s.n = min(len(s.ix), len(s.w) // A.NB); s.t = s.ix['t'][:s.n]

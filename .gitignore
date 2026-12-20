@@ -1,5 +1,5 @@
 build/
-.toolchain/
-.src/
+.toolchain
+.src
 captures/
 __pycache__/

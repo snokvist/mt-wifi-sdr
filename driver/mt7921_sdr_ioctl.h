@@ -46,7 +46,7 @@ struct mt7921_sdr_gain {
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 
 /* One transmit burst from chain 0, for owner-approved tests: only with the module parameter mt7921e.sdr_tx=1 (-EPERM
- * without), only with 5745, 5765, 5785, 5805 or 5825 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
+ * without), only with 2422, 2437, 2452, 5745, 5765, 5785, 5805 or 5825 MHz tuned (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
  * signal ends it within 24576 samples / rate + a few ms (-EINTR, results filled in). -EIO: the transmitter
  * failed or went off by itself, the rest wasn't sent. START waits until 0.3 s after a burst: the samples are disturbed before that. */

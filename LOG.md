@@ -242,3 +242,5 @@
 ## 2026-12-20 — a transmit filter
 - The wsdr-studio session found the 17-tap filter TX passes; the driver sets two of its values at bring-up. The copies of the signal 9 to 20 MHz from the channel fall by 9 to 39 dB, the nearest ones hardly.
 - Transmitting also at 5745, 5765, 5785 and 5825 MHz. One on-air test for both (12 s): the new channels are as good as 5805.
+- Transmitting also at 2422, 2437 and 2452 MHz, with a carrier null and an I/Q correction of its own for 2.4 GHz, found in one 8 s on-air test and checked in a second one.
+- A second TX filter exists, but only one of I and Q passes through it: no use against the copies.
