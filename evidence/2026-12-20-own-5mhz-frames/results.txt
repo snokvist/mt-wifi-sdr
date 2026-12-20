@@ -1,0 +1,66 @@
+# One run each, 2026-12-20, 5805 MHz, lowest power, MT7922 -> 8812BU (5 MHz mode), another 8812BU recording 40 MHz. The scripts' paths were made general afterwards; rates.py is the version of the third run. Output shortened.
+# The scripts changed after the runs only in paths, comments, ending.py's SHORT argument and a daemon flag in live.py. In live.py's lines "twice" is always 0: link.py drops repeats.
+
+# rates.py and eval.py, first run: 60 frames a series, 200 and 1200 bytes. HT 0 blocked the queue: of it one frame went out, of OFDM 48 none before the switch-off
+8812BU: 75 frames right byte for byte, 107 with a wrong checksum, 0 with other contents, 0 twice
+HT 3: 200 bytes 0 of 30, 1200 bytes 0 of 30, rates [] (asked 15): -14.0 dBFS, 5 MHz below -36.0 dB, above -36.5 dB (noise -56.7)
+HT 2: 200 bytes 1 of 30, 1200 bytes 13 of 30, rates [14] (asked 14), SNR [59.0, 58.5]: -13.2 dBFS, 5 MHz below -35.9 dB, above -36.2 dB (noise -57.5)
+HT 1: 200 bytes 29 of 30, 1200 bytes 30 of 30, rates [13] (asked 13), SNR [58.0, 57.0]: -13.2 dBFS, 5 MHz below -35.7 dB, above -36.1 dB (noise -57.5)
+HT 0: 200 bytes 1 of 30, 1200 bytes 0 of 30, rates [12] (asked 12), SNR [7.0, 6.0]: -12.5 dBFS, 5 MHz below -35.2 dB, above -35.2 dB (noise -58.2)
+OFDM 48: 200 bytes 0 of 30, 1200 bytes 0 of 30, rates [] (asked 8): -69.8 dBFS, 5 MHz below 0.9 dB, above -1.0 dB (noise -0.9)
+at the switch-off (separate analysis of the recording, script not here): 119 frames from -0.1 to +80.7 ms after it, 70 ms on air, about 20 MHz wide
+
+# rates.py, second run: 200 and 1000 bytes
+8812BU: 115 frames right byte for byte, 66 with a wrong checksum, 0 with other contents, 0 twice
+OFDM 12: 200 bytes 30 of 30, 1000 bytes 30 of 30, rates [4] (asked 4), SNR [59.0, 61.0]: -14.3 dBFS, 5 MHz below -38.0 dB, above -38.5 dB (noise -56.4)
+OFDM 24: 200 bytes 24 of 30, 1000 bytes 30 of 30, rates [6] (asked 6), SNR [59.0, 60.0]: -13.7 dBFS, 5 MHz below -37.8 dB, above -38.3 dB (noise -57.1)
+OFDM 48: 200 bytes 0 of 30, 1000 bytes 0 of 30, rates [] (asked 8): -13.6 dBFS, 5 MHz below -37.5 dB, above -38.4 dB (noise -57.1)
+
+# ending.py on it
+OFDM 12, 200 bytes: 30 frames of 68 symbols; the last one carries 8 bits of the frame (of 24); level in steps of 1 us, last symbol: -1 -1 0 -0 -0 -1 0 -0 0 -1 -6 -33 -45 -52 -58 -55 | after it: -57 -56 -57 -56 -57 -56
+OFDM 12, 1000 bytes: 30 frames of 335 symbols; the last one carries 0 bits of the frame (of 24); level in steps of 1 us, last symbol: -1 -0 -0 -0 0 -1 -0 1 1 -1 -6 -34 -42 -51 -55 -56 | after it: -57 -56 -55 -56 -56 -56
+OFDM 24, 200 bytes: 30 frames of 34 symbols; the last one carries 32 bits of the frame (of 48); level in steps of 1 us, last symbol: -1 -1 0 -0 -0 0 0 -0 -1 -0 -5 -35 -47 -53 -56 -56 | after it: -56 -56 -57 -56 -56 -56
+OFDM 24, 1000 bytes: 30 frames of 168 symbols; the last one carries 0 bits of the frame (of 48); level in steps of 1 us, last symbol: -1 -1 -1 0 -0 -0 0 -0 -1 -1 -6 -35 -43 -52 -56 -57 | after it: -56 -57 -56 -57 -56 -56
+OFDM 48, 200 bytes: 30 frames of 17 symbols; the last one carries 80 bits of the frame (of 96); level in steps of 1 us, last symbol: -1 -0 -0 0 -0 -1 -1 -0 -0 -0 -4 -34 -42 -52 -56 -57 | after it: -56 -57 -56 -56 -57 -56
+OFDM 48, 1000 bytes: 30 frames of 84 symbols; the last one carries 48 bits of the frame (of 96); level in steps of 1 us, last symbol: -1 -1 -1 -0 -0 0 0 -1 -0 -0 -6 -35 -45 -52 -57 -57 | after it: -57 -56 -56 -56 -56 -56
+
+# settle.py on it, long frames: error vector in dB at symbol 0 1 2 4 8 16 32 64 128
+OFDM 12: -37.8 -37.0 -36.8 -37.3 -36.1 -35.1 -32.3 -27.6 -22.1
+OFDM 24: -37.4 -36.4 -36.5 -36.4 -35.6 -35.1 -31.7 -27.7 -22.2
+OFDM 48: -36.5 -36.3 -36.6 -35.9 -35.5 -35.1 -31.9 -27.6
+calculated from the carrier offset (28.6 kHz at 5805 MHz, one clock for carrier and samples) with a floor of -36.5 dB: symbol 32: -32.3, 64: -27.7, 128: -22.2
+
+# rates.py, third run: 202 and 1006 bytes, whole symbols
+8812BU: 181 frames right byte for byte, 0 with a wrong checksum, 0 with other contents, 0 twice
+OFDM 12: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [4] (asked 4), SNR [57.5, 57.5]: -13.6 dBFS, 5 MHz below -37.3 dB, above -38.0 dB (noise -57.2)
+OFDM 24: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [6] (asked 6), SNR [58.0, 55.5]: -13.0 dBFS, 5 MHz below -36.9 dB, above -37.8 dB (noise -57.8)
+OFDM 48: 202 bytes 30 of 30, 1006 bytes 30 of 30, rates [8] (asked 8), SNR [57.0, 56.0]: -13.1 dBFS, 5 MHz below -37.1 dB, above -37.7 dB (noise -57.7)
+
+# rx.py air
+RESULT as it is: MT7922 got 0 of 40 (witness 8812BU: 38), other frames 0
+RESULT firmware's width code 4: MT7922 got 0 of 40 (witness 8812BU: 39), other frames 0
+RESULT firmware's width code 5: MT7922 got 0 of 40 (witness 8812BU: 40), other frames 0
+RESULT clock / 4: MT7922 got 0 of 40 (witness 8812BU: 40), other frames 0
+RESULT clock / 8: MT7922 got 0 of 40 (witness 8812BU: 40), other frames 0
+RESULT clock / 4, class 4: MT7922 got 0 of 40 (witness 8812BU: 40), other frames 0
+RESULT clock / 4, class 5: MT7922 got 0 of 40 (witness 8812BU: 40), other frames 0
+
+# rx.py ctl: nothing sent, a 5 GHz channel with other people's Wi-Fi
+RESULT as it is: other frames 900
+RESULT firmware's width code 4: other frames 0
+RESULT firmware's width code 5: other frames 0
+RESULT clock / 4: other frames 85
+RESULT clock / 8: other frames 251
+RESULT clock / 4, class 4: other frames 0
+RESULT clock / 4, class 5: other frames 0
+RESULT as it is: other frames 95
+
+# live.py air
+10:21:53 quiet before: -69.9 dBFS in our 5 MHz
+10:21:57 switched on: 1 0000000a d0000000
+10:22:00 3 Mb/s on air, 2 s: 556 frames given to the card, 556 of 556 packets arrived (0.00 % lost), 0 wrong, 0 twice, 1.84 Mb/s of data; delay ms: median 5.1, 99 % 6.0, worst 7.0; on air 1.3 s
+10:22:20 3 Mb/s on air, 20 s: 5588 frames given to the card, 5584 of 5588 packets arrived (0.07 % lost), 0 wrong, 0 twice, 1.83 Mb/s of data; delay ms: median 5.2, 99 % 6.1, worst 7.3; on air 13.4 s
+10:22:41 6 Mb/s on air, 20 s: 9326 frames given to the card, 9317 of 9326 packets arrived (0.10 % lost), 0 wrong, 0 twice, 3.09 Mb/s of data; delay ms: median 3.2, 99 % 3.6, worst 4.4; on air 11.8 s
+10:23:00 1.5 Mb/s on air, 18 s: 2778 frames given to the card, 2774 of 2778 packets arrived (0.14 % lost), 0 wrong, 0 twice, 1.01 Mb/s of data; delay ms: median 9.0, 99 % 11.2, worst 12.8; on air 13.1 s
+10:23:02 switched off: 0 00000000 90000000
+10:23:04 after the switch-off: -69.7 dBFS in our 5 MHz (before: -69.9); loudest 3 us in all 40 MHz around it: -52.7 dBFS

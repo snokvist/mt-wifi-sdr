@@ -1,0 +1,343 @@
+--- a/mt7921/debugfs.c
++++ b/mt7921/debugfs.c
+@@ -343,6 +343,207 @@
+ 	.release = single_release,
+ };
+ 
++/* mt-wifi-sdr, test only: the vendor transmitter at a quarter clock (5 MHz PPDUs), after github.com/n0p/mt7921-re notes/03 and 07.
++ * Write 1: MAC tick 0x820b00a0 [4:0] = 0xa first (without it a PPDU never ends), then 0x83081000 bit 30. Write 0: both back,
++ * the clock first. Each step is read back; read: both words. No other address can be written. */
++#define NB5_TICK	0x820b00a0
++#define NB5_MODE	0x83081000
++
++static u32 nb5_tick, nb5_mode;
++bool mt7921_nb5_on, mt7921_nb5_stuck;
++EXPORT_SYMBOL_GPL(mt7921_nb5_on);
++#define nb5_on mt7921_nb5_on
++
++static int nb5_set(struct mt76_dev *dev, u32 addr, u32 val)
++{
++	u32 got;
++
++	mt76_connac_mcu_reg_wr(dev, addr, val);
++	got = mt76_connac_mcu_reg_rr(dev, addr);
++	dev_info(dev->dev, "nb5: %08x <- %08x, reads %08x\n", addr, val, got);
++	return got == val ? 0 : -EIO;
++}
++
++/* Test: can the receiver take 5 MHz frames? Injected frames are refused meanwhile. Write N:
++ * 0 all back; 7 as it is; 1, 2 the firmware's own sniffer widths 4 and 5 (take effect with the next channel change);
++ * 3 clock / 4; 4 clock / 8; 5, 6 clock / 4 with class code 4, 5 (n0p/mt7921-re notes/03). Only registers known on this card.
++ * Read: the mode, then the words and the PHY's counters. */
++int mt7921_nb5_rx, mt7921_nb5_bw = -1;
++EXPORT_SYMBOL_GPL(mt7921_nb5_rx);
++static const u32 nb5_rx_reg[] = { NB5_MODE, NB5_TICK };
++static u32 nb5_rx_home[ARRAY_SIZE(nb5_rx_reg)];
++
++static int nb5_rx_set(struct mt792x_dev *dev, int n)
++{
++	struct mt76_dev *mdev = &dev->mt76;
++	u32 *h = nb5_rx_home, v[ARRAY_SIZE(nb5_rx_reg)];
++	int i, ret = 0;
++
++	mt7921_nb5_bw = n == 1 ? 4 : n == 2 ? 5 : -1;
++	if (!mt7921_nb5_rx) {
++		if (!n)
++			return 0;
++		for (i = 0; i < ARRAY_SIZE(v); i++)
++			h[i] = mt76_connac_mcu_reg_rr(mdev, nb5_rx_reg[i]);
++		if ((h[0] & 0xef000000) != 0x80000000 || h[1] & 0x1f) {
++			dev_info(mdev->dev, "nb5: refused, tick %08x mode %08x\n", h[1], h[0]);
++			return -EBUSY;
++		}
++	}
++	mt7921_nb5_rx = n ?: 7;
++	memcpy(v, h, sizeof(v));
++	if (n >= 3 && n <= 6) {
++		v[0] |= BIT(30) | (n == 4 ? BIT(29) : 0) | (n >= 5 ? (n - 1) << 24 : 0);
++		v[1] |= 0xa;
++	}
++	if (n == 1 || n == 2) {
++		;	/* the firmware sets the clock itself */
++	} else if (n < 3 || n > 6) {	/* the clock goes back before the tick */
++		ret = nb5_set(mdev, nb5_rx_reg[0], v[0]);
++		ret = nb5_set(mdev, nb5_rx_reg[1], v[1]) ?: ret;
++	} else {
++		ret = nb5_set(mdev, nb5_rx_reg[1], v[1]);
++		ret = ret ?: nb5_set(mdev, nb5_rx_reg[0], v[0]);
++	}
++	if (!n && !ret)
++		mt7921_nb5_rx = 0;
++	return ret;
++}
++
++static ssize_t nb5_rx_write(struct file *file, const char __user *ubuf, size_t count, loff_t *ppos)
++{
++	struct mt792x_dev *dev = ((struct seq_file *)file->private_data)->private;
++	int ret, n;
++
++	ret = kstrtoint_from_user(ubuf, count, 0, &n);
++	if (ret)
++		return ret;
++	if (n < 0 || n > 7)
++		return -EINVAL;
++	mt792x_mutex_acquire(dev);
++	ret = mt7921_nb5_on ? -EBUSY : nb5_rx_set(dev, n);
++	mt792x_mutex_release(dev);
++	return ret ?: count;
++}
++
++static int nb5_rx_show(struct seq_file *s, void *data)
++{
++	static const u32 reg[] = { NB5_MODE, NB5_TICK, 0x83081010,
++				   0x83081014, 0x83081018, 0x83081020, 0x83081024 };
++	struct mt792x_dev *dev = s->private;
++	int i;
++
++	mt792x_mutex_acquire(dev);
++	seq_printf(s, "%d", mt7921_nb5_rx);
++	for (i = 0; i < ARRAY_SIZE(reg); i++)
++		seq_printf(s, " %08x", mt76_connac_mcu_reg_rr(&dev->mt76, reg[i]));
++	seq_putc(s, '\n');
++	mt792x_mutex_release(dev);
++	return 0;
++}
++
++static int nb5_rx_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, nb5_rx_show, inode->i_private);
++}
++
++static const struct file_operations fops_nb5_rx = {
++	.owner = THIS_MODULE,
++	.open = nb5_rx_open,
++	.read = seq_read,
++	.write = nb5_rx_write,
++	.llseek = seq_lseek,
++	.release = single_release,
++};
++
++/* Both words back, the clock first. With the device awake and its mutex held. Frames still waiting in the card would go out
++ * 20 MHz wide afterwards (seen on air), so they get 200 ms to go out before. If some are stuck, the MAC's transmitter goes off
++ * first and stays off until the driver is loaded again, which resets the card. */
++int mt7921_nb5_off(struct mt792x_dev *dev)
++{
++	struct mt76_dev *mdev = &dev->mt76;
++	int ret, r2, i;
++
++	if (mt7921_nb5_rx >= 3 && mt7921_nb5_rx <= 6)
++		return nb5_rx_set(dev, 0);
++	if (!nb5_on)
++		return 0;
++	for (i = 0; i < 200 && READ_ONCE(mdev->token_count); i++)
++		usleep_range(1000, 1200);
++	if (READ_ONCE(mdev->token_count)) {
++		mt7921_nb5_stuck = true;
++		ret = mt76_connac_mcu_set_mac_enable(mdev, 0, false, false);
++		dev_err(mdev->dev, "nb5: %d frames stuck, transmitter off (%d): load the driver again\n", mdev->token_count, ret);
++		msleep(20);	/* a frame on the air ends: the longest takes 7 ms */
++	}
++	r2 = nb5_set(mdev, NB5_MODE, nb5_mode);
++	ret = nb5_set(mdev, NB5_TICK, nb5_tick) ?: r2;
++	if (ret)
++		dev_err(mdev->dev, "nb5: NOT OFF (%d)\n", ret);
++	nb5_on = ret;
++	return ret;
++}
++
++static ssize_t nb5_write(struct file *file, const char __user *ubuf, size_t count, loff_t *ppos)
++{
++	struct mt792x_dev *dev = ((struct seq_file *)file->private_data)->private;
++	struct mt76_dev *mdev = &dev->mt76;
++	bool on;
++	int ret, r2;
++
++	ret = kstrtobool_from_user(ubuf, count, &on);
++	if (ret)
++		return ret;
++	mt792x_mutex_acquire(dev);
++	if (on && mt7921_nb5_rx) {
++		ret = -EBUSY;
++	} else if (on && !nb5_on) {
++		nb5_tick = mt76_connac_mcu_reg_rr(mdev, NB5_TICK);
++		nb5_mode = mt76_connac_mcu_reg_rr(mdev, NB5_MODE);
++		/* only from the plain 20 MHz state: data path on, no divider; tick as the vendor leaves it */
++		if ((nb5_mode & 0xef000000) != 0x80000000 || nb5_tick & 0x1f) {
++			dev_info(mdev->dev, "nb5: refused, tick %08x mode %08x\n", nb5_tick, nb5_mode);
++			ret = -EBUSY;
++		} else {
++			nb5_on = true;
++			ret = nb5_set(mdev, NB5_TICK, nb5_tick | 0xa);
++			if (!ret)
++				ret = nb5_set(mdev, NB5_MODE, nb5_mode | BIT(30));
++		}
++	}
++	if (!on || ret) {
++		r2 = mt7921_nb5_off(dev);
++		ret = ret ?: r2;
++	}
++	mt792x_mutex_release(dev);
++	return ret ?: count;
++}
++
++static int nb5_show(struct seq_file *s, void *data)
++{
++	struct mt792x_dev *dev = s->private;
++
++	mt792x_mutex_acquire(dev);
++	seq_printf(s, "%d %08x %08x\n", nb5_on, mt76_connac_mcu_reg_rr(&dev->mt76, NB5_TICK),
++		   mt76_connac_mcu_reg_rr(&dev->mt76, NB5_MODE));
++	mt792x_mutex_release(dev);
++	return 0;
++}
++
++static int nb5_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, nb5_show, inode->i_private);
++}
++
++static const struct file_operations fops_nb5 = {
++	.owner = THIS_MODULE,
++	.open = nb5_open,
++	.read = seq_read,
++	.write = nb5_write,
++	.llseek = seq_lseek,
++	.release = single_release,
++};
++
+ int mt7921_init_debugfs(struct mt792x_dev *dev)
+ {
+ 	struct dentry *dir;
+@@ -374,6 +575,8 @@
+ 	if (mt76_is_mmio(&dev->mt76)) {
+ 		debugfs_create_file("adie", 0400, dir, dev, &fops_adie);
+ 		debugfs_create_file("mcu_rr", 0600, dir, dev, &fops_rr);
++		debugfs_create_file("nb5", 0600, dir, dev, &fops_nb5);
++		debugfs_create_file("nb5_rx", 0600, dir, dev, &fops_nb5_rx);
+ 	}
+ 	if (mt76_is_sdio(&dev->mt76))
+ 		debugfs_create_devm_seqfile(dev->mt76.dev, "sched-quota", dir,
+--- a/mt7921/main.c
++++ b/mt7921/main.c
+@@ -228,6 +228,9 @@
+ 	struct mt76_phy *mphy = phy->mt76;
+ 	int err;
+ 
++	if (mt7921_nb5_stuck)
++		return -EIO;
++
+ 	err = mt76_connac_mcu_set_mac_enable(mphy->dev, 0, true, false);
+ 	if (err)
+ 		return err;
+@@ -287,6 +290,7 @@
+ 
+ 	if (mt76_is_mmio(&dev->mt76)) {
+ 		mt792x_mutex_acquire(dev);
++		mt7921_nb5_off(dev);
+ 		err = mt7921_mcu_radio_led_ctrl(dev, EXT_CMD_RADIO_OFF_LED);
+ 		mt792x_mutex_release(dev);
+ 		if (err)
+@@ -480,6 +484,9 @@
+ 	int ret;
+ 
+ 	mt76_connac_pm_wake(mphy, &dev->pm);
++	ret = mt7921_nb5_off(dev);	/* the words belong to the channel they were read on */
++	if (ret)
++		goto out;
+ 	ret = mt7921_mcu_set_chan_info(phy, MCU_EXT_CMD(CHANNEL_SWITCH));
+ 	if (ret)
+ 		goto out;
+@@ -1405,6 +1412,7 @@
+ 	vif = container_of((void *)mvif, struct ieee80211_vif, drv_priv);
+ 
+ 	mt792x_mutex_acquire(phy->dev);
++	mt7921_nb5_off(phy->dev);	/* the words belong to the channel they were read on */
+ 	if (vif->type == NL80211_IFTYPE_MONITOR)
+ 		mt7921_mcu_config_sniffer(mvif, ctx);
+ 	else
+--- a/mt7921/mcu.c
++++ b/mt7921/mcu.c
+@@ -1243,6 +1243,8 @@
+ 		req.tlv.ch_band = ch_band[chandef->chan->band];
+ 	if (chandef->width < ARRAY_SIZE(ch_width))
+ 		req.tlv.bw = ch_width[chandef->width];
++	if (mt7921_nb5_bw >= 0)
++		req.tlv.bw = mt7921_nb5_bw;
+ 
+ 	if (freq2)
+ 		req.tlv.center_ch2 = ieee80211_frequency_to_channel(freq2);
+--- a/mt7921/mt7921.h
++++ b/mt7921/mt7921.h
+@@ -268,6 +268,9 @@
+ void mt7921_stats_work(struct work_struct *work);
+ void mt7921_set_stream_he_caps(struct mt792x_phy *phy);
+ int mt7921_init_debugfs(struct mt792x_dev *dev);
++int mt7921_nb5_off(struct mt792x_dev *dev);
++extern bool mt7921_nb5_on, mt7921_nb5_stuck;
++extern int mt7921_nb5_rx, mt7921_nb5_bw;
+ 
+ int mt7921_mcu_set_beacon_filter(struct mt792x_dev *dev,
+ 				 struct ieee80211_vif *vif,
+--- a/mt7921/pci_mac.c
++++ b/mt7921/pci_mac.c
+@@ -5,6 +5,37 @@
+ #include "../dma.h"
+ #include "../mt76_connac2_mac.h"
+ 
++/* The rate an injected frame asks for in its radiotap header (legacy or HT, one stream), as for TXD6; -1: none.
++ * mt76_connac2_mac_tx_rate_val() always takes the lowest basic rate. */
++static int mt7921_injected_rate(const struct ieee80211_tx_info *info)
++{
++	const struct ieee80211_tx_rate *r = &info->control.rates[0];
++	int idx = r->idx;
++	u16 hw;
++
++	if (!(info->flags & IEEE80211_TX_CTL_INJECTED) ||
++	    !(info->control.flags & IEEE80211_TX_CTRL_RATE_INJECT) ||
++	    idx < 0 || idx > 11 || r->flags & IEEE80211_TX_RC_VHT_MCS)
++		return -1;
++	if (r->flags & IEEE80211_TX_RC_MCS)
++		return idx > 7 ? -1 : FIELD_PREP(MT_TX_RATE_MODE, MT_PHY_TYPE_HT) | FIELD_PREP(MT_TX_RATE_IDX, idx);
++	if (info->band != NL80211_BAND_2GHZ)
++		idx += 4;
++	if (idx > 11)
++		return -1;
++	hw = mt76_rates[idx].hw_value;
++	return FIELD_PREP(MT_TX_RATE_MODE, hw >> 8) | FIELD_PREP(MT_TX_RATE_IDX, hw & 0xff);
++}
++
++/* At a quarter clock: an HT frame longer than 5.484 ms, the most the standard allows, seems to block the card's queue. */
++static bool mt7921_nb5_too_long(int rate, int len)
++{
++	static const u16 bits[] = { 26, 52, 78, 104, 156, 208, 234, 260 };	/* data bits a symbol, MCS 0 to 7 */
++
++	return mt7921_nb5_on && rate >= 0 && FIELD_GET(MT_TX_RATE_MODE, rate) == MT_PHY_TYPE_HT &&
++	       4 * (36 + 4 * DIV_ROUND_UP(22 + 8 * (len + 4), bits[FIELD_GET(MT_TX_RATE_IDX, rate)])) > 5484;
++}
++
+ int mt7921e_tx_prepare_skb(struct mt76_dev *mdev, void *txwi_ptr,
+ 			   enum mt76_txq_id qid, struct mt76_wcid *wcid,
+ 			   struct ieee80211_sta *sta,
+@@ -15,10 +46,11 @@
+ 	struct ieee80211_key_conf *key = info->control.hw_key;
+ 	struct mt76_connac_hw_txp *txp;
+ 	struct mt76_txwi_cache *t;
+-	int id, pid;
++	int id, pid, rate = mt7921_injected_rate(info);	/* before the status code overwrites the flags */
++	__le32 *txd = txwi_ptr;
+ 	u8 *txwi = (u8 *)txwi_ptr;
+ 
+-	if (unlikely(tx_info->skb->len <= ETH_HLEN))
++	if (unlikely(tx_info->skb->len <= ETH_HLEN) || mt7921_nb5_rx || mt7921_nb5_too_long(rate, tx_info->skb->len))
+ 		return -EINVAL;
+ 
+ 	if (!wcid)
+@@ -43,6 +75,8 @@
+ 	pid = mt76_tx_status_skb_add(mdev, wcid, tx_info->skb);
+ 	mt76_connac2_mac_write_txwi(mdev, txwi_ptr, tx_info->skb, wcid, key,
+ 				    pid, qid, 0);
++	if (rate >= 0 && txd[2] & cpu_to_le32(MT_TXD2_FIX_RATE))
++		le32p_replace_bits(&txd[6], rate, MT_TXD6_TX_RATE);
+ 
+ 	txp = (struct mt76_connac_hw_txp *)(txwi + MT_TXD_SIZE);
+ 	memset(txp, 0, sizeof(struct mt76_connac_hw_txp));
