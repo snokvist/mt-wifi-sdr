@@ -13,8 +13,8 @@ each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s 
 `mt7921_sdr/phy` and `rf` in SDR mode, every write undone at `sdr-down.sh`. Against an RTL8812BU on the
 same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahead at 2.4 GHz.
 
-**MT7921** (`14c3:7961`, 2026-12-20, one card): 40 and 80 MS/s on either chain, 2.4 and 5 GHz, receive only. Open: both chains at once
-(rate field fixed, not run), gain calibration, wifi-sdr and Soapy (they know the MT7922's id, rates and 6 GHz). FINDINGS "MT7921".
+**MT7921** (`14c3:7961`, 2026-12-20, one card): 40 and 80 MS/s on either chain, 40 each on both at once, 2.4 and 5 GHz, receive only; gain
+steps measured. Open: wifi-sdr and Soapy (they know the MT7922's id, rates, 6 GHz and five LNA steps). FINDINGS "MT7921".
 
 ## Next
 

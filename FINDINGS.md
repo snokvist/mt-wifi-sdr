@@ -527,7 +527,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 
 ## MT7921, 2026-12-20 (`evidence/2026-12-20-mt7921/`)
 
-One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive only; one SDR start.
+One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive only.
 
 - **The program runs with four other ROM addresses and another load address** (`0x00915000`; `firmware/sdr_fw.S`, `MT7961`). Power-on
   is BirriaSDR's; the grant hooks and the busy function come from the vendor firmware's code, which is not encrypted on this chip.
@@ -536,8 +536,10 @@ One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive
 - **40 and 80 MS/s are continuous on either chain, 2.4 and 5 GHz**, 60 s without a gap. 80 MS/s needs the vendor's 80 MHz filter words
   (`sdr_filter_mt7961()`). 160 is refused: the chip is 80 MHz wide. This card has no 6 GHz tables.
 - **No zero runs** seen with `0x83000124` [27:24] cleared, as on the MT7922.
-- **Both chains at once: RATE0 counts differently.** 2 gives 80 MS/s per chain here, 40 on the MT7922. The driver writes the tap
-  divider itself now (3 for 40): inferred, not run yet.
+- **Both chains at once: 40 MS/s each is continuous** (60 s on each band). RATE0 counts differently: 2 gives 80 MS/s per chain here, 40
+  on the MT7922; it is the tap divider itself (3 for 40).
 - The PHY's band fields are the MT7922's, without `0x830ad468`, which the vendor firmware leaves 0.
-- LNA steps are smaller than the MT7922's in noise level (chain 0: 0, 0.3, 0.2, 3.4, 7.3 dB at LPF 8 on a quiet channel). That is noise, not
-  gain: not calibrated.
+- **Gain, measured with beacons at constant power, no transmitter:** LNA 0..5 = 0, 8.1, 14.1, 19.8, 26.4, 32.2 dB (mean of the chains; 5 from
+  chain 0 only). LPF 0..8 about 1.95 dB a step, 9 is 2.0 dB below 0. Within the spread of the MT7922's table, plus a sixth LNA step.
+- **The transmit filter registers are there** (`0x8300d030`-`44`, `0x830076bc`-`7d8`): read once with the vendor firmware, never written.
+  main's two filter writes are left out on this chip.

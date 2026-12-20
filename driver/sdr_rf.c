@@ -377,8 +377,7 @@ static void sdr_filter_mt7961(struct mt7921_sdr *s, bool wide)
  * Capture route by s->chain: 0/1 = mode 0x13, tap 4/5 (one chain, after the digital gain); 2 = mode
  * 0x11, SEL 0x0e (both chains, words alternate chain 0 / chain 1, before the digital gain), its own
  * rate field RATE0 [17:16] = divider - 1 so each chain runs at rate (FINDINGS "Two chains at once").
- * The MT7921 is an 80 MHz chip: 40 and 80 MSps only. There RATE0 2 gave 80 MSps per chain, so it is the divider itself
- * (FINDINGS "MT7921"; RATE0 3 not run yet). */
+ * The MT7921 is an 80 MHz chip: 40 and 80 MSps only. There RATE0 is the divider itself (FINDINGS "MT7921"). */
 int sdr_rf_rate(struct mt7921_sdr *s, u32 rate)
 {
 	int div = rate == 40 ? 3 : rate == 80 ? 2 : rate == 160 ? 1 : rate == 320 ? 0 : -1;

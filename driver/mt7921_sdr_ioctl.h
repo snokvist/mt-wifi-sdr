@@ -26,7 +26,8 @@ struct mt7921_sdr_info {
 /* manual = 0 hands gain back to the PHY's AGC. Steps are approximate (measured). */
 struct mt7921_sdr_gain {
 	__u32 manual;
-	__u32 lna;		/* 0..4: 0, 7.6, 13.4, 20.2, 26.1 dB (measured, +-1.5) */
+	__u32 lna;		/* 0..4: 0, 7.6, 13.4, 20.2, 26.1 dB (measured, +-1.5).
+				 * MT7921: 0..5: 0, 8.1, 14.1, 19.8, 26.4, 32.2 */
 	__u32 lpf;		/* 0..8: 1.9 dB per step; 9 is 2.5 dB *below* 0 (measured) */
 	__s32 digital;		/* -32..31, 1.0 dB per step (taps 4 / 5 only) */
 };

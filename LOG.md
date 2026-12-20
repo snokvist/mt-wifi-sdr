@@ -246,4 +246,4 @@
 ## 2026-12-20 — MT7921
 - Card tables read with the vendor firmware on the owner's second PC (`tools/adie_scan.sh`), then the port: program, tables, LO with VCO
   calibration and 80 MHz filter per chip. First start worked: 40 and 80 MS/s on both chains and bands. Both chains at once ran twice as
-  fast as asked; fixed in the code, not run yet. FINDINGS "MT7921", `evidence/2026-12-20-mt7921/`.
+  fast as asked; fixed, 60 s on each band clean. Gain steps from beacons. MT7922 rechecked with the merged driver. FINDINGS "MT7921", `evidence/2026-12-20-mt7921/`.
