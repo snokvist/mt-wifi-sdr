@@ -1,0 +1,109 @@
+== channels
+00:54:47 ok   5745 MHz refused without sdr_tx
+00:54:47 ok   5765 MHz refused without sdr_tx
+00:54:47 ok   5785 MHz refused without sdr_tx
+00:54:48 ok   5805 MHz refused without sdr_tx
+00:54:48 ok   5825 MHz refused without sdr_tx
+00:54:48 ok   5745 MHz tuned: the synthesizer register holds its frequency
+00:54:48 ok   5745 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:49 ok   5745 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:49 ok   5745 MHz, registers back
+00:54:49 ok   5765 MHz tuned: the synthesizer register holds its frequency
+00:54:49 ok   5765 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:50 ok   5765 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:50 ok   5765 MHz, registers back
+00:54:50 ok   5785 MHz tuned: the synthesizer register holds its frequency
+00:54:50 ok   5785 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:51 ok   5785 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:51 ok   5785 MHz, registers back
+00:54:51 ok   5805 MHz tuned: the synthesizer register holds its frequency
+00:54:51 ok   5805 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:52 ok   5805 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:52 ok   5805 MHz, registers back
+00:54:52 ok   5825 MHz tuned: the synthesizer register holds its frequency
+00:54:52 ok   5825 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:53 ok   5825 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:53 ok   5825 MHz, registers back
+00:54:53 ok   5825 MHz tuned: the synthesizer register holds its frequency
+00:54:54 ok   5825 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:54 ok   5825 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:54 ok   5825 MHz, registers back
+00:54:54 ok   5805 MHz tuned: the synthesizer register holds its frequency
+00:54:55 ok   5805 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:55 ok   5805 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:55 ok   5805 MHz, registers back
+00:54:55 ok   5785 MHz tuned: the synthesizer register holds its frequency
+00:54:56 ok   5785 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:56 ok   5785 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:56 ok   5785 MHz, registers back
+00:54:56 ok   5765 MHz tuned: the synthesizer register holds its frequency
+00:54:57 ok   5765 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:57 ok   5765 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:57 ok   5765 MHz, registers back
+00:54:57 ok   5745 MHz tuned: the synthesizer register holds its frequency
+00:54:58 ok   5745 MHz, stream at 5120000/s: 2621440 samples, every one played, 215 late; tuning meanwhile refused
+00:54:58 ok   5745 MHz, stream at 1000000/s: 524288 samples, every one played, 0 late; tuning meanwhile refused
+00:54:58 ok   5745 MHz, registers back
+00:54:58 ok   5745 MHz, single burst: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:54:59 ok   5765 MHz, single burst: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:54:59 ok   5785 MHz, single burst: {'played': 65536, 'us': 13112, 'end': 1, 'late': 3, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:54:59 ok   5805 MHz, single burst: {'played': 65536, 'us': 13112, 'end': 1, 'late': 2, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:54:59 ok   5825 MHz, single burst: {'played': 65536, 'us': 13112, 'end': 1, 'late': 3, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:54:59 ok   2412.000000 MHz refused
+00:54:59 ok   2437.000000 MHz refused
+00:54:59 ok   5180.000000 MHz refused
+00:54:59 ok   5500.000000 MHz refused
+00:54:59 ok   5720.000000 MHz refused
+00:54:59 ok   5725.000000 MHz refused
+00:54:59 ok   5744.000000 MHz refused
+00:54:59 ok   5746.000000 MHz refused
+00:54:59 ok   5755.000000 MHz refused
+00:54:59 ok   5800.000000 MHz refused
+00:54:59 ok   5806.000000 MHz refused
+00:54:59 ok   5824.000000 MHz refused
+00:54:59 ok   5845.000000 MHz refused
+00:54:59 ok   5850.000000 MHz refused
+00:54:59 ok   5955.000000 MHz refused
+00:54:59 ok   6145.000000 MHz refused
+00:54:59 ok   5805.000001 MHz refused
+00:54:59 ok   5744.999999 MHz refused
+all pass
+== stream checks at 5805 MHz
+00:54:59 ok   refused without sdr_tx: 
+00:54:59 ok   refused: rates: 
+00:54:59 ok   refused: not 5805 MHz: 
+00:54:59 ok   write and TX_STOP without a stream: 
+00:55:00 ok   continuous, 5242880 samples at 5000000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 104, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+00:55:01 ok   continuous, 1048576 samples at 1000000/s: {'samples': 1048576, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12285, 'played': 1077255, 'sum': 3521115505}
+00:55:02 ok   continuous, 5242880 samples at 5300000/s: {'samples': 5242880, 'end': 1, 'gaps': 0, 'late': 219, 'ring_low': 20477, 'played': 5271559, 'sum': 3298196277}
+00:55:04 ok   continuous, 65536 samples at 50000/s: {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 10237, 'played': 94215, 'sum': 1732359066}
+00:55:04 ok   nothing written: {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+00:55:05 ok   one write of 4194304 samples: {'samples': 4194304, 'end': 1, 'gaps': 0, 'late': 84, 'ring_low': 20477, 'played': 4222983, 'sum': 2280184260} 0.85 s
+00:55:05 ok   busy for the receiver meanwhile; INFO and poll work: [16, 16, 16, 16, 16] 0 1 {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20477, 'played': 94215, 'sum': 1732359066}
+00:55:06 ok   sender killed in mid stream, next stream: gone after 6 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+00:55:08 ok   sender killed with 5 s waiting, next stream: gone after 192 ms; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 3, 'ring_low': 20477, 'played': 94215, 'sum': 1630784072}
+00:55:35 ok   90 streams ended right after the start, next stream: killed by the alarm 30 of 30; {'samples': 65536, 'end': 1, 'gaps': 0, 'late': 3, 'ring_low': 20477, 'played': 94215, 'sum': 1664013957}
+00:55:35 ok   a waiting write() does not go on into the next stream: 655360 taken, 655360 sent; {'samples': 0, 'end': 1, 'gaps': 0, 'late': 2, 'ring_low': 20477, 'played': 28679, 'sum': 2503103488}
+00:55:35 ok   feeder held up for 40 ms: write: errno 32; {'samples': 331776, 'end': 4, 'gaps': 0, 'late': 13, 'ring_low': 0, 'played': 528391, 'sum': 3002766824}
+00:55:38 ok   held up twice, the tool goes on: {'samples': 13107200, 'end': 1, 'gaps': 0, 'late': 297, 'ring_low': 0, 'cuts': 2, 'errno': 0}, feeder on CPU ['11', '11']
+00:55:58 ok   a pause of 9 s is fine, one of 10 s ends the stream: {'samples': 131072, 'end': 6, 'gaps': 1, 'late': 1902, 'ring_low': 18429, 'played': 95076359, 'sum': 3926015497}
+00:56:08 ok   packets with pauses: 267 packets: {'samples': 8656529, 'end': 1, 'gaps': 266, 'late': 1038, 'ring_low': 18429, 'played': 50106375, 'sum': 1909898421}
+00:56:38 ok   continuous for 30 s at 5850000/s: {'samples': 175767552, 'end': 1, 'gaps': 0, 'late': 72873, 'ring_low': 20477, 'played': 175796231, 'sum': 3020025632}
+00:56:58 ok   continuous for 20 s: {'samples': 100270080, 'end': 1, 'gaps': 0, 'late': 1988, 'ring_low': 20477, 'played': 100298759, 'sum': 2737604440} 4.998 MS/s
+00:56:58 ok   single burst, 1048576 samples at 5000000/s: {'played': 1048576, 'us': 209732, 'end': 1, 'late': 25, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:56:58 ok   single burst, 196608 samples at 1000000/s: {'played': 196608, 'us': 196611, 'end': 1, 'late': 0, 'ring_low': 20477, 'restarts': 0, 'errno': 0}
+00:56:58 ok   single burst over 8 s refused: {'played': 0, 'us': 0, 'end': 0, 'late': 0, 'ring_low': 0, 'restarts': 0, 'errno': 22}
+00:56:59 ok   old play path, tone off: [1048576, 209732, 1, 25, 4454, 1018012017]
+00:57:01 ok   receiving afterwards, both chains, 40 MS/s: 640 MB in 2 s, drops 0, gaps 0/0
+all pass
+undo: restored 342 rf, 27 mcu registers, 0 failed
+== kernel log
+      6 sdr: 2g band state: 281 registers (err 0)
+      3 sdr: 5g band state: 61 registers (err 0)
+      5 sdr: 6g band state: 171 registers (err 0)
+      1 sdr: LNA step 4 kept after 4 retries (err 0)
+      1 sdr: PDA 00000025 00000000, 2944 bytes to 0091b000
+      1 sdr: program running, PHY power-on returned 0x0
+      1 sdr: undo: restored 342 rf, 27 mcu registers, 0 failed
+      1 sdr: up: /dev/mt7921_sdr
+result 0

@@ -24,10 +24,11 @@ is the default) and its Bluetooth (USB `0e8d:0616`). `tools/sdr-up.sh` takes bot
 
 ## Writing to the chip
 
-- RX only, except owner-approved TX tests (`SDR_TX=1 tools/sdr-up.sh`, then `tools/sdr_tx.py`; or `evidence/2026-12-18-tx/mt_tone.py`: 5805 MHz, chain 0, lowest
-  power, at most 8 s, the 8812bu lock taken). The driver doesn't limit a stream, and the SECONDS of `sdr_tx.py -` count samples, not time: run it under `timeout -s INT N`. Its stop must pulse
+- RX only, except owner-approved TX tests (`SDR_TX=1 tools/sdr-up.sh`, then `tools/sdr_tx.py`; or `evidence/2026-12-18-tx/mt_tone.py`, 5805 MHz only: 5745, 5765, 5785, 5805 or 5825 MHz, each
+  with the owner's OK, chain 0, lowest power, at most 8 s, the 8812bu lock taken). The driver doesn't limit a stream, and the SECONDS of `sdr_tx.py -` count samples, not time: run it under `timeout -s INT N`. Its stop must pulse
   `RST_CTRL` (`0x83080014` = `0x38048`, then back): without it a weak carrier stays on until `sdr-down` (FINDINGS
-  "TX"). Check 5805 is quiet after (`evidence/2026-12-18-tx/line5805.py`) and finish with `sdr-down.sh`. RAM only: no efuse, no flash.
+  "TX"). Check that the channel used is quiet after (5805: `evidence/2026-12-18-tx/line5805.py`, which says nothing about the others; any:
+  `steady()` in `evidence/2026-12-20-tx-channels/chair.py`) and finish with `sdr-down.sh`. RAM only: no efuse, no flash.
 - Every A-die, TOP or PHY write goes through the driver's undo log (`sdr_rf.c`), so `rmmod` puts it back.
 - State read from the vendor firmware is read with the vendor firmware running, read-only.
 - Tables come from this die. The upstream 2.4 GHz tables come from the author's die; keep them as the

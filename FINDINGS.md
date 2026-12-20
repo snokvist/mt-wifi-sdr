@@ -516,3 +516,11 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
 - Set once at bring-up, so sdr-down puts it back. With the transmitter off (`firdry.txt`): still set after tuning across all bands, receiving, a burst, a stream and a killed sender.
   Also after each of six real transmissions. The received noise spectrum
   is the same with and without it (within 0.3 dB at 5805 MHz, 0.6 at 2437, as between two runs without it).
+
+## Transmit channels, 2026-12-20 (`evidence/2026-12-20-tx-channels/`)
+
+- **5745, 5765, 5785, 5805 and 5825 MHz** may transmit; every other frequency stays -ERANGE (`chdry.txt`: 18 tried, transmitter off). No other change: TUNE sets the channel's A-die state as for receiving
+  (at 5825 bits [20:0] of port 1's `0xc04` / `0xc08` come from 5805, as `sdr_rf_tune()` interpolates from the last channel but one; good on air).
+- **On air, 2 s each at the lowest power** (`chair.txt`, 5 MS/s, a tone and `bench.py` frames, driver with the TX filter change; without the filter only 5805 was sent): as good as 5805 on all. Level within 1.3 dB, SNR 23.8-24.9 dB, no wrong QPSK bit in ~245 frames a channel,
+  image -43 dB, frequency +25.4 kHz against the receiver at first, +20.5 from the third on, quiet again after each. So the image correction found at 5805 fits; the carrier left over by its null is
+  -28 to -35 dB, lowest at 5825. One position, one run.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Transmit I/Q samples with the MT7922 (5805 MHz, chain 0; owner-approved tests only). SDR mode must be up with SDR_TX=1.
+"""Transmit I/Q samples with the MT7922 (chain 0; owner-approved tests only). SDR mode must be up with SDR_TX=1.
 
-usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN]]        one burst of at most 8 s from a file
-       ... | sdr_tx.py - RATE SECONDS [GAIN]            a stream from stdin: continuous if the samples keep coming, silence while
+usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN [MHZ]]]  one burst of at most 8 s from a file
+       ... | sdr_tx.py - RATE SECONDS [GAIN [MHZ]]      a stream from stdin: continuous if the samples keep coming, silence while
                                                         there are none. SECONDS of samples at most; 0: until stdin ends
-Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each
+Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each; MHZ: 5745, 5765, 5785, 5805 (default) or 5825
 Runs on CPUs without busy interrupts at its start, unless taskset has chosen some.
 """
 import ctypes, fcntl, mmap, os, struct, sys, time
@@ -27,13 +27,13 @@ def quiet_cpus():
     return keep
 
 
-def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
+def burst(data, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     """data: int16 I, Q as bytes. Returns the result fields and the errno (0: fine).
     Python repeats an interrupted ioctl: a signal handler that returns makes the burst start again."""
     b = (ctypes.c_char * len(data)).from_buffer_copy(data)
     fd = os.open(dev, os.O_RDWR)
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))         # (0 after every open)
         a = bytearray(struct.pack(FMT, ctypes.addressof(b), len(data) // 4, int(rate), 0, 0, 0, 0, 0, 0)); err = 0
         try: fcntl.ioctl(fd, TX, a, True)
@@ -42,7 +42,7 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr'):
     return dict(zip(('played', 'us', 'end', 'late', 'ring_low', 'restarts'), struct.unpack(FMT, a)[3:]), errno=err)
 
 
-def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
+def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     """packets: an iterable of int16 I, Q as bytes, sent as they come; each one up to 131072 samples goes out without a gap
     inside. If the PC was held up and the card ran out of samples (end 4), after 10 s without any (6), or if the transmitter went
     off by itself (7), the stream starts again. Returns the result fields summed up, the errno and the cuts: how often
@@ -61,7 +61,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr'):
         n, res['end'], gaps, late, low = struct.unpack(RES, a)
         res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] in (4, 7) or n < written
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5805000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
         start()
         for p in packets:
@@ -86,16 +86,16 @@ def stdin_packets(limit):
 
 
 if __name__ == '__main__':
-    rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+    rate = float(sys.argv[2]); sec = float(sys.argv[3]) if len(sys.argv) > 3 else None; gain = int(sys.argv[4]) if len(sys.argv) > 4 else 0; mhz = int(sys.argv[5]) if len(sys.argv) > 5 else 5805
     if len(os.sched_getaffinity(0)) == os.cpu_count(): os.sched_setaffinity(0, quiet_cpus())
     if sys.argv[1] == '-':
         if sec is None: sys.exit(__doc__)
-        r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain)
+        r = stream(stdin_packets(int(rate * sec) * 4 if sec else 1 << 62), rate, gain, mhz=mhz)
         print(f"{r['samples']} samples, end {r['end']} ({END.get(r['end'])}), {r['cuts']} cuts, {r['gaps']} gaps, {r['late']} samples late, ring low {r['ring_low']}; "
               f"{os.strerror(r['errno']) if r['errno'] else 'ok'}", flush=True)
         sys.exit(r['errno'] != 0 or r['end'] not in (1, 6) or r['cuts'] > 0)
     data = open(sys.argv[1], 'rb').read(-1 if sec is None else int(rate * sec) * 4)
-    print(f'{time.time():.3f} play start', flush=True); r = burst(data, rate, gain)
+    print(f'{time.time():.3f} play start', flush=True); r = burst(data, rate, gain, mhz=mhz)
     print(f"{time.time():.3f} play x: {r['played']} of {len(data) // 4} samples in {r['us']} us, end {r['end']} ({END.get(r['end'])}, no counter), {r['late']} samples late; "
           f"wall; feeder: low {r['ring_low']} words; restarts {r['restarts']}; {os.strerror(r['errno']) if r['errno'] else 'restored'}", flush=True)
     sys.exit(r['errno'] != 0 or r['end'] != 1)
