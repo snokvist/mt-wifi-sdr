@@ -262,3 +262,4 @@
 - The card's own 5 MHz frames at 9, 12 and 13.5 Mb/s on air, 60 each, once: 151 of 180 right, the other 29 wrong only in the checksum's last one or two bits. FINDINGS "The card's own 5 MHz Wi-Fi frames", ROADMAP A.1.
 - The UDP link at these rates, once, 47 s: 32,027 of 32,109 packets, every byte right, up to 4.90 Mb/s of data. The receiver accepts a checksum wrong in the last two bits only; for that devourer's `rxdemo` has to pass damaged frames on (`DEVOURER_RX_KEEP_CORRUPTED`).
 - Both directions at 5 MHz, once, 39 s: one 8812BU at the far end sends and receives (devourer's `duplex`), a second one next to the MT7922 receives. There 0.3 % lost, back up to 14.8 % while the MT7922 sends, nothing lost with only one side sending; round trip 2.2 ms. ROADMAP A.2.
+- Answers sent once, twice and three times (7 ms apart) while the MT7922 sends at 80 % load, once, 36 s: 14.6, 2.75 and 0.75 % lost; there 0.4, 0.7 and 1.3 %.

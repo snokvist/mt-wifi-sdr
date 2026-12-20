@@ -107,3 +107,15 @@ of the 82 missing packets 77 stand alone, the others come as a group of 3 and on
 12:30:44 handed over {'sent': 9783} {'sent': 3151} ; received there {'got': 9757, 'tail': 11} back {'bad': 9654, 'got': 2883, 'tail': 0}
 12:30:44 switched off: 0 00000000 90000000
 lost packets back: 77 of 83 groups are single at 40 % load, 125 of 150 at 80 %; after a lost one the next was lost in 8 and 16 % of the cases, about as often as any other (from two.json)
+
+# two.py air with COPIES=1 (12:39): answers sent once, twice and three times, 7 ms apart (at 10 ms a copy would queue behind the next answer). "bad" under back also counts the copies not needed
+12:39:44 switched on: 1 0000000a d0000000
+12:39:56 both, 80 % load, answers once, 12 s, there: 5597 of 5617 packets arrived (0.4 % lost), 0 wrong, 3.07 Mb/s; ms: median 2.5, 99 % 3.3, worst 4.1
+12:39:56 both, 80 % load, answers once, 12 s, back: 1025 of 1200 packets arrived (14.6 % lost), 0 wrong, 0.04 Mb/s; ms: median 1.4, 99 % 4.7, worst 7.0
+12:40:09 both, 80 % load, answers twice, 12 s, there: 5578 of 5617 packets arrived (0.7 % lost), 0 wrong, 3.06 Mb/s; ms: median 2.5, 99 % 3.7, worst 4.7
+12:40:09 both, 80 % load, answers twice, 12 s, back: 1167 of 1200 packets arrived (2.7 % lost), 0 wrong, 0.05 Mb/s; ms: median 1.6, 99 % 10.3, worst 13.5
+12:40:21 both, 80 % load, answers three times, 12 s, there: 5543 of 5617 packets arrived (1.3 % lost), 0 wrong, 3.03 Mb/s; ms: median 2.5, 99 % 3.9, worst 5.3
+12:40:21 both, 80 % load, answers three times, 12 s, back: 1191 of 1200 packets arrived (0.7 % lost), 0 wrong, 0.05 Mb/s; ms: median 1.7, 99 % 16.1, worst 19.5
+12:40:21 handed over {'sent': 16851} {'sent': 3600} ; received there {'got': 16718, 'tail': 8} back {'bad': 18823, 'got': 3383, 'tail': 0}
+12:40:21 switched off: 0 00000000 90000000
+if the copies were lost independently, 26 and 4 of 1200 answers would be missing with two and three; measured 33 and 9
