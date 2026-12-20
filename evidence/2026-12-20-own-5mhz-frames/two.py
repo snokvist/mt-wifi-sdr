@@ -99,7 +99,7 @@ try:
     say('handed over', st, sb, '; received there', sf, 'back', sn); rc = 0
 except Exception as e: say('STOPPED:', type(e).__name__, e)
 finally:
-    if 'tx' in globals(): stop.set(); tx.join(1); time.sleep(.1)                                                        # no frame may come while the mode goes off
+    if 'tx' in globals(): stop.set(); tx.join(1); time.sleep(.1)                                        # no frame may come while the mode goes off
     try:
         if nb5()[0]: s = nb5(0); say('switched off: %d %08x %08x' % s); rc = rc if s[0] == 0 else 1
     except Exception as e: say('SWITCHING OFF FAILED:', e); rc = 1
