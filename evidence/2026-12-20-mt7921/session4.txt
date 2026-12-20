@@ -1,0 +1,63 @@
+sdr-up.sh: line 22: rfkill: command not found
+SDR up: /dev/mt7921_sdr
+in order: 38 tunes, failed [], not as the vendor [2412, 2417, 2427, 2432, 2442, 2447, 2457, 2462, 2472, 5180, 5220, 5240, 5260, 5280, 5320, 5520, 5540, 5560, 5580, 5620, 5640, 5660, 5680, 5720, 5745, 5765, 5785, 5805], result off by at most 129, ms median 12.7 worst 17.5
+shuffled: 76 tunes, failed [], not as the vendor [5640, 5280, 5320, 5280, 2432, 5620, 2432, 5805, 5240, 5745, 5785, 5540, 2462, 5660, 5580, 5720, 2457, 2417, 2457, 5805, 5680, 2447, 5520, 5785, 5540, 2472, 5745, 5240, 5180, 5680, 5260, 5765, 2427, 2447, 5180, 2417, 5320, 2442, 5640, 2442, 2412, 5660, 2412, 5620, 5560, 5220, 2427, 5560, 2472, 2462, 5520, 5580, 5220, 5720, 5765, 5260], result off by at most 129, ms median 17.4 worst 17.6
+streaming, 2412..2472: 26 tunes, failed [], not as the vendor [2417, 2472, 2432, 2447, 2442, 2457, 2462, 2412, 2447, 2442, 2472, 2462, 2427, 2427, 2417, 2457, 2432, 2412], result off by at most 128, ms median 4.3 worst 4.3
+   stream: drops 0, seq 0, device gaps 0, still on 1
+streaming, 5180..5825: 50 tunes, failed [], not as the vendor [5240, 5720, 5220, 5745, 5660, 5765, 5260, 5320, 5680, 5520, 5745, 5720, 5280, 5580, 5805, 5280, 5220, 5240, 5560, 5640, 5660, 5640, 5765, 5680, 5260, 5620, 5560, 5785, 5805, 5180, 5785, 5540, 5520, 5580, 5180, 5620, 5320, 5540], result off by at most 129, ms median 15.6 worst 15.6
+   stream: drops 0, seq 0, device gaps 0, still on 1
+edge 2390000000 ok result 86e1b400
+edge 2500000000 ok result 4ad2b400
+edge 5150000000 ok result 729ca500
+edge 5850000000 ok result 2749d500
+FAIL: 140
+tunecal exit 1
+ 40 MSps:  160.0 MB/s of 160, {'packets': 39216, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+         802.11b windows by channel: {9: 50}
+ 80 MSps:  320.0 MB/s of 320, {'packets': 78283, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+160 MSps: not offered (MT7921)
+retune 2412 -> 2437 -> 2462 -> 2450 while streaming: {'packets': 39648, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 1}  ok
+gain: noise floor 510 at DIG +24, 130 at DIG +12 (11.9 dB, want ~12), 1336 on AGC  ok
+PASS
+sdr_check exit 0
+ok   chain 0 40 MS/s 2437: 159.9 of 160 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 98 %
+       ch0 floor  47.7 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: -1 +0 +1 +0 -1 -1
+ok   chain 0 80 MS/s 2437: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 74 %
+       ch0 floor  50.2 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +1 +1 -0 -1 -0
+ok   chain 1 40 MS/s 2437: 159.9 of 160 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 62 %
+       ch1 floor  44.6 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 -0 -1 +1 +1 +1
+ok   chain 1 80 MS/s 2437: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 74 %
+       ch1 floor  46.6 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: -1 -1 -1 +2 +2 +1
+ok   chain 2 40 MS/s 2437: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 72 %
+       ch0 floor  36.7 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: -1 -0 +0 +0 -1 -1
+       ch1 floor  31.5 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: -0 -0 -0 +1 +1 +0
+ok   chain 2 80 MS/s 2437: 397.8 of 640 MB/s, drops 0 seq 0 dev 503 len 0 (gapped by design), reader CPU 74 %
+       ch0 floor  38.2 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +1 +1 -0 -1 -1
+       ch1 floor  33.4 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: -0 -0 -0 +1 +1 +0
+ok   chain 0 40 MS/s 5210: 159.9 of 160 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 62 %
+       ch0 floor  50.1 dB, equal neighbours 0.0 %, longest zero run 0, noise at -45/-35/-20/+20/+35/+45 % of the rate: +1 +1 -0 -0 +0 +1
+ok   chain 0 80 MS/s 5210: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 72 %
+       ch0 floor  40.1 dB, equal neighbours 0.1 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +0 -0 -0 +0 +0
+ok   chain 1 40 MS/s 5210: 159.9 of 160 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 62 %
+       ch1 floor  46.0 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +1 +1 -0 -0 +0 +1
+ok   chain 1 80 MS/s 5210: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 74 %
+       ch1 floor  36.1 dB, equal neighbours 0.1 %, longest zero run 2, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +0 -0 -0 +0 +0
+ok   chain 2 40 MS/s 5210: 319.9 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 74 %
+       ch0 floor  38.2 dB, equal neighbours 0.0 %, longest zero run 0, noise at -45/-35/-20/+20/+35/+45 % of the rate: +1 +1 -0 -0 +0 +1
+       ch1 floor  33.9 dB, equal neighbours 0.0 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +1 +1 -0 -0 +0 +1
+ok   chain 2 80 MS/s 5210: 398.0 of 640 MB/s, drops 0 seq 0 dev 503 len 0 (gapped by design), reader CPU 74 %
+       ch0 floor  28.2 dB, equal neighbours 0.1 %, longest zero run 1, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +0 -0 -0 +0 +0
+       ch1 floor  24.0 dB, equal neighbours 0.1 %, longest zero run 2, noise at -45/-35/-20/+20/+35/+45 % of the rate: +0 +0 -0 -0 +0 -0
+ok   chain 2 40 MS/s 5210: 320.0 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 40 %
+ok   chain 2 40 MS/s 2437: 320.0 of 320 MB/s, drops 0 seq 0 dev 0 len 0, reader CPU 43 %
+PASS
+two exit 0
+stream stopped (state 1): 195312 packets, 0 device gaps, max backlog 3868, max poll 2 us, DMA err 0x0; host 195312 packets, 0 seq gaps, 0 B dropped
+undo: restored 331 rf, 37 mcu registers, 0 failed
+WiFi back: wlp3s0
+sdr-down.sh: line 29: rfkill: command not found
+sdr-down exit 0
+srcversion 1041C0FD920461BE72E38DE
+wlp3s0 DOWN
+hci0
+JOB-END

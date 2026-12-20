@@ -40,4 +40,15 @@ MT7921 (14c3:7961, ASIC 79610010) in the Radxa X2L, stock firmware 2026022411094
 - Transmit filter words, MT7921, vendor firmware, monitor mode at 5745 MHz, read only (txregs.sh, txregs.txt): 0x8300d030-044 and
   0x830076bc-7d8 are mapped; two passes identical. The second range is 9 groups of 8 words, 14-bit taps, main tap 4018-4042 in [29:16]
   of every group's fourth word.
+
+== Fourth start, after the code review (session4.txt; mt7922-review.txt for the MT7922, 5 s instead of 60 for the long runs)
+- VCO calibration: the wait now also wants the same result twice 1 ms apart, the range check looks at [31:16] only (the low bits are 0x400 at
+  2.4 and 0x500 at 5 GHz). lo_sim.c: the code before accepted unfinished and out-of-range results and stayed wrong after 17 of 18 bridge errors;
+  now none. On the card only good calibrations were seen, so the error paths are simulated only.
+- tunecal.py, 190 tunes over the 38 scanned channels, in order, shuffled and while streaming: none failed, result within 129 of 65536 of the
+  vendor's, no gap in the streams. Median 12.7 and 17.4 ms a tune idle, 4.3 (2.4 GHz) and 15.6 ms (5 GHz) while streaming.
+  It printed FAIL: 140. That was the test: it wanted the vendor's LO word exactly, and 28 channels differ by 1 or 2 steps (95 Hz at most),
+  as the driver rounds to the nearest. Those 28 x 5 tunes were flagged, no other; the script allows 2 steps since, not run again. So for these
+  tunes latch, 0x240 and 0xcc4 weren't judged on their own; for the other 50 they are as the vendor's.
+- sdr_check.py and two.py PASS on both cards. MT7922: 0x8300d034 = 0x80 and 0x8300d044 = 0x100 read back after bring-up.
 Not tried: sensitivity, absolute gain, load on every CPU, TX (refused).
