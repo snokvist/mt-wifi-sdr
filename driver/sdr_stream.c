@@ -230,7 +230,7 @@ static bool sdr_dplay_done(struct mt792x_dev *dev, u32 done0)
 
 static bool sdr_tx;
 module_param(sdr_tx, bool, 0444);
-MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5805 MHz; owner-approved tests only)");
+MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START (5745 to 5825 MHz in steps of 20; owner-approved tests only)");
 
 /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
 static bool sdr_tx_dry;
@@ -456,7 +456,10 @@ static const u32 sdr_tx_on[][3] = {
 	{ 0x8308fc0c, 0, 1 }, { 0x8308fc0c, 1, 0 },					/* load pulse */
 	{ SDR_TX_TONE, 0, SDR_TX_GO },
 };
-#define SDR_TX_HZ	5805000000ULL
+/* Where transmitting is allowed, MHz: channels whose A-die state is in sdr_5g_val (5825 takes the low
+ * bits of port 1's 0xc04 and 0xc08 from 5805, see sdr_rf_tune()). The null and the image correction in
+ * sdr_tx_word() were measured at 5805 and do for all of them (FINDINGS "Transmit channels"). */
+static const u16 sdr_tx_mhz[] = { 5745, 5765, 5785, 5805, 5825 };
 
 /* What switches TX off: every register back, last one first, then the RST_CTRL pulse. BEFORE[i] belongs to sdr_tx_on[i], the
  * last one to RST_CTRL. Returns how many. */
@@ -500,11 +503,15 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
 /* The program's period (1/256 cycle) for RATE, or why there can't be a transmission now */
 static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 {
+	int i;
+
 	if (s->chip->mt7961)		/* never tried there */
 		return -EOPNOTSUPP;
 	if (!sdr_tx && !sdr_tx_dry)
 		return -EPERM;
-	if (s->hz != SDR_TX_HZ)
+	for (i = 0; i < ARRAY_SIZE(sdr_tx_mhz) && s->hz != sdr_tx_mhz[i] * 1000000ULL; i++)
+		;
+	if (i == ARRAY_SIZE(sdr_tx_mhz))
 		return -ERANGE;
 	if (rate < 50000 || rate > 5850000)
 		return -EINVAL;
