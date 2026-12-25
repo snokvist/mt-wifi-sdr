@@ -1,0 +1,114 @@
+=== receiver on bus 2: 5 MS/s, bus 160, first
+  708 frames, error -27.1 dB to the signal, one sample = 25.60 cycles
+     carrier                                        0.3 %    -51.7 dB
+     image                                          0.0 %    -68.9 dB
+     x|x|^2                                         0.1 %    -56.8 dB
+     mean lateness by place in the block            2.0 %    -44.1 dB
+     jitter from sample to sample                  64.6 %    -29.0 dB
+     rest                                          32.9 %    -32.0 dB
+     carrier in DAC steps (I, Q): +0.5 +0.1; jitter 1.48 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.4   -0.3   -0.1   -0.2   -0.1   -0.1   -0.0   -0.0    0.0    0.0    0.2    0.2    0.2    0.1    0.2    0.2
+          0.2    0.1    0.3    0.2    0.2    0.1    0.1   -0.1   -0.1   -0.1    0.0   -0.0    0.1    0.0    0.2    0.1
+          0.2    0.1    0.3    0.2    0.2    0.1    0.2    0.1    0.1    0.0    0.1   -0.0    0.0   -0.1   -0.1   -0.2
+         -0.2   -0.3   -0.2   -0.2   -0.2   -0.3   -0.3   -0.4   -0.4   -0.4   -0.3   -0.3   -0.3   -0.3   -0.2   -0.3
+     jitter, cycles rms, same places:
+          1.7    0.5    0.5    0.8    1.0    1.2    1.5    1.5    1.7    1.8    2.0    2.0    2.0    1.9    1.9    1.9
+          1.8    1.9    1.9    1.9    1.8    1.8    1.7    1.6    1.5    1.6    1.6    1.7    1.6    1.7    1.9    1.9
+          2.0    1.9    1.8    1.8    1.8    1.9    1.9    1.9    1.8    1.9    1.8    1.6    1.5    1.3    1.1    1.1
+          0.7    0.6    0.4    0.4    0.4    0.4    0.4    0.4    0.4    0.4    0.5    0.5    0.6    0.6    0.6    0.6
+=== receiver on bus 2: 5 MS/s, bus 320, first
+  707 frames, error -34.2 dB to the signal, one sample = 25.60 cycles
+     carrier                                        1.4 %    -52.7 dB
+     image                                          0.0 %    -67.8 dB
+     x|x|^2                                         0.5 %    -57.3 dB
+     mean lateness by place in the block            1.8 %    -51.6 dB
+     jitter from sample to sample                  54.9 %    -36.8 dB
+     rest                                          41.1 %    -38.1 dB
+     carrier in DAC steps (I, Q): +0.2 +0.4; jitter 0.60 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.4   -0.0   -0.0   -0.1   -0.1   -0.1    0.0   -0.0    0.1    0.0    0.1    0.0    0.1    0.0    0.2    0.1
+          0.1    0.0    0.1   -0.0   -0.0   -0.1    0.0   -0.0    0.0   -0.0    0.1   -0.0    0.1    0.0    0.2    0.1
+          0.1    0.0    0.0   -0.0   -0.0   -0.1    0.1   -0.0    0.1   -0.0    0.1   -0.0    0.1   -0.0    0.1    0.0
+          0.0   -0.0   -0.0   -0.1   -0.1   -0.2   -0.0   -0.1   -0.0   -0.1   -0.0   -0.1    0.0   -0.1    0.1    0.0
+     jitter, cycles rms, same places:
+          1.4    0.3    0.3    0.4    0.4    0.5    0.6    0.6    0.7    0.8    0.7    0.8    0.7    0.7    0.6    0.6
+          0.6    0.6    0.7    0.7    0.6    0.6    0.7    0.6    0.7    0.7    0.7    0.7    0.6    0.7    0.7    0.6
+          0.6    0.6    0.6    0.7    0.6    0.6    0.7    0.7    0.8    0.8    0.7    0.6    0.6    0.6    0.4    0.3
+          0.3    0.3    0.3    0.3    0.3    0.3    0.4    0.4    0.5    0.5    0.5    0.5    0.4    0.4    0.3    0.4
+=== receiver on bus 2: 5 MS/s, bus 320, again
+  707 frames, error -34.2 dB to the signal, one sample = 25.60 cycles
+     carrier                                        3.3 %    -49.0 dB
+     image                                          0.0 %    -68.9 dB
+     x|x|^2                                         0.5 %    -56.8 dB
+     mean lateness by place in the block            2.0 %    -51.2 dB
+     jitter from sample to sample                  52.7 %    -37.0 dB
+     rest                                          41.4 %    -38.0 dB
+     carrier in DAC steps (I, Q): +0.1 +0.7; jitter 0.59 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.4   -0.2   -0.0   -0.1    0.0   -0.0    0.0   -0.0    0.1    0.0    0.2    0.1    0.1    0.0    0.0   -0.0
+         -0.0   -0.1    0.1    0.0    0.1   -0.0    0.1   -0.0    0.1   -0.0    0.1    0.1    0.1    0.0    0.0   -0.0
+         -0.0   -0.1    0.1   -0.0    0.1   -0.0    0.1    0.0    0.1    0.0    0.2    0.1    0.1   -0.0   -0.0   -0.1
+         -0.1   -0.2   -0.0   -0.1   -0.0   -0.1   -0.0   -0.1    0.0   -0.1    0.1    0.0    0.0   -0.0   -0.0   -0.1
+     jitter, cycles rms, same places:
+          1.3    0.3    0.5    0.5    0.6    0.6    0.7    0.7    0.6    0.7    0.7    0.6    0.7    0.6    0.7    0.7
+          0.6    0.6    0.7    0.7    0.8    0.7    0.7    0.7    0.6    0.6    0.5    0.5    0.6    0.6    0.6    0.6
+          0.6    0.6    0.7    0.7    0.8    0.7    0.7    0.7    0.7    0.7    0.6    0.5    0.5    0.4    0.4    0.4
+          0.3    0.3    0.4    0.4    0.5    0.5    0.5    0.5    0.4    0.4    0.3    0.3    0.3    0.3    0.3    0.4
+=== receiver on bus 2: 7.5 MS/s, bus 320
+  531 frames, error -29.4 dB to the signal, one sample = 17.07 cycles
+     carrier                                        0.7 %    -51.0 dB
+     image                                          0.0 %    -68.8 dB
+     x|x|^2                                         0.1 %    -57.9 dB
+     mean lateness by place in the block            0.3 %    -54.1 dB
+     jitter from sample to sample                  59.2 %    -31.6 dB
+     rest                                          39.5 %    -33.4 dB
+     carrier in DAC steps (I, Q): -0.2 +0.5; jitter 0.73 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.0   -0.0   -0.0   -0.0    0.0    0.0    0.0
+          0.0    0.0    0.1    0.1    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0   -0.0
+         -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+          0.0    0.0    0.0    0.1    0.0    0.0    0.0   -0.0   -0.0   -0.0   -0.0   -0.1   -0.0   -0.1   -0.1   -0.1
+     jitter, cycles rms, same places:
+          1.5    0.5    0.5    0.5    0.4    0.5    0.5    0.6    0.6    0.6    0.7    0.7    0.7    0.7    0.7    0.8
+          0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.7    0.7    0.7    0.7    0.7
+          0.7    0.7    0.7    0.6    0.7    0.7    0.7    0.7    0.7    0.8    0.8    0.8    0.8    0.7    0.7    0.8
+          0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.7    0.7    0.7    0.7    0.6    0.6    0.6    0.6    0.5
+=== receiver on bus 8: 5 MS/s, bus 320, first
+  707 frames, error -31.7 dB to the signal, one sample = 25.60 cycles
+     carrier                                       28.6 %    -37.1 dB
+     image                                          0.0 %    -67.5 dB
+     x|x|^2                                         0.2 %    -57.9 dB
+     mean lateness by place in the block            1.1 %    -51.4 dB
+     jitter from sample to sample                  31.9 %    -36.6 dB
+     rest                                          38.2 %    -35.8 dB
+     carrier in DAC steps (I, Q): +2.5 -1.0; jitter 0.62 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.4   -0.0   -0.0   -0.1   -0.1   -0.1    0.0   -0.0    0.1    0.0    0.1    0.0    0.1    0.0    0.2    0.1
+          0.1    0.0    0.0   -0.0   -0.0   -0.1    0.0   -0.0    0.0   -0.0    0.1   -0.0    0.1    0.0    0.2    0.1
+          0.1    0.0    0.0   -0.0   -0.0   -0.1    0.1   -0.0    0.1   -0.0    0.1   -0.0    0.1   -0.0    0.1    0.0
+          0.0   -0.1   -0.0   -0.1   -0.1   -0.2   -0.0   -0.1   -0.0   -0.1   -0.0   -0.1    0.0   -0.1    0.1    0.0
+     jitter, cycles rms, same places:
+          1.4    0.3    0.4    0.4    0.4    0.5    0.6    0.7    0.7    0.8    0.7    0.8    0.7    0.7    0.6    0.6
+          0.6    0.7    0.7    0.7    0.6    0.6    0.7    0.7    0.7    0.7    0.7    0.7    0.6    0.7    0.7    0.7
+          0.7    0.7    0.7    0.7    0.7    0.6    0.7    0.7    0.8    0.8    0.8    0.7    0.6    0.6    0.4    0.3
+          0.3    0.3    0.3    0.3    0.3    0.3    0.4    0.5    0.5    0.5    0.5    0.5    0.5    0.5    0.3    0.4
+=== receiver on bus 8: 7.5 MS/s, bus 320
+  531 frames, error -28.7 dB to the signal, one sample = 17.07 cycles
+     carrier                                        4.6 %    -42.1 dB
+     image                                          0.0 %    -68.8 dB
+     x|x|^2                                         0.0 %    -63.3 dB
+     mean lateness by place in the block            0.3 %    -53.6 dB
+     jitter from sample to sample                  52.1 %    -31.6 dB
+     rest                                          42.9 %    -32.4 dB
+     carrier in DAC steps (I, Q): +1.4 -0.6; jitter 0.74 cycles rms
+     mean lateness, cycles, by 64 samples from the block start:
+         -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.1   -0.0   -0.0   -0.0   -0.0    0.0    0.0    0.0
+          0.0    0.0    0.0    0.1    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0   -0.0
+         -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0   -0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+          0.0    0.0    0.0    0.1    0.0    0.0    0.0   -0.0   -0.0   -0.0   -0.0   -0.1   -0.0   -0.1   -0.1   -0.1
+     jitter, cycles rms, same places:
+          1.5    0.5    0.5    0.5    0.5    0.5    0.5    0.6    0.6    0.6    0.7    0.7    0.7    0.7    0.7    0.8
+          0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.9    0.8    0.8    0.8    0.7    0.8    0.7    0.7    0.7
+          0.7    0.7    0.7    0.7    0.7    0.7    0.7    0.7    0.7    0.8    0.8    0.8    0.8    0.7    0.8    0.8
+          0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.8    0.7    0.7    0.6    0.6    0.6    0.6    0.5

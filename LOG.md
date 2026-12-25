@@ -271,3 +271,13 @@
 
 - The limit at 5850 MHz raised: MT7922 5150-6440 without a gap, MT7921 to 5945. Found and fixed on the way: no lock on the MT7922 at some centres in 5810-5850 MHz. Received on both cards (own lines, analog video at
   5806 MHz), 6 + 6 s sent at 5825 MHz; nothing received yet that was sent above 5850. FINDINGS "The top of 5 GHz".
+
+## 2026-12-25: DMA and the bus clock
+
+- Owner's OK for the tests, and for overclocking the bus to 192, 240 and 320 MHz. Thirty-nine SDR sessions, 12 with `faf3024` plus an experiment patch, the others with main plus `stream.patch` or `loop.patch`, every one ended with 0 failed undo entries and Wi-Fi back;
+  8812bu lock taken and released. After one of them Bluetooth was powered off (`bluetoothctl power on`).
+- DMA writes the PHY only about 10 % faster than the processor. Found the bus divider and a frequency meter; the bus ran at up to 320 MHz without a fault: 8.4 M PHY stores/s.
+  With an unrolled loop a dry stream of 7.5 MS/s held for 15 s; the PC feeds it with little to spare.
+- On air, owner's OK, 4 x 2 s at 5805 MHz, lowest power, both 8812BUs receiving: 5 MS/s is 2.7 dB cleaner with the bus at 320 MHz; 6.5 and 7.5 MS/s are worse than 5, spoiled at the start of every block. The copies beside the band measured.
+- New play loop (patch): waits to the cycle, block work spread. 7.5 MS/s without a late sample, jitter 0.29 cycles. On air again, 6 x 2 s, with an analogue video transmitter on the channel: block starts and carrier leak gone; 3.1 MHz at 7.5 MS/s has its first copy 6.7 dB lower.
+- The same on a quiet channel: 34 dB SNR at 5 MS/s with the bus at 320 MHz (27 at 160), 29 at 7.5 MS/s. Messages shorter than 8 words are more than the card can take. Four longer bursts to look at in wsdr-studio: the carrier null had moved by 9 steps since the start before. With a calibration first, 1.6 MHz at 7.5 MS/s: 37 dB SNR, first copy at -30 dB. FINDINGS "Past 6 MS/s".

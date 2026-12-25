@@ -1,0 +1,14 @@
+busair-1 5 MS/s, bus 160                    tone  -18.2 dBFS at -46.10 kHz; strongest within 60 kHz of the carrier:  -32.0 dB at     +15 Hz from it = 3.8 DAC steps
+busair-1 5 MS/s, bus 320                    tone  -19.1 dBFS at -45.87 kHz; strongest within 60 kHz of the carrier:  -30.6 dB at     +92 Hz from it = 4.5 DAC steps
+busair-1 6.5 MS/s, bus 320                  tone  -18.9 dBFS at -45.10 kHz; strongest within 60 kHz of the carrier:  -31.3 dB at     -61 Hz from it = 4.2 DAC steps
+busair-1 7.5 MS/s, bus 320                  tone  -18.1 dBFS at -44.27 kHz; strongest within 60 kHz of the carrier:  -33.6 dB at     +15 Hz from it = 3.2 DAC steps
+busair-3 5 MS/s, bus 160, first             tone  -17.9 dBFS at -37.63 kHz; strongest within 60 kHz of the carrier:  -47.6 dB at     +92 Hz from it = 0.6 DAC steps
+busair-3 5 MS/s, bus 320, first             tone  -18.2 dBFS at -38.77 kHz; strongest within 60 kHz of the carrier:  -48.7 dB at  -15549 Hz from it = 0.6 DAC steps
+busair-3 5 MS/s, bus 160, again             tone  -18.2 dBFS at -38.62 kHz; strongest within 60 kHz of the carrier:  -48.3 dB at  -15549 Hz from it = 0.6 DAC steps
+busair-3 5 MS/s, bus 320, again             tone  -18.2 dBFS at -38.01 kHz; strongest within 60 kHz of the carrier:  -48.7 dB at  -15549 Hz from it = 0.6 DAC steps
+busair-3 7.5 MS/s, bus 320                  tone  -18.7 dBFS at -37.09 kHz; strongest within 60 kHz of the carrier:  -48.0 dB at   +3906 Hz from it = 0.6 DAC steps
+busair-3 7.5 MS/s, bus 320, 3.1 MHz wide    tone  -18.1 dBFS at -36.03 kHz; strongest within 60 kHz of the carrier:  -48.1 dB at   +3906 Hz from it = 0.6 DAC steps
+busair-4 5 MS/s, bus 320                    tone  -18.2 dBFS at -36.87 kHz; strongest within 60 kHz of the carrier:  -24.5 dB at     +15 Hz from it = 9.2 DAC steps
+busair-4 7.5 MS/s, bus 320                  tone  -17.9 dBFS at -37.78 kHz; strongest within 60 kHz of the carrier:  -25.1 dB at     +15 Hz from it = 8.5 DAC steps
+busair-4 7.5 MS/s, bus 320, 3.1 MHz wide    tone  -18.3 dBFS at -34.35 kHz; strongest within 60 kHz of the carrier:  -25.0 dB at     -61 Hz from it = 8.7 DAC steps
+busair-4 5.12 MS/s, bus 320                 tone  -19.6 dBFS at -29.92 kHz; strongest within 60 kHz of the carrier:  -23.6 dB at     -61 Hz from it = 10.2 DAC steps

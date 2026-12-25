@@ -1,0 +1,584 @@
+diff -ru a/driver/sdr_stream.c b/driver/sdr_stream.c
+--- a/driver/sdr_stream.c	2026-12-25 17:20:05.937066577 +0100
++++ b/driver/sdr_stream.c	2026-12-25 17:20:05.938505643 +0100
+@@ -338,7 +338,7 @@
+  * counter; elapsed in us; samples 16+ cycles late; worst lateness in 1/256 cycle; sum of the words played). */
+ static u32 sdr_play_res[6];
+ /* 5.85 MS/s: a DC store takes 21.6 cycles. 50 kS/s: the program looks at its deadline once per 4096 samples */
+-#define SDR_DPLAY_MIN_PERIOD	5600
++#define SDR_DPLAY_MIN_PERIOD	2048
+ #define SDR_DPLAY_MAX_PERIOD	(128 * 256 * 20)
+ 
+ static ssize_t sdr_dbg_play_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
+@@ -518,7 +518,7 @@
+ 		;
+ 	if (i == ARRAY_SIZE(sdr_tx_mhz))
+ 		return -ERANGE;
+-	if (rate < 50000 || rate > 5850000)
++	if (rate < 50000 || rate > 16000000)
+ 		return -EINVAL;
+ 	if (s->streaming || s->dead)
+ 		return s->dead ? -EIO : -EBUSY;
+diff -ru a/firmware/sdr_fw.S b/firmware/sdr_fw.S
+--- a/firmware/sdr_fw.S	2026-12-25 17:20:05.928066845 +0100
++++ b/firmware/sdr_fw.S	2026-12-25 17:20:05.929385612 +0100
+@@ -59,6 +59,8 @@
+ .equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
+ .equ RING_D_END, 0x0205c000
+ .equ TX_ARM, 0x830ad4d0       /* +0, +8: back to 01010101 and on again restarts a TX path that went off by itself */
++.equ DP_NOPS, 40               /* DPLAY: the longest wait to the cycle, in cycles */
++.equ DP_LEAD, -2              /* cycles that dp_run takes more than dp_sample from the deadline to the store (measured) */
+ .equ DP_TAG, 0x4000            /* DPLAY: spare bit of a ring word, set by the host on odd laps */
+ 
+ /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
+@@ -110,25 +112,94 @@
+ .Lskip\@:
+     .endm
+ 
+-    /* DPLAY: one sample outside its loop (registers as there), r6 counted per sample */
+-    .macro dp_sample
++    /* DPLAY, one sample. The registers are at dplay. A sample goes out a fixed time after its deadline. */
++    .macro dp_log                 /* test builds: when the store was taken, over the word just played */
++    .ifdef DP_TIMING
++    mfsr $r1, $PFMC0
++    .if DP_TIMING == 2            /* and the wait it had, in the upper half */
++    zeh33 $r1, $r1
++    slli $r0, $r0, 16
++    or $r1, $r1, $r0
++    .endif
++    swi $r1, [$r3 + -4]
++    .endif
++    .endm
++    .macro dp_logw
++    .ifdef DP_TIMING
++    .if DP_TIMING == 2
++    move $r0, $r1
++    .endif
++    .endif
++    .endm
++    /* The word (r2) and how long to wait for its deadline (r1, 1/256 cycle), in an order that waits for no load */
++    .macro dp_fetch
+     lwi.bi $r2, [$r3], 4
++    mfsr $r1, $PFMC0
+     bitci $r2, $r2, DP_TAG
++    sub_slli $r1, $r5, $r1, 8
+     add $lp, $lp, $r2
++    .endm
++    /* Between pieces of the block's work: looks at the counter every ~4 cycles, so up to that much late. Leaves r0 and r4 alone.
++     * r7: the worst lateness (negative) */
++    .macro dp_sample
++    dp_fetch
++    bgtz $r1, .Lwait\@
++.Lgo\@:
++    swi $r2, [$r9]
++    add $r5, $r5, $r10
++    min $r7, $r7, $r1
++    .ifdef DP_TIMING
++    mfsr $r1, $PFMC0
++    swi $r1, [$r3 + -4]
++    .endif
++    .subsection 1
+ .Lwait\@:
+     mfsr $r1, $PFMC0
+-    slli $r1, $r1, 8
+-    sub $r1, $r1, $r5
+-    bltz $r1, .Lwait\@
+-    swi $r2, [$r9]
++    sub_slli $r1, $r5, $r1, 8
++    bgtz $r1, .Lwait\@
++    j .Lgo\@
++    .previous
++    .endm
++    /* r3 up to r4 (at least one), to the cycle: the wait is a jump into a row of nops, one cycle each. fp: the store after them.
++     * Never more than a period to wait here, as the sample before went out after its own deadline; FAR 0 is for periods of at most
++     * DP_NOPS cycles, FAR 1 first waits until it is that near. So the jump stays in the row, as long as the wait doesn't wrap, 65 ms late:
++     * every block starts with a check for half of that. r15: samples 16 cycles late or more. */
++    .macro dp_run far, out
++    .align 3
++.Lrun\@:
++    dp_fetch
++    .if \far
++.Lfar\@:
++    sltsi $r0, $r1, (DP_NOPS << 8)
++    bnez $r0, .Lnear\@
++    mfsr $r1, $PFMC0
++    sub_slli $r1, $r5, $r1, 8
++    j .Lfar\@
++.Lnear\@:
++    .endif
++    dp_logw
+     add $r5, $r5, $r10
+-    addi $r6, $r6, -1
+-    slti $r0, $r1, 4096
+-    add $r15, $r15, $r0
+-    slt $r0, $r7, $r1
+-    beqz $r0, .Lworst\@
+-    move $r7, $r1
+-.Lworst\@:
++    blez $r1, .Llate\@
++    srli $r1, $r1, 8
++    sub_slli $r1, $fp, $r1, 2
++    ret $r1                       /* not jr: that is 2 cycles faster whenever it goes where it went last */
++    .align 3
++    .rept DP_NOPS
++    nop
++    .endr
++dp_store\far:
++    swi $r2, [$r9]
++    dp_log
++    bne $r3, $r4, .Lrun\@
++    j \out
++.Llate\@:
++    swi $r2, [$r9]
++    min $r7, $r7, $r1
++    sltsi $r1, $r1, -4095
++    add $r15, $r15, $r1
++    dp_log
++    bne $r3, $r4, .Lrun\@
++    j \out
+     .endm
+     /* Credit CR9 progress (mod 65536) to produced units, track the poll gap and the backlog
+      * against consumed units; jump to stream_gap if either would let ICAP lap the DMA. r0, r1, r3. */
+@@ -518,17 +589,18 @@
+     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
+      * store is on the bus; the host fills the ring through the download agent;
+      * a word's bit 14 is its lap's parity, so the program sees in data RAM whether the next words are there. Blocks of
+-     * 4096, a sixth of the ring. The block's work (pointer wrap, time limit, SYSRAM store of the played count, check) is
+-     * spread over its first 8 samples and loads nothing from SYSRAM: such a load waits behind the DC stores and put one
+-     * or two samples a block ~0.1-0.3 us late, where the wrong QPSK symbols sat. The 8 are played before the check, so
+-     * it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
++     * 4096, a sixth of the ring. The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
++     * spread over its first DP_HEAD samples, no more than about five instructions between two, or they go out late: at 7.5 MS/s
++     * a sample has 17 cycles. It loads nothing from SYSRAM: such a load waits behind the DC stores. The first 11 are played
++     * before the check, so it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
+      * +44: the tag bit, or 0 to repeat one ring.
+      * +28, +52: endless. Count and start move on with every block, so count never runs out and max us limits how far the
+      * program may fall behind; it ends when the host stops feeding.
+      * +0: blocks between two re-arms of the TX path (TX_ARM): now and then the PHY switches it off by itself.
+-     * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
+-     * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
+-     * lp sum of the words played (+76, the host checks it). */
++     * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 where dp_run ends,
++     * r5 deadline, r6 left when the block began (after its work: when the next one begins), r7 worst lateness (negative),
++     * r10 period, r15 samples 16+ cycles late, fp mailbox, in dp_run its store, lp sum of the words played (+76, the host checks it). */
++    .equ DP_HEAD, 23
+ dplay:
+     movi $r0, 0xf8
+     swi $r0, [$fp + MB_PHASE]
+@@ -566,10 +638,9 @@
+     slli $r0, $r0, 7
+     swi $r0, [$r8 + 20]
+     lwi $r10, [$fp + MB_DAC + 16]
+-    load32 $r3, RING_D
+-    movi $r0, 0
+-    swi $r0, [$r8 + 72]           /* the tag of this lap's words */
++    load32 $r3, RING_D_END        /* as if a lap were over: the first block wraps, and the tag becomes 0 */
+     lwi $r0, [$fp + MB_DAC + 44]
++    swi $r0, [$r8 + 72]           /* the tag of this lap's words */
+     swi $r0, [$r8 + 76]
+     lwi $r0, [$fp + MB_DAC + 0]   /* re-arm TX every so many blocks; 0: never */
+     swi $r0, [$r8 + 80]
+@@ -586,62 +657,103 @@
+     addi $r5, $r5, 256
+     slli $r5, $r5, 8
+ dp_block:
+-    load32 $r0, RING_D_END
++    .ifdef DP_TIMING              /* after 400 blocks: the last one's times to SYSRAM, and stop. Never with the transmitter on */
++    lwi $r0, [$r8 + 32]
++    addi $r0, $r0, 1
++    swi $r0, [$r8 + 32]
++    slti $r1, $r0, 400
++    bnez $r1, 8f
++    load32 $r0, 0x00403c00
++    addi $r1, $r3, -(4096 * 4)
++9:
++    lwi.bi $r2, [$r1], 4
++    swi.bi $r2, [$r0], 4
++    bne $r1, $r3, 9b
++    load32 $fp, MAILBOX
++    move $r4, $r6
++    j dp_deadline
++8:
++    .endif
++    slti $r0, $r6, 32
++    bnez $r0, dp_tail
++    sethi $r0, (RING_D_END >> 12)
+     bne $r3, $r0, 1f
+-    load32 $r3, RING_D
+-    lwi $r0, [$r8 + 72]           /* a new lap: the other tag */
+-    lwi $r1, [$r8 + 76]
+-    xor $r0, $r0, $r1
+-    swi $r0, [$r8 + 72]
++    sethi $r3, (RING_D >> 12)
+ 1:
+-    slti $r0, $r6, 16
+-    bnez $r0, dp_tail
++    addi $r5, $r5, (DP_LEAD << 8) /* as late as in dp_run */
+     dp_sample
+-    mfsr $r0, $PFMC0
+-    lwi $r1, [$r8 + 16]
+-    sub $r0, $r0, $r1
+-    lwi $r1, [$r8 + 20]
+-    slt $r0, $r0, $r1
+-    beqz $r0, dp_deadline
+-    dp_sample
+-    lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
+-    lwi $r1, [$r8 + 92]
+-    add $r0, $r0, $r1
+-    swi $r0, [$r8 + 16]
++    load32 $fp, MAILBOX
++    sethi $r0, 0xc0000            /* 32.8 ms late: it won't catch up, and at 65 the wait would wrap */
+     dp_sample
+-    lwi $r1, [$r8 + 68]
+-    sub $r1, $r1, $r6
+-    swi $r1, [$fp + MB_DAC + 48]
++    slts $r0, $r7, $r0
++    addi $r4, $r6, -2
++    bnez $r0, dp_deadline
+     dp_sample
+-    lwi $r0, [$r8 + 88]           /* endless: so does the count; played = count - left stays right */
+-    lwi $r1, [$r8 + 68]
+-    add $r6, $r6, $r0
+-    add $r1, $r1, $r0
+-    swi $r1, [$r8 + 68]
++    sethi $r0, (RING_D >> 12)     /* a new lap: the other tag */
++    addi $r0, $r0, 12
++    sub $r0, $r0, $r3
+     dp_sample
+-    movi $r1, (4096 + 16 - 5)     /* the last word that must be there: 5 of this block are out */
+-    slt $r0, $r6, $r1
++    lwi $r4, [$r8 + 76]
+     beqz $r0, 1f
+-    move $r1, $r6
++    movi $r4, 0
+ 1:
+-    slli $r1, $r1, 2
+-    add $r4, $r3, $r1
+-    addi $r4, $r4, -4
+     dp_sample
+-    lwi $r1, [$r8 + 72]
+-    load32 $r0, RING_D_END
+-    slt $r0, $r4, $r0
+-    bnez $r0, 1f
+-    load32 $r0, (RING_D_END - RING_D)
+-    sub $r4, $r4, $r0
+-    lwi $r0, [$r8 + 76]
+-    xor $r1, $r1, $r0
+-1:
+-    lwi $r4, [$r4]
++    lwi $r0, [$r8 + 72]
++    xor $r4, $r4, $r0
++    swi $r4, [$r8 + 72]
++    dp_sample
++    movi $r0, (4096 + 16)         /* the last word that must be there; 6 of this block are out */
++    min $r0, $r0, $r6
++    slli $r0, $r0, 2
++    dp_sample
++    add $r0, $r0, $r3
++    addi $r0, $r0, -(4 * 7 + 4)
++    dp_sample
++    sethi $r1, (RING_D_END >> 12)
++    slt $r1, $r0, $r1
++    bnez $r1, 1f
++    sethi $r1, ((RING_D_END - RING_D) >> 12)
++    sub $r0, $r0, $r1
++    dp_sample
++    lwi $r1, [$r8 + 76]
+     xor $r4, $r4, $r1
+     dp_sample
+-    andi $r4, $r4, DP_TAG
+-    bnez $r4, dp_underrun
++    j 2f
++1:
++    dp_sample
++    dp_sample
++2:
++    lwi $r0, [$r0]
++    xor $r0, $r0, $r4
++    andi $r0, $r0, DP_TAG
++    dp_sample
++    addi $r4, $r6, -11            /* left, if it ends here */
++    bnez $r0, dp_underrun
++    mfsr $r0, $PFMC0
++    lwi $r4, [$r8 + 16]
++    dp_sample
++    sub $r0, $r0, $r4
++    lwi $r4, [$r8 + 20]
++    slt $r0, $r0, $r4
++    dp_sample
++    addi $r4, $r6, -13
++    beqz $r0, dp_deadline
++    lwi $r0, [$r8 + 68]
++    sub $r0, $r0, $r6
++    dp_sample
++    swi $r0, [$fp + MB_DAC + 48]
++    dp_sample
++    lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
++    lwi $r4, [$r8 + 92]
++    add $r0, $r0, $r4
++    dp_sample
++    swi $r0, [$r8 + 16]
++    lwi $r0, [$r8 + 88]           /* endless: so does the count; played = count - left stays right */
++    lwi $r4, [$r8 + 68]
++    dp_sample
++    add $r6, $r6, $r0
++    add $r4, $r4, $r0
++    swi $r4, [$r8 + 68]
+     dp_sample
+     lwi $r0, [$r8 + 80]
+     beqz $r0, 1f
+@@ -659,67 +771,62 @@
+     load32 $r0, 0x111f1f00
+     swi $r0, [$r1 + 8]
+ 1:
+-    movi $r4, (4096 - 8)
+-    slt $r0, $r6, $r4
+-    beqz $r0, 1f
++    dp_sample
++    movi $r4, 4096
++    min $r4, $r4, $r6
++    sub $r6, $r6, $r4
++    dp_sample
++    slli $r4, $r4, 2
++    add $r4, $r4, $r3
++    addi $r4, $r4, -(4 * (DP_HEAD - 3))
++    dp_sample
++    load32 $r0, (DP_NOPS << 8)
++    slt $r0, $r0, $r10
++    dp_sample
++    sethi $fp, hi20(dp_store0)
++    ori $fp, $fp, lo12(dp_store0)
++    dp_sample
++    addi $r5, $r5, -(DP_LEAD << 8)
++    bnez $r0, dp_go_far
++    dp_run 0, dp_block
++dp_go_far:
++    sethi $fp, hi20(dp_store1)
++    ori $fp, $fp, lo12(dp_store1)
++    dp_run 1, dp_block
++dp_tail:                          /* the last < 32 samples: everything at once */
++    load32 $fp, MAILBOX
+     move $r4, $r6
++    movi $r0, 1
++    beqz $r6, dp_exit
++    sethi $r0, (RING_D_END >> 12)
++    bne $r3, $r0, 1f
++    sethi $r3, (RING_D >> 12)
++    lwi $r0, [$r8 + 72]
++    lwi $r1, [$r8 + 76]
++    xor $r0, $r0, $r1
++    swi $r0, [$r8 + 72]
+ 1:
+-    sub $r6, $r6, $r4
+-    j dp_loop
+-dp_tail:                          /* the last < 16 samples: everything at once */
+-    mfsr $r0, $PFMC0
+-    lwi $r1, [$r8 + 16]
+-    sub $r0, $r0, $r1
+-    lwi $r1, [$r8 + 20]
+-    slt $r0, $r0, $r1
+-    beqz $r0, dp_deadline
+-    lwi $r1, [$r8 + 68]           /* played = count - left */
+-    sub $r1, $r1, $r6
+-    swi $r1, [$fp + MB_DAC + 48]
+     slli $r0, $r6, 2
+-    add $r0, $r3, $r0
+-    addi $r0, $r0, -4
+-    lwi $r0, [$r0]
++    add $r4, $r3, $r0
++    lwi $r0, [$r4 + -4]
+     lwi $r1, [$r8 + 72]
+     xor $r0, $r0, $r1
+     andi $r0, $r0, DP_TAG
+-    bnez $r0, dp_underrun
+-    move $r4, $r6
++    bnez $r0, dp_tail_empty
+     movi $r6, 0
+-dp_loop:
+-    lwi.bi $r2, [$r3], 4
+-    bitci $r2, $r2, DP_TAG
+-    add $lp, $lp, $r2
+-3:
+-    mfsr $r1, $PFMC0
+-    slli $r1, $r1, 8
+-    sub $r1, $r1, $r5
+-    bltz $r1, 3b
+-    swi $r2, [$r9]
+-    add $r5, $r5, $r10
+-    slti $r0, $r1, 4096
+-    add $r15, $r15, $r0
+-    slt $r0, $r7, $r1
+-    beqz $r0, 1f
+-    move $r7, $r1
+-1:
+-    addi $r4, $r4, -1
+-    bnez $r4, dp_loop
+-    bnez $r6, dp_block
+-    movi $r3, 1
++    j dp_go_far                   /* a play of < 32 samples starts here, 256 cycles before its first: too far for the row */
++dp_tail_empty:
++    move $r4, $r6
++dp_underrun:
++    movi $r0, 4
+     j dp_exit
+ dp_deadline:
+-    movi $r3, 3
+-    j dp_exit
+-dp_underrun:
+-    movi $r3, 4
+-dp_exit:
+-    move $r4, $r6                 /* left, for dplay_end */
++    movi $r0, 3
++dp_exit:                          /* r0 the end, r4 left */
++    move $r3, $r0
++    subri $r7, $r7, 0
+     swi $r7, [$r8 + 32]
+-    lwi $r0, [$r8 + 68]
+-    sub $r0, $r0, $r6
+-    sub $r0, $r0, $r15
+-    swi $r0, [$r8 + 28]
++    swi $r15, [$r8 + 28]
+     swi $lp, [$fp + MB_DAC + 76]
+     j dplay_end
+ dplay_end:
+diff -ru a/tools/fw_emu.py b/tools/fw_emu.py
+--- a/tools/fw_emu.py	2026-12-25 17:20:05.946066309 +0100
++++ b/tools/fw_emu.py	2026-12-25 17:20:05.947316435 +0100
+@@ -4,8 +4,8 @@
+ instruction, against a model of the host's feeder. Any load or store outside the memory DPLAY may use is an error (one such
+ load hung the card until a cold boot, 2026-12-18), and so is a sample that is lost, repeated or stale.
+   tools/fw_emu.py [--cross PREFIX]        exit 0: all cases pass
+-Cycle costs are rough (1 per instruction, 22 per DC store): this checks logic, not timing."""
+-import argparse, random, re, subprocess, sys, tempfile
++Cycle costs are rough (1 per instruction, a store on a bus waits for the one before): this checks logic, the timing only roughly."""
++import argparse, multiprocessing, os, random, re, subprocess, sys, tempfile
+ from pathlib import Path
+ ap = argparse.ArgumentParser(); here = Path(__file__).resolve().parent.parent
+ ap.add_argument('--cross', default=str(here / '.toolchain/nds32/bin/nds32le-elf-')); a = ap.parse_args()
+@@ -33,14 +33,15 @@
+ nxt = dict(zip(order, order[1:]))
+ code = [x for x in order if x >= sym['dplay']][:-1]      # DPLAY and its end are last in the program
+ assert all(nxt[x] - x in (2, 4) for x in code), 'the disassembly has a gap: an instruction was not parsed'
++assert sum(prog[x][0] in ('jr', 'ret', 'jral', 'jr5', 'ret5', 'jral5') for x in code) == 2, 'a jump through a register that is not in the source: the assembler makes them for far branches, with $r15'
+ OPS = equ['MAILBOX'] + equ['MB_OPS']; MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
+ DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
+ TAG = 0x4000; PULSE = [(equ['RST_CTRL'], 0x38048), (equ['RST_CTRL'], 0)]
+ class Bad(Exception): pass
+-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None):
++def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22):
+     """feed: words the host delivers (default all). stop_at: cycle at which the host stops.
+     endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
+-    arms = []; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
++    arms = []; issued = []; busy = 0; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
+            DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 40: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
+     off = off or PULSE
+     for i, (x, v) in enumerate((*off, (0, 0))): mem.update({OPS + 20 * i: x, OPS + 20 * i + 4: M32, OPS + 20 * i + 8: v})
+@@ -61,20 +62,22 @@
+             for i in range(pad): mem[R0 + 4 * ((wr + i) % WORDS)] = (src[wr + i] if i < k else 0) & ~TAG | t
+             wr += k
+     def load(ad):
+-        if ad == TIMER: return cyc // 128
++        if ad == TIMER: return int(cyc) // 128
+         if not (ad & 3) and (MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160 or R0 <= ad < R0 + 4 * WORDS or mem[DAC + 40] and ad in mine): return mem.get(ad, 0)
+         raise Bad(f'load from {ad:08x} at {pc:x}')
+     def store(ad, v):
+-        nonlocal cyc
++        nonlocal cyc, busy
+         if mem[DAC + 40] and ad in mine: done.append((ad, v)); when.append(cyc); mem[ad] = v; return      # the host's list, after the end
+-        if ad == DC: cyc += 21; out.append(v)
+-        if equ['TX_ARM'] <= ad <= equ['TX_ARM'] + 8: cyc += 21; arms.append((ad - equ['TX_ARM'], v))
++        if ad >= 0x03000000 or MB <= ad < MB + 0x400:                    # a store on a bus waits for the last one there, the program doesn't
++            cyc = max(cyc, busy); busy = cyc + (6 if ad < 0x03000000 else cost)
++        if ad == DC: out.append(v); issued.append(cyc)
++        if equ['TX_ARM'] <= ad <= equ['TX_ARM'] + 8: arms.append((ad - equ['TX_ARM'], v))
+         if not (ad & 3) and (ad in REGS or MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160): mem[ad] = v; return
+         raise Bad(f'store to {ad:08x} at {pc:x}')
+     host()
+     while pc != sym['wait_cmd']:
+         steps += 1; cyc += 1
+-        if steps > 60 * count + 200000 and not loop or steps > 60000000: raise Bad('does not end')
++        if steps > 200 * count + 200000 and not loop or steps > 60000000: raise Bad('does not end')
+         if steps % 4096 == 0: host()
+         op, t = prog[pc]; to = nxt.get(pc)                  # (none after the program's last jump)
+         if op in ('movi', 'movi55'): r[t[0]] = t[1] & M32
+@@ -95,15 +98,27 @@
+         elif op == 'lwi': r[t[0]] = load(r[t[1]] + t[2] & M32)
+         elif op == 'lwi.bi': r[t[0]] = load(r[t[1]]); r[t[1]] = r[t[1]] + t[3] & M32
+         elif op == 'swi': store(r[t[1]] + t[2] & M32, r[t[0]])
+-        elif op == 'mfsr': r[t[0]] = {'pfmc0': cyc & M32, 'msc_cfg': 4}[t[1].lower()]
++        elif op == 'mfsr': r[t[0]] = {'pfmc0': int(cyc) & M32, 'msc_cfg': 4}[t[1].lower()]
+         elif op in ('mtsr', 'isb', 'dsb'): pass
+         elif op == 'j': to = t[0]
++        elif op in ('jr', 'ret'):
++            to = r[t[0]]; row = [x for x in (sym['dp_store0'], sym['dp_store1']) if x - 4 * equ['DP_NOPS'] <= to <= x]
++            if to & 3 or not row or r['fp'] != row[0]: raise Bad(f'jump to {to:x}, not into the row of nops')
++        elif op in ('nop', 'nop16'): pass
++        elif op == 'srli': r[t[0]] = r[t[1]] >> t[2]
++        elif op == 'sub_slli': r[t[0]] = r[t[1]] - (r[t[2]] << t[3]) & M32
++        elif op == 'subri': r[t[0]] = t[2] - r[t[1]] & M32
++        elif op == 'min': r[t[0]] = min(r[t[1]], r[t[2]], key=sg)
++        elif op == 'slts': r[t[0]] = int(sg(r[t[1]]) < sg(r[t[2]]))
++        elif op == 'sltsi': r[t[0]] = int(sg(r[t[1]]) < t[2])
++        elif op == 'bgtz': to = t[1] if sg(r[t[0]]) > 0 else to
++        elif op == 'blez': to = t[1] if sg(r[t[0]]) <= 0 else to
+         elif op == 'beqz': to = t[1] if r[t[0]] == 0 else to
+         elif op == 'bnez': to = t[1] if r[t[0]] else to
+         elif op == 'bltz': to = t[1] if r[t[0]] & 0x80000000 else to
+         elif op in ('beq', 'bne'): to = t[2] if (r[t[0]] == r[t[1]]) == (op == 'beq') else to
+         else: raise Bad(f'instruction {op} at {pc:x} not modelled')
+-        if op == 'bltz' and to < pc and to in prog and sg(r['r1']) < -256 * 64: cyc += (-sg(r['r1']) >> 8) - 60          # don't spin through long waits
++        if op in ('bgtz', 'beqz') and pc - 32 < to < pc and sg(r['r1']) > 256 * 64: cyc += (sg(r['r1']) >> 8) - 60          # don't spin through long waits
+         pc = to
+     if mem[MB + equ['MB_DONE']] != 8: raise Bad('MB_DONE not raised once')
+     if done != list(off): raise Bad(f'the list that switches TX off: {len(done)} of {len(off)} writes, or others')
+@@ -111,32 +126,42 @@
+     if out[-1] != 0x0ffe0c00: raise Bad('the null was not written last')
+     n = (len(out) - 1) // 4096 // rearm if rearm else 0                # whole groups of blocks; the last may be cut short
+     if arms[:] != [(0, 0x01010101), (8, 0x01010101), (0, 0x111f1f01), (8, 0x111f1f00)] * (len(arms) // 4) or abs(len(arms) // 4 - n) > 1: raise Bad(f'{len(arms)} re-arm writes, {n} re-arms expected')
++    global spread, last
++    d = [x - (issued[0] + k * period) for k, x in enumerate(issued[:-1])]; m = sorted(d)[len(d) // 2]; spread = (min(d) - m, max(d) - m); last = mem[DAC + 60], mem[DAC + 64] / 256
+     return mem[DAC + 40], mem[DAC + 32], out[:-1], mem[DAC + 76], cyc
+-bad = 0
+-def case(name, want, *args, **kw):
+-    global bad
+-    s = args[0]; loop = kw.get('loop')
++CASES = []; spread = last = (0, 0)
++def case(*c, **kw): CASES.append((c, kw))
++def check(i):
++    (name, want, *args), kw = CASES[i]; random.seed(i); s = args[0]; loop = kw.get('loop')
+     try:
+         end, n, out, tot, cyc = play(*args, **kw); exp = [s[i % len(s)] for i in range(len(out))]
+         same = out == exp if not (loop and kw.get('stop_at')) else out[:kw['stop_at'] // 40] == exp[:kw['stop_at'] // 40]
+         ok = want(end, n) and n == len(out) and same and tot == sum(out) & M32; msg = f'end {end}, played {n}, words {"OK" if same else "WRONG"}, sum {"OK" if tot == sum(out) & M32 else "WRONG"}'
+     except Bad as e: ok, msg = False, str(e)
+-    bad += not ok; print(f'{"ok  " if ok else "FAIL"} {name}: {msg}', flush=True)
++    return ok, (f'{"ok  " if ok else "FAIL"} {name}: {msg}; issued {spread[0]:+.1f}..{spread[1]:+.1f} cycles around the middle, {last[0]} late')
+ random.seed(1); W = lambda n: [random.getrandbits(32) & 0x0fff0fff for _ in range(n)]
+ for n in (1, 7, 8, 15, 16, 17, 4095, 4096, 4097, 4103, 4111, 4112, 4113, 8200, 24575, 24576, 24577, 24592, 49152, 49153, 61440, 100003):
+     case(f'{n} samples', lambda e, p, n=n: e == 1 and p == n, W(n), n, 5e6)
+ case('feed stops at 40960 of 100000', lambda e, p: e == 4 and 40960 - 4096 - 16 <= p <= 40960, W(100000), 100000, 5e6, feed=40960)
+-case('feed stops at 49152, two whole laps', lambda e, p: e == 4 and p <= 49152, W(100000), 100000, 5e6, feed=49152)
++case('feed stops at 49152, two whole laps', lambda e, p: e == 4 and 49152 - 4096 - 16 <= p <= 49152, W(100000), 100000, 5e6, feed=49152)
+ case('re-arm every 4 blocks', lambda e, p: e == 1 and p == 100003, W(100003), 100003, 5e6, rearm=4)
+ case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True, rearm=1)
+ case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e6, maxus=5000)
+ # 3 MS/s: the model is slower than the card
+ for name, kw in (('', {}), (', cycle counter wraps', dict(cyc0=(1 << 32) - 3000000)), (', re-arm every 4 blocks', dict(rearm=4))):
+     case('endless, 120000 samples, at most 2 ms late' + name, lambda e, p: e == 4 and 120000 - 4096 - 16 <= p <= 120000, W(120000), 1 << 20, 3e6, maxus=2000, endless=True, **kw)
+-case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000, W(120000), 1 << 20, 5e6, maxus=1000, endless=True)
++case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000, W(120000), 1 << 20, 8e6, maxus=1000, endless=True)
+ OFF = [(0x83000000 + 4 * i, random.getrandbits(32)) for i in range(17)] + [(DC, 0x123)] + PULSE
+ case('the host\'s list after the last sample', lambda e, p: e == 1 and p == 9000, W(9000), 9000, 5e6, off=OFF)
+-case('the same after an empty ring, endless', lambda e, p: e == 4 and p <= 60000, W(60000), 1 << 20, 3e6, maxus=2000, endless=True, off=OFF)
++case('the same after an empty ring, endless', lambda e, p: e == 4 and 60000 - 4096 - 16 <= p <= 60000, W(60000), 1 << 20, 3e6, maxus=2000, endless=True, off=OFF)
+ case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
+ case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)
++case('stores far slower than the rate, a long finite play: ends by itself', lambda e, p: e == 3, W(24576), 900000, 16e6, loop=True, cost=21.6, maxus=900000 // 16 + 100000)
++for n in (4096 + 5, 4096 + 31, 24576 + 20): case(f'{n} samples at 7.5 MS/s', lambda e, p, n=n: e == 1 and p == n, W(n), n, 7.5e6, cost=15.2)
++# the timing, with the 320 MHz bus's 15.2 cycles a store and no transfers beside it: how exact, and does it keep up?
++for rate in (1e6, 2.9e6, 3.2e6, 3.3e6, 5e6, 6.5e6, 7.1e6, 7.5e6, 8e6):
++    case(f'{rate / 1e6} MS/s, 60000 samples', lambda e, p: e == 1 and p == 60000, W(60000), 60000, rate, cost=15.2)
++with multiprocessing.get_context('fork').Pool(min(6, os.cpu_count())) as pool:
++    bad = 0
++    for ok, line in pool.imap(check, range(len(CASES)), 1): bad += not ok; print(line, flush=True)
+ print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

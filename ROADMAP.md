@@ -1,7 +1,7 @@
 # Roadmap
 
 Open ideas with the reason for each, what speaks against it and where it comes from, so that none gets lost. Results go to [FINDINGS.md](FINDINGS.md); an entry that is done or disproved moves to "Closed".
-State: 2026-12-20. Cards: MT7922 (PCIe) unless another is named. "Calculated", "inferred" and "untested" mean just that.
+State: 2026-12-25. Cards: MT7922 (PCIe) unless another is named. "Calculated", "inferred" and "untested" mean just that.
 
 **Rules:** every transmission needs the owner's OK each time, at the lowest power unless agreed otherwise. Never read or write registers that no scan of the card has shown: a missing address can hang it until
 the power is cut. Trials of 1 to 2 minutes.
@@ -57,6 +57,14 @@ cleaner way for data.
      The same goes for classes 4 and 5 in the receive test of A.2; repeating those sends nothing from the MT7922, but an 8812BU has to transmit.
    - Against it: [1] (notes/07) saw classes 4 to 6 change the MT7921's transmitter by writing the class alone. Low odds.
 2. **Clock divider switched on while the tone runs**, and **other sources in `0x830ad4d8`**. Switched on before the start, the divider left no tone, only the weak carrier. Both need a driver change. Low odds.
+3. **The new play loop into the driver** (`evidence/2026-12-25-bus-clock/loop.patch`). *Host and card, transmitter off, then a few seconds on air.*
+   - Why: no late samples and exact timing also at the vendor's 160 MHz bus, where 5 MS/s runs now. To do: a long stream, bursts, the MT7921's image, 50 kS/s to 5.85 MS/s.
+   - Small gains left: the first samples of a block, up to 0.4 dB. Rates that divide 128 MHz didn't help (5.12 MS/s).
+   - The carrier null after each start: it moved by 9 steps in Q between two starts, which costs 9 dB at 5 MS/s. A second of tone with known offsets and a receiver gives it (`air.py`, set 4). Without a receiver: not known how.
+4. **The bus at 320 MHz for 5 MS/s.** 5 to 7 dB better on air with the new loop, two pairs in turns. To do: a run of minutes, receiving; then the divider set by the driver through the undo log. The owner decides whether to overclock for keeps.
+5. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
+6. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
+   Its second processor probably shares the bus (inferred), so that alone is no reason. Where its bus divider is, is not known.
 
 ## C. Reading the MT7922's firmware
 
@@ -82,6 +90,7 @@ The only SoapySDR module for these cards since `soapy/` was removed here.
 
 ## Closed: don't repeat without a new reason
 
+- **10 MS/s through the tone's DC word (MT7922).** Neither DMA nor the second chain nor a faster bus gets there: 8.4 M stores/s at 320 MHz, 9.9 M calculated at 480 MHz (FINDINGS "Past 6 MS/s").
 - **5 MHz frames in the MT7921's receiver** ([1], notes/03). On the MT7922 nothing came in the seven settings of A.2; only the retest in B.1 is left. For 10 MHz, [1] (notes/03) tried 1481 single register changes on the MT7921; none worked.
 - **10 MHz wide frames from the card's own transmitter (MT7921).** It divides its clock by 1, 4 or 8, not by 2 ([1], notes/07).
 - **[3], [5] and [6]** have nothing for this: no MT7922 patch, short captures on a phone chip, channel measurements on a router.

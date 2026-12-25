@@ -1,0 +1,40 @@
+Past 6 MS/s: DMA and the bus clock. MT7922, 2026-12-25, transmitter off in every run but air.txt, air2.txt, air3.txt, air4.txt and air5.txt.
+
+Driver: faf3024 (the last with BENCH, PROBE and debugfs pda) plus experiment.patch, built as in CLAUDE.md. Run as root: E=THAT_CHECKOUT bash NAME.sh
+The scripts are the ones that ran; only the checkout's path became $E, and the kernel log at the end of raise-*.txt was replaced by its tally, soak-*.txt.
+All of them end with sdr-down.sh. A bus divider other than the vendor's needs the owner's OK; raise.sh takes 192, 240 and 320 MHz only.
+The streams: main (0228e70) plus stream.patch, loaded without SDR_TX=1. stream-240 and -320 ran with its driver part only, the other two with the unrolled loop too.
+
+stores.sh/.txt     processor: one register, two in turn, and while the download agent (PDA) writes data RAM. Cycles of 128 MHz
+pda.sh, pda.txt    PDA into the PHY's filter words 0x83007700.., timed by the program: "cycle:value" of 0x54000808 at every change (kernel log)
+levels.sh/.txt     0x81026008: each of the three dividers from 160 to 80 MHz and back; nothing measured here changed
+meter.sh/.txt      frequency meter 0x80020100, all four sources; again with each divider of 0x81026008 at 80 MHz
+lower1, lower2     0x81026004 [7:2] = 4, 5, 6, 8, 10, 14, 18: 160 down to 48 MHz
+raise-192, -240, -320  the same field at 3, 2 and 1: above the vendor's 160 MHz, 15 s each, writes checked by reading back
+soak-192, -240, -320   tally of those checks from the kernel log (soakcheck.sh). Three rounds of each are at 160 MHz, before and after
+air.sh, .py, air.txt   ON AIR, 4 x 2 s, needs the owner's OK each time; air-dry.txt: message sizes, then the rehearsal
+air-eval.txt       signal quality, both receivers (air.py eval); bleed.py, .txt, .png: what lies beside the band. The recordings (4 GB) are not here
+loop.patch         the new play loop, its emulator cases and the higher rate limit, on main (contains stream.patch). timing-light.patch: on top, the one-instruction log
+timing.py, timing*.txt   when each sample left: -first the first try, then the final loop, -light with the one-instruction log
+stream-loop.txt    streams with the final loop; budget.py, budget-before/-after.txt: what the error on air is made of
+air2.txt, air2-eval.txt, bleed2.txt, .png   ON AIR, 6 x 2 s with the final loop, with a video transmitter on the channel
+air3.txt, air3-eval.txt, budget3.txt, bleed3.txt, .png   ON AIR, the same six on a quiet channel; waterfall.py, .png: first loop and new loop
+messages.patch     on loop.patch: messages of 2 and 4 words, grouped, and the store timed by a read-back; holdups.txt, timing-messages.txt, stream-messages.txt (timing-long-messages.txt: up to 256 words, with the older loop)
+air4.txt, air4-eval.txt, budget4.txt, studio-*.png   ON AIR, 4 x 7.5 s, seen in wsdr-studio; carrier.py, .txt: the carrier in all recordings but air2's
+air5.txt, air5-eval.txt, bleed5.txt, .png   ON AIR, carrier calibration and three narrow signals
+fit.py, fit.txt    access time against bus period
+stream.sh, .py     transmit streams, dry: unpaced loop, then rising rates; "late" is more than 125 ns, "measured" includes start and end
+stream-240, -320   the loop as in main: 160 and 240 MHz; 320 and 240 MHz
+stream-unrolled    eight samples in a row: 320, 240 and 160 MHz
+stream-long        the same, 7.5 MS/s for 15 s at 320 MHz, feeder pace 150, 200 and 250 %
+
+PDA, one PHY word (cycles of 128 MHz between two of its 16-word steps, the usual value):
+  160 MHz  312 / 16 = 19.5  152 ns  6.6 M/s   (19.1 from 48 against 32 words)
+  192 MHz  286 / 16 = 17.9  140 ns  7.2 M/s
+  240 MHz  255 / 16 = 15.9  125 ns  8.0 M/s
+  320 MHz  226 / 16 = 14.1  110 ns  9.1 M/s
+
+Read once each, not in the files above: $MSC_CFG = 0x59294465 (PROBE; bit 1, own DMA engine, is 0); 0x81026004 = 0x13a09d11 in SDR mode
+and 0x13a09f11 under the vendor driver; 0x81026008 = 0x04222309 in both.
+
+stores.txt has 168.8 ns (21.6 cycles) for a PHY store, all later runs 162.5 ns. Why is not known.

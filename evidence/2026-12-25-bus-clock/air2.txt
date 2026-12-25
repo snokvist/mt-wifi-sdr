@@ -1,0 +1,18 @@
+SDR up: /dev/mt7921_sdr
+17:14:54 ON AIR pace 200 words a message 8
+17:14:58 before: -40.5 dBFS, strongest line -63.2; CPUs [2, 8]
+17:15:00 5 MS/s, bus 160, first: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0}; afterwards -38.6 dBFS, strongest line -58.5
+17:15:03 5 MS/s, bus 320, first: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0}; afterwards -42.3 dBFS, strongest line -62.1
+17:15:06 5 MS/s, bus 160, again: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0}; afterwards -38.4 dBFS, strongest line -59.5
+17:15:09 5 MS/s, bus 320, again: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0}; afterwards -39.2 dBFS, strongest line -58.9
+17:15:11 7.5 MS/s, bus 320: {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards -38.6 dBFS, strongest line -58.0
+17:15:15 7.5 MS/s, bus 320, 3.1 MHz wide: {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards -37.6 dBFS, strongest line -65.6
+command rc 0
+--- down
+undo: restored 342 rf, 30 mcu registers, 0 failed
+undo: restored 342 rf, 43 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
+--- kernel log, problems only
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 1 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 342 rf, 43 mcu registers, 0 failed

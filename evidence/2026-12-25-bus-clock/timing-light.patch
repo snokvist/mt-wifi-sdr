@@ -1,0 +1,28 @@
+--- a/firmware/sdr_fw.S	2026-12-25 17:09:51.718727444 +0100
++++ a/firmware/sdr_fw.S	2026-12-25 17:12:24.509508699 +0100
+@@ -14,6 +14,7 @@
+  *             the RST_CTRL pulse (FINDINGS "TX"). The host starts the tone first
+  *             (owner-approved TX tests only). 3..7 were experiments (DAC, PLAY, PROBE, BENCH, COPY; last in faf3024).
+  */
++.equ DP_TIMING, 3
+ .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
+ .equ BOOT_MAGIC, 0x41495242
+ .equ RESPONSE_XOR, 0xb1771a5d
+@@ -114,7 +115,7 @@
+ 
+     /* DPLAY, one sample. The registers are at dplay. A sample goes out a fixed time after its deadline. */
+     .macro dp_log                 /* test builds: when the store was taken, over the word just played */
+-    .ifdef DP_TIMING
++    .if DP_TIMING < 3
+     mfsr $r1, $PFMC0
+     .if DP_TIMING == 2            /* and the wait it had, in the upper half */
+     zeh33 $r1, $r1
+@@ -177,7 +178,7 @@
+     j .Lfar\@
+ .Lnear\@:
+     .endif
+-    dp_logw
++    swi $r1, [$r3 + -4]
+     add $r5, $r5, $r10
+     blez $r1, .Llate\@
+     srli $r1, $r1, 8

@@ -1,0 +1,19 @@
+1:1.5:2:200    delayed   28 in  1920; mean 1.8, max 2; sum of squares 91
+1:1.5:4:200    delayed   96 in  2176; mean 1.6, max 3; sum of squares 259
+1:1.5:8:200    delayed   29 in   896; mean 3.1, max 6; sum of squares 340
+1:1.5:16:200   delayed   86 in  1920; mean 2.5, max 10; sum of squares 1000
+1:1.5:32:200   delayed   21 in   768; mean 4.9, max 10; sum of squares 610
+4:1.4:2:200    delayed   97 in  2176; mean 2.8, max 6; sum of squares 909
+4:1.4:4:200    delayed   65 in  1280; mean 3.6, max 7; sum of squares 1004
+4:1.4:8:200    delayed   59 in   896; mean 5.7, max 11; sum of squares 2466
+4:1.4:16:200   delayed   56 in   768; mean 8.6, max 18; sum of squares 5627
+--- second session, grouped (D:RATE:WORDS:PACE:MESSAGES A DOORBELL)
+1:1.5:8:200:1  delayed  159 in  1408; mean 1.5, max 5; sum of squares 457
+1:1.5:4:200:4  delayed  164 in  2048; mean 1.5, max 4; sum of squares 417
+1:1.5:4:200:8  delayed  159 in  1920; mean 1.4, max 4; sum of squares 363
+1:1.5:4:200:16 delayed  164 in  1792; mean 1.5, max 4; sum of squares 438
+1:1.5:2:200:16 delayed  167 in  2816; mean 1.4, max 3; sum of squares 359
+1:1.5:2:200:32 delayed  179 in  2304; mean 1.4, max 3; sum of squares 405
+4:1.4:8:200:1  delayed   35 in   768; mean 5.2, max 11; sum of squares 1222
+4:1.4:4:200:8  delayed   62 in  1280; mean 3.3, max 6; sum of squares 805
+4:1.4:2:200:16 delayed   93 in  2304; mean 2.9, max 6; sum of squares 925

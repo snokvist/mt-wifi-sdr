@@ -1,0 +1,223 @@
+--- base/firmware/sdr_fw.S	2026-12-18 20:22:35.000000000 +0100
++++ exp/firmware/sdr_fw.S	2026-12-25 15:46:46.341200358 +0100
+@@ -1199,6 +1199,10 @@
+     beq $r1, $r3, 12f
+     movi $r3, 10
+     beq $r1, $r3, 13f
++    movi $r3, 11
++    beq $r1, $r3, 16f
++    movi $r3, 12
++    beq $r1, $r3, 18f
+ 1:
+     .rept 16
+     swi $r2, [$r9]
+@@ -1295,6 +1299,38 @@
+     addi $r4, $r4, -1
+     bnez $r4, 13b
+     j 8f
++18:                               /* log (cycle, value) at every change of the word at the address, into RING_SYS */
++    movi $r6, 0
++    movi $r3, -1
++19:
++    lwi $r0, [$r9]
++    mfsr $r1, $PFMC0
++    beq $r0, $r3, 20f
++    move $r3, $r0
++    swi.bi $r1, [$r7], 4
++    swi.bi $r0, [$r7], 4
++    addi $r6, $r6, 1
++    slti $r2, $r6, 500
++    beqz $r2, 21f
++20:
++    addi $r4, $r4, -1
++    bnez $r4, 19b
++21:
++    j 9f
++16:                               /* store at one address, store at another (+16 address, +20 value) */
++    lwi $r7, [$fp + MB_DAC + 16]
++    lwi $r8, [$fp + MB_DAC + 20]
++    dsb
++    mfsr $r5, $PFMC0
++17:
++    .rept 16
++    swi $r2, [$r9]
++    swi $r8, [$r7]
++    .endr
++    addi $r4, $r4, -1
++    bnez $r4, 17b
++    dsb
++    j 8f
+ 7:                                /* store + SYSRAM load (today's PLAY pair) */
+     .rept 16
+     swi $r2, [$r9]
+--- base/driver/sdr_stream.c	2026-12-18 20:22:35.000000000 +0100
++++ exp/driver/sdr_stream.c	2026-12-25 15:46:46.341306394 +0100
+@@ -874,7 +874,7 @@
+ {
+ 	struct mt7921_sdr *s = f->private_data;
+ 	struct mt792x_dev *dev = s->dev;
+-	u32 mb = SDR_MAILBOX, done, addr, op, iters, val = 0, dma = 0;
++	u32 mb = SDR_MAILBOX, done, addr, op, iters, val = 0, dma = 0, addr2 = 0, val2 = 0;
+ 	void *junk = NULL;
+ 	unsigned long end;
+ 	ssize_t ret = n;
+@@ -883,11 +883,13 @@
+ 	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
+ 		return -EINVAL;
+ 	buf[n] = 0;
+-	if (sscanf(buf, "%x %u %u %x %x", &addr, &op, &iters, &val, &dma) < 3 || op > 10 || !iters || iters > 65536)
++	if (sscanf(buf, "%x %u %u %x %x %x %x", &addr, &op, &iters, &val, &dma, &addr2, &val2) < 3 || op > 11 || !iters || iters > 65536)
+ 		return -EINVAL;
+-	if (!(((addr == 0x8308fc08 || addr == 0x02043140) && op != 4) || addr == 0x00403c00 || addr == 0x02043200 ||
+-	      ((addr == 0x02044000 || addr == 0x0204c000 || addr == 0x02054000 || addr == 0x00930000) && op == 1) ||
+-	      ((addr == 0x89020068) && (op == 1 || op == 4))))
++	/* stores: DC words (tone off), one neutral filter word with its own value only, the DMA dummy register, data RAM */
++#define B_ST(a, v) ((a) == 0x8308fc08 || (a) == 0x8309fc08 || ((a) == 0x830076c8 && (v) == 0x10000000) || \
++		    ((a) == 0x54000120 && !(v)) || (a) == 0x02043140)
++	if (op == 11 ? !(B_ST(addr, val) && B_ST(addr2, val2)) :
++	    !((B_ST(addr, val) && op != 4) || addr == 0x00403c00 || (addr == 0x89020068 && op == 1)))
+ 		return -EPERM;
+ 	/* DMA: keep the PDA writing 4 KB there meanwhile (the DPLAY ring, or ILM far past the program) */
+ 	if (dma && dma != 0x02044000 && dma != 0x0204c000 && dma != 0x02054000 && dma != 0x00930000)
+@@ -906,6 +908,8 @@
+ 	mt76_wr(dev, mb + SDR_MB_DAC + 4, op);
+ 	mt76_wr(dev, mb + SDR_MB_DAC + 8, iters);
+ 	mt76_wr(dev, mb + SDR_MB_DAC + 12, val);
++	mt76_wr(dev, mb + SDR_MB_DAC + 16, addr2);
++	mt76_wr(dev, mb + SDR_MB_DAC + 20, val2);
+ 	done = mt76_rr(dev, mb + SDR_MB_DONE);
+ 	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_BENCH);
+ 	end = jiffies + msecs_to_jiffies(2000);
+@@ -1060,6 +1064,124 @@
+ 	return ret;
+ }
+ 
++
++/* pdaphy: write "WHERE WORDS CHANGE": the PDA writes WORDS (32 or 48) words to the filter block 0x83007700 (WHERE 1) or
++ * data RAM (0), while the program logs the PDA's bytes-left counter by its cycle counter. CHANGE 1: the zero taps
++ * get 0x00010000, are read back, and a second transfer puts the neutral words back. */
++static int sdr_pdaphy_one(struct mt7921_sdr *s, u32 where, u32 words, const u32 *v)
++{
++	struct mt792x_dev *dev = s->dev;
++	u32 mb = SDR_MAILBOX, done, cnt, i, c0 = 0;
++	unsigned long end;
++	char line[200];
++	int err, l = 0;
++
++	err = sdr_pda_idle(dev);
++	if (err)
++		return err;
++	dev->mt76.queue_ops->tx_cleanup(&dev->mt76, dev->mt76.q_mcu[MT_MCUQ_FWDL], false);
++	memcpy(sdr_pda_buf, v, words * 4);
++	mt76_wr(dev, 0x54000800, where ? 0x83007700 : 0x02044000);
++	mt76_wr(dev, 0x54000804, words * 4);
++	mt76_wr(dev, mb + SDR_MB_DAC + 0, 0x54000808);
++	mt76_wr(dev, mb + SDR_MB_DAC + 4, 12);
++	mt76_wr(dev, mb + SDR_MB_DAC + 8, 6000);
++	done = mt76_rr(dev, mb + SDR_MB_DONE);
++	mt76_wr(dev, mb + SDR_MB_CMD, SDR_CMD_BENCH);
++	mt76_rr(dev, mb + SDR_MB_DONE);
++	udelay(100);
++	err = sdr_pda_queue(dev, 0, words * 4);
++	end = jiffies + msecs_to_jiffies(500);
++	while (mt76_rr(dev, mb + SDR_MB_DONE) != done + 1) {
++		if (time_after(jiffies, end)) {
++			s->err = -EIO;
++			return -EIO;
++		}
++		usleep_range(100, 200);
++	}
++	if (!err)
++		err = sdr_pda_idle(dev);
++	cnt = min(mt76_rr(dev, mb + SDR_MB_RESULT), 100u);
++	for (i = 0; i < cnt; i++) {
++		u32 c = mt76_rr(dev, 0x83c00 + 8 * i), st = mt76_rr(dev, 0x83c04 + 8 * i);
++
++		if (i == 1)
++			c0 = c;
++		l += scnprintf(line + l, sizeof(line) - l, " %d:%x", i ? (int)(c - c0) : 0, st);
++		if (l > 170 || i == cnt - 1) {
++			dev_info(dev->mt76.dev, "sdr: pdalog %s %u%s\n", where ? "PHY" : "RAM", words, line);
++			l = 0;
++		}
++	}
++	return err;
++}
++
++static ssize_t sdr_dbg_pdaphy_write(struct file *f, const char __user *ub, size_t n, loff_t *pos)
++{
++	struct mt7921_sdr *s = f->private_data;
++	struct mt792x_dev *dev = s->dev;
++	u32 where, words, change, i, v[48], w[48], bad = 0, landed = 0, want = 0;
++	char buf[32];
++	ssize_t ret = n;
++	int err;
++
++	if (n >= sizeof(buf) || copy_from_user(buf, ub, n))
++		return -EINVAL;
++	buf[n] = 0;
++	if (sscanf(buf, "%u %u %u", &where, &words, &change) != 3 || where > 1 || (words != 32 && words != 48) || change > 1)
++		return -EINVAL;
++	mutex_lock(&s->lock);
++	if (!s->up || s->streaming || s->err) {
++		ret = -EBUSY;
++		goto out;
++	}
++	for (i = 0; i < words; i++) {
++		v[i] = sdr_mcu_op(s, 0x83007700 + 4 * i, 0, 0);
++		if (v[i] && v[i] != 0x10000000)		/* not the neutral block we know: hands off */
++			bad++;
++		w[i] = v[i] ? v[i] : 0x00010000;
++	}
++	if (s->err || bad) {
++		dev_err(dev->mt76.dev, "sdr: pdaphy: block not neutral (%u), nothing written\n", bad);
++		ret = -EPERM;
++		goto out;
++	}
++	if (!sdr_pda_buf)
++		sdr_pda_buf = dma_alloc_coherent(dev->mt76.dma_dev, SDR_DPLAY_CHUNK * 4, &sdr_pda_dma, GFP_KERNEL);
++	if (!sdr_pda_buf) {
++		ret = -ENOMEM;
++		goto out;
++	}
++	if (change && where) {
++		err = sdr_pdaphy_one(s, 1, words, w);
++		for (i = 0; i < words; i++)
++			if (!v[i]) {
++				want++;
++				landed += sdr_mcu_op(s, 0x83007700 + 4 * i, 0, 0) == w[i];
++			}
++		dev_info(dev->mt76.dev, "sdr: pdaphy: %u of %u changed words landed, err %d\n", landed, want, err);
++	} else {
++		err = 0;
++	}
++	if (!err)
++		err = sdr_pdaphy_one(s, where, words, v);
++	for (i = 0, bad = 0; i < words; i++)
++		if (sdr_mcu_op(s, 0x83007700 + 4 * i, 0, 0) != v[i]) {
++			bad++;
++			sdr_mcu_op(s, 0x83007700 + 4 * i, ~0, v[i]);
++		}
++	dev_info(dev->mt76.dev, "sdr: pdaphy: %u of %u words differ after, err %d, program %s\n", bad, words, err, s->err ? "DEAD" : "alive");
++	if (err)
++		ret = err;
++out:
++	mutex_unlock(&s->lock);
++	return ret;
++}
++
++static const struct file_operations sdr_dbg_pdaphy_fops = {
++	.owner = THIS_MODULE, .open = simple_open, .write = sdr_dbg_pdaphy_write, .llseek = default_llseek,
++};
++
+ static const struct file_operations sdr_dbg_pda_fops = {
+ 	.owner = THIS_MODULE, .open = simple_open, .write = sdr_dbg_pda_write, .llseek = default_llseek,
+ };
+@@ -1111,6 +1233,7 @@
+ 	debugfs_create_file("bench", 0600, sdr_dbg, s, &sdr_dbg_bench_fops);
+ 	debugfs_create_file("copy", 0200, sdr_dbg, s, &sdr_dbg_copy_fops);
+ 	debugfs_create_file("pda", 0200, sdr_dbg, s, &sdr_dbg_pda_fops);
++	debugfs_create_file("pdaphy", 0200, sdr_dbg, s, &sdr_dbg_pdaphy_fops);
+ 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
+ 	return 0;
+ }

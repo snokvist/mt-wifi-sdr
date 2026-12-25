@@ -1,0 +1,20 @@
+[25048.250937] sdr: pdalog RAM 32 0:4 0:8008 36:e 68:25
+[25048.253174] sdr: pdaphy: 0 of 32 words differ after, err 0, program alive
+[25048.256535] sdr: pdalog RAM 32 0:4 0:780a 32:e 64:25
+[25048.258709] sdr: pdaphy: 0 of 32 words differ after, err 0, program alive
+[25048.263134] sdr: pdalog RAM 48 0:4 0:c008 39:400a 104:25
+[25048.266373] sdr: pdaphy: 0 of 48 words differ after, err 0, program alive
+[25048.269724] sdr: pdalog PHY 32 0:4 0:8008 620:25
+[25048.271910] sdr: pdaphy: 0 of 32 words differ after, err 0, program alive
+[25048.278522] sdr: pdalog PHY 32 0:4 0:182a 312:25
+[25048.280680] sdr: pdaphy: 0 of 32 words differ after, err 0, program alive
+[25048.285067] sdr: pdalog PHY 48 0:4 0:c008 615:182a 927:25
+[25048.288304] sdr: pdaphy: 0 of 48 words differ after, err 0, program alive
+[25048.292662] sdr: pdalog PHY 48 0:4 0:582a 608:25
+[25048.295506] sdr: pdaphy: 42 of 42 changed words landed, err 0
+[25048.296661] sdr: pdalog PHY 48 0:4 0:582a 608:25
+[25048.299911] sdr: pdaphy: 0 of 48 words differ after, err 0, program alive
+[25048.303251] sdr: pdalog PHY 32 0:4 0:c 622:25
+[25048.305116] sdr: pdaphy: 28 of 28 changed words landed, err 0
+[25048.306271] sdr: pdalog PHY 32 0:4 0:182a 312:25
+[25048.308440] sdr: pdaphy: 0 of 32 words differ after, err 0, program alive

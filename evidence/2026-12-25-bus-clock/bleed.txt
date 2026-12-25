@@ -1,0 +1,41 @@
+5 MS/s, bus 160: band 3.12 MHz wide, -16.3 dBFS; receiver's floor -52.8 dB to it
+   copy -1 at -5.0 MHz (100 % of it seen): -18.0 dB to the signal, its peak -12.0 dBr at -3.95 MHz; plain hold, no filter: -14.5
+   copy -2 at -10.0 MHz (100 % of it seen): -34.4 dB to the signal, its peak -28.7 dBr at -8.95 MHz; plain hold, no filter: -21.1
+   shoulder 0.2-1.2 MHz below the band: -26.7 dBr; between band and copy, lowest -27.8 dBr
+   everything seen below the band: -17.4 dB to the signal
+5 MS/s, bus 320: band 3.12 MHz wide, -16.5 dBFS; receiver's floor -52.8 dB to it
+   copy -1 at -5.0 MHz (100 % of it seen): -17.9 dB to the signal, its peak -11.8 dBr at -3.95 MHz; plain hold, no filter: -14.5
+   copy -2 at -10.0 MHz (100 % of it seen): -34.2 dB to the signal, its peak -28.2 dBr at -8.95 MHz; plain hold, no filter: -21.1
+   shoulder 0.2-1.2 MHz below the band: -29.7 dBr; between band and copy, lowest -31.3 dBr
+   everything seen below the band: -17.5 dB to the signal
+6.5 MS/s, bus 320: band 4.06 MHz wide, -16.5 dBFS; receiver's floor -51.5 dB to it
+   copy -1 at -6.5 MHz (100 % of it seen): -19.8 dB to the signal, its peak -13.3 dBr at -5.17 MHz; plain hold, no filter: -14.5
+   copy -2 at -13.0 MHz (83 % of it seen): -37.6 dB to the signal, its peak -26.3 dBr at -14.32 MHz; plain hold, no filter: -22.4
+   shoulder 0.2-1.2 MHz below the band: -24.6 dBr; between band and copy, lowest -26.4 dBr
+   everything seen below the band: -19.0 dB to the signal
+7.5 MS/s, bus 320: band 4.69 MHz wide, -16.7 dBFS; receiver's floor -50.8 dB to it
+   copy -1 at -7.5 MHz (100 % of it seen): -20.9 dB to the signal, its peak -14.1 dBr at -5.88 MHz; plain hold, no filter: -14.5
+   copy -2 at -15.0 MHz (36 % of it seen): -32.1 dB to the signal, its peak -21.2 dBr at -14.27 MHz; plain hold, no filter: -23.3
+   shoulder 0.2-1.2 MHz below the band: -24.9 dBr; between band and copy, lowest -29.0 dBr
+   everything seen below the band: -19.9 dB to the signal
+=== receiver on bus 8 (above: bus 2)
+5 MS/s, bus 160: band 3.12 MHz wide, -23.7 dBFS; receiver's floor -47.4 dB to it
+   copy -1 at -5.0 MHz (100 % of it seen): -17.7 dB to the signal, its peak -11.8 dBr at -3.89 MHz; plain hold, no filter: -14.5
+   copy -2 at -10.0 MHz (100 % of it seen): -34.0 dB to the signal, its peak -28.2 dBr at -8.88 MHz; plain hold, no filter: -21.1
+   shoulder 0.2-1.2 MHz below the band: -26.7 dBr; between band and copy, lowest -27.7 dBr
+   everything seen below the band: -17.2 dB to the signal
+5 MS/s, bus 320: band 3.12 MHz wide, -24.3 dBFS; receiver's floor -47.0 dB to it
+   copy -1 at -5.0 MHz (100 % of it seen): -17.6 dB to the signal, its peak -11.4 dBr at -3.89 MHz; plain hold, no filter: -14.5
+   copy -2 at -10.0 MHz (100 % of it seen): -33.6 dB to the signal, its peak -27.5 dBr at -8.89 MHz; plain hold, no filter: -21.1
+   shoulder 0.2-1.2 MHz below the band: -29.7 dBr; between band and copy, lowest -31.2 dBr
+   everything seen below the band: -17.2 dB to the signal
+6.5 MS/s, bus 320: band 4.06 MHz wide, -24.2 dBFS; receiver's floor -45.8 dB to it
+   copy -1 at -6.5 MHz (100 % of it seen): -19.5 dB to the signal, its peak -12.9 dBr at -5.19 MHz; plain hold, no filter: -14.5
+   copy -2 at -13.0 MHz (83 % of it seen): -36.9 dB to the signal, its peak -25.6 dBr at -14.31 MHz; plain hold, no filter: -22.4
+   shoulder 0.2-1.2 MHz below the band: -24.4 dBr; between band and copy, lowest -26.1 dBr
+   everything seen below the band: -18.7 dB to the signal
+7.5 MS/s, bus 320: band 4.69 MHz wide, -25.3 dBFS; receiver's floor -44.1 dB to it
+   copy -1 at -7.5 MHz (100 % of it seen): -20.4 dB to the signal, its peak -13.7 dBr at -5.83 MHz; plain hold, no filter: -14.5
+   copy -2 at -15.0 MHz (36 % of it seen): -32.0 dB to the signal, its peak -21.3 dBr at -14.27 MHz; plain hold, no filter: -23.3
+   shoulder 0.2-1.2 MHz below the band: -25.1 dBr; between band and copy, lowest -28.8 dBr
+   everything seen below the band: -19.5 dB to the signal

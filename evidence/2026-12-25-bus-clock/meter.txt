@@ -1,0 +1,22 @@
+SDR up: /dev/mt7921_sdr
+rest         src0 08911313 count  4883 =  160.01 MHz; src1 189104c4 count  1220 =   39.98 MHz; src2 289004c4 count  1220 =   39.98 MHz NOT READY; src3 389004c4 count  1220 =   39.98 MHz NOT READY;
+rest         src0 08911313 count  4883 =  160.01 MHz; src1 189104c4 count  1220 =   39.98 MHz; src2 289004c4 count  1220 =   39.98 MHz NOT READY; src3 389004c4 count  1220 =   39.98 MHz NOT READY;
+div0 80      src0 08911313 count  4883 =  160.01 MHz; src1 189104c4 count  1220 =   39.98 MHz; src2 289004c4 count  1220 =   39.98 MHz NOT READY; src3 389004c4 count  1220 =   39.98 MHz NOT READY;
+div1 80      src0 08911313 count  4883 =  160.01 MHz; src1 189104c4 count  1220 =   39.98 MHz; src2 289004c4 count  1220 =   39.98 MHz NOT READY; src3 389004c4 count  1220 =   39.98 MHz NOT READY;
+div2 80      src0 08911313 count  4883 =  160.01 MHz; src1 189104c4 count  1220 =   39.98 MHz; src2 289004c4 count  1220 =   39.98 MHz NOT READY; src3 389004c4 count  1220 =   39.98 MHz NOT READY;
+reg 04222309 meter 000004c4
+88000200 00000000
+88000210 00000006
+88000214 00000000
+88000218 00000000
+8800040c 80000000
+88000430 00000000
+88000440 00000001
+81021400 01006714
+8102601c 00001000
+80020110 00000000
+--- down
+undo: restored 315 rf, 26 mcu registers, 0 failed
+undo: restored 315 rf, 28 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

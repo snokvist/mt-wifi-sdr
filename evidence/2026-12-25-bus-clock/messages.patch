@@ -1,0 +1,111 @@
+--- a/firmware/sdr_fw.S
++++ a/firmware/sdr_fw.S
+@@ -14,6 +14,7 @@
+  *             the RST_CTRL pulse (FINDINGS "TX"). The host starts the tone first
+  *             (owner-approved TX tests only). 3..7 were experiments (DAC, PLAY, PROBE, BENCH, COPY; last in faf3024).
+  */
++.equ DP_TIMING, 1
+ .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
+ .equ BOOT_MAGIC, 0x41495242
+ .equ RESPONSE_XOR, 0xb1771a5d
+@@ -115,6 +116,8 @@
+     /* DPLAY, one sample. The registers are at dplay. A sample goes out a fixed time after its deadline. */
+     .macro dp_log                 /* test builds: when the store was taken, over the word just played */
+     .ifdef DP_TIMING
++    lwi $r1, [$r9]                /* a load waits until the store is through */
++    bitci $r1, $r1, 0             /* and this for the load */
+     mfsr $r1, $PFMC0
+     .if DP_TIMING == 2            /* and the wait it had, in the upper half */
+     zeh33 $r1, $r1
+--- a/driver/sdr_stream.c
++++ a/driver/sdr_stream.c
+@@ -127,12 +127,65 @@
+  * ends. At 125 the thread needed 93 % at 5 MS/s, and with every CPU busy most streams broke off. debugfs dplay_pace. */
+ static u32 sdr_dplay_pace = 150;
+ 
++/* Messages queued for one doorbell while DPLAY streams. debugfs dplay_batch */
++static u32 sdr_dplay_batch = 1;
++
++/* Queue the rest of a transfer, OFF to LEN, in messages of PIECE bytes, sdr_dplay_batch at a time, GAP ns a message. Takes back what
++ * is sent by itself: these entries own nothing, and mt76's cleanup reads the index once for each. */
++static int sdr_pda_feed(struct mt792x_dev *dev, u32 off, u32 len, u32 piece, u32 gap)
++{
++	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
++	u32 batch = clamp(sdr_dplay_batch, 1u, 32u), i, n, idx;
++	ktime_t next = ktime_get(), end = ktime_add_ms(next, 20);
++
++	while (off < len) {
++		n = min(batch, DIV_ROUND_UP(len - off, piece));
++		while (ktime_before(ktime_get(), next))
++			cpu_relax();
++		next = ktime_add_ns(ktime_get(), gap * n);
++		while (q->queued + n + 2 >= q->ndesc) {
++			bool late = ktime_after(ktime_get(), end);
++
++			idx = readl(&q->regs->dma_idx);
++			spin_lock_bh(&q->lock);
++			i = (idx + q->ndesc - q->tail) % q->ndesc;
++			if (i <= q->queued) {
++				q->tail = idx;
++				q->queued -= i;
++			}
++			spin_unlock_bh(&q->lock);
++			if (late && q->queued + n + 2 >= q->ndesc)
++				return -ETIMEDOUT;
++		}
++		spin_lock_bh(&q->lock);
++		for (i = 0; i < n; i++, off += piece) {
++			struct mt76_queue_entry *e = &q->entry[q->head];
++			struct mt76_desc *d = &q->desc[q->head];
++
++			memset(e, 0, sizeof(*e));
++			e->skip_buf0 = true;
++			e->skip_buf1 = true;
++			e->wcid = 0xffff;
++			WRITE_ONCE(d->buf0, cpu_to_le32(lower_32_bits(sdr_pda_dma) + off));
++			WRITE_ONCE(d->buf1, 0);
++			WRITE_ONCE(d->info, 0);
++			WRITE_ONCE(d->ctrl, cpu_to_le32(FIELD_PREP(MT_DMA_CTL_SD_LEN0, min(piece, len - off)) | MT_DMA_CTL_LAST_SEC0));
++			q->head = (q->head + 1) % q->ndesc;
++			q->queued++;
++		}
++		wmb();
++		writel(q->head, &q->regs->cpu_idx);
++		spin_unlock_bh(&q->lock);
++	}
++	return 0;
++}
++
+ /* Host -> data RAM: aim the PDA once and send LEN bytes, as one message (PERIOD 0) or while DPLAY plays at PERIOD (1/256 cycle) as
+  * spaced small ones. Waits for the last transfer first and for this one after, so on return the words are in place. */
+ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 len, u32 period)
+ {
+ 	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
+-	u32 piece = period ? round_down(clamp_t(u32, sdr_dplay_chunk, 8, SDR_DPLAY_CHUNK), 8) * 4 : len;
++	u32 piece = period ? rounddown_pow_of_two(clamp_t(u32, sdr_dplay_chunk, 2, SDR_DPLAY_CHUNK)) * 4 : len;
+ 	u32 gap = div_u64((u64)piece / 4 * min(period, 6554u) * 3125,
+ 			  1024 * clamp(sdr_dplay_pace, 100u, 1000u));	/* ns */
+ 	ktime_t next;
+@@ -152,6 +205,14 @@
+ 	memcpy(sdr_pda_buf, data, len);
+ 	mt76_wr(dev, 0x54000800, addr);
+ 	mt76_wr(dev, 0x54000804, len);
++	if (gap) {
++		err = sdr_pda_feed(dev, 0, len, piece, gap);
++		if (err) {
++			sdr_pda_bad = true;	/* armed but not fed */
++			return err;
++		}
++		return sdr_pda_idle(dev);
++	}
+ 	next = ktime_get();
+ 	for (off = 0; off < len; off += n) {
+ 		n = min(len - off, piece);
+@@ -1227,6 +1288,7 @@
+ 	if (!s->chip->mt7961) {
+ 		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+ 		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
++		debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
+ 		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+ 		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
+ 		debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);

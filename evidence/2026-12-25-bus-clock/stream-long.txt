@@ -1,0 +1,28 @@
+SDR up: /dev/mt7921_sdr
+16:29:43 CPUs [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]
+16:29:43 --- feeder pace 150 %
+16:29:43 --- setting bus D = 1, 320 MHz
+16:29:43 reg 13a09d05, meter 320.05 MHz
+16:29:44   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:29:52    7.50 MS/s FAIL  7.48 measured,   60.5 M samples, late 325034 (5367.6 ppm), worst 0.54 us, end 4, gaps 0, ring low 0, sum WRONG/short, feeder CPU 0 %, errno EPIPE
+16:29:52 back: reg 13a09d11, meter 160.01 MHz
+16:29:52 --- feeder pace 200 %
+16:29:52 --- setting bus D = 1, 320 MHz
+16:29:52 reg 13a09d05, meter 320.05 MHz
+16:29:52   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:30:07    7.50 MS/s ok    7.45 measured,  112.1 M samples, late 604027 (5355.1 ppm), worst 0.54 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 91 %
+16:30:09    8.00 MS/s FAIL  7.80 measured,   16.4 M samples, late 121048 (7329.5 ppm), worst 0.59 us, end 4, gaps 0, ring low 0, sum WRONG/short, feeder CPU 0 %, errno EPIPE
+16:30:09 back: reg 13a09d11, meter 160.01 MHz
+16:30:09 --- feeder pace 250 %
+16:30:09 --- setting bus D = 1, 320 MHz
+16:30:09 reg 13a09d05, meter 320.05 MHz
+16:30:09   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:30:24    7.50 MS/s FAIL  7.48 measured,  112.5 M samples, late 604055 (5354.9 ppm), worst 0.54 us, end 1, gaps 1, ring low 14333, sum right, feeder CPU 90 %
+16:30:25 back: reg 13a09d11, meter 160.01 MHz
+16:30:25 end: reg 13a09d11
+stream.py rc 0
+--- down
+undo: restored 342 rf, 31 mcu registers, 0 failed
+undo: restored 315 rf, 30 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

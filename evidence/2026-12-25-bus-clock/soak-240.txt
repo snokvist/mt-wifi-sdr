@@ -1,0 +1,48 @@
+    755 pdaphy: 42 of 42 changed words landed, err 0
+    755 pdaphy: 28 of 28 changed words landed, err 0
+    755 pdaphy: 0 of 48 words differ after, err 0, program alive
+    755 pdaphy: 0 of 32 words differ after, err 0, program alive
+    631 pdalog PHY 32 255:25
+    399 pdalog PHY 48 500:25
+    332 pdalog PHY 48 499:25
+    139 pdalog PHY 32 256:25
+    110 pdalog PHY 32 506:25
+    107 pdalog PHY 48 759:25
+    107 pdalog PHY 32 504:25
+     97 pdalog PHY 48 761:25
+     95 pdalog PHY 32 508:25
+     94 pdalog PHY 48 501:25
+     94 pdalog PHY 32 502:25
+     93 pdalog PHY 32 507:25
+     87 pdalog PHY 48 763:25
+     80 pdalog PHY 48 757:25
+     77 pdalog PHY 48 756:25
+     75 pdalog PHY 48 758:25
+     68 pdalog PHY 32 501:25
+     59 pdalog PHY 32 503:25
+     55 pdalog PHY 48 760:25
+     54 pdalog PHY 48 762:25
+     53 pdalog PHY 32 505:25
+     43 pdalog PHY 32 509:25
+     32 pdalog PHY 48 764:25
+     17 pdalog PHY 48 755:25
+     14 pdalog PHY 32 500:25
+      1 pdalog PHY 48 934:25
+      1 pdalog PHY 48 932:25
+      1 pdalog PHY 48 926:25
+      1 pdalog PHY 48 608:25
+      1 pdalog PHY 32 621:25
+      1 pdalog PHY 32 619:25
+      1 pdalog PHY 32 617:25
+      1 pdalog PHY 32 312:25
+--- anything else from the driver or PCIe:
+      2 mt7921e 0000:02:00.0: ASIC revision: 79220010
+      1 mt7921e 0000:02:00.0: HW/SW Version: 0x8a108a10, Build Time: 20260224103145a
+      1 mt7921e 0000:02:00.0: sdr: 2g band state: 281 registers (err 0)
+      1 mt7921e 0000:02:00.0: sdr: PDA 00000025 00000000, 9008 bytes to 0091b000
+      1 mt7921e 0000:02:00.0: sdr: program running, PHY power-on returned 0x0
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 315 rf, 28 mcu registers, 0 failed
+      1 mt7921e 0000:02:00.0: sdr: up: /dev/mt7921_sdr
+      1 mt7921e 0000:02:00.0 wlp2s0: renamed from wlan0
+      1 mt7921e 0000:02:00.0: WM Firmware Version: ____000000, Build Time: 20260224103233
+      1 workqueue: mt7921_init_work [mt7921_common] hogged CPU for >10000us 11 times, consider switching to WQ_UNBOUND
