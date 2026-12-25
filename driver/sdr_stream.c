@@ -335,6 +335,9 @@ static bool sdr_tx_dry;
 static bool sdr_tx_mt7921;
 module_param(sdr_tx_mt7921, bool, 0444);
 MODULE_PARM_DESC(sdr_tx_mt7921, "SDR mode: with sdr_tx, also let the MT7921 transmit. Never tried before 2026-12-25; without it only dry");
+static uint sdr_tx_mt7921_power;
+module_param(sdr_tx_mt7921_power, uint, 0444);
+MODULE_PARM_DESC(sdr_tx_mt7921_power, "SDR mode: the highest transmit strength the MT7921 may be asked for, up to 80; default 0, the lowest");
 
 /* May the transmitter be switched on? */
 static bool sdr_tx_air(const struct mt7921_sdr *s)
@@ -699,7 +702,7 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
 				dev_err(s->dev->mt76.dev, "sdr: tx: %08x is %08x, not %08x: nothing sent\n", sdr_tx_on[i][0], before[i], idle[i]);
 				return -EBUSY;
 			}
-		if (s->tx_power)		/* the lowest step only */
+		if (s->tx_power > min_t(u32, sdr_tx_mt7921_power, SDR_TX_POWER_MAX))
 			return -ERANGE;
 	}
 	/* Left over from something that failed or was killed: "before" would switch it on again at the end */
@@ -1278,7 +1281,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	case MT7921_SDR_TX_GAIN:
 		if (get_user(power, (u32 __user *)uarg))
 			ret = -EFAULT;
-		else if (power > SDR_TX_POWER_MAX)
+		else if (power > (s->chip->mt7961 ? min_t(u32, sdr_tx_mt7921_power, SDR_TX_POWER_MAX) : SDR_TX_POWER_MAX))
 			ret = -EINVAL;
 		else
 			s->tx_power = power;
@@ -1288,7 +1291,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EFAULT;
 		else if (s->band < 0 || s->band >= ARRAY_SIZE(s->tx_null))
 			ret = -ERANGE;
-		else if (abs(null.i) > 64 * 64 || abs(null.q) > 64 * 64)
+		else if (abs(null.i) > 128 * 64 || abs(null.q) > 128 * 64)
 			ret = -EINVAL;
 		else
 			s->tx_null[s->band] = null;
