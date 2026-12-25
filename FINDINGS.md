@@ -624,6 +624,36 @@ For analog FPV, whose channels go up to 5945 MHz.
   SNR 20.6 / 20.7 / 20.6 / 20.1 dB, no QPSK bit error, quiet after each. With both values the level is 8 to 10 dB lower and the leftover carrier 14 to 16 dB stronger against the tone than in "Transmit channels"; why is not known.
 - **Not shown:** a real signal above 5850 MHz and its level against an 8812BU. (The drops at the end of `mt7922.txt` and `mt7921.txt` are `top5.py`'s own pauses between reads.)
 
+## The play loop in the driver, 2026-12-25 (`evidence/2026-12-25-play-loop/`)
+
+What came of the next section, and how to use it. MT7922. The signal quality is from the bursts there, with the same program image (SHA256 `7591bd73`); the driver around it was checked with the transmitter off only.
+
+| Stream | Before | Now, bus 160 MHz (default) | Now, bus 320 MHz (`sdr_tx_fast=1`) |
+|:--|--:|--:|--:|
+| 5 MS/s, SNR on air | 24.7 dB | 27.1, 27.2 dB | 34.3, 34.2 dB |
+| 7.5 MS/s, SNR on air | not possible | not possible | 29.4 dB |
+| 1.6 MHz wide signal: SNR, first copy | not measured | not measured | 37.2 dB, -30.0 dB from 6.7 MHz on (sent at 7.5 MS/s) |
+| Highest rate | 5.85 MS/s | 5.85 MS/s | 7.53 MS/s |
+
+- **What was wrong:** the program looked at the clock every 4 cycles, so every sample was up to 4 cycles late, and it did a block's work in one go at its start. Both are gone.
+- **What still limits it:** messages from the PC hold up single samples on the chip's bus (5 to 11 cycles). They can't be shorter than 8 words, as the card takes only about 1.25 M messages a second.
+- **What to do for a clean signal:** send narrow signals at the highest rate; measure the carrier null after every start of SDR mode (it moved by up to 9 DAC steps, which costs 9 dB at 5 MS/s); check that the channel is empty.
+- **Not known:** hours at 320 MHz, receiving at 320 MHz, a second card, the MT7921 (its image has the new loop too, but it doesn't transmit), and 480 MHz, which was never tried.
+
+**Checked with the transmitter off** (`run.sh`, `check.py`; `check-3.txt` is the final code): 41 of 41 checks passed, 18 without the overclock and 23 with it, on one card, one SDR session for each mode.
+
+| | Bus 160 MHz | Bus 320 MHz |
+|:--|:--|:--|
+| Streams of 3 s from 50 kS/s to the highest rate | no sample late | no sample late |
+| 240 s without a break | 5 MS/s, 1.2 G samples, none late | 7.5 MS/s, 1.8 G samples, none late |
+| 20 s at the highest rate with other programs on every CPU | no cut | no cut |
+| Bursts, rates too high or too low refused, sender killed, receiving afterwards | as it should be | as it should be; the bus back at 160 MHz each time |
+
+- **What the checks found on the way.** A single burst at 7.53 MS/s ran dry after 5.4 s (`check-1.txt`): bursts are fed at normal priority, so they stay at 5.85 MS/s. A 240 s stream at 7.5 MS/s was cut three times (`check-2.txt`; by the kernel log within 3 s, while the PC had
+  other work): the feeder needs 90 % of a CPU there, and the kernel most likely took it away for the other programs (docs/quirks.md). With a busy loop on every CPU it was cut 10 times in 11 s; now, with 16 words a message whenever time is short, not in 2 x 14 s and 20 s (`load.txt`).
+- **The price of that isn't measured:** with 16 words a message the worst samples are held up about twice as long, so the signal is probably a little less clean while the PC is busy. On a quiet PC it happened 3 times in 14 s. It works at every rate and without the overclock too.
+- One of these streams had a gap of silence (`load.txt`): the sending program was late, which no feeder can cure.
+
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
 
 MT7922, transmitter off in every run except "On air" at the end. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s

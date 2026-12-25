@@ -59,6 +59,8 @@
 .equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
 .equ RING_D_END, 0x0205c000
 .equ TX_ARM, 0x830ad4d0       /* +0, +8: back to 01010101 and on again restarts a TX path that went off by itself */
+.equ DP_NOPS, 40               /* DPLAY: the longest wait to the cycle, in cycles */
+.equ DP_LEAD, -2              /* cycles that dp_run takes more than dp_sample from the deadline to the store (measured) */
 .equ DP_TAG, 0x4000            /* DPLAY: spare bit of a ring word, set by the host on odd laps */
 
 /* Mailbox offsets (driver/sdr_internal.h keeps the same names) */
@@ -110,25 +112,69 @@
 .Lskip\@:
     .endm
 
-    /* DPLAY: one sample outside its loop (registers as there), r6 counted per sample */
-    .macro dp_sample
+    /* DPLAY, one sample. The registers are at dplay. A sample goes out a fixed time after its deadline. */
+    /* The word (r2) and how long to wait for its deadline (r1, 1/256 cycle), in an order that waits for no load */
+    .macro dp_fetch
     lwi.bi $r2, [$r3], 4
-    bitci $r2, $r2, DP_TAG
-    add $lp, $lp, $r2
-.Lwait\@:
     mfsr $r1, $PFMC0
-    slli $r1, $r1, 8
-    sub $r1, $r1, $r5
-    bltz $r1, .Lwait\@
+    bitci $r2, $r2, DP_TAG
+    sub_slli $r1, $r5, $r1, 8
+    add $lp, $lp, $r2
+    .endm
+    /* Between pieces of the block's work: looks at the counter every ~4 cycles, so up to that much late. Leaves r0 and r4 alone.
+     * r7: the worst lateness (negative) */
+    .macro dp_sample
+    dp_fetch
+    bgtz $r1, .Lwait\@
+.Lgo\@:
     swi $r2, [$r9]
     add $r5, $r5, $r10
-    addi $r6, $r6, -1
-    slti $r0, $r1, 4096
-    add $r15, $r15, $r0
-    slt $r0, $r7, $r1
-    beqz $r0, .Lworst\@
-    move $r7, $r1
-.Lworst\@:
+    min $r7, $r7, $r1
+    .subsection 1
+.Lwait\@:
+    mfsr $r1, $PFMC0
+    sub_slli $r1, $r5, $r1, 8
+    bgtz $r1, .Lwait\@
+    j .Lgo\@
+    .previous
+    .endm
+    /* r3 up to r4 (at least one), to the cycle: the wait is a jump into a row of nops, one cycle each. fp: the store after them.
+     * Never more than a period to wait here, as the sample before went out after its own deadline; FAR 0 is for periods of at most
+     * DP_NOPS cycles, FAR 1 first waits until it is that near. So the jump stays in the row, as long as the wait doesn't wrap, 65 ms late:
+     * every block starts with a check for half of that. r15: samples 16 cycles late or more. */
+    .macro dp_run far, out
+    .align 3
+.Lrun\@:
+    dp_fetch
+    .if \far
+.Lfar\@:
+    sltsi $r0, $r1, (DP_NOPS << 8)
+    bnez $r0, .Lnear\@
+    mfsr $r1, $PFMC0
+    sub_slli $r1, $r5, $r1, 8
+    j .Lfar\@
+.Lnear\@:
+    .endif
+    add $r5, $r5, $r10
+    blez $r1, .Llate\@
+    srli $r1, $r1, 8
+    sub_slli $r1, $fp, $r1, 2
+    ret $r1                       /* not jr: that is 2 cycles faster whenever it goes where it went last */
+    .align 3
+    .rept DP_NOPS
+    nop
+    .endr
+dp_store\far:
+    swi $r2, [$r9]
+    bne $r3, $r4, .Lrun\@
+    j \out
+.Llate\@:
+    swi $r2, [$r9]
+    min $r7, $r7, $r1
+    sltsi $r1, $r1, -4095
+    add $r15, $r15, $r1
+    bne $r3, $r4, .Lrun\@
+    j \out
     .endm
     /* Credit CR9 progress (mod 65536) to produced units, track the poll gap and the backlog
      * against consumed units; jump to stream_gap if either would let ICAP lap the DMA. r0, r1, r3. */
@@ -518,17 +564,18 @@ stream_publish:
     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
      * store is on the bus; the host fills the ring through the download agent;
      * a word's bit 14 is its lap's parity, so the program sees in data RAM whether the next words are there. Blocks of
-     * 4096, a sixth of the ring. The block's work (pointer wrap, time limit, SYSRAM store of the played count, check) is
-     * spread over its first 8 samples and loads nothing from SYSRAM: such a load waits behind the DC stores and put one
-     * or two samples a block ~0.1-0.3 us late, where the wrong QPSK symbols sat. The 8 are played before the check, so
-     * it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
+     * 4096, a sixth of the ring. The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
+     * spread over its first DP_HEAD samples, no more than about five instructions between two, or they go out late: at 7.5 MS/s
+     * a sample has 17 cycles. It loads nothing from SYSRAM: such a load waits behind the DC stores. The first 11 are played
+     * before the check, so it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
      * +44: the tag bit, or 0 to repeat one ring.
      * +28, +52: endless. Count and start move on with every block, so count never runs out and max us limits how far the
      * program may fall behind; it ends when the host stops feeding.
      * +0: blocks between two re-arms of the TX path (TX_ARM): now and then the PHY switches it off by itself.
-     * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 left in
-     * the block, r5 deadline, r6 left in all, r7 worst lateness, r10 period, r15 samples on time (< 16 cycles),
-     * lp sum of the words played (+76, the host checks it). */
+     * Host: +8/+12 null, +16 period (1/256 cycle), +20 count, +24 max us. r2 sample, r3 ring pointer, r4 where dp_run ends,
+     * r5 deadline, r6 left when the block began (after its work: when the next one begins), r7 worst lateness (negative),
+     * r10 period, r15 samples 16+ cycles late, fp mailbox, in dp_run its store, lp sum of the words played (+76, the host checks it). */
+    .equ DP_HEAD, 23
 dplay:
     movi $r0, 0xf8
     swi $r0, [$fp + MB_PHASE]
@@ -566,10 +613,9 @@ dplay:
     slli $r0, $r0, 7
     swi $r0, [$r8 + 20]
     lwi $r10, [$fp + MB_DAC + 16]
-    load32 $r3, RING_D
-    movi $r0, 0
-    swi $r0, [$r8 + 72]           /* the tag of this lap's words */
+    load32 $r3, RING_D_END        /* as if a lap were over: the first block wraps, and the tag becomes 0 */
     lwi $r0, [$fp + MB_DAC + 44]
+    swi $r0, [$r8 + 72]           /* the tag of this lap's words */
     swi $r0, [$r8 + 76]
     lwi $r0, [$fp + MB_DAC + 0]   /* re-arm TX every so many blocks; 0: never */
     swi $r0, [$r8 + 80]
@@ -586,62 +632,86 @@ dplay:
     addi $r5, $r5, 256
     slli $r5, $r5, 8
 dp_block:
-    load32 $r0, RING_D_END
-    bne $r3, $r0, 1f
-    load32 $r3, RING_D
-    lwi $r0, [$r8 + 72]           /* a new lap: the other tag */
-    lwi $r1, [$r8 + 76]
-    xor $r0, $r0, $r1
-    swi $r0, [$r8 + 72]
-1:
-    slti $r0, $r6, 16
+    slti $r0, $r6, 32
     bnez $r0, dp_tail
+    sethi $r0, (RING_D_END >> 12)
+    bne $r3, $r0, 1f
+    sethi $r3, (RING_D >> 12)
+1:
+    addi $r5, $r5, (DP_LEAD << 8) /* as late as in dp_run */
     dp_sample
-    mfsr $r0, $PFMC0
-    lwi $r1, [$r8 + 16]
-    sub $r0, $r0, $r1
-    lwi $r1, [$r8 + 20]
-    slt $r0, $r0, $r1
-    beqz $r0, dp_deadline
+    load32 $fp, MAILBOX
+    sethi $r0, 0xc0000            /* 32.8 ms late: it won't catch up, and at 65 the wait would wrap. (Not caught: 65 ms lost inside one block) */
     dp_sample
-    lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
-    lwi $r1, [$r8 + 92]
-    add $r0, $r0, $r1
-    swi $r0, [$r8 + 16]
+    slts $r0, $r7, $r0
+    addi $r4, $r6, -2
+    bnez $r0, dp_deadline
     dp_sample
-    lwi $r1, [$r8 + 68]
-    sub $r1, $r1, $r6
-    swi $r1, [$fp + MB_DAC + 48]
+    sethi $r0, (RING_D >> 12)     /* a new lap: the other tag */
+    addi $r0, $r0, 12
+    sub $r0, $r0, $r3
     dp_sample
-    lwi $r0, [$r8 + 88]           /* endless: so does the count; played = count - left stays right */
-    lwi $r1, [$r8 + 68]
-    add $r6, $r6, $r0
-    add $r1, $r1, $r0
-    swi $r1, [$r8 + 68]
-    dp_sample
-    movi $r1, (4096 + 16 - 5)     /* the last word that must be there: 5 of this block are out */
-    slt $r0, $r6, $r1
+    lwi $r4, [$r8 + 76]
     beqz $r0, 1f
-    move $r1, $r6
+    movi $r4, 0
 1:
-    slli $r1, $r1, 2
-    add $r4, $r3, $r1
-    addi $r4, $r4, -4
     dp_sample
-    lwi $r1, [$r8 + 72]
-    load32 $r0, RING_D_END
-    slt $r0, $r4, $r0
-    bnez $r0, 1f
-    load32 $r0, (RING_D_END - RING_D)
-    sub $r4, $r4, $r0
-    lwi $r0, [$r8 + 76]
-    xor $r1, $r1, $r0
-1:
-    lwi $r4, [$r4]
+    lwi $r0, [$r8 + 72]
+    xor $r4, $r4, $r0
+    swi $r4, [$r8 + 72]
+    dp_sample
+    movi $r0, (4096 + 16)         /* the last word that must be there; 6 of this block are out */
+    min $r0, $r0, $r6
+    slli $r0, $r0, 2
+    dp_sample
+    add $r0, $r0, $r3
+    addi $r0, $r0, -(4 * 7 + 4)
+    dp_sample
+    sethi $r1, (RING_D_END >> 12)
+    slt $r1, $r0, $r1
+    bnez $r1, 1f
+    sethi $r1, ((RING_D_END - RING_D) >> 12)
+    sub $r0, $r0, $r1
+    dp_sample
+    lwi $r1, [$r8 + 76]
     xor $r4, $r4, $r1
     dp_sample
-    andi $r4, $r4, DP_TAG
-    bnez $r4, dp_underrun
+    j 2f
+1:
+    dp_sample
+    dp_sample
+2:
+    lwi $r0, [$r0]
+    xor $r0, $r0, $r4
+    andi $r0, $r0, DP_TAG
+    dp_sample
+    addi $r4, $r6, -11            /* left, if it ends here */
+    bnez $r0, dp_underrun
+    mfsr $r0, $PFMC0
+    lwi $r4, [$r8 + 16]
+    dp_sample
+    sub $r0, $r0, $r4
+    lwi $r4, [$r8 + 20]
+    slt $r0, $r0, $r4
+    dp_sample
+    addi $r4, $r6, -13
+    beqz $r0, dp_deadline
+    lwi $r0, [$r8 + 68]
+    sub $r0, $r0, $r6
+    dp_sample
+    swi $r0, [$fp + MB_DAC + 48]
+    dp_sample
+    lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
+    lwi $r4, [$r8 + 92]
+    add $r0, $r0, $r4
+    dp_sample
+    swi $r0, [$r8 + 16]
+    lwi $r0, [$r8 + 88]           /* endless: so does the count; played = count - left stays right */
+    lwi $r4, [$r8 + 68]
+    dp_sample
+    add $r6, $r6, $r0
+    add $r4, $r4, $r0
+    swi $r4, [$r8 + 68]
     dp_sample
     lwi $r0, [$r8 + 80]
     beqz $r0, 1f
@@ -659,67 +729,62 @@ dp_block:
     load32 $r0, 0x111f1f00
     swi $r0, [$r1 + 8]
 1:
-    movi $r4, (4096 - 8)
-    slt $r0, $r6, $r4
-    beqz $r0, 1f
-    move $r4, $r6
-1:
+    dp_sample
+    movi $r4, 4096
+    min $r4, $r4, $r6
     sub $r6, $r6, $r4
-    j dp_loop
-dp_tail:                          /* the last < 16 samples: everything at once */
-    mfsr $r0, $PFMC0
-    lwi $r1, [$r8 + 16]
-    sub $r0, $r0, $r1
-    lwi $r1, [$r8 + 20]
-    slt $r0, $r0, $r1
-    beqz $r0, dp_deadline
-    lwi $r1, [$r8 + 68]           /* played = count - left */
-    sub $r1, $r1, $r6
-    swi $r1, [$fp + MB_DAC + 48]
+    dp_sample
+    slli $r4, $r4, 2
+    add $r4, $r4, $r3
+    addi $r4, $r4, -(4 * (DP_HEAD - 3))
+    dp_sample
+    load32 $r0, (DP_NOPS << 8)
+    slt $r0, $r0, $r10
+    dp_sample
+    sethi $fp, hi20(dp_store0)
+    ori $fp, $fp, lo12(dp_store0)
+    dp_sample
+    addi $r5, $r5, -(DP_LEAD << 8)
+    bnez $r0, dp_go_far
+    dp_run 0, dp_block
+dp_go_far:
+    sethi $fp, hi20(dp_store1)
+    ori $fp, $fp, lo12(dp_store1)
+    dp_run 1, dp_block
+dp_tail:                          /* the last < 32 samples: everything at once */
+    load32 $fp, MAILBOX
+    move $r4, $r6
+    movi $r0, 1
+    beqz $r6, dp_exit
+    sethi $r0, (RING_D_END >> 12)
+    bne $r3, $r0, 1f
+    sethi $r3, (RING_D >> 12)
+    lwi $r0, [$r8 + 72]
+    lwi $r1, [$r8 + 76]
+    xor $r0, $r0, $r1
+    swi $r0, [$r8 + 72]
+1:
     slli $r0, $r6, 2
-    add $r0, $r3, $r0
-    addi $r0, $r0, -4
-    lwi $r0, [$r0]
+    add $r4, $r3, $r0
+    lwi $r0, [$r4 + -4]
     lwi $r1, [$r8 + 72]
     xor $r0, $r0, $r1
     andi $r0, $r0, DP_TAG
-    bnez $r0, dp_underrun
-    move $r4, $r6
+    bnez $r0, dp_tail_empty
     movi $r6, 0
-dp_loop:
-    lwi.bi $r2, [$r3], 4
-    bitci $r2, $r2, DP_TAG
-    add $lp, $lp, $r2
-3:
-    mfsr $r1, $PFMC0
-    slli $r1, $r1, 8
-    sub $r1, $r1, $r5
-    bltz $r1, 3b
-    swi $r2, [$r9]
-    add $r5, $r5, $r10
-    slti $r0, $r1, 4096
-    add $r15, $r15, $r0
-    slt $r0, $r7, $r1
-    beqz $r0, 1f
-    move $r7, $r1
-1:
-    addi $r4, $r4, -1
-    bnez $r4, dp_loop
-    bnez $r6, dp_block
-    movi $r3, 1
+    j dp_go_far                   /* a play of < 32 samples starts here, 256 cycles before its first: too far for the row */
+dp_tail_empty:
+    move $r4, $r6
+dp_underrun:
+    movi $r0, 4
     j dp_exit
 dp_deadline:
-    movi $r3, 3
-    j dp_exit
-dp_underrun:
-    movi $r3, 4
-dp_exit:
-    move $r4, $r6                 /* left, for dplay_end */
+    movi $r0, 3
+dp_exit:                          /* r0 the end, r4 left */
+    move $r3, $r0
+    subri $r7, $r7, 0
     swi $r7, [$r8 + 32]
-    lwi $r0, [$r8 + 68]
-    sub $r0, $r0, $r6
-    sub $r0, $r0, $r15
-    swi $r0, [$r8 + 28]
+    swi $r15, [$r8 + 28]
     swi $lp, [$fp + MB_DAC + 76]
     j dplay_end
 dplay_end:

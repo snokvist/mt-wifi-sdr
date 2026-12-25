@@ -57,14 +57,28 @@ cleaner way for data.
      The same goes for classes 4 and 5 in the receive test of A.2; repeating those sends nothing from the MT7922, but an 8812BU has to transmit.
    - Against it: [1] (notes/07) saw classes 4 to 6 change the MT7921's transmitter by writing the class alone. Low odds.
 2. **Clock divider switched on while the tone runs**, and **other sources in `0x830ad4d8`**. Switched on before the start, the divider left no tone, only the weak carrier. Both need a driver change. Low odds.
-3. **The new play loop into the driver** (`evidence/2026-12-25-bus-clock/loop.patch`). *Host and card, transmitter off, then a few seconds on air.*
-   - Why: no late samples and exact timing also at the vendor's 160 MHz bus, where 5 MS/s runs now. To do: a long stream, bursts, the MT7921's image, 50 kS/s to 5.85 MS/s.
-   - Small gains left: the first samples of a block, up to 0.4 dB. Rates that divide 128 MHz didn't help (5.12 MS/s).
-   - The carrier null after each start: it moved by 9 steps in Q between two starts, which costs 9 dB at 5 MS/s. A second of tone with known offsets and a receiver gives it (`air.py`, set 4). Without a receiver: not known how.
-4. **The bus at 320 MHz for 5 MS/s.** 5 to 7 dB better on air with the new loop, two pairs in turns. To do: a run of minutes, receiving; then the divider set by the driver through the undo log. The owner decides whether to overclock for keeps.
-5. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
-6. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
+3. **Send every signal at the highest rate.** *Host only, then a few seconds on air.* The biggest gain for the least work.
+   - Why: a 1.6 MHz wide signal has its first copy at -30 dB when sent at 7.5 MS/s, at -17 dB at 2.5 MS/s, with the same SNR. Works at the vendor's bus clock too, up to 5.85 MS/s (there not measured).
+   - To do: `sdr_tx.py` (and wifi-sdr, once it transmits with this card) takes the signal at its own rate and brings it to 5.85 or 7.5 MS/s with a filter.
+4. **The carrier null after each start.** *A second of tone, and a receiver.*
+   - Why: it moved by 9 DAC steps in Q between two starts; 25 instead of 34 dB SNR at 5 MS/s.
+   - `evidence/2026-12-25-bus-clock/air.py` (set 4) measures it with an RTL8812BU in 1 s, to 0.1 step in simulation. To do: a tool of its own, and a way to give the driver the result instead of adding it to the samples.
+   - Open: what moves it (the start itself, temperature, where the antennas are), and whether the card can measure it without a second receiver.
+5. **The bus at 320 MHz for longer.** *Transmitter off.* An hour or more, a second card, and receiving at it. Only then think about making it the default; the owner decides.
+6. **The first samples of a block**, up to 0.4 dB at 5 MS/s: they still leave up to about 10 cycles off. Small.
+7. **Weaker than the lowest power step.** *Host only, then a few seconds on air.* Asked for by the owner.
+   - Now: `TX_GAIN` only goes up, 0 to 80 in 0.12 dB steps, 9.5 dB in all; 0 is what nearly every test used. Below that only smaller samples help, 6 dB for every halving, and the carrier leak and the rounding to the DAC's steps stay as they are.
+   - To do: a level in dB in `sdr_tx.py` that uses both; measure SNR and carrier from 0 down to -30 dB. Then look for a real attenuator in the A-die's transmit gain (not known whether we can reach one), which would keep the SNR.
+8. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
+9. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
    Its second processor probably shares the bus (inferred), so that alone is no reason. Where its bus divider is, is not known.
+10. **A feeder that sleeps instead of waiting busily.** *Transmitter off, then a few seconds on air.* First of the performance work the owner wants.
+   - Why: at 7.5 MS/s the feeder takes 90 % of a CPU, mostly waiting between messages. That is why it can lose the CPU, and why it falls back to 16 words a message then.
+   - Idea: queue a whole chunk (2048 words, 256 messages of 8) with one doorbell and sleep while the card works it off. The card takes about 1.25 M messages a second and 7.5 MS/s needs 0.94 M, so it sets the pace itself (inferred). Groups of 4 already
+     ran at 7.5 MS/s with 81 % of a CPU, still waiting busily. To do: a queue longer than its 128 entries, a timer, then the CPU load, the held-up samples (`messages.patch`, `holdups.txt`) and runs with load on all CPUs.
+   - Risk: messages in a row could hold up more samples than evenly spaced ones. At 7.5 MS/s a sample has only about 2 cycles to spare to catch up.
+11. **Signal quality measured per change**: 8 against 16 words, evenly spaced against grouped, all at 320 MHz and in turns in one session. *A few seconds on air.*
+12. **Where the ceiling is.** 7.53 MS/s is the program's loop (17 cycles), 8.42 the PHY store at 320 MHz, both measured. 480 MHz would give 9.9 M stores/s (calculated); never tried, not approved, and the loop would then need under 13 cycles a sample.
 
 ## C. Reading the MT7922's firmware
 

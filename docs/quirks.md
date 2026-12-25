@@ -210,4 +210,30 @@ Recovery: cold boot. Status: switching bit 2 on is verified; the drain has not b
 
 **Cause.** The transfer slows the DC store's bus path and stores queue there; `$PFMC0` only times the issue (inferred).
 
-**Fix.** 128-byte messages, evenly spaced. Judge timing on air (`air_sweep.py`, `air_eval.py`). Status: verified.
+**Fix.** 32-byte messages, evenly spaced; shorter ones are more than the card can take (about 1.25 M messages a second). Judge timing on air (`air_sweep.py`, `air_eval.py`), or read the DC word back after each store:
+the load waits until the store is through (`evidence/2026-12-25-bus-clock/messages.patch`). Neither `dsb` nor a second store does. Status: verified.
+
+## A stream at 7.5 MS/s breaks off about once a second on a busy PC
+
+**Symptom.** End 4 (ring empty), in the one run counted mostly 0.96 s after each start, when other programs run on every CPU; without them minutes without a cut.
+
+**Cause.** The feeder is a real-time thread and needs 90 % of a CPU at 8 words a message, more beside a busy sibling. If the other programs on that CPU get less than 50 ms a second, the kernel's fair server gives it to them at once (inferred from the
+rhythm and from what cures it; not traced).
+
+**Fix.** 16 words a message while less than 7 % is left over (`sdr_dplay_wide`). Status: verified with the transmitter off (`evidence/2026-12-25-play-loop/load.txt`); what 16 words do to the signal at 320 MHz isn't measured.
+
+## A jump that is sometimes 2 cycles faster
+
+**Symptom.** Of samples paced by a computed `jr`, one in five left 1 to 2 cycles early.
+
+**Cause.** The branch predictor: `jr` is faster when it goes where it went last (every one of 23,000 logged samples fits).
+
+**Fix.** `ret` with the same register takes the same time always. Status: verified.
+
+## A branch to another section destroys `$r15`
+
+**Symptom.** In the emulator, a jump to a wild address (it never ran on the card).
+
+**Cause.** For a target it can't place, the assembler turns the branch into a long jump through `$ta`, which is `$r15`, without a word.
+
+**Fix.** Keep both in one section (`.subsection`). `fw_emu.py` counts the jumps through registers. Status: verified.
