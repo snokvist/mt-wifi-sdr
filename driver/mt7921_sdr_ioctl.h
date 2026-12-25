@@ -73,6 +73,13 @@ struct mt7921_sdr_tx {
 /* Transmit gain for the next bursts and streams: 0 (the lowest, and what every open() starts with) to 80, even steps of 0.12 dB, 9.5 dB in
  * all (measured with samples up to 1/4 of full scale). -EINVAL above. */
 #define MT7921_SDR_TX_GAIN	_IOW('S', 9, __u32)
+/* Against the carrier: added to everything sent in the band that is tuned (-ERANGE where there is no transmitting), silence included, in 1/64 of a
+ * DAC step, the unit of the samples; at most 64 steps (-EINVAL). Stays until sdr-down, for all programs. The best value differs from one start of SDR
+ * mode to the next: tools/tx_null.py measures it. -EBUSY during a transmit stream. */
+struct mt7921_sdr_tx_null {
+	__s16 i, q;
+};
+#define MT7921_SDR_TX_NULL	_IOW('S', 13, struct mt7921_sdr_tx_null)
 
 /* Transmit stream from chain 0, as long as wanted: TX_START (samples/s, as in struct mt7921_sdr_tx) switches the transmitter on,
  * write() takes interleaved __s16 I, Q (scaled as there), TX_STOP sends what is left and switches it off. Same conditions as

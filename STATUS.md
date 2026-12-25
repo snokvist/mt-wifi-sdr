@@ -38,7 +38,7 @@ steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FIN
    The core's 128 MHz cycle counter ($PFMC0, found by command 5 PROBE) paces PLAY cleanly at any rate up to
    2 MS/s (`--play-clock cycles`). DC-word stores cap at ~5.9 MS/s (BENCH); interpolation runs the DAC at 4.5 MS/s.
    DPLAY (data RAM ring fed by the download agent) streams arbitrary I/Q at 5 MS/s on air (QPSK: 0-1 of ~204000 symbols wrong, EVM 5-6 %) and B/W FM video, 7 s at a time.
-   **`MT7921_SDR_TX`** sends one burst of int16 I/Q safely (`tools/sdr_tx.py`; off unless `SDR_TX=1 tools/sdr-up.sh`): killed or not, the
+   **`MT7921_SDR_TX`** sends one burst of int16 I/Q safely (`burst()` in `tools/sdr_tx.py`; off unless `SDR_TX=1 tools/sdr-up.sh`): killed or not, the
    carrier goes off. DPLAY is the only TX command left; the DAC, PLAY and BENCH experiments above are at `faf3024` (results.txt 90).
    **Transmit stream** (`MT7921_SDR_TX_START`, `write()`, `TX_STOP`; `... | tools/sdr_tx.py - RATE SECONDS`): as long as wanted, with silence whenever nothing is
    written: continuous signals and packets with gaps. On air: 60 s without a break, all packets received, and quiet after every way it can end (FINDINGS "Transmit stream").
@@ -46,7 +46,8 @@ steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FIN
    Once wifi-sdr uses it, the single burst and debugfs `play` can go.
    The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and the driver looks every 10 ms whether TX is still on. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested from 0 to 80 with tones and data at 1/4 of full scale: `MT7921_SDR_TX_GAIN`, 0 at every open. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores or the PDA.
    **New play loop** (2026-12-25; FINDINGS "The play loop in the driver"): samples leave on their cycle, but for the first 23 of each 4096, 27 instead of 24.7 dB SNR at 5 MS/s. `SDR_TX_FAST=1` overclocks the chip's bus while transmitting: 34 dB at 5 MS/s, and up to
-   7.53 MS/s (29 dB). Off by default. The feeder sleeps between groups of messages: about a fifth of a CPU instead of 80 to 90 %, no cuts on a loaded PC (FINDINGS "The feeder sleeps"; not on air yet). Next: ROADMAP B.3 (narrow signals at the highest rate) and B.4 (carrier null after each start).
+   7.53 MS/s (29 dB). Off by default. The feeder sleeps between groups of messages: about a fifth of a CPU instead of 80 to 90 %, no cuts on a loaded PC (FINDINGS "The feeder sleeps"), and on air within 0.4 dB of the old one, which debugfs `dplay_batch` 0 brings back. `sdr_tx.py` brings every signal to the highest rate and has a level in dB, `tx_null.py` takes the carrier off after
+   each start (FINDINGS "Sending at the highest rate"). On air: conversion, level and carrier work. Next: more margin for the feeder (ROADMAP B.10), how far the carrier null drifts (B.4).
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

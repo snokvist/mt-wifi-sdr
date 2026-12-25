@@ -1,0 +1,23 @@
+SDR up: /dev/mt7921_sdr
+5805 MHz before: quiet, strongest line at the carrier -93 dBFS
+tx_null.py: the tone was not received
+no correction set
+--- session
+19:23:58 dry
+19:24:01 before: quiet
+19:24:04 7.5 MS/s, old feeder, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:06 7.5 MS/s, sleeping feeder, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:09 7.5 MS/s, old feeder, again, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:12 7.5 MS/s, sleeping feeder, again, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:15 5 MS/s, old feeder, GAIN 0: {'samples': 9500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:17 5 MS/s, sleeping feeder, GAIN 0: {'samples': 9500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:20 5 MS/s brought to 7.5, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:23 2.5 MS/s brought to 7.5, +0 dB, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:26 2.5 MS/s brought to 7.5, -10 dB, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:29 2.5 MS/s brought to 7.5, -20 dB, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:31 2.5 MS/s brought to 7.5, -30 dB, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:34 2.5 MS/s brought to 7.5, +6 dB, GAIN 51: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+19:24:37 2.5 MS/s brought to 7.5, +9.5 dB, GAIN 80: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}; afterwards quiet
+rc 0
+WiFi back: wlp2s0
+down rc 0

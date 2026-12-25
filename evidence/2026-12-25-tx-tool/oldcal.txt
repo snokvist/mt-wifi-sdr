@@ -1,0 +1,2 @@
+calibration
+receiver 2 powers [-24.  -18.  -17.8 -15.6 -25.4] left I -0.30 Q +8.37, size 9.31

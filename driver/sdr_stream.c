@@ -293,8 +293,8 @@ static u32 sdr_tx_word(const struct mt7921_sdr *s, u32 x)
 {
 	s32 i = (s16)x, q = (s16)(x >> 16);
 
-	q = (q * sdr_tx_cal[s->band].qq + i * sdr_tx_cal[s->band].qi + (1 << 19)) >> 20;
-	i = (i + 32) >> 6;
+	q = (q * sdr_tx_cal[s->band].qq + i * sdr_tx_cal[s->band].qi + s->tx_null[s->band].q * 16384 + (1 << 19)) >> 20;
+	i = (i + s->tx_null[s->band].i + 32) >> 6;
 	return ((i + sdr_tx_cal[s->band].i0) & 0xfff) | ((q + sdr_tx_cal[s->band].q0) & 0xfff) << 16;
 }
 
@@ -1100,6 +1100,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 	struct mt7921_sdr_gain g;
 	struct mt7921_sdr_info info = {};
 	struct mt7921_sdr_tx tx;
+	struct mt7921_sdr_tx_null null;
 	bool was;
 	long ret = 0;
 	u64 hz;
@@ -1111,7 +1112,7 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 		return -ENODEV;
 	}
 	if (sdr_txs_task && (cmd == MT7921_SDR_START || cmd == MT7921_SDR_TUNE || cmd == MT7921_SDR_GAIN || cmd == MT7921_SDR_CHAIN ||
-			     cmd == MT7921_SDR_TX || cmd == MT7921_SDR_TX_START)) {
+			     cmd == MT7921_SDR_TX || cmd == MT7921_SDR_TX_START || cmd == MT7921_SDR_TX_NULL)) {
 		mutex_unlock(&s->lock);
 		return -EBUSY;
 	}
@@ -1196,6 +1197,16 @@ static long sdr_fioctl(struct file *f, unsigned int cmd, unsigned long arg)
 			ret = -EINVAL;
 		else
 			s->tx_power = power;
+		break;
+	case MT7921_SDR_TX_NULL:
+		if (copy_from_user(&null, uarg, sizeof(null)))
+			ret = -EFAULT;
+		else if (s->band < 0 || s->band >= ARRAY_SIZE(s->tx_null))
+			ret = -ERANGE;
+		else if (abs(null.i) > 64 * 64 || abs(null.q) > 64 * 64)
+			ret = -EINVAL;
+		else
+			s->tx_null[s->band] = null;
 		break;
 	case MT7921_SDR_TX_AHEAD:
 		if (get_user(ahead, (u32 __user *)uarg))

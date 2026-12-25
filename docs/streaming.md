@@ -163,7 +163,7 @@ what happens when the thread or the PC stops. It also ends once it is 33 ms behi
 
 ### Feeding the card
 
-A chunk goes to the card in messages of 8 words. The thread queues 60 of them with one doorbell, sleeps until the next group is due by a fixed schedule and goes on (`sdr_pda_feed()`), so it needs about a fifth of a CPU instead of 80 to 90 %. A message takes the card 800 ns:
+A chunk goes to the card in messages of 8 words. The thread queues 60 of them with one doorbell, sleeps until the next group is due by a fixed schedule and goes on (`sdr_pda_feed()`), so it needs about a fifth of a CPU instead of 80 to 90 %. Each message is two buffers of 4 words: with one the card at times moves several in a row, which holds up a sample by up to a whole period at 7.5 MS/s. A message takes the card 750 to 800 ns:
 queued faster, they only wait there, so at 7.5 MS/s the card sets the pace, and a chunk takes at least 205 of its 273 us. Below 6.7 MS/s they are spaced at 150 % of the play rate (of 5 MS/s below that) on average; when the ring is a chunk below its usual lowest level they go as fast as the card takes them.
 A held-up thread still ends the stream (end 4): the card looks ahead a block at a time, so it has at least 1.6 ms at 7.5 MS/s, 2.1 at 5.85 and 2.4 at 5.
 
@@ -176,4 +176,6 @@ next words, time limit, count) is cut into pieces between the first 23 samples o
 `mt7921e.sdr_tx_fast=1` (`SDR_TX_FAST=1 tools/sdr-up.sh`) raises the chip's bus from 160 to 320 MHz while the transmitter is on, and sets it back when it is off again (`sdr_tx_bus()`). A store then takes 15 instead of 21 cycles: cleaner at any rate, and up to
 7.53 instead of 5.85 MS/s (streams; a single burst, fed at normal priority, stays at 5.85). It is an overclock: off by default, MT7922 only, no reception at it. The numbers are in FINDINGS, "The play loop in the driver".
 
-Samples are held until the next one, so the signal repeats at every multiple of the sample rate. **Send a narrow signal at a high rate:** 1.6 MHz wide at 7.5 MS/s has its first copy at -30 dB and 6.7 MHz away, at 2.5 MS/s at -17 dB and 1.7 MHz away.
+`MT7921_SDR_TX_NULL` moves the word that means zero, against the carrier: for the ring's first filling, for silence (rounded to whole DAC steps) and for every sample. `tools/tx_null.py` finds the value.
+
+Samples are held until the next one, so the signal repeats at every multiple of the sample rate. **Send a narrow signal at a high rate** (`tools/sdr_tx.py` does): 1.6 MHz wide at 7.5 MS/s has its first copy at -30 dB and 6.7 MHz away, at 2.5 MS/s at -17 dB and 1.7 MHz away.
