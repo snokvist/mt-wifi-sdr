@@ -3,6 +3,7 @@
 """Take the carrier off the MT7922's transmit signal: measure what is left of it and give the driver the correction (MT7921_SDR_TX_NULL).
 TRANSMITS a tone for 1 s, then 0.4 s to check it; owner-approved tests only. SDR mode must be up with SDR_TX=1. The best value changes
 from one start of SDR mode to the next, so run it after each. The driver keeps it until sdr-down.
+It is right only where the receiver stands: elsewhere 3 to 4 steps were left (2026-12-25).
 
 usage: tx_null.py RXTEST USB_BUS [--port P] [--mhz MHZ] [--gain GAIN] [--rxgain DB] [--dir DIR]     needs numpy
        tx_null.py --sim                                                                              only the arithmetic, nothing is sent

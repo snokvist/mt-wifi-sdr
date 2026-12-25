@@ -298,3 +298,8 @@
 - Transmitter off throughout, the session for on air (`evidence/2026-12-25-tx-tool/air.py`) rehearsed with both 8812BUs. FINDINGS "Sending at the highest rate".
 - On air at 19:34, once, 22 s, with the owner's OK: 11 of 11 bursts, quiet after each, 0 failed undo entries. Conversion, levels and the carrier work; the sleeping feeder costs 3 dB at 7.5 MS/s, so nothing merged.
 - The 3 dB: a few samples up to 19 cycles late, because the card moves several queued messages in a row. Each message is two buffers now. On air at 20:22, once, 9 s, with the owner's OK: 29.0 / 28.9 dB against 29.3 / 29.2 with the old feeder.
+
+## 2026-12-25: More margin for the feeder; carrier over time; +3 and +6 dB
+
+- The driver follows the card by the clock between its reports: the feeder may be held up for 2.2 instead of 1.7 ms at 7.5 MS/s. Transmitter off. A review found that the estimate could run ahead with an adjusted clock; fixed before it was used on air.
+- On air at 20:43, once, with the owner's OK: the carrier was steady over 2 minutes but differs between two receivers; +3 and +6 dB with full samples showed no distortion at the further receiver; +9.5 not sent, the closer receiver was at its limit.

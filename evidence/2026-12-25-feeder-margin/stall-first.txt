@@ -1,0 +1,22 @@
+# First comparison, 20:30, transmitter off, with an earlier test build (its patch: the first version of the estimate, commit 807b0dc, plus switches).
+# clock N = position from the reports only, as in main at cfb55bc; Y = first version of the estimate. chunk = words sent at a time. 2 s each.
+7.50 MS/s, clock Y, chunk 2048, held up    0 us,   0 times: cuts   0, gaps 0, late 0, ring low 20480, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up    0 us,   0 times: cuts  15, gaps 0, late 0, ring low 0, end 4, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 1400 us,  43 times: cuts   0, gaps 0, late 0, ring low 10240, end 1, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 1400 us,  43 times: cuts   0, gaps 0, late 0, ring low 10855, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 1400 us,  37 times: cuts  30, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 1700 us,  42 times: cuts   0, gaps 0, late 0, ring low 8192, end 1, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 1700 us,  42 times: cuts   0, gaps 0, late 0, ring low 8618, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 1700 us,  36 times: cuts  34, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 2000 us,  40 times: cuts   3, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 2000 us,  41 times: cuts   0, gaps 0, late 0, ring low 6384, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 2000 us,  38 times: cuts  38, gaps 0, late 0, ring low 0, end 4, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 2200 us,  29 times: cuts  26, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 2200 us,  41 times: cuts   0, gaps 0, late 0, ring low 4799, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 2200 us,  38 times: cuts  38, gaps 0, late 0, ring low 0, end 4, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 2400 us,  29 times: cuts  28, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 2400 us,  33 times: cuts  18, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 2400 us,  38 times: cuts  38, gaps 0, late 0, ring low 0, end 4, errno 0
+7.50 MS/s, clock N, chunk 2048, held up 2700 us,  29 times: cuts  29, gaps 0, late 0, ring low 0, end 4, errno 0
+7.50 MS/s, clock Y, chunk 2048, held up 2700 us,  29 times: cuts  28, gaps 0, late 0, ring low 0, end 1, errno 0
+7.50 MS/s, clock Y, chunk 1024, held up 2700 us,  38 times: cuts  38, gaps 0, late 0, ring low 0, end 4, errno 0

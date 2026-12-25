@@ -1,0 +1,30 @@
+SDR up: /dev/mt7921_sdr
+5805 MHz before: quiet, strongest line at the carrier -93 dBFS
+carrier against the tone: [-30.4 -17.7 -21.1 -20.4 -17.3] dB; left: I +2.98, Q -3.12 DAC steps
+after the correction: [-51.1 -47.1] dB, 18.3 dB lower
+5805 MHz afterwards: quiet, strongest line at the carrier -93 dBFS
+correction set: I -2.98, Q +3.12 DAC steps
+20:43:59 ON AIR drift
+20:44:10 idle, 2 s: receiver 2: I -0.87, Q +0.02 steps left (0.25 by the plain tone); receiver 8: I +2.64, Q -1.90 steps left (3.66 by the plain tone);
+20:44:17 idle, 9 s: receiver 2: I +0.14, Q +0.89 steps left (0.34 by the plain tone); receiver 8: I +2.72, Q -1.69 steps left (3.50 by the plain tone);
+20:44:37 idle, 29 s: receiver 2: I -0.05, Q +0.13 steps left (0.31 by the plain tone); receiver 8: I +2.91, Q -1.14 steps left (3.51 by the plain tone);
+20:45:07 idle, 59 s: receiver 2: I -0.56, Q +0.49 steps left (0.36 by the plain tone); receiver 8: I +2.82, Q -1.60 steps left (3.62 by the plain tone);
+20:46:07 idle, 119 s: receiver 2: I +0.46, Q +0.16 steps left (0.26 by the plain tone); receiver 8: I +3.06, Q -1.59 steps left (3.59 by the plain tone);
+20:46:18 burst, 127 s:
+20:46:25 after the burst, 137 s: receiver 2: I -0.30, Q +1.61 steps left (0.68 by the plain tone); receiver 8: I +2.68, Q -1.32 steps left (3.06 by the plain tone);
+20:46:31 after the burst, 144 s: receiver 2: I -0.03, Q +0.76 steps left (0.79 by the plain tone); receiver 8: I +2.71, Q -1.47 steps left (3.01 by the plain tone);
+20:46:51 after the burst, 163 s: receiver 2: I -0.17, Q +1.00 steps left (0.76 by the plain tone); receiver 8: I +2.38, Q -1.42 steps left (2.96 by the plain tone);
+drift rc 0
+20:46:52 ON AIR strength
+20:46:56 +0 dB (GAIN 0), receiver 2: level -16.1 dBFS (+0.0), beside the band -42.5 dB (at 0 dB -42.5), highest sample 0.36 of full scale
+20:46:57 +0 dB (GAIN 0), receiver 8: level -25.6 dBFS (+0.0), beside the band -42.1 dB (at 0 dB -42.1), highest sample 0.13 of full scale
+20:46:59 +3 dB (GAIN 25), receiver 2: level -13.1 dBFS (+3.0), beside the band -42.5 dB (at 0 dB -42.5), highest sample 0.48 of full scale
+20:47:00 +3 dB (GAIN 25), receiver 8: level -22.5 dBFS (+3.0), beside the band -42.7 dB (at 0 dB -42.1), highest sample 0.18 of full scale
+20:47:03 +6 dB (GAIN 51), receiver 2: level -10.1 dBFS (+6.0), beside the band -39.5 dB (at 0 dB -42.5), highest sample 0.56 of full scale
+20:47:03 +6 dB (GAIN 51), receiver 8: level -19.4 dBFS (+6.1), beside the band -42.8 dB (at 0 dB -42.1), highest sample 0.26 of full scale
+20:47:04 STOPPED: stopped, no stronger step: receiver 2: the signal spreads
+strength rc 1
+undo: restored 342 rf, 30 mcu registers, 0 failed
+undo: restored 315 rf, 42 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
