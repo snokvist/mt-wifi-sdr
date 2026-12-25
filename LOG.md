@@ -303,3 +303,7 @@
 
 - The driver follows the card by the clock between its reports: the feeder may be held up for 2.2 instead of 1.7 ms at 7.5 MS/s. Transmitter off. A review found that the estimate could run ahead with an adjusted clock; fixed before it was used on air.
 - On air at 20:43, once, with the owner's OK: the carrier was steady over 2 minutes but differs between two receivers; +3 and +6 dB with full samples showed no distortion at the further receiver; +9.5 not sent, the closer receiver was at its limit.
+
+## 2026-12-25: Receiving on another channel while the card sends
+
+- On air at 21:35, once, with the owner's OK, 11 s: sending at 5805 MHz leaves an RTL8812BU beside it undisturbed at 2437 MHz and raises its noise by up to 5 dB on 5 GHz. FINDINGS.
