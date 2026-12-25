@@ -121,8 +121,8 @@ out:
 /* 5.85 MS/s: a DC store takes 21.6 cycles. 50 kS/s: the program looks at its deadline once per 4096 samples.
  * With the bus at 320 MHz (sdr_tx_fast) a store takes 15.2, and the program needs 17 to be exact: 7.53 MS/s */
 #define SDR_DPLAY_MIN_PERIOD	5600
-/* The MT7921's bus is slower: 4.20 M stores a second or 4.00, which of the two is settled each time the driver is loaded (2026-12-25). So at most
- * 3.95 MS/s there, see sdr_tx_period(). */
+/* The MT7921's bus is slower: 4.20 M stores a second or 4.00, which of the two is settled each time the driver is loaded or the clock switched
+ * (2026-12-25), so at most 3.95 MS/s. At 160 MHz 6.40 M: enough for this period. See sdr_chips[]. */
 #define SDR_DPLAY_FAST_PERIOD	(17 * 256)
 #define SDR_DPLAY_MAX_PERIOD	(128 * 256 * 20)
 
@@ -324,11 +324,9 @@ MODULE_PARM_DESC(sdr_tx, "SDR mode: allow MT7921_SDR_TX and TX_START on the chan
  * Raised only while the transmitter is on: 320 has run for minutes, not for days, and receiving at it was never tried. */
 static bool sdr_tx_fast;
 module_param(sdr_tx_fast, bool, 0444);
-MODULE_PARM_DESC(sdr_tx_fast, "SDR mode: overclock the chip's bus from 160 to 320 MHz while transmitting: cleaner, and up to 7.53 instead of 5.85 MS/s (MT7922, experimental)");
+MODULE_PARM_DESC(sdr_tx_fast, "SDR mode: overclock the chip's bus while transmitting. MT7922, 160 to 320 MHz: cleaner, and up to 7.53 instead of 5.85 MS/s. MT7921, 80 to 160 MHz: up to 5.85 instead of 3.95 (experimental)");
 #define SDR_BUS_CLK		0x81026004
 #define SDR_BUS_DIV		GENMASK(7, 2)
-#define SDR_BUS_160		FIELD_PREP(SDR_BUS_DIV, 4)
-#define SDR_BUS_320		FIELD_PREP(SDR_BUS_DIV, 1)
 
 /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
 static bool sdr_tx_dry;
@@ -337,12 +335,6 @@ static bool sdr_tx_dry;
 static bool sdr_tx_air(const struct mt7921_sdr *s)
 {
 	return sdr_tx && !sdr_tx_dry && !s->chip->mt7961;
-}
-
-/* The MT7921's bus clock has not been looked at: left alone there */
-static bool sdr_tx_overclock(const struct mt7921_sdr *s)
-{
-	return sdr_tx_fast && !s->chip->mt7961;
 }
 
 static unsigned long sdr_tx_look;	/* jiffies of the next look */
@@ -612,15 +604,16 @@ static int sdr_tx_off(struct mt7921_sdr *s, const u32 *before)
  * else may run at an unknown clock: dead as well, and the undo log tries again at sdr-down. */
 static int sdr_tx_bus(struct mt7921_sdr *s, bool fast)
 {
-	const u32 want = fast ? SDR_BUS_320 : SDR_BUS_160;
+	const u32 vendor = FIELD_PREP(SDR_BUS_DIV, s->chip->bus), want = fast ? FIELD_PREP(SDR_BUS_DIV, s->chip->bus_fast) : vendor;
+	const u32 mhz = 960 / (FIELD_GET(SDR_BUS_DIV, want) + 2);
 	u32 v;
 
-	if (!sdr_tx_overclock(s))
+	if (!sdr_tx_fast)
 		return 0;
 	s->err = 0;
 	if (fast) {
 		v = sdr_mcu_op(s, SDR_BUS_CLK, 0, 0);
-		if (s->err || (v & SDR_BUS_DIV) != SDR_BUS_160) {
+		if (s->err || (v & SDR_BUS_DIV) != vendor) {
 			dev_err(s->dev->mt76.dev, "sdr: tx: the bus clock is not as expected (%08x, err %d)\n", v, s->err);
 			return -EIO;
 		}
@@ -629,10 +622,10 @@ static int sdr_tx_bus(struct mt7921_sdr *s, bool fast)
 			return -ENOSPC;
 	}
 	v = sdr_mcu_op(s, SDR_BUS_CLK, SDR_BUS_DIV, want);
-	dev_dbg(s->dev->mt76.dev, "sdr: tx: bus clock register %08x, %u MHz wanted\n", v, fast ? 320 : 160);
+	dev_dbg(s->dev->mt76.dev, "sdr: tx: bus clock register %08x, %u MHz wanted\n", v, mhz);
 	if (!s->err && (v & SDR_BUS_DIV) == want)
 		return 0;
-	dev_err(s->dev->mt76.dev, "sdr: tx: bus clock register %08x after setting it to %u MHz (err %d)\n", v, fast ? 320 : 160, s->err);
+	dev_err(s->dev->mt76.dev, "sdr: tx: bus clock register %08x after setting it to %u MHz (err %d)\n", v, mhz, s->err);
 	if (fast)
 		sdr_tx_bus(s, false);
 	else
@@ -651,12 +644,12 @@ static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 		;
 	if (i == ARRAY_SIZE(sdr_tx_mhz))
 		return -ERANGE;
-	if (rate < 50000 || rate > (s->chip->mt7961 ? 3950000 : sdr_tx_overclock(s) ? 7530000 : 5850000))
+	if (rate < 50000 || rate > (sdr_tx_fast ? s->chip->tx_max_fast : s->chip->tx_max))
 		return -EINVAL;
 	if (s->streaming || s->dead)
 		return s->dead ? -EIO : -EBUSY;
 	return max_t(u32, DIV_ROUND_CLOSEST_ULL(128000000ULL * 256, rate),
-		     sdr_tx_overclock(s) ? SDR_DPLAY_FAST_PERIOD : SDR_DPLAY_MIN_PERIOD);
+		     sdr_tx_fast && !s->chip->mt7961 ? SDR_DPLAY_FAST_PERIOD : SDR_DPLAY_MIN_PERIOD);
 }
 
 /* Transmitter on, without a signal yet. BEFORE is for sdr_tx_off(), which has been called already if this fails. */
