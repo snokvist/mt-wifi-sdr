@@ -33,7 +33,7 @@ for n in /sys/bus/pci/drivers/mt7921e/*/net/*; do
 done
 rmmod mt7921e mt7921_common || exit 1	# not modprobe -r: keep mt76 and mt792x-lib loaded
 insmod "$mods/mt7921-common.ko" sdr=1 || exit 1
-insmod "$mods/mt7921e.ko" ${mac:+sdr_mac=$mac} $([ "${SDR_TX:-}" = 1 ] && echo sdr_tx=1) $([ "${SDR_TX_FAST:-}" = 1 ] && echo sdr_tx_fast=1) || exit 1	# SDR_TX=1: allow transmitting (MT7921_SDR_TX, TX_START)
+insmod "$mods/mt7921e.ko" ${mac:+sdr_mac=$mac} $([ "${SDR_TX:-}" = 1 ] && echo sdr_tx=1) $([ "${SDR_TX_FAST:-}" = 1 ] && echo sdr_tx_fast=1) $([ "${SDR_TX_MT7921:-}" = 1 ] && echo sdr_tx_mt7921=1) || exit 1	# SDR_TX=1: allow transmitting (MT7921_SDR_TX, TX_START)
 for _ in $(seq 60); do [ -e /dev/mt7921_sdr ] && break; sleep 0.5; done
 if [ -e /dev/mt7921_sdr ]; then
 	echo "SDR up: /dev/mt7921_sdr"
