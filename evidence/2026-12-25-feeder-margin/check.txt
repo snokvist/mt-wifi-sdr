@@ -1,0 +1,57 @@
+# The driver as merged, transmitter off. long.py and feed.py with the bus at 320 MHz, then long.py at 160 MHz
+20:49:32 packets {'samples': 115802507, 'end': 1, 'gaps': 5089, 'late': 0, 'ring_low': 16696, 'cuts': 0, 'errno': 0} sum right
+ 7.50 MS/s, group  60, pace 150 %, load: cuts 0, gaps 0, ring low 18350, late 0, end 1, errno 0, feeder CPU 26 %
+ 5.00 MS/s, group  60, pace 150 %, load: cuts 0, gaps 0, ring low 20480, late 0, end 1, errno 0, feeder CPU 20 %
+21:01:33 wrap {'samples': 4950000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20075, 'cuts': 0, 'errno': 0} sum right
+21:02:09 5.85e6:30 {'samples': 175500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} sum right
+21:02:20 5e6:10 {'samples': 50000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} sum right
+21:02:30 1e6:10 {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14135, 'cuts': 0, 'errno': 0} sum right
+21:02:38 5e4:8 {'samples': 400000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12282, 'cuts': 0, 'errno': 0} sum right
+# evidence/2026-12-25-play-loop/run.sh 60
+21:02:50 ok   stream 0.05 MS/s {'samples': 150000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12283, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:02:53 ok   stream 1.0 MS/s {'samples': 3000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14145, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:02:56 ok   stream 2.5 MS/s {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 15904, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:02:59 ok   stream 4.0 MS/s {'samples': 12000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 19700, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:02 ok   stream 5.0 MS/s {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:05 ok   stream 5.85 MS/s {'samples': 17550000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:05 ok   5.86 MS/s refused ; bus register 13a09d11, tone off
+21:03:05 ok   16.0 MS/s refused ; bus register 13a09d11, tone off
+21:03:05 ok   0.049999 MS/s refused ; bus register 13a09d11, tone off
+21:03:07 ok   burst of 10000000 at 5.0 MS/s {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 0, 'ring_low': 20480, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:16 ok   burst of 46800000 at 5.85 MS/s {'played': 46800000, 'us': 7999480, 'end': 1, 'late': 0, 'ring_low': 14336, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:16 ok   burst of 20 at 1.0 MS/s {'played': 20, 'us': 24, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:16 ok   burst of 4095 at 5.0 MS/s {'played': 4095, 'us': 824, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:16 ok   burst of 4130 at 5.0 MS/s {'played': 4130, 'us': 831, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:03:18 ok   sender ended by SIGKILL after 2 s ; bus register 13a09d11, tone off
+21:03:21 ok   sender ended by SIGINT after 2 s ; bus register 13a09d11, tone off
+21:03:41 ok   20 s at 5.85 MS/s with load on all CPUs {'samples': 117000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:04:41 ok   60 s at 5 MS/s {'samples': 300000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+all ok
+PASS
+undo: restored 344 rf, 37 mcu registers, 0 failed
+21:05:03 ok   stream 0.05 MS/s {'samples': 150000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12283, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:06 ok   stream 1.0 MS/s {'samples': 3000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14157, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:09 ok   stream 2.5 MS/s {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 15893, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:12 ok   stream 4.0 MS/s {'samples': 12000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 19689, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:15 ok   stream 5.0 MS/s {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:18 ok   stream 5.85 MS/s {'samples': 17550000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:21 ok   stream 6.5 MS/s {'samples': 19500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:24 ok   stream 7.5 MS/s {'samples': 22500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:27 ok   stream 7.53 MS/s {'samples': 22590000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:27 ok   7.54 MS/s refused ; bus register 13a09d11, tone off
+21:05:27 ok   16.0 MS/s refused ; bus register 13a09d11, tone off
+21:05:28 ok   0.049999 MS/s refused ; bus register 13a09d11, tone off
+21:05:28 ok   burst at 7.5 MS/s refused ; bus register 13a09d11, tone off
+21:05:30 ok   burst of 10000000 at 5.0 MS/s {'played': 10000000, 'us': 2000125, 'end': 1, 'late': 0, 'ring_low': 12288, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:38 ok   burst of 46800000 at 5.85 MS/s {'played': 46800000, 'us': 7999479, 'end': 1, 'late': 0, 'ring_low': 20480, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:38 ok   burst of 20 at 1.0 MS/s {'played': 20, 'us': 23, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:38 ok   burst of 4095 at 5.0 MS/s {'played': 4095, 'us': 822, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:38 ok   burst of 4130 at 5.0 MS/s {'played': 4130, 'us': 830, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:05:41 ok   sender ended by SIGKILL after 2 s ; bus register 13a09d11, tone off
+21:05:43 ok   sender ended by SIGINT after 2 s ; bus register 13a09d11, tone off
+21:05:54 ok   stream without data for 11 s, before TX_STOP: ['tx: bus clock register 13a09d05, 320 MHz wanted', 'tx: bus clock register 13a09d11, 160 MHz wanted'] ; bus register 13a09d11, tone off
+21:06:14 ok   20 s at 7.53 MS/s with load on all CPUs {'samples': 150600000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+21:07:14 ok   60 s at 7.5 MS/s {'samples': 450000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 19918, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+all ok
+PASS
+undo: restored 344 rf, 38 mcu registers, 0 failed

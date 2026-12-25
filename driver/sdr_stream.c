@@ -724,9 +724,9 @@ static int sdr_tx_burst(struct mt7921_sdr *s, struct mt7921_sdr_tx *t)
 /* Transmit stream: write() fills sdr_txs.fifo, the thread below keeps the card's ring filled from it, with silence where nothing
  * was written. If the thread or the PC stops, the ring runs empty and the program switches the transmitter off by itself. */
 #define SDR_TXS_FIFO	SZ_256K		/* samples, a power of two */
-/* How far the ring is filled: for a short delay no more than the thread needs to be 2.4 ms late. That is the whole ring at 5 MS/s.
- * With less than a chunk waiting, the writer has until the ring is down by two chunks before silence fills it up: not long, as the
- * program reports only every 4096 words. All but 12304 words of the fill are then still ahead of the program's next check. */
+/* How far the ring is filled: the whole ring at 5 MS/s and above, less below for a short delay. A held-up thread has at least what is left of the fill
+ * without a chunk and its sending, a sleep and the program's look-ahead of 4112 words: about 2.1 ms at 7.5 MS/s, 3.3 at 5. With less than a chunk waiting, the
+ * writer has until the ring is down by three chunks before silence fills it up; then the thread has two chunks less. */
 static u32 sdr_txs_fill(u32 rate)
 {
 	return min_t(u32, roundup(12304 + rate / 1000 * 12 / 5, SDR_DPLAY_CHUNK), SDR_DPLAY_WORDS);
@@ -747,6 +747,42 @@ static u32 *sdr_txs_fifo;
 static u32 sdr_txs_count;		/* streams started: a write() belongs to one */
 static DECLARE_WAIT_QUEUE_HEAD(sdr_txs_wq);
 
+/* How many words the program has played. It reports only every 4096 (REP), but keeps exact time, so the clock tells how far it is in between. A report is
+ * always seen late: the earliest of the last 64 to 128, against the program's own pace, tells best when a block began, and it can only be too late. So the
+ * result is not too high, as long as the clocks differ by less than about 240 ppm: SDR_TXS_SLACK over 128 blocks. The PC's must not be adjusted (raw).
+ * If it were too high, words not yet played would be overwritten, and the sum at the end of the stream would be wrong. */
+#define SDR_TXS_SLACK	128		/* words */
+struct sdr_txs_pos {
+	bool begun;			/* the first block is out */
+	u32 rep;
+	u64 blocks;			/* reported so far */
+	s64 now64, last64;		/* ns: the earliest beginning of block 0 by these 64 reports, and by the 64 before */
+};
+
+static u32 sdr_txs_played(struct sdr_txs_pos *p, u32 rep)
+{
+	s64 block = (s64)sdr_txs.period * 125;		/* ns for 4096 words; the period is in 1/256 of 1/128 us */
+	s64 now = ktime_get_raw_ns(), ahead;
+	u32 new = (rep - p->rep) / 4096;
+
+	if (new) {
+		if (!p->begun)
+			p->now64 = p->last64 = S64_MAX;
+		p->begun = true;
+		if ((p->blocks + new) / 64 != p->blocks / 64) {
+			p->last64 = p->now64;
+			p->now64 = S64_MAX;
+		}
+		p->blocks += new;
+		p->rep = rep;
+		p->now64 = min_t(s64, p->now64, now - (s64)p->blocks * block);
+	}
+	if (!p->begun)
+		return rep;
+	ahead = div64_s64((now - min(p->now64, p->last64) - (s64)p->blocks * block) * 4096, block) - SDR_TXS_SLACK;
+	return rep + clamp_t(s64, ahead, 0, 4096);
+}
+
 static int sdr_txs_thread(void *arg)
 {
 	struct mt7921_sdr *s = arg;
@@ -757,6 +793,7 @@ static int sdr_txs_thread(void *arg)
 	u64 fed = SDR_DPLAY_WORDS, tail = 0;
 	unsigned long limit = jiffies + 2 * HZ, idle = jiffies + SDR_TXS_IDLE;	/* (a ring lasts 0.5 s at most) */
 	bool pause = false;
+	struct sdr_txs_pos at = {};
 
 	/* taskset on the sender keeps this off a CPU with busy interrupts. Here, as a new kernel thread resets what was set before */
 	set_cpus_allowed_ptr(current, &sdr_txs.cpus);
@@ -767,7 +804,7 @@ static int sdr_txs_thread(void *arg)
 			WRITE_ONCE(s->dead, true);
 			break;
 		}
-		level = (u32)fed - mt76_rr(dev, mb + 48);
+		level = (u32)fed - sdr_txs_played(&at, mt76_rr(dev, mb + 48));
 		stop = smp_load_acquire(&sdr_txs.stop);	/* before the head, which stays where it is after that */
 		n = min_t(u64, smp_load_acquire(&sdr_txs.head) - tail, SDR_DPLAY_CHUNK);
 		if (n)
@@ -777,7 +814,7 @@ static int sdr_txs_thread(void *arg)
 		if (!end)
 			sdr_stat_note(level, true);
 		if (end || level > sdr_txs.fill - SDR_DPLAY_CHUNK ||
-		    (n < SDR_DPLAY_CHUNK && level > sdr_txs.fill - 2 * SDR_DPLAY_CHUNK && !stop)) {
+		    (n < SDR_DPLAY_CHUNK && level > sdr_txs.fill - 3 * SDR_DPLAY_CHUNK && !stop)) {
 			usleep_range(50, 100);		/* END set: feeding is over, the ring runs empty */
 			continue;
 		}
@@ -792,8 +829,8 @@ static int sdr_txs_thread(void *arg)
 			sdr_txs.buf[i] = w | tag;
 		}
 		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, SDR_DPLAY_CHUNK * 4,
-				 /* the ring is low: as fast as the card can */
-				 level < sdr_txs.fill - 4 * SDR_DPLAY_CHUNK ? min_t(u32, sdr_txs.period, SDR_DPLAY_FAST_PERIOD) : sdr_txs.period)) {
+				 /* the ring is low, not just the writer slow: as fast as the card can */
+				 level < sdr_txs.fill - 3 * SDR_DPLAY_CHUNK - 1024 ? min_t(u32, sdr_txs.period, SDR_DPLAY_FAST_PERIOD) : sdr_txs.period)) {
 			end = 2;
 			continue;
 		}
@@ -856,7 +893,7 @@ static int sdr_txs_start(struct mt7921_sdr *s, u32 rate)
 	sdr_txs_count++;
 	sdr_txs.on = true;
 	sdr_txs_task = get_task_struct(t);
-	/* 2.4 ms late ends the stream. It still has to leave some of its CPU: see sdr_dplay_pace */
+	/* Too late, see sdr_txs_fill, and the stream ends. It still has to leave some of its CPU: see sdr_dplay_pace */
 	sched_set_fifo(t);
 	sdr_dplay_go(dev);
 	wake_up_process(t);

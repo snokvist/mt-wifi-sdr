@@ -14,7 +14,7 @@ bus overclocked while transmitting), as the copies of the signal beside it are w
   --as-is       send at RATE itself (50000 to 5850000, or 7530000), without a filter (then the band falls off by up to 1.5 dB at its edges, as
                 samples are held)
   --db DB       level instead of GAIN: 0 is GAIN 0, up to +9.5 is GAIN, below 0 smaller samples (the carrier and the rounding stay).
-                GAIN is tested only with samples up to a quarter of full scale, so not above 0 with larger ones
+                Tested with full samples up to +6; above that only with samples up to a quarter of full scale
 The carrier: tools/tx_null.py takes it off, once after each start of SDR mode.
 Runs on CPUs without busy interrupts at its start, unless taskset has chosen some.
 """

@@ -59,20 +59,15 @@ cleaner way for data.
 2. **Clock divider switched on while the tone runs**, and **other sources in `0x830ad4d8`**. Switched on before the start, the divider left no tone, only the weak carrier. Both need a driver change. Low odds.
 3. **Send every signal at the highest rate.** *Done in `sdr_tx.py` (FINDINGS "Sending at the highest rate"), to be confirmed on air.* Left: the same in wifi-sdr, once it transmits with this card.
 4. **The carrier null after each start.** *Done: `tools/tx_null.py` and `MT7921_SDR_TX_NULL`, to be confirmed on air.*
-   - Open: what moves it (the start itself, temperature, where the antennas are), whether it holds at other gains and channels, and whether the card can measure it without a second receiver.
+   - It holds over minutes, but only at the place where it was measured (FINDINGS "Carrier over time"). Open: where the second part of the carrier comes out (the other antenna, the board), and whether it can be switched off there.
 5. **The bus at 320 MHz for longer.** *Transmitter off.* An hour or more, a second card, and receiving at it. Only then think about making it the default; the owner decides.
 6. **The first samples of a block**, up to 0.4 dB at 5 MS/s: they still leave up to about 10 cycles off. Small.
-7. **Weaker than the lowest power step.** *A few seconds on air.* Asked for by the owner.
-   - `sdr_tx.py --db` goes below 0 with smaller samples; the carrier leak and the rounding to the DAC's steps stay as they are. To do: SNR and carrier from 0 down to -30 dB (`evidence/2026-12-25-tx-tool/air.py`).
-   - Then, if it matters: move the rounding noise out of the band (possible, as narrow signals are sent at several times their rate), or a real attenuator in the A-die's transmit gain (not known whether we can reach one), which would keep the SNR.
+7. **Levels.** *A few seconds on air.* `--db` works from -30 to +6 dB with full samples (FINDINGS). To do: +9.5 dB with a receiver further away. For weak signals the carrier is the limit (4.); then the rounding noise, which could be moved out of the band, as narrow signals are sent at several times their rate.
 8. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
 9. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
    Its second processor probably shares the bus (inferred), so that alone is no reason. Where its bus divider is, is not known.
-10. **More margin for a held-up feeder.** *Transmitter off.* The sleeping feeder is done (FINDINGS "The feeder sleeps"); what can still end a stream on a busy PC is a stall of over 1.6 ms at 7.5 MS/s. By gain against effort (a review, 2026-12-25; calculated):
-   - aim the PDA once per ring lap instead of every 2048 words: 11 waits less a lap, so it catches up faster. Risk: a PDA left half fed needs a cold boot; long runs with the transmitter off first;
-   - let the program report every 1024 samples instead of 4096: with the first, about 2.5 ms;
-   - a larger ring, if data RAM is free (not known; a stray access costs a cold boot);
-   - then less delay: lower the fill. The floor is about 0.55 ms.
+10. **More margin for a held-up feeder.** *Transmitter off.* 2.2 ms at 7.5 MS/s since the driver follows the card by the clock. Left, if it is ever needed: aim the PDA once per ring lap (a PDA left half fed needs a cold boot), a larger ring (free data RAM not known).
+    Also open: the fill at low rates still allows for the late reports, so the delay there could be shorter (82 ms at 50 kS/s).
 11. **Signal quality measured per change**: evenly spaced against grouped messages, the group's own rate (16 to 21 kHz) in the spectrum, at 320 MHz and in turns in one session; and 5.85 MS/s at 160 MHz, the one case where stores may pile up (calculated). *A few seconds on air.*
 12. **Where the ceiling is.** 7.53 MS/s is the program's loop (17 cycles), 8.42 the PHY store at 320 MHz, both measured. 480 MHz would give 9.9 M stores/s (calculated); never tried, not approved, and the loop would then need under 13 cycles a sample.
 

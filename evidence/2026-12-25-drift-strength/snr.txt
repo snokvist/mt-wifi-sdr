@@ -1,0 +1,18 @@
+receiver 2  2.5 MS/s brought to 7.5, +0 dB: 234 of 234 frames; SNR 38.4 dB (5-95 %: 37.1-38.8); bit errors 4: 0, 16: 0, 64: 0, 256: 5.6e-05; frames without one 100/100/100/86 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier -38.8 kHz; over the 65536-sample re-arm cycle: SNR 38.3 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -1.0 -0.3 -0.2 +0.6 +1.5 -0.1 -0.2 -0.9
+     over the card's 4096-sample block: SNR 38.2 dB typical, worst 32 samples 32.7 dB; 64 samples 3 dB worse, 3 % of all error power
+receiver 2  2.5 MS/s brought to 7.5, +3 dB: 234 of 234 frames; SNR 37.0 dB (5-95 %: 35.8-37.4); bit errors 4: 0, 16: 0, 64: 0, 256: 9.9e-05; frames without one 100/100/100/82 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier -38.0 kHz; over the 65536-sample re-arm cycle: SNR 36.9 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -1.9 -1.3 -1.1 +0.8 +3.9 -1.1 -1.2 -1.8
+     over the card's 4096-sample block: SNR 36.8 dB typical, worst 32 samples 32.3 dB; 32 samples 3 dB worse, 1 % of all error power
+receiver 2  2.5 MS/s brought to 7.5, +6 dB: 234 of 234 frames; SNR 33.5 dB (5-95 %: 31.7-34.3); bit errors 4: 0, 16: 0, 64: 3.5e-05, 256: 1.9e-03; frames without one 100/100/85/0 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier -38.3 kHz; over the 65536-sample re-arm cycle: SNR 33.3 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -1.9 -1.2 -0.8 +0.8 +3.5 -0.8 -1.0 -1.8
+     over the card's 4096-sample block: SNR 33.2 dB typical, worst 32 samples 30.6 dB; 0 samples 3 dB worse, 0 % of all error power
+receiver 8  2.5 MS/s brought to 7.5, +0 dB: 234 of 234 frames; SNR 32.9 dB (5-95 %: 32.1-33.6); bit errors 4: 0, 16: 0, 64: 0, 256: 9.8e-05; frames without one 100/100/100/79 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +25.3 kHz; over the 65536-sample re-arm cycle: SNR 32.9 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -4.3 -3.8 -3.7 +1.0 +6.3 -3.6 -3.8 -4.1
+     over the card's 4096-sample block: SNR 32.9 dB typical, worst 32 samples 30.4 dB; 0 samples 3 dB worse, 0 % of all error power
+receiver 8  2.5 MS/s brought to 7.5, +3 dB: 234 of 234 frames; SNR 36.7 dB (5-95 %: 35.1-37.2); bit errors 4: 0, 16: 0, 64: 0, 256: 1.3e-04; frames without one 100/100/100/76 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +26.1 kHz; over the 65536-sample re-arm cycle: SNR 36.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -1.7 -1.1 -0.9 +0.7 +3.6 -0.9 -1.0 -1.6
+     over the card's 4096-sample block: SNR 36.4 dB typical, worst 32 samples 32.1 dB; 32 samples 3 dB worse, 1 % of all error power
+receiver 8  2.5 MS/s brought to 7.5, +6 dB: 234 of 234 frames; SNR 37.8 dB (5-95 %: 35.6-38.1); bit errors 4: 0, 16: 0, 64: 0, 256: 1.3e-04; frames without one 100/100/100/77 %; 10.0 Mbit/s raw at < 3.8e-3
+     carrier +25.8 kHz; over the 65536-sample re-arm cycle: SNR 37.5 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.8 -0.2 -0.0 +0.5 +1.1 +0.0 -0.1 -0.7
+     over the card's 4096-sample block: SNR 37.4 dB typical, worst 32 samples 32.4 dB; 32 samples 3 dB worse, 2 % of all error power

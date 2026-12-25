@@ -1,0 +1,54 @@
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index 83fab86..5be0d9d 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -759,11 +759,18 @@ struct sdr_txs_pos {
+ 	s64 now64, last64;		/* ns: the earliest beginning of block 0 by these 64 reports, and by the 64 before */
+ };
+ 
++static u32 sdr_dplay_stall, sdr_dplay_stalls, sdr_dplay_skew;	/* TEST: us now and then; ppm the clock is wrong */
++
+ static u32 sdr_txs_played(struct sdr_txs_pos *p, u32 rep)
+ {
+ 	s64 block = (s64)sdr_txs.period * 125;		/* ns for 4096 words; the period is in 1/256 of 1/128 us */
+-	s64 now = ktime_get_raw_ns(), ahead;
++	s64 now = ktime_get_raw_ns(), ahead;	/* TEST below */
+ 	u32 new = (rep - p->rep) / 4096;
++	static s64 t0;
++
++	if (!p->begun)
++		t0 = now;
++	now += div_s64((now - t0) * sdr_dplay_skew, 1000000);
+ 
+ 	if (new) {
+ 		if (!p->begun)
+@@ -794,6 +801,7 @@ static int sdr_txs_thread(void *arg)
+ 	unsigned long limit = jiffies + 2 * HZ, idle = jiffies + SDR_TXS_IDLE;	/* (a ring lasts 0.5 s at most) */
+ 	bool pause = false;
+ 	struct sdr_txs_pos at = {};
++	u64 cnt = 0;
+ 
+ 	/* taskset on the sender keeps this off a CPU with busy interrupts. Here, as a new kernel thread resets what was set before */
+ 	set_cpus_allowed_ptr(current, &sdr_txs.cpus);
+@@ -804,6 +812,11 @@ static int sdr_txs_thread(void *arg)
+ 			WRITE_ONCE(s->dead, true);
+ 			break;
+ 		}
++		if (sdr_dplay_stall && ++cnt % 200 == 0) {	/* TEST */
++			sdr_dplay_stalls++;
++			mdelay(sdr_dplay_stall / 1000);
++			udelay(sdr_dplay_stall % 1000);
++		}
+ 		level = (u32)fed - sdr_txs_played(&at, mt76_rr(dev, mb + 48));
+ 		stop = smp_load_acquire(&sdr_txs.stop);	/* before the head, which stays where it is after that */
+ 		n = min_t(u64, smp_load_acquire(&sdr_txs.head) - tail, SDR_DPLAY_CHUNK);
+@@ -1408,6 +1421,9 @@ int sdr_service_setup(struct mt7921_sdr *s)
+ 	if (!s->chip->mt7961) {
+ 		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+ 		debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
++		debugfs_create_u32("dplay_stall", 0600, sdr_dbg, &sdr_dplay_stall);
++		debugfs_create_u32("dplay_stalls", 0600, sdr_dbg, &sdr_dplay_stalls);
++		debugfs_create_u32("dplay_skew", 0600, sdr_dbg, &sdr_dplay_skew);
+ 		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
+ 		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+ 		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);

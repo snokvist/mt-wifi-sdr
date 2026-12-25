@@ -165,7 +165,7 @@ what happens when the thread or the PC stops. It also ends once it is 33 ms behi
 
 A chunk goes to the card in messages of 8 words. The thread queues 60 of them with one doorbell, sleeps until the next group is due by a fixed schedule and goes on (`sdr_pda_feed()`), so it needs about a fifth of a CPU instead of 80 to 90 %. Each message is two buffers of 4 words: with one the card at times moves several in a row, which holds up a sample by up to a whole period at 7.5 MS/s. A message takes the card 750 to 800 ns:
 queued faster, they only wait there, so at 7.5 MS/s the card sets the pace, and a chunk takes at least 205 of its 273 us. Below 6.7 MS/s they are spaced at 150 % of the play rate (of 5 MS/s below that) on average; when the ring is a chunk below its usual lowest level they go as fast as the card takes them.
-A held-up thread still ends the stream (end 4): the card looks ahead a block at a time, so it has at least 1.6 ms at 7.5 MS/s, 2.1 at 5.85 and 2.4 at 5.
+A held-up thread still ends the stream (end 4): the card looks ahead a block at a time. 2.2 ms at 7.5 MS/s and 3.3 at 5 went well every time. For that the driver works out the card's position from the clock between its reports (`sdr_txs_played()`).
 
 ### When a sample goes out
 
