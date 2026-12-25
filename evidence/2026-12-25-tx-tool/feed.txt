@@ -1,0 +1,10 @@
+SDR up: /dev/mt7921_sdr
+ 7.50 MS/s, group   0, pace 150 %, idle: cuts 0, gaps 0, ring low 12288, late 0, end 1, errno 0, feeder CPU 91 %
+ 7.50 MS/s, group  60, pace 150 %, idle: cuts 0, gaps 0, ring low 16384, late 0, end 1, errno 0, feeder CPU 20 %
+ 7.50 MS/s, group   0, pace 150 %, load: cuts 3, gaps 0, ring low     0, late 0, end 1, errno 0, feeder CPU nan %
+ 7.50 MS/s, group  60, pace 150 %, load: cuts 0, gaps 0, ring low 14336, late 0, end 1, errno 0, feeder CPU 26 %
+ 5.00 MS/s, group   0, pace 150 %, idle: cuts 0, gaps 0, ring low 18432, late 0, end 1, errno 0, feeder CPU 83 %
+ 5.00 MS/s, group  60, pace 150 %, idle: cuts 0, gaps 0, ring low 20480, late 0, end 1, errno 0, feeder CPU 15 %
+ 5.00 MS/s, group  60, pace 150 %, load: cuts 0, gaps 0, ring low 18432, late 0, end 1, errno 0, feeder CPU 19 %
+WiFi back: wlp2s0
+down rc 0

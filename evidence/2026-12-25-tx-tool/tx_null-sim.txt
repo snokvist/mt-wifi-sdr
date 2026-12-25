@@ -1,0 +1,6 @@
+left 0.0: found -0.01 +0.05, size 0.11 (off by 0.05 steps)
+left 8.0-3.0j: found +7.98 -3.08, size 8.56 (off by 0.08 steps)
+left -0.6+8.0j: found -0.62 +7.94, size 7.99 (off by 0.06 steps)
+left 25.0+20.0j: found +24.88 +19.89, size 31.92 (off by 0.16 steps)
+left 0.3+0.2j: found +0.33 +0.17, size 0.43 (off by 0.04 steps)
+tone 2000000 samples, highest 10854

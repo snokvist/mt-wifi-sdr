@@ -1,0 +1,60 @@
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index 39043db..5cf89ae 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -136,6 +136,9 @@ static u32 sdr_dplay_pace = 150;
+ /* Messages queued for one doorbell while DPLAY streams; the feeder sleeps until the next group is due. Waiting busily between single ones took 80 to 90 %
+  * of a CPU at 5 to 7.5 MS/s, this about a quarter. 0: the old way. debugfs dplay_batch */
+ static u32 sdr_dplay_batch = 60;
++static bool sdr_dplay_spin, sdr_dplay_split;	/* TEST */
++static u32 sdr_dplay_prefetch = 4, sdr_dplay_burst = 3;	/* TEST */
++
+ #define SDR_PDA_MSG_NS	800		/* what a message takes the card, however short: queued faster they only wait there */
+ 
+ /* Queue LEN bytes in messages of PIECE bytes, sdr_dplay_batch at a time, GAP ns a message, and sleep in between and after the last. Takes back
+@@ -177,6 +180,10 @@ static int sdr_pda_feed(struct mt792x_dev *dev, u32 len, u32 piece, u32 gap)
+ 			WRITE_ONCE(d->buf0, cpu_to_le32(lower_32_bits(sdr_pda_dma) + off));
+ 			WRITE_ONCE(d->buf1, 0);
+ 			WRITE_ONCE(d->info, 0);
++			if (sdr_dplay_split) {
++				WRITE_ONCE(d->buf1, cpu_to_le32(lower_32_bits(sdr_pda_dma) + off + piece / 2));
++				WRITE_ONCE(d->ctrl, cpu_to_le32(FIELD_PREP(MT_DMA_CTL_SD_LEN0, piece / 2) | FIELD_PREP(MT_DMA_CTL_SD_LEN1, piece / 2) | MT_DMA_CTL_LAST_SEC1));
++			} else
+ 			WRITE_ONCE(d->ctrl, cpu_to_le32(FIELD_PREP(MT_DMA_CTL_SD_LEN0, min(piece, len - off)) | MT_DMA_CTL_LAST_SEC0));
+ 			q->head = (q->head + 1) % q->ndesc;
+ 			q->queued++;
+@@ -185,6 +192,11 @@ static int sdr_pda_feed(struct mt792x_dev *dev, u32 len, u32 piece, u32 gap)
+ 		writel(q->head, &q->regs->cpu_idx);
+ 		spin_unlock_bh(&q->lock);
+ 		next = ktime_add_ns(next, gap * n);	/* not from now: a late wake-up is made up for, as fast as the card can */
++		if (sdr_dplay_spin) {
++			while (ktime_before(ktime_get(), next))
++				cpu_relax();
++			continue;
++		}
+ 		set_current_state(TASK_IDLE);
+ 		schedule_hrtimeout(&next, HRTIMER_MODE_ABS);
+ 	}
+@@ -754,6 +766,11 @@ static int sdr_txs_thread(void *arg)
+ 
+ 	/* taskset on the sender keeps this off a CPU with busy interrupts. Here, as a new kernel thread resets what was set before */
+ 	set_cpus_allowed_ptr(current, &sdr_txs.cpus);
++	if (!sdr_pda_idle(dev)) {	/* TEST: nothing queued now */
++		mt76_wr(dev, MT_WFDMA0_TX_RING16_EXT_CTRL, 0x340 << 16 | clamp(sdr_dplay_prefetch, 1u, 4u));
++		mt76_rmw(dev, MT_WFDMA0_GLO_CFG, MT_WFDMA0_GLO_CFG_DMA_SIZE, FIELD_PREP(MT_WFDMA0_GLO_CFG_DMA_SIZE, sdr_dplay_burst & 3));
++		dev_info(dev->mt76.dev, "sdr: TEST ext %08x glo %08x card glo %08x\n", mt76_rr(dev, MT_WFDMA0_TX_RING16_EXT_CTRL), mt76_rr(dev, MT_WFDMA0_GLO_CFG), mt76_rr(dev, 0x54000208));
++	}
+ 	while (!sdr_dplay_done(dev, s->done0)) {
+ 		if (time_after(jiffies, limit)) {
+ 			dev_err(dev->mt76.dev, "sdr: tx stream not done (phase %#x): TX may be on until sdr-down\n",
+@@ -1365,6 +1382,10 @@ int sdr_service_setup(struct mt7921_sdr *s)
+ 	if (!s->chip->mt7961) {
+ 		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+ 		debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
++		debugfs_create_bool("dplay_spin", 0600, sdr_dbg, &sdr_dplay_spin);
++		debugfs_create_bool("dplay_split", 0600, sdr_dbg, &sdr_dplay_split);
++		debugfs_create_u32("dplay_prefetch", 0600, sdr_dbg, &sdr_dplay_prefetch);
++		debugfs_create_u32("dplay_burst", 0600, sdr_dbg, &sdr_dplay_burst);
+ 		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
+ 		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+ 		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);

@@ -1,0 +1,19 @@
+SDR up: /dev/mt7921_sdr
+5805 MHz before: quiet, strongest line at the carrier -93 dBFS
+carrier against the tone: [-29.3 -19.7 -18.5 -22.8 -16.4] dB; left: I -1.14, Q -5.79 DAC steps
+after the correction: [-43.6 -44.3] dB, 14.7 dB lower
+5805 MHz afterwards: quiet, strongest line at the carrier -93 dBFS
+correction set: I +1.14, Q +5.79 DAC steps
+tx_null rc 0
+--- session
+20:22:53 ON AIR
+20:22:56 before: quiet
+20:22:58 7.5 MS/s, old feeder, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards quiet
+20:23:01 7.5 MS/s, sleeping feeder, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards quiet
+20:23:04 7.5 MS/s, old feeder, again, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards quiet
+20:23:07 7.5 MS/s, sleeping feeder, again, GAIN 0: {'samples': 14250000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards quiet
+session rc 0
+undo: restored 342 rf, 30 mcu registers, 0 failed
+undo: restored 342 rf, 43 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

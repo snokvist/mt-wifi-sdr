@@ -1,0 +1,96 @@
+--- SDR_TX_FAST=0
+SDR up: /dev/mt7921_sdr
+sdr_tx_fast off
+20:06:52 ok   stream 0.05 MS/s {'samples': 150000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 10240, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:06:55 ok   stream 1.0 MS/s {'samples': 3000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12288, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:06:58 ok   stream 2.5 MS/s {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:01 ok   stream 4.0 MS/s {'samples': 12000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:04 ok   stream 5.0 MS/s {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:07 ok   stream 5.85 MS/s {'samples': 17550000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:07 ok   5.86 MS/s refused ; bus register 13a09d11, tone off
+20:07:07 ok   16.0 MS/s refused ; bus register 13a09d11, tone off
+20:07:07 ok   0.049999 MS/s refused ; bus register 13a09d11, tone off
+20:07:10 ok   burst of 10000000 at 5.0 MS/s {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 0, 'ring_low': 18432, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:18 ok   burst of 46800000 at 5.85 MS/s {'played': 46800000, 'us': 7999480, 'end': 1, 'late': 0, 'ring_low': 14336, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:18 ok   burst of 20 at 1.0 MS/s {'played': 20, 'us': 23, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:18 ok   burst of 4095 at 5.0 MS/s {'played': 4095, 'us': 823, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:18 ok   burst of 4130 at 5.0 MS/s {'played': 4130, 'us': 831, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:07:20 ok   sender ended by SIGKILL after 2 s ; bus register 13a09d11, tone off
+20:07:23 ok   sender ended by SIGINT after 2 s ; bus register 13a09d11, tone off
+20:07:43 ok   20 s at 5.85 MS/s with load on all CPUs {'samples': 117000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:11:43 ok   240 s at 5 MS/s {'samples': 1200000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+all ok
+         802.11b windows by channel: {9: 48}
+ 80 MSps:  320.0 MB/s of 320, {'packets': 78301, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+160 MSps:  372.8 MB/s of 640, {'packets': 91083, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 2221, 'bad_len': 0, 'streaming': 0}  ok
+retune 2412 -> 2437 -> 2462 -> 2450 while streaming: {'packets': 39229, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 1}  ok
+gain: noise floor 528 at DIG +24, 127 at DIG +12 (12.4 dB, want ~12), 2314 on AGC  ok
+PASS
+stream stopped (state 1): 7897 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7897 packets, 0 seq gaps, 0 B dropped
+undo: restored 344 rf, 37 mcu registers, 0 failed
+WiFi back: wlp2s0
+--- SDR_TX_FAST=1
+SDR up: /dev/mt7921_sdr
+sdr_tx_fast on
+20:12:04 ok   stream 0.05 MS/s {'samples': 150000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 10240, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:07 ok   stream 1.0 MS/s {'samples': 3000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 12288, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:10 ok   stream 2.5 MS/s {'samples': 7500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:13 ok   stream 4.0 MS/s {'samples': 12000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:16 ok   stream 5.0 MS/s {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:20 ok   stream 5.85 MS/s {'samples': 17550000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:23 ok   stream 6.5 MS/s {'samples': 19500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:26 ok   stream 7.5 MS/s {'samples': 22500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:29 ok   stream 7.53 MS/s {'samples': 22590000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:29 ok   7.54 MS/s refused ; bus register 13a09d11, tone off
+20:12:29 ok   16.0 MS/s refused ; bus register 13a09d11, tone off
+20:12:29 ok   0.049999 MS/s refused ; bus register 13a09d11, tone off
+20:12:29 ok   burst at 7.5 MS/s refused ; bus register 13a09d11, tone off
+20:12:31 ok   burst of 10000000 at 5.0 MS/s {'played': 10000000, 'us': 2000126, 'end': 1, 'late': 0, 'ring_low': 20480, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:39 ok   burst of 46800000 at 5.85 MS/s {'played': 46800000, 'us': 7999479, 'end': 1, 'late': 0, 'ring_low': 16384, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:40 ok   burst of 20 at 1.0 MS/s {'played': 20, 'us': 23, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:40 ok   burst of 4095 at 5.0 MS/s {'played': 4095, 'us': 822, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:40 ok   burst of 4130 at 5.0 MS/s {'played': 4130, 'us': 830, 'end': 1, 'late': 0, 'ring_low': 24576, 'restarts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:12:42 ok   sender ended by SIGKILL after 2 s ; bus register 13a09d11, tone off
+20:12:44 ok   sender ended by SIGINT after 2 s ; bus register 13a09d11, tone off
+20:12:55 ok   stream without data for 11 s, before TX_STOP: ['tx: bus clock register 13a09d05, 320 MHz wanted', 'tx: bus clock register 13a09d11, 160 MHz wanted'] ; bus register 13a09d11, tone off
+20:13:16 ok   20 s at 7.53 MS/s with load on all CPUs {'samples': 150600000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+20:17:16 ok   240 s at 7.5 MS/s {'samples': 1800000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 18432, 'cuts': 0, 'errno': 0} ; bus register 13a09d11, tone off
+all ok
+         802.11b windows by channel: {9: 44}
+ 80 MSps:  320.0 MB/s of 320, {'packets': 78325, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 0}  ok
+160 MSps:  372.8 MB/s of 640, {'packets': 91095, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 2221, 'bad_len': 0, 'streaming': 0}  ok
+retune 2412 -> 2437 -> 2462 -> 2450 while streaming: {'packets': 39234, 'drops': 0, 'seq_gaps': 0, 'dev_gaps': 0, 'bad_len': 0, 'streaming': 1}  ok
+gain: noise floor 504 at DIG +24, 126 at DIG +12 (12.1 dB, want ~12), 2292 on AGC  ok
+PASS
+--- kernel log, problems only
+      2 mt7921e 0000:02:00.0: sdr: gain auto lna 0 lpf 0 digital 0 (err 0)
+      2 mt7921e 0000:02:00.0: sdr: gain manual lna 4 lpf 9 digital 12 (err 0)
+      2 mt7921e 0000:02:00.0: sdr: gain manual lna 4 lpf 9 digital 24 (err 0)
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 0 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 2 retries (err 0)
+      2 mt7921e 0000:02:00.0: sdr: stream started, 160 MSps at 2437000000 Hz
+      2 mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 2412000000 Hz
+      2 mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 2437000000 Hz
+      6 mt7921e 0000:02:00.0: sdr: stream started, 40 MSps at 2450000000 Hz
+      2 mt7921e 0000:02:00.0: sdr: stream started, 80 MSps at 2437000000 Hz
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 39135 packets, 0 device gaps, max backlog 2904, max poll 2 us, DMA err 0x0; host 39135 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 39138 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 39138 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 39231 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 39231 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 39235 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 39235 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 78301 packets, 0 device gaps, max backlog 3832, max poll 3 us, DMA err 0x0; host 78301 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 78325 packets, 0 device gaps, max backlog 3868, max poll 2 us, DMA err 0x0; host 78325 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7897 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7897 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7898 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7898 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7903 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7903 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7925 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7925 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7936 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7936 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 7939 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7939 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 91083 packets, 2221 device gaps, max backlog 61580, max poll 2 us, DMA err 0x0; host 91083 packets, 0 seq gaps, 0 B dropped
+      1 mt7921e 0000:02:00.0: sdr: stream stopped (state 1): 91095 packets, 2221 device gaps, max backlog 61580, max poll 2 us, DMA err 0x0; host 91095 packets, 0 seq gaps, 0 B dropped
+      3 mt7921e 0000:02:00.0: sdr: tx: bus clock register 13a09d05, 320 MHz wanted
+      6 mt7921e 0000:02:00.0: sdr: tx: bus clock register 13a09d11, 160 MHz wanted
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 344 rf, 37 mcu registers, 0 failed
+stream stopped (state 1): 7898 packets, 0 device gaps, max backlog 2892, max poll 2 us, DMA err 0x0; host 7898 packets, 0 seq gaps, 0 B dropped
+undo: restored 317 rf, 37 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

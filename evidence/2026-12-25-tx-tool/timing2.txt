@@ -1,0 +1,20 @@
+# timing2.py: transmitter off, a store timed by reading back (program: loop.patch + messages.patch of ../2026-12-25-bus-clock, stopping after 40 blocks instead of 400), driver with timing-driver.patch.
+# MS/s and what differs from: 60 messages a group, 8 words each in one buffer, 4 descriptors fetched ahead, pace 200 %. batch=0: one by one. split=Y: each message in two buffers
+--- bus 320 MHz
+1.5 batch=0                         18 blocks; % of samples late by more than 2:0.564 4:0.249 7:0.000 10:0.000 14:0.000 cycles; worst 6; mean square 0.066
+1.5                                 18 blocks; % of samples late by more than 2:0.581 4:0.289 7:0.037 10:0.028 14:0.018 cycles; worst 19; mean square 0.121
+1.5 prefetch=1                      18 blocks; % of samples late by more than 2:0.635 4:0.293 7:0.001 10:0.000 14:0.000 cycles; worst 8; mean square 0.073
+1.5 prefetch=2                      18 blocks; % of samples late by more than 2:0.588 4:0.260 7:0.001 10:0.000 14:0.000 cycles; worst 7; mean square 0.067
+1.5 burst=1                         17 blocks; % of samples late by more than 2:0.598 4:0.302 7:0.039 10:0.028 14:0.015 cycles; worst 18; mean square 0.120
+1.5 split=Y                         17 blocks; % of samples late by more than 2:0.533 4:0.247 7:0.000 10:0.000 14:0.000 cycles; worst 6; mean square 0.065
+1.5 prefetch=1 burst=1              17 blocks; % of samples late by more than 2:0.611 4:0.280 7:0.001 10:0.000 14:0.000 cycles; worst 9; mean square 0.071
+2 batch=0                           26 blocks; % of samples late by more than 2:0.613 4:0.221 7:0.000 10:0.000 14:0.000 cycles; worst 6; mean square 0.050
+2                                   26 blocks; % of samples late by more than 2:0.744 4:0.297 7:0.064 10:0.033 14:0.016 cycles; worst 18; mean square 0.134
+2 split=Y                           26 blocks; % of samples late by more than 2:0.592 4:0.189 7:0.000 10:0.000 14:0.000 cycles; worst 7; mean square 0.045
+1.5 split=Y                         26 blocks; % of samples late by more than 2:0.662 4:0.304 7:0.000 10:0.000 14:0.000 cycles; worst 7; mean square 0.061
+--- bus 160 MHz
+1.4 batch=0                         28 blocks; % of samples late by more than 2:1.407 4:1.032 7:0.592 10:0.164 14:0.000 cycles; worst 12; mean square 0.484
+1.4                                 28 blocks; % of samples late by more than 2:1.393 4:1.011 7:0.609 10:0.193 14:0.012 cycles; worst 20; mean square 0.522
+1.4 split=Y                         27 blocks; % of samples late by more than 2:1.315 4:0.974 7:0.563 10:0.134 14:0.000 cycles; worst 12; mean square 0.454
+--- the real program at 7.5 MS/s, 4 s: prefetch 1 and 2 ran dry at once (115 cuts), split=Y no cut, also with a busy loop on every CPU
+--- how long the card takes for a chunk of 256 messages, queued as fast as it goes: one buffer 190 to 196 us, two buffers 190 to 198 us, two buffers and 3 descriptors ahead 242 to 248 us (too slow)

@@ -1,0 +1,12 @@
+1.0 -> 7.5000 MS/s, 15/2; 2.5 -> 7.5000 MS/s, 3; 5.0 -> 7.5000 MS/s, 3/2; 5.0 -> 5.8333 MS/s, 7/6; 4.0 -> 5.6000 MS/s, 7/5; 7.5 -> 7.5000 MS/s, 1; 5.85 -> 5.8500 MS/s, 1; 0.048 -> 5.8080 MS/s, 121; 6.1 -> 7.3200 MS/s, 6/5; 
+2.5 -> 7.500: 630000 samples (right), in pieces the same: True, error in band after the hold -73.5 dB, leftover beyond 0.58 of the rate -73.1 dB, 323 % of a CPU, clipped 1
+5.0 -> 7.500: 315000 samples (right), in pieces the same: True, error in band after the hold -66.1 dB, leftover beyond 0.58 of the rate -76.8 dB, 598 % of a CPU, clipped 0
+5.0 -> 5.833: 245000 samples (right), in pieces the same: True, error in band after the hold -61.2 dB, leftover beyond 0.58 of the rate -inf dB, 403 % of a CPU, clipped 0
+1.0 -> 5.500: 1155000 samples (right), in pieces the same: True, error in band after the hold -68.7 dB, leftover beyond 0.58 of the rate -67.8 dB, 197 % of a CPU, clipped 3
+(0, 0) (80, 0) (25, 0) (0, -20)
+[ 100 -100]
+x3: ripple in band after the hold -0.002..+0.004 dB, copies suppressed 68 dB, 20 M output samples/s of CPU, so 38 % of a CPU at 7.5 MS/s
+x3/2: ripple in band after the hold +0.002..+0.008 dB, copies suppressed 66 dB, 22 M output samples/s of CPU, so 34 % of a CPU at 7.5 MS/s
+x7/6: ripple in band after the hold +0.004..+0.013 dB, copies suppressed 65 dB, 22 M output samples/s of CPU, so 34 % of a CPU at 7.5 MS/s
+x11/2: ripple in band after the hold -0.003..+0.003 dB, copies suppressed 68 dB, 21 M output samples/s of CPU, so 36 % of a CPU at 7.5 MS/s
+pieces [2100, 4500, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 48032, 2100] ; short packets whole: True True True ; the long one: True shortest piece of it 48032

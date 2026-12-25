@@ -624,6 +624,32 @@ For analog FPV, whose channels go up to 5945 MHz.
   SNR 20.6 / 20.7 / 20.6 / 20.1 dB, no QPSK bit error, quiet after each. With both values the level is 8 to 10 dB lower and the leftover carrier 14 to 16 dB stronger against the tone than in "Transmit channels"; why is not known.
 - **Not shown:** a real signal above 5850 MHz and its level against an 8812BU. (The drops at the end of `mt7922.txt` and `mt7921.txt` are `top5.py`'s own pauses between reads.)
 
+## Sending at the highest rate, the carrier, and levels, 2026-12-25 (`evidence/2026-12-25-tx-tool/`)
+
+MT7922. What `tools/sdr_tx.py` and `tools/tx_null.py` do; checked on the PC, with the transmitter off, and on air at 19:34 (`air.py`, 11 bursts at 5805 MHz, nothing above the lowest power step; `air.txt`, `air-eval.txt`, `air-bleed.txt`).
+
+**On air** (receiver on bus 2 at 0 dB of gain; the other, at 20, was overloaded by all but the three weakest):
+
+| Burst | SNR | First copy |
+|:--|--:|--:|
+| 7.5 MS/s, old feeder, two bursts | 29.3 / 29.2 dB | -20.6 dB |
+| 7.5 MS/s, **sleeping feeder**, in turns with it | **25.8 / 26.4 dB** | -20.7 / -20.6 dB |
+| 5 MS/s, old / sleeping feeder | 33.5 / 32.5 dB | -17.8 dB |
+| 5 MS/s brought to 7.5 (sleeping) | 29.5 dB | -25.0 dB |
+| 2.5 MS/s brought to 7.5 (sleeping), 0 dB | 34.6 dB | -31.9 dB |
+| the same, -10 / -20 / -30 dB (second receiver) | 29.1 / 19.5 / 11.9 dB (27.7 / 18.9 / 11.2) | -31.8 / -31.6 / -28.9 dB |
+
+- **The sleeping feeder made the signal worse in this session; fixed since and confirmed on air** (next section). The converted signals were sent with it, so they should do better now: 33 and 37 dB before with the old one.
+- **The levels are right:** the tone came at -9.7, -20.4 and -30.9 dB. What limits weak signals is mostly what is left of the carrier: about 1.6 DAC steps in all four bursts, against 5.8 steps of signal at -30 dB (calculated from the tone).
+- **`tx_null.py`** found I +3.9, Q -2.8 steps and brought the carrier from -30.3 to -46 dB against the tone; in the bursts after it, it was at -44 to -39, so it drifts within half a minute or depends on the signal (not known).
+
+- **`sdr_tx.py` brings every signal to 5.5 MS/s, or 7.53 with `SDR_TX_FAST=1`** (at most; a simple ratio, 2.5 becomes 7.5). The filter passes 84 % of the signal's own rate, flat to 0.01 dB with the roll-off of the held samples taken out, and puts the copies 65 to 68 dB down (`convert.txt`); what
+  the hold itself leaves, -30 dB for 1.6 MHz at 7.5 MS/s on air before, stays. It takes about 40 % of a CPU at 7.5 MS/s. `--as-is` sends at the rate given.
+- **The carrier:** `MT7921_SDR_TX_NULL` adds an offset to everything sent, silence included, until sdr-down. `tx_null.py` measures it with an RTL8812BU: 1 s of tone, then 0.4 s to check. On the recording of the calibration before (`oldcal.txt`) it finds I -0.3, Q +8.4 steps against -0.6, +8.0 then: good to about half a
+  step, as the reading varies by 1 dB within a tone.
+- **Is the channel free?** At 0 dB of gain an 8812BU's own noise within 4.5 MHz is at -65 to -67 dBFS; the analog video transmitter of that day lifted it to -39 (`busy.txt`). `tx_null.py` sends nothing above -60, with others there on more than 5 % of the time, or with a receiver that loses samples or hears nothing.
+- **Levels:** `--db` from +9.5 down. Above 0 it is `TX_GAIN`, which was tested only with samples up to a quarter of full scale (128 DAC steps): with full ones the output has never been stronger than at 0. Below 0 smaller samples: at -30 dB 6 DAC steps rms are left. What that does to the SNR isn't measured.
+
 ## The feeder sleeps, 2026-12-25 (`evidence/2026-12-25-feeder/`)
 
 MT7922, transmitter off. The stream's thread queues 60 messages with one doorbell and sleeps until the next group is due, instead of waiting busily between single ones.
@@ -635,8 +661,12 @@ MT7922, transmitter off. The stream's thread queues 60 messages with one doorbel
 | 60 s at 7.5, 7.53 and 5 MS/s with that load | not run | no cut, none late |
 | 240 s at 5 (bus 160 MHz) and 7.5 MS/s (320 MHz) | at 7.5 no cut in 2 of 3 runs, one of them with the 16-word messages | no cut, none late |
 
-- **The card sets the pace at 7.5 MS/s**, with both feeders: a message takes it 800 ns, so it can take 133 % of that rate, and all bursts on air so far had their messages back to back (calculated). So the signal should be the same there; below 6.7 MS/s the messages now
-  come in groups. Not measured on air yet.
+- **The card sets the pace at 7.5 MS/s**, with both feeders: a message takes it 800 ns, so it can take 133 % of that rate, and all bursts on air so far had their messages back to back (calculated). So the signal should be the same there. **Wrong, see the next point.**
+- **On air with messages of two buffers, 20:22: 29.0 / 28.9 dB against 29.3 / 29.2 with the old feeder**, four bursts of 7.5 MS/s in turns (`evidence/2026-12-25-tx-tool/air2.txt`, `air2-eval.txt`, pictures `hits.png`, `waterfall-feeders.png`). The strong hits are gone. What is left are 0.2 to 0.4 dB. 5 MS/s wasn't sent again.
+- **The first version was worse on air: 25.8 / 26.4 instead of 29.3 / 29.2 dB at 7.5 MS/s, 32.5 instead of 33.5 at 5** (`evidence/2026-12-25-tx-tool/`), and QPSK has bit errors (7e-5), which it never had. The extra error is in few, strong hits: the worst 0.1 % of the symbols hold 19 % of it, 5 % with the old
+  feeder (`air-where.txt`). Cause below.
+- **Why, and the fix** (`timing2.txt`, transmitter off, 70000 to 110000 samples a setting): with several messages queued a few stores came through up to 19 cycles late, a whole sample at 7.5 MS/s; one by one never more than 7. It goes away when the host's DMA fetches 1 or 2 descriptors ahead instead of 4 (`0xd4640` [7:0]), but then 7.5 MS/s
+  runs dry at once, **and when each message is two buffers of 4 words, which costs no speed.** So the feeder does that now. The burst size of the DMA (`0xd4208` [5:4]) changes nothing. A chunk takes the card 190 to 198 us either way. Presumably it moved as many messages in a row as it had fetched, up to 4 (inferred: 19 cycles are 3 to 4 messages). At 7.5 MS/s the store can't be timed this way.
 - **The 16-word messages for a busy PC are gone again** (`sdr_dplay_wide`, in the driver for two hours): nothing left for them to do, and at 7.5 MS/s they come close to where held-up stores pile up (calculated).
 - **What doesn't work:** groups of 8 run dry at 5.85 MS/s, a pace of 120 % at 7.5. A group's time has to be counted from the last one's, not from now: otherwise every late wake-up adds up.
 - **What can still end a stream:** the thread held up for more than about 1.6 ms at 7.5 MS/s (ROADMAP B.10). Single bursts (`MT7921_SDR_TX`) are fed at normal priority and broke off in 3 of 4 tries with load, with either feeder: use a stream.

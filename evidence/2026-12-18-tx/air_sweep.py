@@ -1,6 +1,6 @@
 # mt-wifi-sdr evidence (FINDINGS "TX"): several short bursts in one recording (both 8812BUs), one per playback setup.
 #   sudo python3 -I air_sweep.py RXTEST OUTDIR SECONDS HOLD CLOCK:RATE_MSPS:CHUNK_WORDS:tone|qpsk|vidA|vidB|npy=FILE|tx=FILE.cs16[:nort][:r0][:nc] ...
-# tx= sends through the driver's MT7921_SDR_TX (tools/sdr_tx.py, or env TXCMD: a script with its arguments and output), the others through mt_tone.py.
+# tx= sends through the driver's MT7921_SDR_TX (tools/sdr_tx.py as of d6902eb, since then without bursts; env TXCMD: that script), the others through mt_tone.py.
 # BUSES=8 (default 1,8): the receivers to record with. Stops at the first driver error (an underrun, end 4, is only reported). Writes OUTDIR/bursts.json for air_eval.py.
 import json, os, re, signal, subprocess, sys, threading, time
 import numpy as np

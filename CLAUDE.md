@@ -25,7 +25,7 @@ is the default) and its Bluetooth (USB `0e8d:0616`). `tools/sdr-up.sh` takes bot
 ## Writing to the chip
 
 - RX only, except owner-approved TX tests (`SDR_TX=1 tools/sdr-up.sh`, then `tools/sdr_tx.py`, which lists the channels; or `evidence/2026-12-18-tx/mt_tone.py`, only at 5805 MHz; each
-  with the owner's OK, chain 0, lowest power, at most 8 s, the 8812bu lock taken). The driver doesn't limit a stream, and the SECONDS of `sdr_tx.py -` count samples, not time: run it under `timeout -s INT N`. Its stop must pulse
+  with the owner's OK, chain 0, lowest power, at most 8 s, the 8812bu lock taken). The driver doesn't limit a stream; `sdr_tx.py FILE` stops after 8 s of samples unless told otherwise, but the SECONDS of `sdr_tx.py -` count samples, not time: run it under `timeout -s INT N`. `tools/tx_null.py` transmits too (1.4 s). Its stop must pulse
   `RST_CTRL` (`0x83080014` = `0x38048`, then back): without it a weak carrier stays on until `sdr-down` (FINDINGS
   "TX"). Check that the channel used is quiet after (5805: `evidence/2026-12-18-tx/line5805.py`, which says nothing about the others; any:
   `steady()` in `evidence/2026-12-20-tx-channels/chair.py`) and finish with `sdr-down.sh`. RAM only: no efuse, no flash.

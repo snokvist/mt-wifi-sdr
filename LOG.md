@@ -291,3 +291,10 @@
 ## 2026-12-25: A feeder that sleeps
 
 - `sdr_pda_feed()`: 60 messages a doorbell, a timer between the groups. 14 to 19 % of a CPU instead of 78 to 90, and no cut with a busy loop on every CPU. The 16-word messages of the change before are out again. Transmitter off throughout. FINDINGS "The feeder sleeps".
+
+## 2026-12-25: The highest rate for every signal, the carrier, levels
+
+- `sdr_tx.py`: converts to 5.5 or 7.5 MS/s, `--db`, `--packets`, `--as-is`, always as a stream. New: `MT7921_SDR_TX_NULL`, `tools/tx_null.py`. A review found and we fixed: files without the 8 s limit, a channel check that short traffic or a dead receiver passed, a correction left set after Ctrl-C.
+- Transmitter off throughout, the session for on air (`evidence/2026-12-25-tx-tool/air.py`) rehearsed with both 8812BUs. FINDINGS "Sending at the highest rate".
+- On air at 19:34, once, 22 s, with the owner's OK: 11 of 11 bursts, quiet after each, 0 failed undo entries. Conversion, levels and the carrier work; the sleeping feeder costs 3 dB at 7.5 MS/s, so nothing merged.
+- The 3 dB: a few samples up to 19 cycles late, because the card moves several queued messages in a row. Each message is two buffers now. On air at 20:22, once, 9 s, with the owner's OK: 29.0 / 28.9 dB against 29.3 / 29.2 with the old feeder.

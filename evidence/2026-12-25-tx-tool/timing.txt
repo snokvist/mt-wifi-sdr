@@ -1,0 +1,9 @@
+# timing.py, test build: the driver with timing-driver.patch; program: loop.patch and then messages.patch of ../2026-12-25-bus-clock (a store timed by reading back). Transmitter off, bus 320 MHz, 1.5 MS/s.
+# RATE:GROUP:SPIN:PACE; group 0: the old feeder; spin 1: waits busily instead of sleeping
+1.5:0:0:200 late, cycles: % of samples 2-4:0.33 4-6:0.26 6-9:0.03 9-15:0.00 15-25:0.00 25-50:0.00 50-500:0.00
+1.5:60:0:200 late, cycles: % of samples 2-4:0.32 4-6:0.27 6-9:0.02 9-15:0.00 15-25:0.00 25-50:0.00 50-500:0.00
+1.5:60:1:200 late, cycles: % of samples 2-4:0.32 4-6:0.34 6-9:0.03 9-15:0.02 15-25:0.01 25-50:0.00 50-500:0.00
+1.5:1:1:200 late, cycles: % of samples 2-4:0.32 4-6:0.27 6-9:0.03 9-15:0.00 15-25:0.00 25-50:0.00 50-500:0.00
+1.5:2:1:200 late, cycles: % of samples 2-4:0.31 4-6:0.32 6-9:0.02 9-15:0.00 15-25:0.00 25-50:0.00 50-500:0.00
+1.5:8:1:200 late, cycles: % of samples 2-4:0.28 4-6:0.30 6-9:0.05 9-15:0.09 15-25:0.03 25-50:0.00 50-500:0.00
+1.5:60:0:120 late, cycles: % of samples 2-4:0.29 4-6:0.30 6-9:0.03 9-15:0.01 15-25:0.00 25-50:0.00 50-500:0.00

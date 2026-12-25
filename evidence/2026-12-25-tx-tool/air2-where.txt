@@ -1,0 +1,60 @@
+7.5 MS/s, old feeder: 599 frames, mean error -29.3 dB, by the median -32.4 dB; share of the error in the worst 0.1 / 1 / 5 % of symbols: 5 % 25 % 51 %
+  fold 8: spread 0.009 of the mean (chance 0.004), max 1.01
+  fold 64: spread 0.073 of the mean (chance 0.011), max 1.15
+  fold 128: spread 0.120 of the mean (chance 0.015), max 1.37
+  fold 240: spread 0.016 of the mean (chance 0.015), max 1.04
+  fold 256: spread 0.191 of the mean (chance 0.015), max 1.74
+  fold 480: spread 0.029 of the mean (chance 0.015), max 1.08
+  fold 512: spread 0.264 of the mean (chance 0.015), max 2.51
+  fold 1024: spread 0.356 of the mean (chance 0.015), max 3.61
+  fold 2048: spread 0.467 of the mean (chance 0.015), max 4.46
+  fold 4096: spread 0.487 of the mean (chance 0.015), max 4.54
+  fold 8192: spread 0.336 of the mean (chance 0.015), max 2.58
+  fold 24576: spread 0.176 of the mean (chance 0.015), max 1.33
+  over a chunk of 2048, by 32 samples: 4.5 0.9 0.7 0.7 0.7 0.7 0.7 0.6 0.6 0.7 0.7 0.7 0.7 0.7 0.8 0.8 0.8 0.9 0.9 0.9 0.9 1.0 1.0 1.0 1.1 1.0 1.1 1.1 1.1 1.1 1.1 1.2 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.0 1.1 1.1 1.0 1.0 1.0 1.0 1.0 1.0 0.9 0.9 0.9 0.9 0.8 0.8 0.8 0.8
+  big errors 35742 ; distance between groups of them, samples: [ 46.  82. 150. 310. 824.]
+7.5 MS/s, sleeping feeder: 599 frames, mean error -28.9 dB, by the median -32.0 dB; share of the error in the worst 0.1 / 1 / 5 % of symbols: 5 % 26 % 52 %
+  fold 8: spread 0.008 of the mean (chance 0.004), max 1.01
+  fold 64: spread 0.068 of the mean (chance 0.011), max 1.14
+  fold 128: spread 0.110 of the mean (chance 0.015), max 1.33
+  fold 240: spread 0.019 of the mean (chance 0.015), max 1.04
+  fold 256: spread 0.173 of the mean (chance 0.015), max 1.67
+  fold 480: spread 0.030 of the mean (chance 0.015), max 1.07
+  fold 512: spread 0.238 of the mean (chance 0.015), max 2.37
+  fold 1024: spread 0.325 of the mean (chance 0.015), max 3.38
+  fold 2048: spread 0.426 of the mean (chance 0.015), max 4.20
+  fold 4096: spread 0.445 of the mean (chance 0.015), max 4.27
+  fold 8192: spread 0.307 of the mean (chance 0.015), max 2.48
+  fold 24576: spread 0.163 of the mean (chance 0.015), max 1.39
+  over a chunk of 2048, by 32 samples: 4.2 1.0 0.8 0.8 0.8 0.7 0.7 0.7 0.7 0.7 0.7 0.7 0.7 0.8 0.8 0.8 0.8 0.8 0.9 0.9 0.9 0.9 1.0 1.0 1.0 1.0 1.0 1.0 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.0 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.0 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.0 1.0 1.0 1.0 1.0 1.0 1.0 0.9 0.9 0.9 0.9 0.9
+  big errors 36438 ; distance between groups of them, samples: [ 46.  86. 154. 304. 800.]
+7.5 MS/s, old feeder, again: 599 frames, mean error -29.2 dB, by the median -32.1 dB; share of the error in the worst 0.1 / 1 / 5 % of symbols: 5 % 25 % 51 %
+  fold 8: spread 0.008 of the mean (chance 0.004), max 1.01
+  fold 64: spread 0.076 of the mean (chance 0.010), max 1.15
+  fold 128: spread 0.118 of the mean (chance 0.015), max 1.37
+  fold 240: spread 0.020 of the mean (chance 0.015), max 1.06
+  fold 256: spread 0.186 of the mean (chance 0.015), max 1.75
+  fold 480: spread 0.031 of the mean (chance 0.015), max 1.05
+  fold 512: spread 0.259 of the mean (chance 0.015), max 2.52
+  fold 1024: spread 0.350 of the mean (chance 0.015), max 3.57
+  fold 2048: spread 0.456 of the mean (chance 0.015), max 4.37
+  fold 4096: spread 0.474 of the mean (chance 0.015), max 4.44
+  fold 8192: spread 0.330 of the mean (chance 0.015), max 2.57
+  fold 24576: spread 0.177 of the mean (chance 0.015), max 1.33
+  over a chunk of 2048, by 32 samples: 4.4 0.9 0.7 0.7 0.7 0.7 0.7 0.6 0.6 0.6 0.7 0.7 0.7 0.7 0.8 0.8 0.8 0.8 0.9 0.9 0.9 0.9 1.0 1.0 1.1 1.0 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.2 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.0 1.0 1.0 0.9 1.0 0.9 0.9 0.9 0.8 0.8 0.8 0.8
+  big errors 34849 ; distance between groups of them, samples: [ 46.  86. 154. 316. 848.]
+7.5 MS/s, sleeping feeder, again: 599 frames, mean error -28.8 dB, by the median -31.8 dB; share of the error in the worst 0.1 / 1 / 5 % of symbols: 5 % 25 % 51 %
+  fold 8: spread 0.010 of the mean (chance 0.004), max 1.01
+  fold 64: spread 0.069 of the mean (chance 0.011), max 1.14
+  fold 128: spread 0.114 of the mean (chance 0.015), max 1.34
+  fold 240: spread 0.017 of the mean (chance 0.015), max 1.03
+  fold 256: spread 0.172 of the mean (chance 0.015), max 1.67
+  fold 480: spread 0.028 of the mean (chance 0.015), max 1.07
+  fold 512: spread 0.241 of the mean (chance 0.015), max 2.38
+  fold 1024: spread 0.328 of the mean (chance 0.015), max 3.41
+  fold 2048: spread 0.429 of the mean (chance 0.015), max 4.16
+  fold 4096: spread 0.451 of the mean (chance 0.015), max 4.27
+  fold 8192: spread 0.314 of the mean (chance 0.015), max 2.49
+  fold 24576: spread 0.173 of the mean (chance 0.015), max 1.37
+  over a chunk of 2048, by 32 samples: 4.2 0.9 0.8 0.7 0.7 0.7 0.7 0.7 0.6 0.7 0.6 0.7 0.7 0.7 0.7 0.8 0.8 0.8 0.9 0.8 0.9 0.9 1.0 1.0 1.0 1.0 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.1 1.2 1.1 1.1 1.1 1.1 1.0 1.0 1.0 1.0 0.9 0.9 0.9 0.9 0.9 0.8 0.8
+  big errors 35715 ; distance between groups of them, samples: [ 46.  86. 158. 310. 806.]

@@ -1,0 +1,26 @@
+SDR up: /dev/mt7921_sdr
+6 GHz: ok ERANGE ; 5805: ok ok EINVAL EINVAL EINVAL ok
+during a stream: ok EBUSY ok
+(38, -512) ('ok', 'ok') {'samples': 1000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}
+(4096, 4096) ('ok', 'ok') {'samples': 1000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}
+(-4096, -4096) ('ok', 'ok') {'samples': 1000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}
+(0, 0) ('ok', 'ok') {'samples': 1000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}
+--- stdin, 5 MS/s, 3 s
+22500000 samples at 7500000/s, end 1 (all played), 0 cuts, 0 gaps, 0 samples late, ring low 16384; ok
+--- packets: 20 of 10000 samples with pauses of 0.1 s
+1500000 samples at 7500000/s, end 1 (all played), 0 cuts, 18 gaps, 0 samples late, ring low 16384; ok
+--- -20 dB
+22500000 samples at 7500000/s, end 1 (all played), 0 cuts, 0 gaps, 0 samples late, ring low 16384; ok
+--- a file without SECONDS: 8 s
+the first 8 s of the file; for more give SECONDS
+60000000 samples at 7500000/s, end 1 (all played), 0 cuts, 0 gaps, 0 samples late, ring low 14336; ok
+--- RATE in MHz, unknown option: refused
+The carrier: tools/tx_null.py takes it off, once after each start of SDR mode.
+Runs on CPUs without busy interrupts at its start, unless taskset has chosen some.
+sdr_tx.py: error: unrecognized arguments: --nul
+--- +12 dB: refused
+sdr_tx.py: at most +9.5 dB
+--- 8 MS/s: refused
+sdr_tx.py: 8000000 samples/s at 5805 MHz: Invalid argument
+WiFi back: wlp2s0
+down rc 0

@@ -1,0 +1,15 @@
+busair-2 before the first burst: somebody is there all the time (-39 dBFS) ; during it: somebody is there all the time (-18 dBFS)
+busair-3 before the first burst: quiet ; during it: somebody is there all the time (-18 dBFS)
+busair-5 before the first burst: quiet ; during it: somebody is there all the time (-18 dBFS)
+zeros -> the receiver hears nothing at all (-150 dBFS)
+constant -> the receiver hears nothing at all (-150 dBFS)
+noise -> quiet
+wifi_20_percent -> somebody is there 20 % of the time
+wifi_3_percent -> somebody is there 9 % of the time
+carrier_2_5_up -> somebody is there all the time (-20 dBFS)
+carrier_3_down -> somebody is there all the time (-20 dBFS)
+carrier of -95 dBFS left on: busy() quiet, line +1 dB over before (-93) -> missed
+carrier of -90 dBFS left on: busy() quiet, line +3 dB over before (-93) -> missed
+carrier of -85 dBFS left on: busy() quiet, line +8 dB over before (-93) -> noticed
+carrier of -80 dBFS left on: busy() quiet, line +13 dB over before (-93) -> noticed
+carrier of -62 dBFS left on: busy() quiet, line +31 dB over before (-93) -> noticed
