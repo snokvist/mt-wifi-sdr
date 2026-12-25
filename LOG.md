@@ -274,6 +274,7 @@
 
 ## 2026-12-25: DMA and the bus clock
 
-- Owner's OK for the tests with the transmitter off, and for overclocking the bus to 192 and 240 MHz. Eleven SDR sessions with `faf3024` plus an experiment patch, every one ended with 0 failed undo entries and Wi-Fi back;
-  8812bu lock taken and released. After the last one Bluetooth was powered off again (`bluetoothctl power on`).
-- DMA writes the PHY only about 10 % faster than the processor. Found the bus divider and a frequency meter; the bus ran at 192 and 240 MHz without a fault: 7.6 M PHY stores/s at best. FINDINGS "Past 6 MS/s".
+- Owner's OK for the tests with the transmitter off, and for overclocking the bus to 192, 240 and 320 MHz. Sixteen SDR sessions, 12 with `faf3024` plus an experiment patch and 4 with main plus `stream.patch`, every one ended with 0 failed undo entries and Wi-Fi back;
+  8812bu lock taken and released. After one of them Bluetooth was powered off (`bluetoothctl power on`).
+- DMA writes the PHY only about 10 % faster than the processor. Found the bus divider and a frequency meter; the bus ran at up to 320 MHz without a fault: 8.4 M PHY stores/s.
+  With an unrolled loop a dry stream of 7.5 MS/s held for 15 s; the PC feeds it with little to spare. FINDINGS "Past 6 MS/s".

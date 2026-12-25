@@ -44,8 +44,8 @@ steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FIN
    written: continuous signals and packets with gaps. On air: 60 s without a break, all packets received, and quiet after every way it can end (FINDINGS "Transmit stream").
    `MT7921_SDR_TX_AHEAD` keeps the delay short: 7 ms at 5 MS/s, 10 at 2.5 and 22 at 1 for a writer that always has more, instead of 57, 112 and 278 (not on air).
    Once wifi-sdr uses it, the single burst and debugfs `play` can go.
-   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and the driver looks every 10 ms whether TX is still on. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested from 0 to 80 with tones and data at 1/4 of full scale: `MT7921_SDR_TX_GAIN`, 0 at every open. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores or the PDA: 7.6 M stores/s
-   with the bus overclocked from 160 to 240 MHz (transmitter off, no stream tried; FINDINGS "Past 6 MS/s").
+   The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and the driver looks every 10 ms whether TX is still on. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested from 0 to 80 with tones and data at 1/4 of full scale: `MT7921_SDR_TX_GAIN`, 0 at every open. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores or the PDA. With the bus
+   overclocked from 160 to 320 MHz and an unrolled loop a stream of 7.5 MS/s ran for 15 s with the transmitter off (not in the driver, never on air; FINDINGS "Past 6 MS/s").
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

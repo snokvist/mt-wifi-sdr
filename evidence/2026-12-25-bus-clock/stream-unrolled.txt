@@ -1,0 +1,31 @@
+SDR up: /dev/mt7921_sdr
+16:28:57 CPUs [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]
+16:28:57 --- setting bus D = 1, 320 MHz
+16:28:57 reg 13a09d05, meter 320.05 MHz
+16:28:57   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:29:00    6.50 MS/s ok    6.38 measured,   16.3 M samples, late 50796 (3071.2 ppm), worst 0.36 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 91 %
+16:29:02    7.00 MS/s ok    6.79 measured,   17.3 M samples, late 77630 (4354.9 ppm), worst 0.48 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 92 %
+16:29:05    7.25 MS/s ok    7.13 measured,   18.2 M samples, late 86408 (4687.9 ppm), worst 0.50 us, end 1, gaps 0, ring low 12285, sum right, feeder CPU 93 %
+16:29:07    7.50 MS/s ok    7.37 measured,   18.7 M samples, late 102584 (5379.1 ppm), worst 0.53 us, end 1, gaps 0, ring low 12285, sum right, feeder CPU 94 %
+16:29:10    7.75 MS/s ok    7.45 measured,   18.9 M samples, late 126114 (6401.2 ppm), worst 0.57 us, end 1, gaps 0, ring low 12285, sum right, feeder CPU 95 %
+16:29:11    8.00 MS/s FAIL  7.56 measured,    8.8 M samples, late 68422 (7323.4 ppm), worst 0.59 us, end 4, gaps 0, ring low 0, sum WRONG/short, feeder CPU 0 %, errno EPIPE
+16:29:11 back: reg 13a09d11, meter 160.01 MHz
+16:29:11 --- setting bus D = 2, 240 MHz
+16:29:11 reg 13a09d09, meter 240.03 MHz
+16:29:11   loop unpaced: 7.618 MS/s (end 1), 7.618 MS/s (end 1), 7.618 MS/s (end 1)
+16:29:14    6.50 MS/s ok    6.28 measured,   16.1 M samples, late 50948 (3069.0 ppm), worst 0.37 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 91 %
+16:29:17    6.90 MS/s ok    6.50 measured,   16.6 M samples, late 71830 (4084.9 ppm), worst 0.45 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 91 %
+16:29:19    7.10 MS/s FAIL  6.99 measured,   17.8 M samples, late 80045 (4426.3 ppm), worst 0.49 us, end 1, gaps 1, ring low 14333, sum right, feeder CPU 93 %
+16:29:19 back: reg 13a09d11, meter 160.01 MHz
+16:29:19 --- setting bus D = 4, 160 MHz
+16:29:19 reg 13a09d11, meter 160.01 MHz
+16:29:19   loop unpaced: 6.153 MS/s (end 1), 6.153 MS/s (end 1), 6.153 MS/s (end 1)
+16:29:22    5.85 MS/s ok    5.26 measured,   13.4 M samples, late 25901 (1736.7 ppm), worst 0.26 us, end 1, gaps 0, ring low 16381, sum right, feeder CPU 88 %
+16:29:22 back: reg 13a09d11, meter 160.01 MHz
+16:29:22 end: reg 13a09d11
+stream.py rc 0
+--- down
+undo: restored 342 rf, 31 mcu registers, 0 failed
+undo: restored 342 rf, 31 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

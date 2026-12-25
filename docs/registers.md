@@ -80,7 +80,7 @@ them gives an 8-bit or otherwise denser sample format.
 
 | Address | Bits | Meaning |
 |:--|:--|:--|
-| `0x81026004` | 7:2 | Bus divider D: 960 / (D + 2) MHz; 4 = 160 MHz as found. Tried from 48 to 240 MHz; the driver doesn't write it |
+| `0x81026004` | 7:2 | Bus divider D: 960 / (D + 2) MHz; 4 = 160 MHz as found. Tried from 48 to 320 MHz; the driver doesn't write it |
 | `0x81026008` | 24:19, 16:11, 7:2 | Three dividers, 160 MHz each as found; what they clock is not known (not this bus, not the processor) |
 | `0x80020100` | 29:28 | Frequency meter: source, 0 = bus, 1 = crystal (2 and 3 never ready) |
 | | 27, 23, 22:20 | Start, enable, window (1 used) |

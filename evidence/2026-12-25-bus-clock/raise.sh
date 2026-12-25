@@ -1,8 +1,8 @@
 #!/bin/bash
 # Bus divider 0x81026004 [7:2] ABOVE the vendor's 160 MHz: raise.sh D SOAK_SECONDS. 960 / (D + 2) MHz. TX off.
-# Owner's OK 2026-12-25 for D = 3 (192 MHz) and, if stable, D = 2 (240 MHz). Nothing else is accepted.
+# Owner's OK 2026-12-25 for D = 3, 2 and 1 (192, 240, 320 MHz). Nothing else is accepted.
 E=${E:?a checkout of faf3024 with experiment.patch, built}; D=/sys/kernel/debug/mt7921_sdr; R=81026004; M=80020100
-N=$1; SOAK=$2; case $N in 2|3) ;; *) echo "D must be 3 or 2"; exit 1;; esac
+N=$1; SOAK=$2; case $N in 1|2|3) ;; *) echo "D must be 3, 2 or 1"; exit 1;; esac
 T0=$(date '+%Y-%m-%d %H:%M:%S')
 down() { trap - EXIT; [ -e $D/phy ] && { echo "$R fc 10" > $D/phy && echo "back to D=4: $(rd $R)" || echo "SETTING D=4 BACK FAILED"; }
   echo "--- down"; sync; timeout 90 bash $E/tools/sdr-down.sh; echo "down rc $?"

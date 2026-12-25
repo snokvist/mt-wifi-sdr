@@ -1,0 +1,78 @@
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -338,7 +338,7 @@
+  * counter; elapsed in us; samples 16+ cycles late; worst lateness in 1/256 cycle; sum of the words played). */
+ static u32 sdr_play_res[6];
+ /* 5.85 MS/s: a DC store takes 21.6 cycles. 50 kS/s: the program looks at its deadline once per 4096 samples */
+-#define SDR_DPLAY_MIN_PERIOD	5600
++#define SDR_DPLAY_MIN_PERIOD	2048
+ #define SDR_DPLAY_MAX_PERIOD	(128 * 256 * 20)
+ 
+ static ssize_t sdr_dbg_play_read(struct file *f, char __user *ub, size_t n, loff_t *pos)
+@@ -518,7 +518,7 @@
+ 		;
+ 	if (i == ARRAY_SIZE(sdr_tx_mhz))
+ 		return -ERANGE;
+-	if (rate < 50000 || rate > 5850000)
++	if (rate < 50000 || rate > 16000000)
+ 		return -EINVAL;
+ 	if (s->streaming || s->dead)
+ 		return s->dead ? -EIO : -EBUSY;
+--- a/firmware/sdr_fw.S
++++ b/firmware/sdr_fw.S
+@@ -130,6 +130,21 @@
+     move $r7, $r1
+ .Lworst\@:
+     .endm
++    /* The same without the worst lateness, for eight in a row; leaves the lateness in r1 */
++    .macro dp_fast
++    lwi.bi $r2, [$r3], 4
++    bitci $r2, $r2, DP_TAG
++    add $lp, $lp, $r2
++.Lfast\@:
++    mfsr $r1, $PFMC0
++    slli $r1, $r1, 8
++    sub $r1, $r1, $r5
++    bltz $r1, .Lfast\@
++    swi $r2, [$r9]
++    add $r5, $r5, $r10
++    slti $r0, $r1, 4096
++    add $r15, $r15, $r0
++    .endm
+     /* Credit CR9 progress (mod 65536) to produced units, track the poll gap and the backlog
+      * against consumed units; jump to stream_gap if either would let ICAP lap the DMA. r0, r1, r3. */
+     .macro observe_source
+@@ -686,7 +701,22 @@
+     bnez $r0, dp_underrun
+     move $r4, $r6
+     movi $r6, 0
+-dp_loop:
++dp_loop:                          /* eight at a time, the worst lateness once in eight; then the rest one by one */
++    slti $r0, $r4, 8
++    bnez $r0, dp_one
++4:
++    .rept 8
++    dp_fast
++    .endr
++    slt $r0, $r7, $r1
++    beqz $r0, 1f
++    move $r7, $r1
++1:
++    addi $r4, $r4, -8
++    slti $r0, $r4, 8
++    beqz $r0, 4b
++    beqz $r4, dp_next
++dp_one:
+     lwi.bi $r2, [$r3], 4
+     bitci $r2, $r2, DP_TAG
+     add $lp, $lp, $r2
+@@ -704,7 +734,8 @@
+     move $r7, $r1
+ 1:
+     addi $r4, $r4, -1
+-    bnez $r4, dp_loop
++    bnez $r4, dp_one
++dp_next:
+     bnez $r6, dp_block
+     movi $r3, 1
+     j dp_exit

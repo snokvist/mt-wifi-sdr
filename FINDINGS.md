@@ -406,7 +406,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   -54 dBc, zero-order-hold copies at ±rate where sinc puts them (-26 dBc at 2 MS/s).
 - **Toward 5-10 MS/s: what the bus allows** (BENCH, command 6 at `faf3024`, 128 MHz cycles). A store to the DC word takes
   21.6 cycles (168 ns) whatever the PHY was last set to; data RAM loads and ALU work run alongside it, but a SYSRAM
-  load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s (7.6 with the bus overclocked: "Past 6 MS/s"), 10 MS/s is out of
+  load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s (8.4 with the bus overclocked: "Past 6 MS/s"), 10 MS/s is out of
   reach for any MCU loop, and samples fed through SYSRAM cost a load each (arbitrary 12-bit I/Q ~3.2-3.5 MS/s).
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
@@ -626,16 +626,16 @@ For analog FPV, whose channels go up to 5945 MHz.
 
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
 
-MT7922, transmitter off in every run, nothing radiated. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **A little: up to 7.6 M stores/s with the bus
-overclocked to 240 MHz. 10 MS/s stays out of reach.** No sample stream was run at a raised clock, neither dry nor on air.
+MT7922, transmitter off in every run, nothing radiated. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s
+at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** Nothing was sent or received at a raised clock, so how clean such a signal is isn't known.
 
 - **DMA hardly helps** (`pda.txt`). The download agent writes the PHY's filter words in about 150 ns each (19.1-19.5 cycles of 128 MHz) against 162.5-168.8 ns for the processor, and data RAM in about 2 cycles. So two
   bus masters meet nearly the same limit, 6.7 M words/s. They do land: every changed word read back right. It can't feed the DC word anyway: it always counts its address up, into the
   registers after it, `0x8308fc20` (TX path) included. The core has no DMA engine of its own (`$MSC_CFG` bit 1 = 0). Not tried: the ROM's AXI DMA at `0x80010000`; it would meet the same bus (inferred).
 - **A second chain doesn't help** (`stores.txt`): stores to both chains' DC words add up, 43.2 cycles for the pair.
 - **The bus clock is `0x81026004` [7:2] = D: 960 / (D + 2) MHz**, 160 as found (D = 4; the field reads 4 under the vendor firmware too). The card's frequency meter `0x80020100` (layout from w1700k-sdr's MT7996 notes; source 0 is this bus,
-  source 1 the crystal, 39.98 MHz read) follows it at nine settings from 48 to 240 MHz within 0.03 MHz. The processor stays at 128 MHz. n0p/mt7921-re (notes/03) saw no effect of this field on the MT7921's capture rate.
-- **A PHY store takes 14.6 bus clocks + 70 ns** (`fit.txt`, nine clocks, worst miss 3.5 ns), a load 20.1 + 124 ns. Registers of the DMA block need 8.0 clocks and SYSRAM stores 4.0, with nothing fixed. So the 70 ns belong to
+  source 1 the crystal, 39.98 MHz read) follows it at ten settings from 48 to 320 MHz within 0.05 MHz. The processor stays at 128 MHz. n0p/mt7921-re (notes/03) saw no effect of this field on the MT7921's capture rate.
+- **A PHY store takes 14.6 bus clocks + 71 ns** (`fit.txt`, ten clocks, worst miss 3.7 ns), a load 20.1 + 124 ns. Registers of the DMA block need 8.0 clocks and SYSRAM stores 4.0, with nothing fixed. So the 71 ns belong to
   the way into the PHY, probably its own clock (hypothesis); what sets them is not known. They alone cap the DC word at 14 MS/s.
 
   | Bus | PHY store, processor | Stores/s | PHY word, PDA |
@@ -643,10 +643,24 @@ overclocked to 240 MHz. 10 MS/s stays out of reach.** No sample stream was run a
   | 160 MHz (vendor) | 162.5 ns | 6.2 M | 152 ns |
   | 192 MHz | 148.4 ns | 6.7 M | 140 ns |
   | 240 MHz | 131.2 ns | 7.6 M | 125 ns |
-  | 320 MHz (calculated) | 116 ns | 8.7 M | |
-  | 480 MHz (calculated) | 100 ns | 10.0 M | |
+  | 320 MHz | 118.7 ns | 8.4 M | 110 ns |
+  | 480 MHz (calculated) | 101 ns | 9.9 M | |
 
-- **192 and 240 MHz ran without a fault for 15 s each** (`raise-*.txt`, `soak-*.txt`): 694 and 752 rounds in which the PDA changed 70 PHY words, all read back right and put back right; no driver or PCIe error; all
-  timings back to the old values at 160 MHz; sdr-down 0 failed, Wi-Fi back. One card, one run each. **Not shown:** receiving, sending or a longer run at a raised clock. 320 MHz and up were not tried.
-- The stores/s are a ceiling, not a stream's rate. Today's stream ran at 5.85 MS/s under one of 5.9-6.2 M; the same share of 7.6 M would be about 7 MS/s (estimate).
+- **192, 240 and 320 MHz ran without a fault for 15 s each** (`raise-*.txt`, `soak-*.txt`): 694, 752 and 708 rounds in which the PDA changed 70 PHY words, all read back right and put back right; no driver or PCIe error;
+  all timings back to the old values at 160 MHz; sdr-down 0 failed, Wi-Fi back. One card. 480 MHz, the only step left, was not tried.
+- **Streams with the transmitter off** (`stream.py`, main's stream code with the rate limit raised, `stream.patch`; the sum of the words played checked every time):
+
+  | Bus | Loop unpaced, no transfers | Highest stream that held | Next one tried |
+  |:--|--:|:--|:--|
+  | 160 MHz | 5.93 MS/s | 5.85, 4 s | 6.1 falls behind |
+  | 240 MHz | 7.27 / 7.52 | 6.9, 3 s | 7.0 falls behind |
+  | 320 MHz | 7.52 | 6.5, 3 s | 7.0 falls behind |
+  | 320 MHz, loop unrolled | 8.42 | 7.5, 15 s, 112 M samples | 7.75 held 2.5 s; 8.0 runs dry |
+
+  - **From 240 MHz on the program's own loop is the limit**, 17.0 cycles a sample at 240 and at 320 MHz. (17.6 in one session at 240 MHz; why is not known.) Eight samples in a row, with the worst lateness noted once in eight, bring it to
+    the bus's own limit: 6.15, 7.62 and 8.42 MS/s at 160, 240 and 320 MHz. `fw_emu.py` passes. It is in `stream.patch`, not in the driver.
+  - **Then the PC is the limit.** The feeder thread takes 90-94 % of a CPU at 7.5 MS/s. At the pace of 150 % one of two such streams ran dry, after 8 s; at 200 % 15 s without a gap; at 250 % one gap, as `write()` came late.
+    The PC had other work meanwhile (load average 12 at the end). Not tried: longer messages, or a cheaper way to queue them.
+  - **More samples are late:** 0.54 % by more than 125 ns at 7.5 MS/s, at worst 0.54 us, against 0.002 % at 5 MS/s. That is 22 in each block of 4096, probably in a row after the block's own work (inferred). At 160 MHz and 5.85 MS/s the
+    unrolled loop had 0.17 % against 0.04 % before (one run each, cause not known). Stores that wait behind a transfer on the bus come on top and don't show. What this does to a signal only a test on air can tell.
 - **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).

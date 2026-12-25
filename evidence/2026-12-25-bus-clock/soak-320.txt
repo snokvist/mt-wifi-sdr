@@ -1,0 +1,36 @@
+    711 pdaphy: 42 of 42 changed words landed, err 0
+    711 pdaphy: 28 of 28 changed words landed, err 0
+    711 pdaphy: 0 of 48 words differ after, err 0, program alive
+    711 pdaphy: 0 of 32 words differ after, err 0, program alive
+    711 pdalog PHY 48 445:25
+    491 pdalog PHY 32 226:25
+    368 pdalog PHY 32 227:25
+    159 pdalog PHY 48 444:25
+    102 pdalog PHY 48 678:25
+     98 pdalog PHY 48 675:25
+     93 pdalog PHY 32 451:25
+     93 pdalog PHY 32 448:25
+     92 pdalog PHY 32 450:25
+     92 pdalog PHY 32 449:25
+     84 pdalog PHY 48 673:25
+     80 pdalog PHY 48 674:25
+     79 pdalog PHY 48 676:25
+     78 pdalog PHY 48 677:25
+     75 pdalog PHY 32 447:25
+     71 pdalog PHY 32 446:25
+     43 pdalog PHY 32 452:25
+     27 pdalog PHY 48 672:25
+      3 pdalog PHY 48 608:25
+      3 pdalog PHY 32 312:25
+      1 pdalog PHY 48 932:25
+      1 pdalog PHY 32 620:25
+--- anything else from the driver or PCIe:
+      2 mt7921e 0000:02:00.0: ASIC revision: 79220010
+      1 mt7921e 0000:02:00.0: HW/SW Version: 0x8a108a10, Build Time: 20260224103145a
+      1 mt7921e 0000:02:00.0: sdr: 2g band state: 281 registers (err 0)
+      1 mt7921e 0000:02:00.0: sdr: PDA 00000025 00000000, 9008 bytes to 0091b000
+      1 mt7921e 0000:02:00.0: sdr: program running, PHY power-on returned 0x0
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 315 rf, 28 mcu registers, 0 failed
+      1 mt7921e 0000:02:00.0: sdr: up: /dev/mt7921_sdr
+      1 mt7921e 0000:02:00.0 wlp2s0: renamed from wlan0
+      1 mt7921e 0000:02:00.0: WM Firmware Version: ____000000, Build Time: 20260224103233
