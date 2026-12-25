@@ -72,12 +72,12 @@ cleaner way for data.
 8. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
 9. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
    Its second processor probably shares the bus (inferred), so that alone is no reason. Where its bus divider is, is not known.
-10. **A feeder that sleeps instead of waiting busily.** *Transmitter off, then a few seconds on air.* First of the performance work the owner wants.
-   - Why: at 7.5 MS/s the feeder takes 90 % of a CPU, mostly waiting between messages. That is why it can lose the CPU, and why it falls back to 16 words a message then.
-   - Idea: queue a whole chunk (2048 words, 256 messages of 8) with one doorbell and sleep while the card works it off. The card takes about 1.25 M messages a second and 7.5 MS/s needs 0.94 M, so it sets the pace itself (inferred). Groups of 4 already
-     ran at 7.5 MS/s with 81 % of a CPU, still waiting busily. To do: a queue longer than its 128 entries, a timer, then the CPU load, the held-up samples (`messages.patch`, `holdups.txt`) and runs with load on all CPUs.
-   - Risk: messages in a row could hold up more samples than evenly spaced ones. At 7.5 MS/s a sample has only about 2 cycles to spare to catch up.
-11. **Signal quality measured per change**: 8 against 16 words, evenly spaced against grouped, all at 320 MHz and in turns in one session. *A few seconds on air.*
+10. **More margin for a held-up feeder.** *Transmitter off.* The sleeping feeder is done (FINDINGS "The feeder sleeps"); what can still end a stream on a busy PC is a stall of over 1.6 ms at 7.5 MS/s. By gain against effort (a review, 2026-12-25; calculated):
+   - aim the PDA once per ring lap instead of every 2048 words: 11 waits less a lap, so it catches up faster. Risk: a PDA left half fed needs a cold boot; long runs with the transmitter off first;
+   - let the program report every 1024 samples instead of 4096: with the first, about 2.5 ms;
+   - a larger ring, if data RAM is free (not known; a stray access costs a cold boot);
+   - then less delay: lower the fill. The floor is about 0.55 ms.
+11. **Signal quality measured per change**: evenly spaced against grouped messages, the group's own rate (16 to 21 kHz) in the spectrum, at 320 MHz and in turns in one session; and 5.85 MS/s at 160 MHz, the one case where stores may pile up (calculated). *A few seconds on air.*
 12. **Where the ceiling is.** 7.53 MS/s is the program's loop (17 cycles), 8.42 the PHY store at 320 MHz, both measured. 480 MHz would give 9.9 M stores/s (calculated); never tried, not approved, and the loop would then need under 13 cycles a sample.
 
 ## C. Reading the MT7922's firmware

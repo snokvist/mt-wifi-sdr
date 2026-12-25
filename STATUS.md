@@ -46,7 +46,7 @@ steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FIN
    Once wifi-sdr uses it, the single burst and debugfs `play` can go.
    The EVM swings were mains-locked noise at the receivers. TX dropouts: the card's own receiver woke up; it is now off during a burst, and the driver looks every 10 ms whether TX is still on. Receiving starts 0.3 s after a burst at the earliest. Transmit power: 0.12 dB a step, tested from 0 to 80 with tones and data at 1/4 of full scale: `MT7921_SDR_TX_GAIN`, 0 at every open. Open: a receive stream that killed the WF bus once; 10 MS/s is not reachable with MCU stores or the PDA.
    **New play loop** (2026-12-25; FINDINGS "The play loop in the driver"): samples leave on their cycle, but for the first 23 of each 4096, 27 instead of 24.7 dB SNR at 5 MS/s. `SDR_TX_FAST=1` overclocks the chip's bus while transmitting: 34 dB at 5 MS/s, and up to
-   7.53 MS/s (29 dB). Off by default. Next: ROADMAP B.3 (narrow signals at the highest rate) and B.4 (carrier null after each start).
+   7.53 MS/s (29 dB). Off by default. The feeder sleeps between groups of messages: about a fifth of a CPU instead of 80 to 90 %, no cuts on a loaded PC (FINDINGS "The feeder sleeps"; not on air yet). Next: ROADMAP B.3 (narrow signals at the highest rate) and B.4 (carrier null after each start).
 3. 6 GHz above 6440 MHz: NL allows 5945-6425 only, so no vendor state was read there.
 
 Done: 8812BU benchmark, 2.4 GHz tables A/B (ours win), chain selection, 60 s runs, both chains at once,

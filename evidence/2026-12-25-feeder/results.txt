@@ -1,0 +1,12 @@
+2026-12-25, MT7922, transmitter off, kernel 7.0.0-48, Ryzen 5 7640HS. feed.py RATE:GROUP:PACE:LOAD (group 0: messages one by one; LOAD 1: a busy loop at nice 19 on each of 12 CPUs), feeder CPU by /proc.
+
+First version, 16 words a message at times (sdr_dplay_wide still in), 3 s: 7.5 MS/s group 0 78 %, 16/32/60 21 to 34 %; pace 120 % ran dry (23 to 46 cuts)
+Without that, 4 s:                          7.5 MS/s: 32 a group 33 %, 60 25 %; loaded 32 and 27 %; 5 MS/s: 21, loaded 19 %; no cuts
+Never faster than the card (6926b9f), 4 s, bus 160 MHz:
+ 5.85 MS/s, group   0: no cut, late 0, 86 %      5.85 MS/s, group   8: 90 cuts
+ 5.85 MS/s, group  60: no cut, late 0, 16 %      5.7 and 5.5 MS/s, group 60: no cut, late 0, 16 %      5 MS/s, group 60: 14 %, loaded 19 %
+the same, bus 320 MHz:
+ 7.5 MS/s, group 60: 19 %, loaded 26 %; 7.53 loaded 23 %; group 32 loaded 30 %; pace 120 % loaded: 11 cuts; 5 MS/s loaded 18 %
+Single bursts of 4 s at 5.85 MS/s, loaded (bursts.py): group 60 one of two complete, group 0 none of two
+soak.txt: 60 s each. check.txt: the whole check of ../2026-12-25-play-loop with 6926b9f.
+After that only: group 0 as fast as before again, the card's pace from one chunk below the usual lowest level. Checked again on the branch on top of this one.

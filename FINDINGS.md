@@ -624,6 +624,24 @@ For analog FPV, whose channels go up to 5945 MHz.
   SNR 20.6 / 20.7 / 20.6 / 20.1 dB, no QPSK bit error, quiet after each. With both values the level is 8 to 10 dB lower and the leftover carrier 14 to 16 dB stronger against the tone than in "Transmit channels"; why is not known.
 - **Not shown:** a real signal above 5850 MHz and its level against an 8812BU. (The drops at the end of `mt7922.txt` and `mt7921.txt` are `top5.py`'s own pauses between reads.)
 
+## The feeder sleeps, 2026-12-25 (`evidence/2026-12-25-feeder/`)
+
+MT7922, transmitter off. The stream's thread queues 60 messages with one doorbell and sleeps until the next group is due, instead of waiting busily between single ones.
+
+| | One by one | Sleeping |
+|:--|--:|--:|
+| CPU at 5 / 5.85 / 7.5 MS/s | 84 / 86 / 78 to 90 % | 14 / 16 / 18 to 19 % |
+| The same with a busy loop on every CPU, 5 / 7.5 MS/s | 86 % / not measured (cut about once a second) | 17 to 19 / 24 to 26 % |
+| 60 s at 7.5, 7.53 and 5 MS/s with that load | not run | no cut, none late |
+| 240 s at 5 (bus 160 MHz) and 7.5 MS/s (320 MHz) | at 7.5 no cut in 2 of 3 runs, one of them with the 16-word messages | no cut, none late |
+
+- **The card sets the pace at 7.5 MS/s**, with both feeders: a message takes it 800 ns, so it can take 133 % of that rate, and all bursts on air so far had their messages back to back (calculated). So the signal should be the same there; below 6.7 MS/s the messages now
+  come in groups. Not measured on air yet.
+- **The 16-word messages for a busy PC are gone again** (`sdr_dplay_wide`, in the driver for two hours): nothing left for them to do, and at 7.5 MS/s they come close to where held-up stores pile up (calculated).
+- **What doesn't work:** groups of 8 run dry at 5.85 MS/s, a pace of 120 % at 7.5. A group's time has to be counted from the last one's, not from now: otherwise every late wake-up adds up.
+- **What can still end a stream:** the thread held up for more than about 1.6 ms at 7.5 MS/s (ROADMAP B.10). Single bursts (`MT7921_SDR_TX`) are fed at normal priority and broke off in 3 of 4 tries with load, with either feeder: use a stream.
+- **5.85 MS/s at 160 MHz has no time to spare:** a store takes 20.8 of the 21.9 cycles, so stores held up by messages may pile up from about 5.5 MS/s on (calculated). None was more than 16 cycles late; less than that the count doesn't show.
+
 ## The play loop in the driver, 2026-12-25 (`evidence/2026-12-25-play-loop/`)
 
 What came of the next section, and how to use it. MT7922. The signal quality is from the bursts there, with the same program image (SHA256 `7591bd73`); the driver around it was checked with the transmitter off only.
@@ -651,7 +669,7 @@ What came of the next section, and how to use it. MT7922. The signal quality is 
 
 - **What the checks found on the way.** A single burst at 7.53 MS/s ran dry after 5.4 s (`check-1.txt`): bursts are fed at normal priority, so they stay at 5.85 MS/s. A 240 s stream at 7.5 MS/s was cut three times (`check-2.txt`; by the kernel log within 3 s, while the PC had
   other work): the feeder needs 90 % of a CPU there, and the kernel most likely took it away for the other programs (docs/quirks.md). With a busy loop on every CPU it was cut 10 times in 11 s; now, with 16 words a message whenever time is short, not in 2 x 14 s and 20 s (`load.txt`).
-- **The price of that isn't measured:** with 16 words a message the worst samples are held up about twice as long, so the signal is probably a little less clean while the PC is busy. On a quiet PC it happened 3 times in 14 s. It works at every rate and without the overclock too.
+- *(Replaced the same day: "The feeder sleeps", above.)* **The price of that isn't measured:** with 16 words a message the worst samples are held up about twice as long, so the signal is probably a little less clean while the PC is busy. On a quiet PC it happened 3 times in 14 s. It works at every rate and without the overclock too.
 - One of these streams had a gap of silence (`load.txt`): the sending program was late, which no feeder can cure.
 
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
