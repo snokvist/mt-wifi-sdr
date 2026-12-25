@@ -220,7 +220,8 @@ the load waits until the store is through (`evidence/2026-12-25-bus-clock/messag
 **Cause.** The feeder is a real-time thread and needs 90 % of a CPU at 8 words a message, more beside a busy sibling. If the other programs on that CPU get less than 50 ms a second, the kernel's fair server gives it to them at once (inferred from the
 rhythm and from what cures it; not traced).
 
-**Fix.** 16 words a message while less than 7 % is left over (`sdr_dplay_wide`). Status: verified with the transmitter off (`evidence/2026-12-25-play-loop/load.txt`); what 16 words do to the signal at 320 MHz isn't measured.
+**Fix.** The thread sleeps between groups of messages (`sdr_pda_feed()`) and needs a fifth to a quarter of a CPU. Status: verified with the transmitter off (`evidence/2026-12-25-feeder/`). A single burst (`MT7921_SDR_TX`) is fed at normal priority and still
+breaks off on a busy PC: use a stream.
 
 ## A jump that is sometimes 2 cycles faster
 

@@ -287,3 +287,7 @@
 - `firmware/sdr_fw.S`: the loop of `evidence/2026-12-25-bus-clock/loop.patch`, same image. Driver: `sdr_tx_fast` (off by default) raises the bus clock to 320 MHz while transmitting and allows 7.53 MS/s. `fw_emu.py`: jumps, timing, long plays that fall behind.
 - Checked with the transmitter off in both modes (`evidence/2026-12-25-play-loop/`), nothing sent; seven SDR sessions, each ended with 0 failed undo entries and Wi-Fi back. Found and fixed on the way: a stream at 7.5 MS/s cut off on a busy PC; the bus left at 320 MHz after a stream that
   ended by itself; emulator cases that didn't check the timing. FINDINGS "The play loop in the driver".
+
+## 2026-12-25: A feeder that sleeps
+
+- `sdr_pda_feed()`: 60 messages a doorbell, a timer between the groups. 14 to 19 % of a CPU instead of 78 to 90, and no cut with a busy loop on every CPU. The 16-word messages of the change before are out again. Transmitter off throughout. FINDINGS "The feeder sleeps".

@@ -128,22 +128,83 @@ out:
  * far the program falls behind (it can't see it: the stores queue behind it on the bus). QPSK EVM at 5 MS/s, at a pace of 125:
  * 16 or 32 words 8.3-9.5 %, 8 words 6.3-6.7 %. Shorter ones run dry: the card takes about 1.25 M messages a second. debugfs dplay_chunk. */
 static u32 sdr_dplay_chunk = 8;
-/* Set by the stream's thread while the PC is short of time: at least 16 words a message, less clean but a fifth less work. If a real-time
- * thread leaves the others under 5 % of its CPU for a second, the kernel (6.12 on) hands it to them for up to 50 ms, and the ring lasts 3.3 ms at 7.5 MS/s. */
-static bool sdr_dplay_wide;
-/* How fast they follow each other, % of the play rate (of 5 MS/s below that). The thread can only wait busily between them, and
+/* How fast they follow each other, % of the play rate (of 5 MS/s below that). With dplay_batch 0 the thread waits busily between them, and
  * the kernel takes the CPU away for 50 ms when normal programs on it have got too little of it (fair server, 50 ms a second): the stream
  * ends. At 125 the thread needed 93 % at 5 MS/s, and with every CPU busy most streams broke off. debugfs dplay_pace. */
 static u32 sdr_dplay_pace = 150;
+
+/* Messages queued for one doorbell while DPLAY streams; the feeder sleeps until the next group is due. Waiting busily between single ones took 80 to 90 %
+ * of a CPU at 5 to 7.5 MS/s, this about a quarter. 0: the old way. debugfs dplay_batch */
+static u32 sdr_dplay_batch = 60;
+#define SDR_PDA_MSG_NS	800		/* what a message takes the card, however short: queued faster they only wait there */
+
+/* Queue LEN bytes in messages of PIECE bytes, sdr_dplay_batch at a time, GAP ns a message, and sleep in between and after the last. Takes back
+ * what is sent by itself: these entries own nothing, and mt76's cleanup reads the index once for each.
+ * Each message is two buffers of half its size, though they lie next to each other. With one buffer a few of the program's stores came through up to
+ * 19 cycles late instead of 7, which cost 3 dB of SNR at 7.5 MS/s; probably the card then moves as many messages in a row as it has fetched ahead (4).
+ * Fetching only 1 or 2 ahead helps too, but is too slow. */
+static int sdr_pda_feed(struct mt792x_dev *dev, u32 len, u32 piece, u32 gap)
+{
+	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
+	u32 batch = clamp(sdr_dplay_batch, 1u, (u32)q->ndesc / 2), off = 0, i, n, idx, size, half;
+	ktime_t next = ktime_get(), end = ktime_add_ms(next, 20);
+
+	while (off < len) {
+		n = min(batch, DIV_ROUND_UP(len - off, piece));
+		while (q->queued + n + 2 >= q->ndesc) {
+			bool late = ktime_after(ktime_get(), end);
+
+			idx = readl(&q->regs->dma_idx);
+			spin_lock_bh(&q->lock);
+			i = (idx + q->ndesc - q->tail) % q->ndesc;
+			if (i <= q->queued) {
+				q->tail = idx;
+				q->queued -= i;
+			}
+			spin_unlock_bh(&q->lock);
+			if (q->queued + n + 2 < q->ndesc)
+				break;
+			if (late)
+				return -ETIMEDOUT;
+			usleep_range(5, 10);
+		}
+		spin_lock_bh(&q->lock);
+		for (i = 0; i < n; i++, off += piece) {
+			struct mt76_queue_entry *e = &q->entry[q->head];
+			struct mt76_desc *d = &q->desc[q->head];
+
+			memset(e, 0, sizeof(*e));
+			e->skip_buf0 = true;
+			e->skip_buf1 = true;
+			e->wcid = 0xffff;
+			size = min(piece, len - off);
+			half = size / 2;
+			WRITE_ONCE(d->buf0, cpu_to_le32(lower_32_bits(sdr_pda_dma) + off));
+			WRITE_ONCE(d->buf1, cpu_to_le32(lower_32_bits(sdr_pda_dma) + off + half));
+			WRITE_ONCE(d->info, 0);
+			WRITE_ONCE(d->ctrl, cpu_to_le32(FIELD_PREP(MT_DMA_CTL_SD_LEN0, half) | FIELD_PREP(MT_DMA_CTL_SD_LEN1, size - half) |
+							MT_DMA_CTL_LAST_SEC1));
+			q->head = (q->head + 1) % q->ndesc;
+			q->queued++;
+		}
+		wmb();
+		writel(q->head, &q->regs->cpu_idx);
+		spin_unlock_bh(&q->lock);
+		next = ktime_add_ns(next, gap * n);	/* not from now: a late wake-up is made up for, as fast as the card can */
+		set_current_state(TASK_IDLE);
+		schedule_hrtimeout(&next, HRTIMER_MODE_ABS);
+	}
+	return 0;
+}
 
 /* Host -> data RAM: aim the PDA once and send LEN bytes, as one message (PERIOD 0) or while DPLAY plays at PERIOD (1/256 cycle) as
  * spaced small ones. Waits for the last transfer first and for this one after, so on return the words are in place. */
 static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 len, u32 period)
 {
 	struct mt76_queue *q = dev->mt76.q_mcu[MT_MCUQ_FWDL];
-	u32 piece = period ? round_down(clamp_t(u32, sdr_dplay_chunk, sdr_dplay_wide ? 16 : 8, SDR_DPLAY_CHUNK), 8) * 4 : len;
-	/* above 5.85 MS/s 150 % once let the ring run dry after 8 s, 200 % did not */
-	u32 pace = max(clamp(sdr_dplay_pace, 100u, 1000u), period < SDR_DPLAY_MIN_PERIOD ? 200u : 0u);
+	u32 piece = period ? round_down(clamp_t(u32, sdr_dplay_chunk, 8, SDR_DPLAY_CHUNK), 8) * 4 : len;
+	/* one by one, above 5.85 MS/s: 150 % once let the ring run dry after 8 s, 200 % did not */
+	u32 pace = max(clamp(sdr_dplay_pace, 100u, 1000u), period < SDR_DPLAY_MIN_PERIOD && !sdr_dplay_batch ? 200u : 0u);
 	u32 gap = div_u64((u64)piece / 4 * min(period, 6554u) * 3125, 1024 * pace);	/* ns */
 	ktime_t next;
 	u32 off, n;
@@ -162,10 +223,18 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
 	memcpy(sdr_pda_buf, data, len);
 	mt76_wr(dev, 0x54000800, addr);
 	mt76_wr(dev, 0x54000804, len);
+	if (period && sdr_dplay_batch) {
+		err = sdr_pda_feed(dev, len, piece, max_t(u32, gap, SDR_PDA_MSG_NS));
+		if (err) {
+			sdr_pda_bad = true;	/* armed but not fed */
+			return err;
+		}
+		return sdr_pda_idle(dev);
+	}
 	next = ktime_get();
 	for (off = 0; off < len; off += n) {
 		n = min(len - off, piece);
-		while (gap && ktime_before(ktime_get(), next))
+		while (period && ktime_before(ktime_get(), next))
 			cpu_relax();
 		next = ktime_add_ns(ktime_get(), gap);
 		err = sdr_pda_queue(dev, off, n);
@@ -670,7 +739,6 @@ static struct {
 	u32 period;
 	u32 fill;			/* words, sdr_txs_fill() */
 	u32 stop;			/* 1 send what was written, 2 at once */
-	u32 wide;			/* times the thread was short of CPU time (sdr_dplay_wide) */
 	bool on;			/* until the program is done, or lost */
 	struct cpumask cpus;		/* where the caller of TX_START may run */
 	u32 before[ARRAY_SIZE(sdr_tx_on) + 1];
@@ -688,8 +756,6 @@ static int sdr_txs_thread(void *arg)
 	u32 sum = SDR_DPLAY_WORDS * null, quiet = 0, end = 0, stop, level, n, i, pos, tag, w;
 	u64 fed = SDR_DPLAY_WORDS, tail = 0;
 	unsigned long limit = jiffies + 2 * HZ, idle = jiffies + SDR_TXS_IDLE;	/* (a ring lasts 0.5 s at most) */
-	u64 t, win = ktime_get_ns(), slept = 0;		/* how much of its CPU this thread leaves, looked at every 100 ms */
-	u32 wide = 0;
 	bool pause = false;
 
 	/* taskset on the sender keeps this off a CPU with busy interrupts. Here, as a new kernel thread resets what was set before */
@@ -700,18 +766,6 @@ static int sdr_txs_thread(void *arg)
 				mt76_rr(dev, SDR_MAILBOX + SDR_MB_PHASE));
 			WRITE_ONCE(s->dead, true);
 			break;
-		}
-		t = ktime_get_ns();
-		if (t - win > 100 * NSEC_PER_MSEC) {
-			if (slept * 100 < (t - win) * 7) {	/* 10 % at 7.5 MS/s on a quiet PC */
-				wide = 10;			/* for a second, then 8 words get another try */
-				sdr_txs.wide++;
-			} else if (wide) {
-				wide--;
-			}
-			sdr_dplay_wide = wide;
-			win = t;
-			slept = 0;
 		}
 		level = (u32)fed - mt76_rr(dev, mb + 48);
 		stop = smp_load_acquire(&sdr_txs.stop);	/* before the head, which stays where it is after that */
@@ -724,9 +778,7 @@ static int sdr_txs_thread(void *arg)
 			sdr_stat_note(level, true);
 		if (end || level > sdr_txs.fill - SDR_DPLAY_CHUNK ||
 		    (n < SDR_DPLAY_CHUNK && level > sdr_txs.fill - 2 * SDR_DPLAY_CHUNK && !stop)) {
-			t = ktime_get_ns();
 			usleep_range(50, 100);		/* END set: feeding is over, the ring runs empty */
-			slept += ktime_get_ns() - t;
 			continue;
 		}
 		if (!n && stop && quiet++ == 3) {	/* three chunks of silence: the program stops up to 4112 samples early */
@@ -739,7 +791,9 @@ static int sdr_txs_thread(void *arg)
 			sum += w;
 			sdr_txs.buf[i] = w | tag;
 		}
-		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, SDR_DPLAY_CHUNK * 4, sdr_txs.period)) {
+		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, SDR_DPLAY_CHUNK * 4,
+				 /* the ring is low: as fast as the card can */
+				 level < sdr_txs.fill - 4 * SDR_DPLAY_CHUNK ? min_t(u32, sdr_txs.period, SDR_DPLAY_FAST_PERIOD) : sdr_txs.period)) {
 			end = 2;
 			continue;
 		}
@@ -752,7 +806,6 @@ static int sdr_txs_thread(void *arg)
 		smp_store_release(&sdr_txs.tail, tail);
 		wake_up_interruptible(&sdr_txs_wq);
 	}
-	sdr_dplay_wide = false;
 	r->samples = tail;
 	r->end = mt76_rr(dev, mb + 40);
 	if (r->end == 4 && end)			/* the ring ran empty on purpose */
@@ -831,8 +884,8 @@ static int sdr_txs_stop(struct mt7921_sdr *s, bool drain)
 	sdr_txs_task = NULL;
 	err = sdr_tx_off(s, sdr_txs.before);
 	err = sdr_tx_bus(s, false) ?: err;
-	dev_info(s->dev->mt76.dev, "sdr: tx stream stopped (end %u): %llu samples, %u gaps, %u late, ring low %u, %u times short of CPU time\n",
-		 r->end, r->samples, r->gaps, r->late, r->ring_low, sdr_txs.wide);
+	dev_info(s->dev->mt76.dev, "sdr: tx stream stopped (end %u): %llu samples, %u gaps, %u late, ring low %u\n",
+		 r->end, r->samples, r->gaps, r->late, r->ring_low);
 	return err ? err : ret;
 }
 
@@ -1306,6 +1359,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
 	if (!s->chip->mt7961) {
 		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+		debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
 		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
 		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
 		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
