@@ -1,0 +1,22 @@
+SDR up: /dev/mt7921_sdr
+17:53:07 ON AIR pace 200 words a message 8
+17:53:10 before: -69.6 dBFS, strongest line -93.0; CPUs [0, 2, 3, 5, 6, 8, 9, 11]
+17:53:10 sending calibration
+17:53:12 calibration: {'samples': 5000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 20480, 'cuts': 0, 'errno': 0}; afterwards -69.6 dBFS, strongest line -93.0
+17:53:13 carrier left: I -0.6, Q +8.0 DAC steps (8.1 by the power without an offset); powers [-24.2, -17.3, -16.9, -14.8, -25.1]
+17:53:13 correction now -1.9, -5.3
+17:53:13 sending 2.5 MS/s, 1.6 MHz wide
+17:53:21 2.5 MS/s, 1.6 MHz wide: {'samples': 16610000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards -69.6 dBFS, strongest line -92.7
+17:53:24 sending 7.5 MS/s, 1.6 MHz wide
+17:53:32 7.5 MS/s, 1.6 MHz wide: {'samples': 49830000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards -69.6 dBFS, strongest line -92.9
+17:53:35 sending 7.5 MS/s, 2.5 MHz wide
+17:53:43 7.5 MS/s, 2.5 MHz wide: {'samples': 51750000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 14336, 'cuts': 0, 'errno': 0}; afterwards -69.6 dBFS, strongest line -93.0
+command rc 0
+--- down
+undo: restored 315 rf, 29 mcu registers, 0 failed
+undo: restored 342 rf, 43 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
+--- kernel log, problems only
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 1 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 342 rf, 43 mcu registers, 0 failed

@@ -60,7 +60,7 @@ cleaner way for data.
 3. **The new play loop into the driver** (`evidence/2026-12-25-bus-clock/loop.patch`). *Host and card, transmitter off, then a few seconds on air.*
    - Why: no late samples and exact timing also at the vendor's 160 MHz bus, where 5 MS/s runs now. To do: a long stream, bursts, the MT7921's image, 50 kS/s to 5.85 MS/s.
    - Small gains left: the first samples of a block, up to 0.4 dB. Rates that divide 128 MHz didn't help (5.12 MS/s).
-   - The carrier null after each start: it moved by 9 steps in Q between two starts, which costs 9 dB at 5 MS/s. A second of tone with three known offsets and a receiver gives it.
+   - The carrier null after each start: it moved by 9 steps in Q between two starts, which costs 9 dB at 5 MS/s. A second of tone with known offsets and a receiver gives it (`air.py`, set 4). Without a receiver: not known how.
 4. **The bus at 320 MHz for 5 MS/s.** 7 dB better on air with the new loop, two pairs in turns. To do: a run of minutes, receiving; then the divider set by the driver through the undo log. The owner decides whether to overclock for keeps.
 5. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
 6. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.

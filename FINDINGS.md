@@ -735,6 +735,17 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
   - **The carrier was back**: 9 steps in Q in all four bursts, locked to our own carrier (`carrier.txt`), though the same correction had left 0.6 steps or less in the start before. SNR 25 dB at 5 MS/s, 30.5 with the carrier taken out in the evaluation (`budget4.txt`).
     So the null moves from one start to the next, as seen at 2437 MHz: a fixed correction isn't enough, it has to be measured after each start.
   - 5.12 MS/s (25 cycles a sample exactly) was no better than 5: 30.3 dB with the carrier taken out.
+- **Narrow signals, with the carrier measured first** (`air5.txt`, `air5-eval.txt`, `bleed5.txt`, `bleed5.png`): owner's OK, 1 s of calibration and 3 x 6.6-6.9 s, bus at 320 MHz, one receiver. All sent, none late.
+  - **Calibration** (`air.py`, set 4): a tone with 0, +-16 steps in I and +-16 in Q added, a fifth of a second each; the five powers of the carrier give what is left of it, in simulation to 0.1 step. It found -0.6 and +8.0 steps; with that taken off the carrier is 39 to 43 dB under the tone instead of 24.
+
+  | Signal | SNR | First copy | It starts at |
+  |:--|--:|--:|--:|
+  | 1.6 MHz wide, sent at 2.5 MS/s | 36.8 dB | -16.6 dB | 1.7 MHz |
+  | 1.6 MHz wide, sent at 7.5 MS/s | **37.2 dB** | **-30.0 dB** | 6.7 MHz |
+  | 2.5 MHz wide, sent at 7.5 MS/s | 34.0 dB | -27.5 dB | 6.3 MHz |
+
+  - So a narrow signal is best sent at 7.5 MS/s: as clean, and the copy 13 dB lower and four times as far away. 256-QAM has 3 to 4e-4 bit errors in all three.
+  - A few frames were hit by something short on the channel (Wi-Fi traffic, probably): most of the bit errors are in them.
 - **The PC's messages are what is left** (`messages.patch`, `holdups.txt`, `stream-messages.txt`; transmitter off). A test build reads the DC word back after each store, so it sees when the store is through: one that meets a message on the bus comes up to 5 cycles late with 8 words a message at 320 MHz,
   10 with 16, 40 with 64, 130 with 256; about twice as much at 160 MHz for the short ones.
   - **Shorter messages don't work out:** the card takes about 1.25 M messages a second, however they are queued (one doorbell for up to 32 tried). 4 words run dry at 5 MS/s after 0.1 to 1.5 s, 2 words at once, and at 320 MHz 4 words disturb only 10-20 % less. 8 stays.

@@ -10,7 +10,8 @@ def psd(r, i, j, n=1200):
     return np.fft.fftshift((np.abs(np.fft.fft(z * w, axis=1)) ** 2).mean(0)) / (w ** 2).sum() / FS / 2048 ** 2      # power per Hz, full scale 1
 r = Rec(OUT, BUS); C = []; df = FS / N
 for x in json.load(open(OUT + '/runs.json')):
-    i, j = r.span(x['t0'], x['t1']); q = r.span(x['t0'] - .5, x['t0'] - .1); a, _ = r.power(i, j, 2); fl = np.median(r.power(*q, 4)[0]); on = np.flatnonzero(a > fl + 10) * 2; i0, i1 = i + on[0], i + on[-1]
+    if x['name'] == 'calibration': continue
+    i, j = r.span(x['t0'], min(x['t1'], x['t0'] + 3)); q = r.span(x['t0'] - .5, x['t0'] - .1); a, _ = r.power(i, j, 2); fl = np.median(r.power(*q, 4)[0]); on = np.flatnonzero(a > fl + 10) * 2; i0, i1 = i + on[0], i + on[-1]
     P = psd(r, i0 + int(.6 * FS / NB), i1 - int(.05 * FS / NB)); F0 = psd(r, *q); rate = 32768e6 / round(32768e6 / x['rate']); B = M['base'](x['rate']) / 2 * 1.25; c = 5e6 + 25e3; o = f - c
     band = lambda lo, hi: (o >= lo) & (o < hi) & (f > -9.3e6) & (f < 9.3e6)
     S = ((P - F0)[band(-B / 2, B / 2)]).sum() * df; lev = S / B
