@@ -1,0 +1,60 @@
+=== receiver on bus 2
+5 MS/s, bus 160, first: on for 2.01 s, tone -18.0 dBFS, floor there -69.6; to the tone: carrier -45.3, image -42.7, copy at -4.0 MHz -13.2 dB; late 0 of 10000000, ring low 20480; receiver gaps 0
+  5 MS/s, bus 160, first: 708 of 709 frames; SNR 27.1 dB (5-95 %: 26.4-27.9); bit errors 4: 0, 16: 2.1e-05, 64: 1.8e-03, 256: 7.7e-03; frames without one 100/91/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier -40.5 kHz; over the 65536-sample re-arm cycle: SNR 26.5 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.3 +0.1 +0.0 +0.0 +0.1 +0.0 +0.2 -0.2
+     over the card's 4096-sample block: SNR 26.6 dB typical, worst 32 samples 22.5 dB; 32 samples 3 dB worse, 1 % of all error power
+=== receiver on bus 2
+5 MS/s, bus 320, first: on for 2.01 s, tone -19.0 dBFS, floor there -69.5; to the tone: carrier -48.2, image -42.1, copy at -4.0 MHz -12.4 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 320, first: 707 of 708 frames; SNR 34.3 dB (5-95 %: 33.7-34.8); bit errors 4: 0, 16: 0, 64: 4.1e-05, 256: 6.8e-04; frames without one 100/100/79/1 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier -40.8 kHz; over the 65536-sample re-arm cycle: SNR 34.1 dB typical, 1024 samples 6 dB worse (from 2624) with 30 % of the bit errors; error by frequency, low to high (dB): +0.5 +0.4 -0.8 -0.5 +0.0 -0.8 +0.3 +0.6
+     over the card's 4096-sample block: SNR 34.1 dB typical, worst 32 samples 23.3 dB; 32 samples 3 dB worse, 9 % of all error power
+=== receiver on bus 2
+5 MS/s, bus 160, again: on for 2.01 s, tone -19.1 dBFS, floor there -69.6; to the tone: carrier -48.8, image -42.0, copy at -4.0 MHz -12.5 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 160, again: 708 of 709 frames; SNR 27.2 dB (5-95 %: 26.5-28.0); bit errors 4: 0, 16: 2.3e-05, 64: 1.8e-03, 256: 7.7e-03; frames without one 100/91/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier -40.3 kHz; over the 65536-sample re-arm cycle: SNR 26.6 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.3 +0.1 +0.0 +0.1 +0.1 +0.0 +0.2 -0.2
+     over the card's 4096-sample block: SNR 26.7 dB typical, worst 32 samples 22.7 dB; 32 samples 3 dB worse, 1 % of all error power
+=== receiver on bus 2
+5 MS/s, bus 320, again: on for 2.01 s, tone -18.4 dBFS, floor there -69.6; to the tone: carrier -48.2, image -42.3, copy at -4.0 MHz -12.8 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 320, again: 707 of 708 frames; SNR 34.2 dB (5-95 %: 33.6-34.7); bit errors 4: 0, 16: 0, 64: 3.1e-05, 256: 6.6e-04; frames without one 100/100/83/1 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier -39.5 kHz; over the 65536-sample re-arm cycle: SNR 34.2 dB typical, 1024 samples 6 dB worse (from 2624) with 29 % of the bit errors; error by frequency, low to high (dB): +0.5 +0.3 -0.9 -0.4 +0.5 -0.9 +0.2 +0.5
+     over the card's 4096-sample block: SNR 34.1 dB typical, worst 32 samples 23.7 dB; 32 samples 3 dB worse, 8 % of all error power
+=== receiver on bus 2
+7.5 MS/s, bus 320: on for 2.01 s, tone -18.6 dBFS, floor there -69.6; to the tone: carrier -49.0, image -44.4, copy at -6.5 MHz -20.2 dB; late 0 of 15000000, ring low 14336; receiver gaps 0
+  7.5 MS/s, bus 320: 1061 of 1061 frames; SNR 29.4 dB (5-95 %: 28.8-29.9); bit errors 4: 0, 16: 3.5e-06, 64: 5.0e-04, 256: 3.7e-03; frames without one 100/98/5/0 %; 30.0 Mbit/s raw at < 3.8e-3
+     carrier -38.4 kHz; over the 65536-sample re-arm cycle: SNR 29.4 dB typical, 1024 samples 6 dB worse (from 1920) with 12 % of the bit errors; error by frequency, low to high (dB): -0.2 +0.1 +0.1 -0.1 +0.1 +0.0 +0.2 -0.2
+     over the card's 4096-sample block: SNR 29.4 dB typical, worst 32 samples 20.2 dB; 32 samples 3 dB worse, 6 % of all error power
+=== receiver on bus 2
+7.5 MS/s, bus 320, 3.1 MHz wide: on for 2.01 s, tone -18.8 dBFS, floor there -69.5; to the tone: carrier -46.9, image -44.6, copy at -6.5 MHz -20.5 dB; late 0 of 15000000, ring low 14336; receiver gaps 0
+  7.5 MS/s, bus 320, 3.1 MHz wide: 706 of 707 frames; SNR 33.2 dB (5-95 %: 32.7-33.7); bit errors 4: 0, 16: 0, 64: 1.5e-05, 256: 8.9e-04; frames without one 100/100/91/0 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier -37.3 kHz; over the 65536-sample re-arm cycle: SNR 33.2 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.7 -0.2 +0.1 +0.3 +0.9 +0.1 -0.2 -0.6
+     over the card's 4096-sample block: SNR 33.2 dB typical, worst 32 samples 24.5 dB; 32 samples 3 dB worse, 5 % of all error power
+=== receiver on bus 8
+5 MS/s, bus 160, first: on for 2.01 s, tone -27.2 dBFS, floor there -71.2; to the tone: carrier -31.3, image -42.1, copy at -4.0 MHz -12.3 dB; late 0 of 10000000, ring low 20480; receiver gaps 0
+  5 MS/s, bus 160, first: 708 of 708 frames; SNR 26.8 dB (5-95 %: 26.1-27.6); bit errors 4: 0, 16: 2.2e-05, 64: 1.9e-03, 256: 7.9e-03; frames without one 100/91/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +22.7 kHz; over the 65536-sample re-arm cycle: SNR 26.2 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.5 -0.1 -0.2 +0.1 +1.1 -0.2 -0.1 -0.5
+     over the card's 4096-sample block: SNR 26.3 dB typical, worst 32 samples 22.4 dB; 32 samples 3 dB worse, 1 % of all error power
+=== receiver on bus 8
+5 MS/s, bus 320, first: on for 2.01 s, tone -27.0 dBFS, floor there -71.2; to the tone: carrier -38.5, image -42.0, copy at -4.0 MHz -12.1 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 320, first: 707 of 708 frames; SNR 31.5 dB (5-95 %: 30.7-33.2); bit errors 4: 0, 16: 0, 64: 4.5e-05, 256: 7.8e-04; frames without one 100/100/78/0 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier +23.0 kHz; over the 65536-sample re-arm cycle: SNR 31.6 dB typical, 512 samples 6 dB worse (from 2624) with 15 % of the bit errors; error by frequency, low to high (dB): -1.3 -1.4 -2.3 +0.3 +4.5 -2.3 -1.5 -1.3
+     over the card's 4096-sample block: SNR 31.6 dB typical, worst 32 samples 23.1 dB; 32 samples 3 dB worse, 5 % of all error power
+=== receiver on bus 8
+5 MS/s, bus 160, again: on for 2.01 s, tone -26.1 dBFS, floor there -71.3; to the tone: carrier -40.2, image -42.8, copy at -4.0 MHz -12.8 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 160, again: 707 of 708 frames; SNR 27.0 dB (5-95 %: 26.4-27.8); bit errors 4: 0, 16: 2.0e-05, 64: 1.8e-03, 256: 7.8e-03; frames without one 100/92/0/0 %; 15.0 Mbit/s raw at < 3.8e-3
+     carrier +23.7 kHz; over the 65536-sample re-arm cycle: SNR 26.4 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.4 +0.1 -0.0 +0.1 +0.5 -0.0 +0.1 -0.3
+     over the card's 4096-sample block: SNR 26.6 dB typical, worst 32 samples 22.7 dB; 32 samples 3 dB worse, 1 % of all error power
+=== receiver on bus 8
+5 MS/s, bus 320, again: on for 2.01 s, tone -26.9 dBFS, floor there -71.2; to the tone: carrier -39.0, image -42.1, copy at -4.0 MHz -12.7 dB; late 0 of 10000000, ring low 18432; receiver gaps 0
+  5 MS/s, bus 320, again: 707 of 708 frames; SNR 33.8 dB (5-95 %: 33.0-34.3); bit errors 4: 0, 16: 0, 64: 3.2e-05, 256: 6.7e-04; frames without one 100/100/83/1 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier +24.7 kHz; over the 65536-sample re-arm cycle: SNR 33.7 dB typical, 1024 samples 6 dB worse (from 2624) with 28 % of the bit errors; error by frequency, low to high (dB): +0.3 +0.2 -0.8 -0.3 +0.6 -0.8 +0.1 +0.4
+     over the card's 4096-sample block: SNR 33.6 dB typical, worst 32 samples 23.6 dB; 32 samples 3 dB worse, 7 % of all error power
+=== receiver on bus 8
+7.5 MS/s, bus 320: on for 2.01 s, tone -28.8 dBFS, floor there -71.2; to the tone: carrier -35.5, image -45.1, copy at -6.5 MHz -20.1 dB; late 0 of 15000000, ring low 14336; receiver gaps 0
+  7.5 MS/s, bus 320: 1061 of 1061 frames; SNR 28.8 dB (5-95 %: 27.9-29.5); bit errors 4: 0, 16: 4.4e-06, 64: 5.2e-04, 256: 3.9e-03; frames without one 100/98/5/0 %; 22.5 Mbit/s raw at < 3.8e-3
+     carrier +25.8 kHz; over the 65536-sample re-arm cycle: SNR 28.8 dB typical, 960 samples 6 dB worse (from 1920) with 11 % of the bit errors; error by frequency, low to high (dB): -0.5 -0.2 -0.3 +0.1 +1.7 -0.3 -0.2 -0.6
+     over the card's 4096-sample block: SNR 28.7 dB typical, worst 32 samples 20.1 dB; 32 samples 3 dB worse, 5 % of all error power
+=== receiver on bus 8
+7.5 MS/s, bus 320, 3.1 MHz wide: on for 2.01 s, tone -26.8 dBFS, floor there -71.2; to the tone: carrier -46.3, image -44.0, copy at -6.5 MHz -19.6 dB; late 0 of 15000000, ring low 14336; receiver gaps 0
+  7.5 MS/s, bus 320, 3.1 MHz wide: 706 of 707 frames; SNR 32.8 dB (5-95 %: 32.1-33.4); bit errors 4: 0, 16: 0, 64: 1.4e-05, 256: 9.2e-04; frames without one 100/100/92/0 %; 20.0 Mbit/s raw at < 3.8e-3
+     carrier +27.0 kHz; over the 65536-sample re-arm cycle: SNR 32.8 dB typical, 0 samples 6 dB worse; error by frequency, low to high (dB): -0.8 -0.3 +0.0 +0.3 +1.2 +0.0 -0.2 -0.7
+     over the card's 4096-sample block: SNR 32.8 dB typical, worst 32 samples 24.4 dB; 32 samples 3 dB worse, 5 % of all error power

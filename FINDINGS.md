@@ -627,7 +627,7 @@ For analog FPV, whose channels go up to 5945 MHz.
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
 
 MT7922, transmitter off in every run except "On air" at the end. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s
-at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** On air the faster bus makes 5 MS/s cleaner by 2.7 dB. With the first loop 6.5 and 7.5 MS/s were worse than 5; a new loop ("The loop, again") plays 7.5 MS/s without a late sample.
+at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** On air the faster bus makes 5 MS/s cleaner by 2.7 dB. With the first loop 6.5 and 7.5 MS/s were worse than 5; a new loop ("The loop, again") plays 7.5 MS/s without a late sample: 29 dB SNR on air, and 34 dB at 5 MS/s.
 
 - **DMA hardly helps** (`pda.txt`). The download agent writes the PHY's filter words in about 150 ns each (19.1-19.5 cycles of 128 MHz) against 162.5-168.8 ns for the processor, and data RAM in about 2 cycles. So two
   bus masters meet nearly the same limit, 6.7 M words/s. They do land: every changed word read back right. It can't feed the DC word anyway: it always counts its address up, into the
@@ -718,4 +718,21 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
 
   - What jitter is left is not the program's (0.29): probably transfers from the PC that hold up the stores, as it is twice as large at 160 MHz (inferred).
   - **3.1 MHz wide at 7.5 MS/s: the first copy is at -24.7 dB and starts 5.9 MHz from the carrier**, instead of -18.0 dB from 3.4 MHz at 5 MS/s.
+- **The same six bursts on a quiet channel** (`air3.txt`, `air3-eval.txt`, `budget3.txt`, `bleed3.txt`, `bleed3.png`, `waterfall.png`): owner's OK. All sent, none late, -69.5 dBFS before and after.
+
+  | Stream | SNR, bus 2 / bus 8 | First loop | First copy, bus 2 |
+  |:--|--:|--:|--:|
+  | 5 MS/s, bus 160 MHz, first | 27.1 / 26.8 dB | 24.7 / 24.2 | -18.0 dB |
+  | 5 MS/s, bus 160 MHz, again | 27.2 / 27.0 dB | | -17.9 dB |
+  | 5 MS/s, bus 320 MHz, first | **34.3** / 31.5 dB | 27.5 / 26.9 | -17.8 dB |
+  | 5 MS/s, bus 320 MHz, again | **34.2** / 33.8 dB | | -17.8 dB |
+  | 7.5 MS/s, bus 320 MHz | **29.4** / 28.8 dB | 15.8 / 15.7 | -20.7 dB |
+  | 7.5 MS/s, bus 320 MHz, 3.1 MHz wide | 33.2 / 32.8 dB | | **-25.2 dB, from 5.9 MHz** |
+
+  - The bus at 320 MHz gives 7 dB at 5 MS/s, in both pairs. 256-QAM at 7.5 MS/s: 3.7e-3 bit errors.
+  - Left at 5 MS/s and 320 MHz: jitter of 0.6 cycles rms makes up nearly all of the error; 0.29 of it is the rounding to a cycle, which a rate that divides 128 MHz doesn't have (5.12, 7.529 MS/s; not tried). The first 32 samples of a block hold 6-9 %.
+- **The PC's messages are what is left** (`messages.patch`, `holdups.txt`, `stream-messages.txt`; transmitter off). A test build reads the DC word back after each store, so it sees when the store is through: one that meets a message on the bus comes up to 5 cycles late with 8 words a message at 320 MHz,
+  10 with 16, 40 with 64, 130 with 256; about twice as much at 160 MHz for the short ones.
+  - **Shorter messages don't work out:** the card takes about 1.25 M messages a second, however they are queued (one doorbell for up to 32 tried). 4 words run dry at 5 MS/s after 0.1 to 1.5 s, 2 words at once, and at 320 MHz 4 words disturb only 10-20 % less. 8 stays.
+  - A signal that repeats within the ring (`PLYL`) needs no messages, so it should have none of this (not tried on air).
 - **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).

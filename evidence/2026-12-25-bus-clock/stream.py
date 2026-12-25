@@ -1,6 +1,6 @@
 # Transmit stream with the transmitter off (debugfs tx_dry) at several bus clocks: how fast does it go? Every sample is checked by the
 # sum of the words played. The driver is main with its rate limit raised to 16 MS/s (stream.patch), loaded WITHOUT SDR_TX=1.
-#   python3 -I stream.py TOOLS_DIR SECONDS D:RATE,RATE,...[:LONG_S] | pPACE | cWORDS ...      bus 960 / (D + 2) MHz, MS/s; LONG_S: the best rate again
+#   python3 -I stream.py TOOLS_DIR SECONDS D:RATE,RATE,...[:LONG_S] | pPACE | cWORDS | bMESSAGES ...      bus 960 / (D + 2) MHz, MS/s; LONG_S: the best rate again
 import errno, fcntl, os, struct, subprocess, sys, time
 import numpy as np
 sys.path.insert(0, sys.argv[1]); import sdr_tx as T
@@ -64,6 +64,7 @@ open(DBG + 'tx_dry', 'w').write('Y')
 try:
     for a in sys.argv[3:]:
         if a[0] == 'p': open(DBG + 'dplay_pace', 'w').write(a[1:]); say('--- feeder pace', a[1:], '%'); continue
+        if a[0] == 'b': open(DBG + 'dplay_batch', 'w').write(a[1:]); say('--- messages a doorbell', a[1:]); continue
         if a[0] == 'c': open(DBG + 'dplay_chunk', 'w').write(a[1:]); say('--- words a message', a[1:]); continue
         d, rates, *long = a.split(':'); d = int(d)
         if d not in (1, 2, 3, 4): sys.exit('no OK for that')
