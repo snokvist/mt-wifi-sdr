@@ -329,6 +329,18 @@ MODULE_PARM_DESC(sdr_tx_fast, "SDR mode: overclock the chip's bus from 160 to 32
 /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
 static bool sdr_tx_dry;
 
+/* May the transmitter be switched on? On the MT7921 not yet, whatever the parameters say: only dry, to test the way to the card */
+static bool sdr_tx_air(const struct mt7921_sdr *s)
+{
+	return sdr_tx && !sdr_tx_dry && !s->chip->mt7961;
+}
+
+/* The MT7921's bus clock has not been looked at: left alone there */
+static bool sdr_tx_overclock(const struct mt7921_sdr *s)
+{
+	return sdr_tx_fast && !s->chip->mt7961;
+}
+
 static unsigned long sdr_tx_look;	/* jiffies of the next look */
 
 /* For the feeders, while the program plays: has the PHY switched the transmitter off by itself? The A-die tells. Not seen since
@@ -344,7 +356,7 @@ static bool sdr_tx_lost(struct mt7921_sdr *s)
 	udelay(50);		/* longer than the dip of a re-arm */
 	/* s->err: the bridge doesn't answer, which says nothing; no more looks in this play then. +40: the program itself, at its end */
 	return !(sdr_rf_rd(s, 1, 0x1a4) & BIT(5)) && !s->err && !mt76_rr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 40) &&
-	       sdr_tx && !sdr_tx_dry;
+	       sdr_tx_air(s);
 }
 
 /* Feed DPLAY (program command 8) until it is done: prime the ring, start it, refill as it frees room. LOOP: SRC is exactly
@@ -599,7 +611,7 @@ static int sdr_tx_bus(struct mt7921_sdr *s, bool fast)
 	const u32 want = fast ? SDR_BUS_320 : SDR_BUS_160;
 	u32 v;
 
-	if (!sdr_tx_fast)
+	if (!sdr_tx_overclock(s))
 		return 0;
 	s->err = 0;
 	if (fast) {
@@ -629,26 +641,24 @@ static int sdr_tx_period(struct mt7921_sdr *s, u32 rate)
 {
 	int i;
 
-	if (s->chip->mt7961)		/* never tried there */
-		return -EOPNOTSUPP;
-	if (!sdr_tx && !sdr_tx_dry)
-		return -EPERM;
+	if (!sdr_tx_air(s) && !sdr_tx_dry)
+		return s->chip->mt7961 ? -EOPNOTSUPP : -EPERM;
 	for (i = 0; i < ARRAY_SIZE(sdr_tx_mhz) && s->hz != sdr_tx_mhz[i] * 1000000ULL; i++)
 		;
 	if (i == ARRAY_SIZE(sdr_tx_mhz))
 		return -ERANGE;
-	if (rate < 50000 || rate > (sdr_tx_fast ? 7530000 : 5850000))
+	if (rate < 50000 || rate > (sdr_tx_overclock(s) ? 7530000 : 5850000))
 		return -EINVAL;
 	if (s->streaming || s->dead)
 		return s->dead ? -EIO : -EBUSY;
 	return max_t(u32, DIV_ROUND_CLOSEST_ULL(128000000ULL * 256, rate),
-		     sdr_tx_fast ? SDR_DPLAY_FAST_PERIOD : SDR_DPLAY_MIN_PERIOD);
+		     sdr_tx_overclock(s) ? SDR_DPLAY_FAST_PERIOD : SDR_DPLAY_MIN_PERIOD);
 }
 
 /* Transmitter on, without a signal yet. BEFORE is for sdr_tx_off(), which has been called already if this fails. */
 static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
 {
-	const bool dry = sdr_tx_dry || !sdr_tx;		/* (debugfs may change between two looks) */
+	const bool dry = !sdr_tx_air(s);		/* (debugfs may change between two looks) */
 	u32 ops[SDR_MAX_OPS][2];
 	int i, ret, err;
 
@@ -1405,15 +1415,13 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	sdr_dbg = debugfs_create_dir("mt7921_sdr", NULL);
 	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
-	if (!s->chip->mt7961) {
-		debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
-		debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
-		debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
-		debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
-		debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
-		debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
-		debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
-	}
+	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
+	debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
+	debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
+	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
+	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
+	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
 	return 0;
 }

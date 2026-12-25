@@ -28,7 +28,7 @@
 struct sdr_chip {
 	const char *name;
 	u16 id;				/* mt76_chip() */
-	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, receive only */
+	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, transmits only dry */
 	u32 entry;			/* the program's load address */
 	const u8 *image;
 	u32 image_size;
