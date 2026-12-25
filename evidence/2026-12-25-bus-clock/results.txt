@@ -19,7 +19,7 @@ timing.py, timing*.txt   when each sample left: -first the first try, then the f
 stream-loop.txt    streams with the final loop; budget.py, budget-before/-after.txt: what the error on air is made of
 air2.txt, air2-eval.txt, bleed2.txt, .png   ON AIR, 6 x 2 s with the final loop, with a video transmitter on the channel
 air3.txt, air3-eval.txt, budget3.txt, bleed3.txt, .png   ON AIR, the same six on a quiet channel; waterfall.py, .png: first loop and new loop
-messages.patch     on loop.patch: messages of 2 and 4 words, grouped, and the store timed by a read-back; holdups.txt, timing-messages.txt, stream-messages.txt
+messages.patch     on loop.patch: messages of 2 and 4 words, grouped, and the store timed by a read-back; holdups.txt, timing-messages.txt, stream-messages.txt (timing-long-messages.txt: up to 256 words, with the older loop)
 air4.txt, air4-eval.txt, budget4.txt, studio-*.png   ON AIR, 4 x 7.5 s, seen in wsdr-studio; carrier.py, .txt: the carrier in all recordings but air2's
 air5.txt, air5-eval.txt, bleed5.txt, .png   ON AIR, carrier calibration and three narrow signals
 fit.py, fit.txt    access time against bus period

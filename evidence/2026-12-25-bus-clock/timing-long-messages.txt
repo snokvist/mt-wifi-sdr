@@ -1,0 +1,33 @@
+SDR up: /dev/mt7921_sdr
+1:2:8:200: end 3; T 64.00 cycles; from sample 64 on: 3.95 cycles rms, -4.0..+9.0, over 3 cycles off 96.06 %; first 64: 22.04 rms, worst +4.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 49.2 0.5 0.2 49.7 0.3 0.0 0.0
+1:2:8:100: end 3; T 64.00 cycles; from sample 64 on: 3.96 cycles rms, -4.0..+9.0, over 3 cycles off 95.86 %; first 64: 22.04 rms, worst +4.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 49.1 0.8 0.1 49.6 0.4 0.0 0.0
+1:2:8:400: end 3; T 64.00 cycles; from sample 64 on: 3.91 cycles rms, -6.0..+8.0, over 3 cycles off 47.45 %; first 64: 22.36 rms, worst +1.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 47.4 4.9 47.2 0.4 0.1 0.0 0.0
+1:2:16:200: end 3; T 64.00 cycles; from sample 64 on: 4.02 cycles rms, -7.5..+9.5, over 3 cycles off 50.10 %; first 64: 22.04 rms, worst +0.5
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 49.7 49.4 0.3 0.1 0.5 0.0 0.0
+1:2:16:100: end 3; T 64.00 cycles; from sample 64 on: 3.98 cycles rms, -6.0..+12.0, over 3 cycles off 48.59 %; first 64: 22.26 rms, worst +1.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 48.4 2.9 48.3 0.2 0.1 0.1 0.0
+1:2:32:200: end 3; T 64.00 cycles; from sample 64 on: 4.01 cycles rms, -5.5..+11.5, over 3 cycles off 50.07 %; first 64: 22.04 rms, worst +2.5
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 49.7 0.2 49.5 0.3 0.2 0.0 0.0
+1:2:64:200: end 3; T 64.00 cycles; from sample 64 on: 5.09 cycles rms, -8.0..+40.0, over 3 cycles off 50.77 %; first 64: 22.04 rms, worst +0.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 48.6 48.4 0.4 0.5 0.6 0.5 1.1
+1:2:256:200: end 3; T 64.00 cycles; from sample 64 on: 22.43 cycles rms, -8.0..+145.0, over 3 cycles off 52.53 %; first 64: 22.26 rms, worst -1.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 47.0 44.2 0.2 0.2 0.3 0.3 7.8
+4:1.7:8:200: end 3; T 75.29 cycles; from sample 64 on: 2.91 cycles rms, -4.4..+14.0, over 3 cycles off 47.67 %; first 64: 28.91 rms, worst +4.0
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 32.2 30.2 13.6 22.6 1.1 0.3 0.0
+4:1.7:16:200: end 3; T 75.29 cycles; from sample 64 on: 3.27 cycles rms, -4.4..+21.1, over 3 cycles off 48.41 %; first 64: 28.81 rms, worst +4.4
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 32.1 29.8 13.5 22.1 1.1 0.9 0.4
+4:1.7:64:200: end 3; T 75.29 cycles; from sample 64 on: 11.06 cycles rms, -4.4..+65.1, over 3 cycles off 50.97 %; first 64: 28.91 rms, worst +3.7
+   % of samples off by <-1, +-1, 1-3, 3-6, 6-10, 10-15, >15 cycles: 28.5 28.3 15.4 14.1 1.3 1.7 10.8
+end: reg 13a09d11
+command rc 0
+--- down
+undo: restored 342 rf, 30 mcu registers, 0 failed
+undo: restored 342 rf, 30 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
+--- kernel log, problems only
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 1 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 342 rf, 30 mcu registers, 0 failed

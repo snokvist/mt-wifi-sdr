@@ -680,17 +680,17 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
 
   | Stream (its band) | First copy, all of it | It starts at | Right beside the band |
   |:--|--:|--:|--:|
-  | 5 MS/s, bus 160 (3.1 MHz) | -18.0 / -17.7 dB | 3.4 MHz | -26.5 dBr |
-  | 5 MS/s, bus 320 (3.1 MHz) | -17.9 / -17.6 dB | 3.4 MHz | -29.5 dBr |
-  | 6.5 MS/s, bus 320 (4.1 MHz) | -19.8 / -19.5 dB | 4.5 MHz | -24.6 dBr |
-  | 7.5 MS/s, bus 320 (4.7 MHz) | -20.9 / -20.4 dB | 5.2 MHz | -24.4 dBr |
+  | 5 MS/s, bus 160 (3.1 MHz) | -18.0 / -17.7 dB | 3.4 MHz | -26.7 / -26.7 dBr |
+  | 5 MS/s, bus 320 (3.1 MHz) | -17.9 / -17.6 dB | 3.4 MHz | -29.7 / -29.7 dBr |
+  | 6.5 MS/s, bus 320 (4.1 MHz) | -19.8 / -19.5 dB | 4.5 MHz | -24.6 / -24.4 dBr |
+  | 7.5 MS/s, bus 320 (4.7 MHz) | -20.9 / -20.4 dB | 5.2 MHz | -24.9 / -25.1 dBr |
 
   - The bus clock doesn't change the copies, only what lies between them: that shelf is the error by late samples, 3 dB lower at 320 MHz. At 6.5 and 7.5 MS/s the block starts raise it again.
   - **A higher rate helps most if the signal stays as wide as it is:** 3.1 MHz sent at 7.5 MS/s should have its first copy at -23 dB, from 5.9 MHz on (calculated: hold and the 17-tap filter at 250 MHz; the same sum gives 1.5 to 2.5 dB too much for the measured ones).
   - The second copy at 5 MS/s: -34 dB. For the other rates `bleed.txt` can't tell: beyond about -11.5 MHz the receiver folds in the copy from above the carrier. The dip at -5 MHz is the receiver's own.
 - **The loop, again** (`loop.patch`, `budget.py`, `timing.py`; in the driver only as a patch). What spoiled the first on-air bursts, by least squares of the symbol errors:
   - The start of the block at 7.5 MS/s: the first 64 samples 12.5 cycles late on average (their true place in the block; the table above counted it from the first frame).
-  - **Jitter on every sample, about 3/4 of the error at 5 MS/s**: the program looked at the cycle counter every 4 cycles, so 1.2 cycles rms. A leak of the carrier, 2.5 steps in I and -2.7 in Q: another 1/8 to 1/4.
+  - **Jitter on every sample, about half of the error at 5 MS/s** (55 % at 160 MHz, 47 % at 320; another 30 % is not explained): the program looked at the cycle counter every 4 cycles, so 1.2 cycles rms. A leak of the carrier, 2.5 steps in I and -2.7 in Q: another 1/8 to 1/4.
   - New: the wait is a computed jump into a row of nops, so a sample goes out on its cycle; the block's work is spread over its first 23 samples; less of it.
   - The jump is a `ret`: a `jr` is 2 cycles faster whenever it goes where it went last (all of 23,000 samples logged), which put one sample in five early at 5 MS/s.
 
@@ -729,14 +729,14 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
   | 7.5 MS/s, bus 320 MHz | **29.4** / 28.8 dB | 15.8 / 15.7 | -20.7 dB |
   | 7.5 MS/s, bus 320 MHz, 3.1 MHz wide | 33.2 / 32.8 dB | | **-25.2 dB, from 5.9 MHz** |
 
-  - The bus at 320 MHz gives 7 dB at 5 MS/s, in both pairs. 256-QAM at 7.5 MS/s: 3.7e-3 bit errors.
-  - Left at 5 MS/s and 320 MHz: jitter of 0.6 cycles rms makes up nearly all of the error; 0.29 of it is the rounding to a cycle, which a rate that divides 128 MHz doesn't have (5.12 MS/s was no better, below). The first 32 samples of a block hold 6-9 %.
+  - The bus at 320 MHz gives 7 dB at 5 MS/s in both pairs on bus 2, 4.7 and 6.8 dB on bus 8. 256-QAM at 7.5 MS/s: 3.7e-3 bit errors.
+  - Left at 5 MS/s and 320 MHz: jitter of 0.6 cycles rms makes up about half of the error on bus 2 (32 % on bus 8, where a carrier leak adds 29 %), about 40 % is not explained; 0.29 cycles of it is the rounding to a cycle, which a rate that divides 128 MHz doesn't have (5.12 MS/s was no better, below). The first 32 samples of a block hold 6-9 %.
 - **To look at** (`air4.txt`, `studio-7.5MSps.png`, `studio-5.12MSps.png`): owner's OK, 4 bursts of 7.3-7.7 s with the bus at 320 MHz, wsdr-studio on one 8812BU (40 MHz around the carrier), the other one recording. All sent, none late. The copies are the same on both sides of the carrier.
   - **The carrier was back**: 9 steps in Q in all four bursts, locked to our own carrier (`carrier.txt`), though the same correction had left 0.6 steps or less in the start before. SNR 25 dB at 5 MS/s, 30.5 with the carrier taken out in the evaluation (`budget4.txt`).
     So the null moves from one start to the next, as seen at 2437 MHz: a fixed correction isn't enough, it has to be measured after each start.
   - 5.12 MS/s (25 cycles a sample exactly) was no better than 5: 30.3 dB with the carrier taken out.
 - **Narrow signals, with the carrier measured first** (`air5.txt`, `air5-eval.txt`, `bleed5.txt`, `bleed5.png`): owner's OK, 1 s of calibration and 3 x 6.6-6.9 s, bus at 320 MHz, one receiver. All sent, none late.
-  - **Calibration** (`air.py`, set 4): a tone with 0, +-16 steps in I and +-16 in Q added, a fifth of a second each; the five powers of the carrier give what is left of it, in simulation to 0.1 step. It found -0.6 and +8.0 steps; with that taken off the carrier is 39 to 43 dB under the tone instead of 24.
+  - **Calibration** (`air.py`, set 4): a tone with 0, +-16 steps in I and +-16 in Q added, a fifth of a second each; the five powers of the carrier give what is left of it (to 0.1 step in a simulation that wasn't kept). It found -0.6 and +8.0 steps; with that taken off the carrier is 39 to 43 dB under the tone instead of 24.
 
   | Signal | SNR | First copy | It starts at |
   |:--|--:|--:|--:|
@@ -746,8 +746,8 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
 
   - So a narrow signal is best sent at 7.5 MS/s: as clean, and the copy 13 dB lower and four times as far away. 256-QAM has 3 to 4e-4 bit errors in all three.
   - A few frames were hit by something short on the channel (Wi-Fi traffic, probably): most of the bit errors are in them.
-- **The PC's messages are what is left** (`messages.patch`, `holdups.txt`, `stream-messages.txt`; transmitter off). A test build reads the DC word back after each store, so it sees when the store is through: one that meets a message on the bus comes up to 5 cycles late with 8 words a message at 320 MHz,
-  10 with 16, 40 with 64, 130 with 256; about twice as much at 160 MHz for the short ones.
+- **The PC's messages are what is left** (`messages.patch`, `holdups.txt`, `timing-messages.txt`, `timing-long-messages.txt`, `stream-messages.txt`; transmitter off). A test build reads the DC word back after each store, so it sees when the store is through: one that meets a message on the bus comes up to 5 or 6 cycles late with 8 words a message at 320 MHz,
+  10 with 16 or 32; about twice as much at 160 MHz. With the older loop, itself up to 9 cycles off there, the worst was 40 with 64 words and 145 with 256.
   - **Shorter messages don't work out:** the card takes about 1.25 M messages a second, however they are queued (one doorbell for up to 32 tried). 4 words run dry at 5 MS/s after 0.1 to 1.5 s, 2 words at once, and at 320 MHz 4 words disturb only 10-20 % less. 8 stays.
   - A signal that repeats within the ring (`PLYL`) needs no messages, so it should have none of this (not tried on air).
 - **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).
