@@ -1,0 +1,44 @@
+SDR up: /dev/mt7921_sdr
+17:10:30 CPUs [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]
+17:10:30 --- feeder pace 200 %
+17:10:30 --- words a message 8
+17:10:30 --- setting bus D = 4, 160 MHz
+17:10:30 reg 13a09d11, meter 160.01 MHz
+17:10:30   loop unpaced: 6.153 MS/s (end 3), 6.153 MS/s (end 3), 6.153 MS/s (end 3)
+17:10:33    5.00 MS/s ok    4.95 measured,   15.2 M samples, late 0 (0.0 ppm), worst 0.06 us, end 1, gaps 0, ring low 18432, sum right, feeder CPU 68 %
+17:10:33 back: reg 13a09d11, meter 160.01 MHz
+17:10:33 --- setting bus D = 1, 320 MHz
+17:10:33 reg 13a09d05, meter 320.05 MHz
+17:10:33   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+17:10:36    5.00 MS/s ok    4.90 measured,   15.0 M samples, late 0 (0.0 ppm), worst 0.06 us, end 1, gaps 0, ring low 18432, sum right, feeder CPU 68 %
+17:10:39    6.50 MS/s ok    6.45 measured,   19.7 M samples, late 0 (0.0 ppm), worst 0.09 us, end 1, gaps 0, ring low 16384, sum right, feeder CPU 80 %
+17:10:42    7.50 MS/s ok    7.44 measured,   22.6 M samples, late 0 (0.0 ppm), worst 0.12 us, end 1, gaps 0, ring low 12288, sum right, feeder CPU 90 %
+17:10:46    8.00 MS/s ok    7.93 measured,   24.1 M samples, late 0 (0.0 ppm), worst 0.15 us, end 1, gaps 0, ring low 12288, sum right, feeder CPU 95 %
+17:10:46 back: reg 13a09d11, meter 160.01 MHz
+17:10:46 --- words a message 16
+17:10:46 --- setting bus D = 1, 320 MHz
+17:10:46 reg 13a09d05, meter 320.05 MHz
+17:10:46   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+17:10:49    7.50 MS/s ok    7.44 measured,   22.7 M samples, late 0 (0.0 ppm), worst 0.11 us, end 1, gaps 0, ring low 16384, sum right, feeder CPU 70 %
+17:10:52    8.00 MS/s ok    7.93 measured,   24.1 M samples, late 0 (0.0 ppm), worst 0.14 us, end 1, gaps 0, ring low 16384, sum right, feeder CPU 71 %
+17:10:52 back: reg 13a09d11, meter 160.01 MHz
+17:10:52 end: reg 13a09d11
+stream.py rc 0
+--- down
+undo: restored 342 rf, 30 mcu registers, 0 failed
+undo: restored 342 rf, 31 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
+--- kernel log, without the streams' own lines
+      2 mt7921e 0000:02:00.0: ASIC revision: 79220010
+      1 mt7921e 0000:02:00.0: HW/SW Version: 0x8a108a10, Build Time: 20260224103145a
+      2 mt7921e 0000:02:00.0: sdr: 2g band state: 281 registers (err 0)
+      1 mt7921e 0000:02:00.0: sdr: 5g band state: 61 registers (err 0)
+      1 mt7921e 0000:02:00.0: sdr: 6g band state: 171 registers (err 0)
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 1 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: PDA 00000025 00000000, 4288 bytes to 0091b000
+      1 mt7921e 0000:02:00.0: sdr: program running, PHY power-on returned 0x0
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 342 rf, 31 mcu registers, 0 failed
+      1 mt7921e 0000:02:00.0: sdr: up: /dev/mt7921_sdr
+      1 mt7921e 0000:02:00.0 wlp2s0: renamed from wlan0
+      1 mt7921e 0000:02:00.0: WM Firmware Version: ____000000, Build Time: 20260224103233

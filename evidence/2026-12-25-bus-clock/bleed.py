@@ -11,7 +11,7 @@ def psd(r, i, j, n=1200):
 r = Rec(OUT, BUS); C = []; df = FS / N
 for x in json.load(open(OUT + '/runs.json')):
     i, j = r.span(x['t0'], x['t1']); q = r.span(x['t0'] - .5, x['t0'] - .1); a, _ = r.power(i, j, 2); fl = np.median(r.power(*q, 4)[0]); on = np.flatnonzero(a > fl + 10) * 2; i0, i1 = i + on[0], i + on[-1]
-    P = psd(r, i0 + int(.6 * FS / NB), i1 - int(.05 * FS / NB)); F0 = psd(r, *q); rate = 32768e6 / round(32768e6 / x['rate']); B = rate / 2 * 1.25; c = 5e6 + 25e3; o = f - c
+    P = psd(r, i0 + int(.6 * FS / NB), i1 - int(.05 * FS / NB)); F0 = psd(r, *q); rate = 32768e6 / round(32768e6 / x['rate']); B = M['base'](x['rate']) / 2 * 1.25; c = 5e6 + 25e3; o = f - c
     band = lambda lo, hi: (o >= lo) & (o < hi) & (f > -9.3e6) & (f < 9.3e6)
     S = ((P - F0)[band(-B / 2, B / 2)]).sum() * df; lev = S / B
     print(f"{x['name']}: band {B / 1e6:.2f} MHz wide, {db(S):.1f} dBFS; receiver's floor {db(F0[band(-B / 2, B / 2)].mean() / lev):.1f} dB to it")
@@ -26,7 +26,7 @@ for x in json.load(open(OUT + '/runs.json')):
 np.savez_compressed(f'{OUT}/bleed{BUS}.npz', f=C[0][1], **{f'p{k}': c[2] for k, c in enumerate(C)}, **{f'n{k}': c[3] for k, c in enumerate(C)})
 if len(A) > 4:
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(len(C), 1, figsize=(10, 9), sharex=True, sharey=True); sm = lambda p: db(np.convolve(10 ** (p / 10), np.ones(9) / 9, 'same'))
+    fig, ax = plt.subplots(len(C), 1, figsize=(10, 2.2 * len(C) + .4), sharex=True, sharey=True); sm = lambda p: db(np.convolve(10 ** (p / 10), np.ones(9) / 9, 'same'))
     for a, (n, o, p, fl, rate, B) in zip(ax, C):
         v = (o > -14.3) & (o < 4.3); a.plot(o[v], sm(p)[v], lw=1.2, color='#2f6fb0', label='signal'); a.plot(o[v], sm(fl)[v], lw=1, color='#999999', label='before the burst'); a.axvspan(-B / 2e6, min(4.3, B / 2e6), color='#2f6fb0', alpha=.08)
         for k in (-1, -2):

@@ -1,4 +1,4 @@
-Past 6 MS/s: DMA and the bus clock. MT7922, 2026-12-25, transmitter off in every run but air.txt.
+Past 6 MS/s: DMA and the bus clock. MT7922, 2026-12-25, transmitter off in every run but air.txt and air2.txt.
 
 Driver: faf3024 (the last with BENCH, PROBE and debugfs pda) plus experiment.patch, built as in CLAUDE.md. Run as root: E=THAT_CHECKOUT bash NAME.sh
 The scripts are the ones that ran; only the checkout's path became $E, and the kernel log at the end of raise-*.txt was replaced by its tally, soak-*.txt.
@@ -14,6 +14,10 @@ raise-192, -240, -320  the same field at 3, 2 and 1: above the vendor's 160 MHz,
 soak-192, -240, -320   tally of those checks from the kernel log (soakcheck.sh). Three rounds of each are at 160 MHz, before and after
 air.sh, .py, air.txt   ON AIR, 4 x 2 s, needs the owner's OK each time; air-dry.txt: message sizes, then the rehearsal
 air-eval.txt       signal quality, both receivers (air.py eval); bleed.py, .txt, .png: what lies beside the band. The recordings (4 GB) are not here
+loop.patch         the new play loop, its emulator cases and the higher rate limit, on main (contains stream.patch). timing-light.patch: on top, the one-instruction log
+timing.py, timing*.txt   when each sample left: -first the first try, then the final loop, -light with the one-instruction log
+stream-loop.txt    streams with the final loop; budget.py, budget-before/-after.txt: what the error on air is made of
+air2.txt, air2-eval.txt, bleed2.txt, .png   ON AIR, 6 x 2 s with the final loop, with a video transmitter on the channel
 fit.py, fit.txt    access time against bus period
 stream.sh, .py     transmit streams, dry: unpaced loop, then rising rates; "late" is more than 125 ns, "measured" includes start and end
 stream-240, -320   the loop as in main: 160 and 240 MHz; 320 and 240 MHz

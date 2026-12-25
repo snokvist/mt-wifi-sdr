@@ -627,7 +627,7 @@ For analog FPV, whose channels go up to 5945 MHz.
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
 
 MT7922, transmitter off in every run except "On air" at the end. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s
-at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** On air the faster bus makes 5 MS/s cleaner by 2.7 dB, but 6.5 and 7.5 MS/s are worse than 5 as the program is now.
+at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** On air the faster bus makes 5 MS/s cleaner by 2.7 dB. With the first loop 6.5 and 7.5 MS/s were worse than 5; a new loop ("The loop, again") plays 7.5 MS/s without a late sample.
 
 - **DMA hardly helps** (`pda.txt`). The download agent writes the PHY's filter words in about 150 ns each (19.1-19.5 cycles of 128 MHz) against 162.5-168.8 ns for the processor, and data RAM in about 2 cycles. So two
   bus masters meet nearly the same limit, 6.7 M words/s. They do land: every changed word read back right. It can't feed the DC word anyway: it always counts its address up, into the
@@ -688,4 +688,34 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
   - The bus clock doesn't change the copies, only what lies between them: that shelf is the error by late samples, 3 dB lower at 320 MHz. At 6.5 and 7.5 MS/s the block starts raise it again.
   - **A higher rate helps most if the signal stays as wide as it is:** 3.1 MHz sent at 7.5 MS/s should have its first copy at -23 dB, from 5.9 MHz on (calculated: hold and the 17-tap filter at 250 MHz; the same sum gives 1.5 to 2.5 dB too much for the measured ones).
   - The second copy at 5 MS/s: -34 dB. For the other rates `bleed.txt` can't tell: beyond about -11.5 MHz the receiver folds in the copy from above the carrier. The dip at -5 MHz is the receiver's own.
+- **The loop, again** (`loop.patch`, `budget.py`, `timing.py`; in the driver only as a patch). What spoiled the first on-air bursts, by least squares of the symbol errors:
+  - The start of the block at 7.5 MS/s: the first 64 samples 12.5 cycles late on average (their true place in the block; the table above counted it from the first frame).
+  - **Jitter on every sample, about 3/4 of the error at 5 MS/s**: the program looked at the cycle counter every 4 cycles, so 1.2 cycles rms. A leak of the carrier, 2.5 steps in I and -2.7 in Q: another 1/8 to 1/4.
+  - New: the wait is a computed jump into a row of nops, so a sample goes out on its cycle; the block's work is spread over its first 23 samples; less of it.
+  - The jump is a `ret`: a `jr` is 2 cycles faster whenever it goes where it went last (all of 23,000 samples logged), which put one sample in five early at 5 MS/s.
+
+  | Transmitter off, bus 320 MHz | Loop of the bursts above | New loop |
+  |:--|--:|--:|
+  | Jitter, 5 and 6.5 MS/s (a test build notes the time of every store) | 1.2-1.5 cycles (from the air) | **0.29** (what rounding to a cycle gives) |
+  | Late samples at 7.5 MS/s | 0.54 % | **0** of 22.6 M |
+  | Worst at 7.5 MS/s | 0.54 us | 0.12 us |
+  | 8.0 MS/s | ran dry | held 3 s, none late |
+
+  - The exact wait needs 17 cycles a sample, so it just covers 7.5 MS/s (17.07); above that the jitter is about 1.8 cycles. Shown at 7.083 MS/s with a log that costs one instruction, which leaves the same room.
+  - A review found that a finite play more than 65 ms late would have jumped to a wild address: the wait is a signed 32-bit number of 1/256 cycles. Now a play ends once it is 33 ms late; `fw_emu.py` has the case.
+- **On air with the new loop** (`air2.txt`, `air2-eval.txt`, `budget-after.txt`, `bleed2.txt`, `bleed2.png`): owner's OK, 6 x 2 s, same place and power, carrier corrected in the samples. All sent, none late.
+  - **An analogue video transmitter (50 Hz fields, 5803-5809 MHz) was on the channel all the time**, 22 dB below the signal at one receiver and too strong at the other. So no clean SNR; `air.py` didn't notice and now stops at that. Parts of the error that go with the samples can still be told apart:
+
+  | | Before | Now |
+  |:--|--:|--:|
+  | SNR as received, 7.5 MS/s | 15.8 dB | 20.9 dB, with the interference |
+  | SNR as received, 5 MS/s, bus 320 MHz | 27.5 dB | 27.5 dB in the first burst (best 5 % of frames 30.0), 23.6 in the second, with the interference |
+  | Mean lateness by place in the block, 7.5 MS/s | -22.8 dB | -51.6 dB |
+  | Carrier, all bursts | -34 to -35 dB | -50 dB or less |
+  | Jitter on air, 5 MS/s, bus 320 MHz | 1.2 cycles | 0.7-0.8 |
+  | Jitter on air, 5 MS/s, bus 160 MHz | 1.8 cycles | 1.6-1.7 |
+  | Jitter on air, 7.5 MS/s | 2.2 cycles | 0.9 |
+
+  - What jitter is left is not the program's (0.29): probably transfers from the PC that hold up the stores, as it is twice as large at 160 MHz (inferred).
+  - **3.1 MHz wide at 7.5 MS/s: the first copy is at -24.7 dB and starts 5.9 MHz from the carrier**, instead of -18.0 dB from 3.4 MHz at 5 MS/s.
 - **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).
