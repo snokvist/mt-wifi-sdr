@@ -56,8 +56,12 @@
                                * +36 TIMER start, +68 count, +72 the lap's tag, +76 tag bit, +80 / +84 blocks to the next re-arm,
                                * +88 / +92 endless: samples and cycles added to count and start at every block, else 0 */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DPLAY */
-.equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
+.equ RING_D, 0x02044000       /* DPLAY ring in data RAM, filled by the host through the PDA: 24576 words, on the MT7921 20480 */
+.ifdef MT7961
+.equ RING_D_END, 0x02058000   /* its data RAM ends here (2026-12-25: what is written beyond is lost) */
+.else
 .equ RING_D_END, 0x0205c000
+.endif
 .equ TX_ARM, 0x830ad4d0       /* +0, +8: back to 01010101 and on again restarts a TX path that went off by itself */
 .equ DP_NOPS, 40               /* DPLAY: the longest wait to the cycle, in cycles */
 .equ DP_LEAD, -2              /* cycles that dp_run takes more than dp_sample from the deadline to the store (measured) */
@@ -564,7 +568,7 @@ stream_publish:
     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
      * store is on the bus; the host fills the ring through the download agent;
      * a word's bit 14 is its lap's parity, so the program sees in data RAM whether the next words are there. Blocks of
-     * 4096, a sixth of the ring. The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
+     * 4096, a sixth of the ring (MT7921: a fifth). The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
      * spread over its first DP_HEAD samples, no more than about five instructions between two, or they go out late: at 7.5 MS/s
      * a sample has 17 cycles. It loads nothing from SYSRAM: such a load waits behind the DC stores. The first 11 are played
      * before the check, so it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.

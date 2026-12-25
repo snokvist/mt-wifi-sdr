@@ -21,14 +21,14 @@
 #define SDR_CMD_STREAM		2
 #define SDR_CMD_DPLAY		8	/* owner-approved TX tests only: sdr_dplay(); 3..7 are gone */
 #define SDR_DPLAY_RING		0x02044000	/* RING_D */
-#define SDR_DPLAY_WORDS		24576
-#define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides SDR_DPLAY_WORDS */
+#define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides sdr_chip.ring */
 
 /* What differs between the chips; sdr_mcu.c has the list, mt7961 decides in the rest */
 struct sdr_chip {
 	const char *name;
 	u16 id;				/* mt76_chip() */
 	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, transmits only dry */
+	u32 ring;			/* words in the DPLAY ring: RING_D to RING_D_END in sdr_fw.S */
 	u32 entry;			/* the program's load address */
 	const u8 *image;
 	u32 image_size;

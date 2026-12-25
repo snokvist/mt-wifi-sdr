@@ -3,17 +3,18 @@
 """Run the DPLAY command of firmware/sdr_fw.S on the PC before it goes to the card: the assembled code, instruction by
 instruction, against a model of the host's feeder. Any load or store outside the memory DPLAY may use is an error (one such
 load hung the card until a cold boot, 2026-12-18), and so is a sample that is lost, repeated or stale.
-  tools/fw_emu.py [--cross PREFIX]        exit 0: all cases pass
+  tools/fw_emu.py [--chip mt7961] [--cross PREFIX]        exit 0: all cases pass
 Cycle costs are rough (1 per instruction, a store on a bus waits for the one before): this checks logic, the timing only roughly."""
 import argparse, multiprocessing, os, random, re, subprocess, sys, tempfile
 from pathlib import Path
 ap = argparse.ArgumentParser(); here = Path(__file__).resolve().parent.parent
-ap.add_argument('--cross', default=str(here / '.toolchain/nds32/bin/nds32le-elf-')); a = ap.parse_args()
+ap.add_argument('--cross', default=str(here / '.toolchain/nds32/bin/nds32le-elf-')); ap.add_argument('--chip', choices=('mt7922', 'mt7961'), default='mt7922'); a = ap.parse_args()
 src = here / 'firmware/sdr_fw.S'
-equ = {k: int(v, 0) for k, v in re.findall(r'^\.equ (\w+), (0x[0-9a-fA-F]+|\d+)\b', src.read_text(), re.M)}
+text = re.sub(r'\.ifdef MT7961\n(.*?)\.else\n(.*?)\.endif\n', lambda m: m[1 if a.chip == 'mt7961' else 2], src.read_text(), flags=re.S)
+equ = {k: int(v, 0) for k, v in re.findall(r'^\.equ (\w+), (0x[0-9a-fA-F]+|\d+)\b', text, re.M)}
 with tempfile.TemporaryDirectory() as d:
     run = lambda *c: subprocess.run([a.cross + c[0], *map(str, c[1:])], check=True, capture_output=True, text=True).stdout
-    run('as', '-EL', '-march=v3', '-mreduced-regs', '-mno-all-relax', '-o', d + '/p.o', src)
+    run('as', '-EL', '-march=v3', '-mreduced-regs', '-mno-all-relax', '--defsym', a.chip.upper() + '=1', '-o', d + '/p.o', src)
     run('ld', '--no-relax', '-Ttext', '0x91b000', '-e', '_start', '-o', d + '/p.elf', d + '/p.o')
     dis = run('objdump', '-d', '--no-show-raw-insn', d + '/p.elf')
 sym = {n: int(x, 16) for x, n in re.findall(r'^([0-9a-f]+) <(\w+)>:', dis, re.M)}
@@ -142,12 +143,12 @@ def check(i):
     except Bad as e: ok, msg = False, str(e)
     return ok, (f'{"ok  " if ok else "FAIL"} {name}: {msg}; issued {spread[0]:+.1f}..{spread[1]:+.1f} cycles around the middle, {last[0]} late')
 random.seed(1); W = lambda n: [random.getrandbits(32) & 0x0fff0fff for _ in range(n)]
-for n in (1, 7, 8, 15, 16, 17, 4095, 4096, 4097, 4103, 4111, 4112, 4113, 8200, 24575, 24576, 24577, 24592, 49152, 49153, 61440, 100003):
+for n in (1, 7, 8, 15, 16, 17, 4095, 4096, 4097, 4103, 4111, 4112, 4113, 8200, WORDS - 1, WORDS, WORDS + 1, WORDS + 16, 2 * WORDS, 2 * WORDS + 1, 61440, 100003):
     case(f'{n} samples', lambda e, p, n=n: e == 1 and p == n, W(n), n, 5e6)
 case('feed stops at 40960 of 100000', lambda e, p: e == 4 and 40960 - 4096 - 16 <= p <= 40960, W(100000), 100000, 5e6, feed=40960)
-case('feed stops at 49152, two whole laps', lambda e, p: e == 4 and 49152 - 4096 - 16 <= p <= 49152, W(100000), 100000, 5e6, feed=49152)
+case('feed stops after two whole laps', lambda e, p: e == 4 and 2 * WORDS - 4096 - 16 <= p <= 2 * WORDS, W(100000), 100000, 5e6, feed=2 * WORDS)
 case('re-arm every 4 blocks', lambda e, p: e == 1 and p == 100003, W(100003), 100003, 5e6, rearm=4)
-case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True, rearm=1)
+case('re-arm every block, one ring repeated', lambda e, p: e == 1 and p == 60000, W(WORDS), 60000, 5e6, loop=True, rearm=1)
 case('time limit 5 ms', lambda e, p: e == 3 and p < 35000, W(100000), 100000, 5e6, maxus=5000)
 # 3 MS/s: the model is slower than the card
 for name, kw in (('', {}), (', cycle counter wraps', dict(cyc0=(1 << 32) - 3000000)), (', re-arm every 4 blocks', dict(rearm=4))):
@@ -156,10 +157,10 @@ case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000
 OFF = [(0x83000000 + 4 * i, random.getrandbits(32)) for i in range(17)] + [(DC, 0x123)] + PULSE
 case('the host\'s list after the last sample', lambda e, p: e == 1 and p == 9000, W(9000), 9000, 5e6, off=OFF)
 case('the same after an empty ring, endless', lambda e, p: e == 4 and 60000 - 4096 - 16 <= p <= 60000, W(60000), 1 << 20, 3e6, maxus=2000, endless=True, off=OFF)
-case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(24576), 60000, 5e6, loop=True)
-case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(24576), 200000, 5e6, loop=True, stop_at=400000)
-case('stores far slower than the rate, a long finite play: ends by itself, 33 ms late', lambda e, p: e == 3 and 290000 < p < 330000, W(24576), 900000, 16e6, loop=True, cost=21.6, maxus=900000 // 16 + 100000)
-for n in (4096 + 5, 4096 + 31, 24576 + 20): case(f'{n} samples at 7.5 MS/s', lambda e, p, n=n: e == 1 and p == n, W(n), n, 7.5e6, cost=15.2)
+case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(WORDS), 60000, 5e6, loop=True)
+case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(WORDS), 200000, 5e6, loop=True, stop_at=400000)
+case('stores far slower than the rate, a long finite play: ends by itself, 33 ms late', lambda e, p: e == 3 and 290000 < p < 330000, W(WORDS), 900000, 16e6, loop=True, cost=21.6, maxus=900000 // 16 + 100000)
+for n in (4096 + 5, 4096 + 31, WORDS + 20): case(f'{n} samples at 7.5 MS/s', lambda e, p, n=n: e == 1 and p == n, W(n), n, 7.5e6, cost=15.2)
 # the timing, with the 320 MHz bus's 15.2 cycles a store and no transfers beside it: how exact, and does it keep up?
 for rate in (1e6, 2.9e6, 3.2e6, 3.3e6, 5e6, 6.5e6, 7.1e6, 7.5e6, 8e6):
     case(f'{rate / 1e6} MS/s, 60000 samples', lambda e, p: e == 1 and p == 60000, W(60000), 60000, rate, cost=15.2, near=12)
