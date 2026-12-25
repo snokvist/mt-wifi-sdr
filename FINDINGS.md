@@ -730,7 +730,11 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
   | 7.5 MS/s, bus 320 MHz, 3.1 MHz wide | 33.2 / 32.8 dB | | **-25.2 dB, from 5.9 MHz** |
 
   - The bus at 320 MHz gives 7 dB at 5 MS/s, in both pairs. 256-QAM at 7.5 MS/s: 3.7e-3 bit errors.
-  - Left at 5 MS/s and 320 MHz: jitter of 0.6 cycles rms makes up nearly all of the error; 0.29 of it is the rounding to a cycle, which a rate that divides 128 MHz doesn't have (5.12, 7.529 MS/s; not tried). The first 32 samples of a block hold 6-9 %.
+  - Left at 5 MS/s and 320 MHz: jitter of 0.6 cycles rms makes up nearly all of the error; 0.29 of it is the rounding to a cycle, which a rate that divides 128 MHz doesn't have (5.12 MS/s was no better, below). The first 32 samples of a block hold 6-9 %.
+- **To look at** (`air4.txt`, `studio-7.5MSps.png`, `studio-5.12MSps.png`): owner's OK, 4 bursts of 7.3-7.7 s with the bus at 320 MHz, wsdr-studio on one 8812BU (40 MHz around the carrier), the other one recording. All sent, none late. The copies are the same on both sides of the carrier.
+  - **The carrier was back**: 9 steps in Q in all four bursts, locked to our own carrier (`carrier.txt`), though the same correction had left 0.6 steps or less in the start before. SNR 25 dB at 5 MS/s, 30.5 with the carrier taken out in the evaluation (`budget4.txt`).
+    So the null moves from one start to the next, as seen at 2437 MHz: a fixed correction isn't enough, it has to be measured after each start.
+  - 5.12 MS/s (25 cycles a sample exactly) was no better than 5: 30.3 dB with the carrier taken out.
 - **The PC's messages are what is left** (`messages.patch`, `holdups.txt`, `stream-messages.txt`; transmitter off). A test build reads the DC word back after each store, so it sees when the store is through: one that meets a message on the bus comes up to 5 cycles late with 8 words a message at 320 MHz,
   10 with 16, 40 with 64, 130 with 256; about twice as much at 160 MHz for the short ones.
   - **Shorter messages don't work out:** the card takes about 1.25 M messages a second, however they are queued (one doorbell for up to 32 tried). 4 words run dry at 5 MS/s after 0.1 to 1.5 s, 2 words at once, and at 320 MHz 4 words disturb only 10-20 % less. 8 stays.

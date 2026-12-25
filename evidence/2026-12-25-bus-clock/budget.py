@@ -10,7 +10,7 @@ def frames(r, i, j, rate, piece=.2):
     F = []; f = 5e6; st = int(piece * FS / NB); ov = 2.3 * 2 * B.N / rate
     for k in range(i, j - int(ov * FS / NB), st): y = r.z(k, min(j, k + st + int(np.ceil(ov * FS / NB)))); G, _, f = B.rx(y - y.mean(), FS, 5e6, rate); F += G
     return {x['n']: x for x in F}
-def budget(F, rate, tone, npz=None, BINS=64, most=450):
+def budget(F, rate, tone, npz=None, BINS=64, most=int(__import__("os").environ.get("MOST", 450))):
     T = 128e6 / rate; N = B.N; h = B.rrc(2); D = B.DATA; g = 512 / 10 ** (8.5 / 20) / np.sqrt(.5); ns = sorted(F); K = 6 + BINS
     H = np.fft.fft(np.r_[h[len(h) // 2:], np.zeros(2 * N - len(h)), h[:len(h) // 2]]); M = np.zeros((K, K)); V = np.zeros(K); P = 0; cnt = 0; keep = []
     for n in ns[::max(1, len(ns) // most)]:
@@ -43,5 +43,5 @@ if __name__ == '__main__':
             cum = np.zeros(n + 2, complex); k = t0.astype(int); fr = t0 - k; dx = np.diff(xx); ok = k < n; np.add.at(cum, k[ok], dx[ok] * (1 - fr[ok])); np.add.at(cum, k[ok] + 1, dx[ok] * fr[ok]); z = np.cumsum(cum)[:n] * np.exp(2j * np.pi * 5.022e6 * np.arange(n) / FS)
             G, _, _ = B.rx(z, FS, 5e6, rate); print(f'sim {rate / 1e6} MS/s'); budget({v["n"]: v for v in G}, rate, tone)
     else:
-        r = Rec(A[2], A[3]); x = json.load(open(A[2] + '/runs.json'))[int(A[4])]; i, j = r.span(x['t0'], x['t1']); a, _ = r.power(i, j, 2); fl = np.median(r.power(*r.span(x['t0'] - .5, x['t0'] - .1))[0]); on = np.flatnonzero(a > fl + 10) * 2
-        i0, i1 = i + on[0], i + on[-1]; print(f"=== receiver on bus {A[3]}: {x['name']}"); budget(frames(r, i0 + int(.56 * FS / NB), i1 - int(.03 * FS / NB), x['rate']), x['rate'], int(.5 * x['rate']), A[5] if len(A) > 5 else None)
+        LONG and None; r = Rec(A[2], A[3]); x = json.load(open(A[2] + '/runs.json'))[int(A[4])]; i, j = r.span(x['t0'], min(x['t1'], x['t0'] + 3)); a, _ = r.power(i, j, 2); fl = np.median(r.power(*r.span(x['t0'] - .5, x['t0'] - .1))[0]); on = np.flatnonzero(a > fl + 10) * 2
+        i0, i1 = i + on[0], i + on[0] + int(1.75 * FS / NB) if LONG else i + on[-1]; print(f"=== receiver on bus {A[3]}: {x['name']}"); budget(frames(r, i0 + int(.56 * FS / NB), i1 - int(.03 * FS / NB), x['rate']), x['rate'], int(.5 * x['rate']), A[5] if len(A) > 5 else None)

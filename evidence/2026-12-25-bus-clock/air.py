@@ -9,8 +9,9 @@ def load(n, p): s = importlib.util.spec_from_file_location(n, p); m = importlib.
 REPO = sys.argv[2]; B = load('bench', REPO + '/evidence/2026-12-18-tx/bench.py'); DBG = '/sys/kernel/debug/mt7921_sdr/'; BUS = 0x81026004
 NARROW = 7.5e6 + 1       # 7.5 MS/s, but the signal of 5 MS/s: 3.1 MHz wide, 3 samples a symbol
 SETS = {'1': [('5 MS/s, bus 160', 4, 5e6), ('5 MS/s, bus 320', 1, 5e6), ('6.5 MS/s, bus 320', 1, 6.5e6), ('7.5 MS/s, bus 320', 1, 7.5e6)],
-        '2': [('5 MS/s, bus 160, first', 4, 5e6), ('5 MS/s, bus 320, first', 1, 5e6), ('5 MS/s, bus 160, again', 4, 5e6), ('5 MS/s, bus 320, again', 1, 5e6), ('7.5 MS/s, bus 320', 1, 7.5e6), ('7.5 MS/s, bus 320, 3.1 MHz wide', 1, NARROW)]}
-RUNS = SETS[os.environ.get('SET', '2')]; NULL = eval(os.environ.get('NULL_IQ', '(0, 0)'))   # NULL_IQ: added to all samples, DAC steps: takes the carrier off
+        '2': [('5 MS/s, bus 160, first', 4, 5e6), ('5 MS/s, bus 320, first', 1, 5e6), ('5 MS/s, bus 160, again', 4, 5e6), ('5 MS/s, bus 320, again', 1, 5e6), ('7.5 MS/s, bus 320', 1, 7.5e6), ('7.5 MS/s, bus 320, 3.1 MHz wide', 1, NARROW)],
+        '3': [('5 MS/s, bus 320', 1, 5e6), ('7.5 MS/s, bus 320', 1, 7.5e6), ('7.5 MS/s, bus 320, 3.1 MHz wide', 1, NARROW), ('5.12 MS/s, bus 320', 1, 5.12e6)]}      # under 8 s each, to look at
+LONG = os.environ.get('SET') == '3'; RUNS = SETS[os.environ.get('SET', '2')]; NULL = eval(os.environ.get('NULL_IQ', '(0, 0)'))   # NULL_IQ: added to all samples, DAC steps: takes the carrier off
 _true = B.true; B.true = lambda r: _true(7.5e6) * 2 / 3 if r == NARROW else _true(r); base = lambda r: 5e6 if r == NARROW else r; NB, FS = 8192, 20e6
 DT = [('seq', '<u8'), ('t', '<f8'), ('gen', '<u4'), ('g', '<f4'), ('fl', '<u4'), ('z', '<u4')]; db = lambda p: 10 * np.log10(np.maximum(p, 1e-15)); s12 = lambda x: ((x & 0xfff).astype(np.int32) ^ 0x800) - 0x800
 class Rec:
@@ -25,8 +26,9 @@ def phy(a, clr=0, val=0):
     with open(DBG + 'phy', 'w') as f: f.write(f'{a:x} {clr:x} {val:x}')
     return int(open(DBG + 'phy').read().split()[1], 16)
 def wave(rate):
-    n = int(.5 * rate); t = np.arange(n) / rate; tone = .3 * 32767 * np.exp(2e6j * np.pi * t); w = B.wave(int(1.5 * base(rate) / 2 / B.N))
+    n = int(.5 * rate); t = np.arange(n) / rate; tone = .3 * 32767 * np.exp(2e6j * np.pi * t); w = B.wave(512 if LONG else int(1.5 * base(rate) / 2 / B.N))
     if rate == NARROW: from scipy.signal import resample_poly; w = resample_poly(w, 3, 2, window=('kaiser', 9.0))
+    if LONG: w = np.tile(w, int(7.4 * (7.5e6 if rate == NARROW else rate) / len(w)))      # 512 frames, a whole number of the card's blocks
     x = np.concatenate([tone, w * 63.99]) + 64 * (NULL[0] + 1j * NULL[1] * 16384 / 15729)
     return np.round(np.stack([x.real, x.imag], 1)).astype('<i2').tobytes()
 def send():
@@ -45,7 +47,7 @@ def send():
     try:
         if phy(BUS) >> 2 & 63 != 4: raise RuntimeError('bus divider')
         for b in UB:
-            p = subprocess.Popen([RXT, '--pid', '0xb812', '--bus', b, '--port', '1', '--freq', '5800000000', '--rate', '2', '--gain', os.environ.get('RXGAIN', '0'), '--seconds', '40', '--rec', f'{OUT}/rx{b}', '--rec-format', 'u64'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            p = subprocess.Popen([RXT, '--pid', '0xb812', '--bus', b, '--port', '1', '--freq', '5800000000', '--rate', '2', '--gain', os.environ.get('RXGAIN', '0'), '--seconds', '70' if LONG else '40', '--rec', f'{OUT}/rx{b}', '--rec-format', 'u64'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             P.append(p); threading.Thread(target=follow, args=(b, p), daemon=True).start()
         t = time.time()
         while len(up) < len(UB):
@@ -66,6 +68,7 @@ def send():
                 l = level()
                 if l[1] < base[1] + 6: break
             say(f'{name}: {r}; afterwards {l[0]:.1f} dBFS, strongest line {l[1]:.1f}')
+            if LONG: time.sleep(2.5)
             if l[1] >= base[1] + 6: raise RuntimeError('5805 MHz not quiet')
             if r['samples'] != n or r['end'] != 1 or r['errno'] or r['cuts'] or r['gaps']: raise RuntimeError('not as it should be')
         rc = 0
@@ -92,9 +95,9 @@ def one(OUT, b):
     print(f'=== receiver on bus {b}')
     r = Rec(OUT, b); gaps = np.flatnonzero(np.diff(r.ix['seq'][:r.n].astype(np.int64)) != 1)
     for x in json.load(open(OUT + '/runs.json'))[slice(*(int(os.environ['RUN']) + k for k in (0, 1))) if 'RUN' in os.environ else slice(None)]:
-        i, j = r.span(x['t0'], x['t1']); a, _ = r.power(i, j, 2); fl = np.median(r.power(*r.span(x['t0'] - .5, x['t0'] - .1))[0]); on = np.flatnonzero(a > fl + 10) * 2
+        i, j = r.span(x['t0'], min(x['t1'], x['t0'] + 3)); a, _ = r.power(i, j, 2); fl = np.median(r.power(*r.span(x['t0'] - .5, x['t0'] - .1))[0]); on = np.flatnonzero(a > fl + 10) * 2
         if len(on) < 100: print(x['name'], 'nothing received'); continue
-        sys.stdout.flush(); i0, i1 = i + on[0], i + on[-1]; k0, k1 = i0 + int(.1 * FS / NB), i0 + int(.4 * FS / NB); w = np.hanning(NB); f = np.fft.fftfreq(NB, 1 / FS); P = np.median(np.abs(np.fft.fft(np.stack([r.z(k, k + 1) for k in range(k0, k1, 4)]) * w, axis=1)) ** 2, 0) / w.sum() ** 2 / 2048 ** 2
+        sys.stdout.flush(); i0, i1 = i + on[0], min(i + on[-1], i + on[0] + int(2.6 * FS / NB)) if LONG else i + on[-1]; k0, k1 = i0 + int(.1 * FS / NB), i0 + int(.4 * FS / NB); w = np.hanning(NB); f = np.fft.fftfreq(NB, 1 / FS); P = np.median(np.abs(np.fft.fft(np.stack([r.z(k, k + 1) for k in range(k0, k1, 4)]) * w, axis=1)) ** 2, 0) / w.sum() ** 2 / 2048 ** 2
         m = np.abs(f - 6e6) < 150e3; ft = f[m][P[m].argmax()]; pk = lambda c: float(db(P[np.abs(f - c) < 40e3].max())); fs = 32768e6 / round(32768e6 / (7.5e6 if x['rate'] == NARROW else x['rate'])); l = pk(ft)
         print(f"{x['name']}: on for {(i1 - i0) * NB / FS:.2f} s, tone {l:.1f} dBFS, floor there {fl:.1f}; to the tone: carrier {pk(ft - 1e6) - l:.1f}, image {pk(ft - 2e6) - l:.1f}, copy at {(ft - fs) / 1e6 - 5:+.1f} MHz {pk(ft - fs) - l:.1f} dB; late {x['res']['late']} of {x['res']['samples']}, ring low {x['res']['ring_low']}; receiver gaps {int(((gaps >= i0) & (gaps < i1)).sum())}")
         quality((r, i0 + int(.56 * FS / NB), i1 - int(.03 * FS / NB)), x['rate'], x['name'])
