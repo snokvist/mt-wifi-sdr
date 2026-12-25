@@ -281,3 +281,9 @@
 - On air, owner's OK, 4 x 2 s at 5805 MHz, lowest power, both 8812BUs receiving: 5 MS/s is 2.7 dB cleaner with the bus at 320 MHz; 6.5 and 7.5 MS/s are worse than 5, spoiled at the start of every block. The copies beside the band measured.
 - New play loop (patch): waits to the cycle, block work spread. 7.5 MS/s without a late sample, jitter 0.29 cycles. On air again, 6 x 2 s, with an analogue video transmitter on the channel: block starts and carrier leak gone; 3.1 MHz at 7.5 MS/s has its first copy 6.7 dB lower.
 - The same on a quiet channel: 34 dB SNR at 5 MS/s with the bus at 320 MHz (27 at 160), 29 at 7.5 MS/s. Messages shorter than 8 words are more than the card can take. Four longer bursts to look at in wsdr-studio: the carrier null had moved by 9 steps since the start before. With a calibration first, 1.6 MHz at 7.5 MS/s: 37 dB SNR, first copy at -30 dB. FINDINGS "Past 6 MS/s".
+
+## 2026-12-25: The play loop into the driver
+
+- `firmware/sdr_fw.S`: the loop of `evidence/2026-12-25-bus-clock/loop.patch`, same image. Driver: `sdr_tx_fast` (off by default) raises the bus clock to 320 MHz while transmitting and allows 7.53 MS/s. `fw_emu.py`: jumps, timing, long plays that fall behind.
+- Checked with the transmitter off in both modes (`evidence/2026-12-25-play-loop/`), nothing sent; seven SDR sessions, each ended with 0 failed undo entries and Wi-Fi back. Found and fixed on the way: a stream at 7.5 MS/s cut off on a busy PC; the bus left at 320 MHz after a stream that
+  ended by itself; emulator cases that didn't check the timing. FINDINGS "The play loop in the driver".

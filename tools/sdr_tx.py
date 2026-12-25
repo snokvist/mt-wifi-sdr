@@ -6,6 +6,8 @@ usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN [MHZ]]]  one burst of at most 8 s
        ... | sdr_tx.py - RATE SECONDS [GAIN [MHZ]]      a stream from stdin: continuous if the samples keep coming, silence while
                                                         there are none. SECONDS of samples at most; 0: until stdin ends
 Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each; MHZ: 2422, 2437, 2452, 5745, 5765, 5785, 5805 (default) or 5825
+RATE: 50000 to 5850000 samples/s, a stream up to 7530000 if SDR mode is up with SDR_TX_FAST=1 as well (the
+chip's bus overclocked while transmitting)
 Runs on CPUs without busy interrupts at its start, unless taskset has chosen some.
 """
 import ctypes, fcntl, mmap, os, struct, sys, time

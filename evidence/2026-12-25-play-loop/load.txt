@@ -1,0 +1,12 @@
+2026-12-25, MT7922, transmitter off, bus at 320 MHz while playing, Ryzen 5 7640HS, kernel 7.0.0-48. load.py: Python busy loops at nice 19, one on each of 12 CPUs.
+Before sdr_dplay_wide (18:18), 11 s each:
+7.5 MS/s, 8 words, no load: cuts 0, gaps 0, ring low 12288, late 0, feeder 90 % of a CPU
+7.5 MS/s, 8 words, load on all CPUs: cuts 10, gaps 0, ring low 0, late 0, feeder not measured (a new thread after each cut)
+7.5 MS/s, 16 words, load on all CPUs: cuts 0, gaps 0, ring low 16384, late 0, feeder 74 % of a CPU
+5.85 MS/s, 8 words, load on all CPUs: cuts 0, gaps 0, ring low 16384, late 0, feeder 89 % of a CPU
+5.0 MS/s, 8 words, load on all CPUs: cuts 0, gaps 0, ring low 18432, late 0, feeder 86 % of a CPU
+  the cuts at 7.5 MS/s with load: 7.17 to 7.26 M samples (0.96 to 0.97 s) after each start, one after 10.9 M
+After (18:20), 14 s each:
+7.5 MS/s, 8 words, no load: cuts 0, gaps 1, ring low 12288, late 0, feeder 84 % of a CPU; 3 times short of CPU time
+7.5 MS/s, 8 words, load on all CPUs: cuts 0, gaps 0, ring low 14336, late 0, feeder 78 % of a CPU; 11 times
+7.53 MS/s, 8 words, load on all CPUs: cuts 0, gaps 0, ring low 12288, late 0, feeder 76 % of a CPU; 13 times

@@ -159,4 +159,16 @@ read after the other two is what makes them trustworthy.
 The other direction. `write()` puts int16 I/Q into a buffer of 262144 samples (`TX_AHEAD` keeps less waiting, for a short delay). The thread `sdr_tx` turns them into DC words, 2048 at a time, and sends them to the ring in the
 card's data RAM (24576 words), which command 8 (DPLAY) plays. With nothing written it sends silence once the ring is down by two chunks (at 5 MS/s to 20480 words; at lower rates it is filled less, `sdr_txs_fill()`). Every word carries its
 lap's parity, so the program sees at each block of 4096 whether the next words are there. If not, it switches the transmitter off and ends: that is also
-what happens when the thread or the PC stops. Every 10 ms the thread looks at the A-die's `0x1a4` whether the PHY has switched the transmitter off by itself (end 7).
+what happens when the thread or the PC stops. It also ends once it is 33 ms behind (end 3). Every 10 ms the thread looks at the A-die's `0x1a4` whether the PHY has switched the transmitter off by itself (end 7).
+
+### When a sample goes out
+
+The program computes how many cycles of 128 MHz are left until the sample's time and jumps that far before the end of a row of nops, so the store leaves on its cycle (0.29 cycles rms, what rounding gives). The block's own work (ring wrap, check of the
+next words, time limit, count) is cut into pieces between the first 23 samples of each 4096; those go out up to about 10 cycles off, and `late` doesn't count them. What the program can't see is the bus: a store that meets a message from the PC is up to
+11 cycles late at 160 MHz and 6 at 320.
+
+`mt7921e.sdr_tx_fast=1` (`SDR_TX_FAST=1 tools/sdr-up.sh`) raises the chip's bus from 160 to 320 MHz while the transmitter is on, and sets it back when it is off again (`sdr_tx_bus()`). A store then takes 15 instead of 21 cycles: cleaner at any rate, and up to
+7.53 instead of 5.85 MS/s (streams; a single burst, fed at normal priority, stays at 5.85). When the thread leaves less than 7 % of its CPU to others for 100 ms, it sends 16 words a message instead of 8 for the next second
+(`sdr_dplay_wide`): otherwise the kernel's fair server would take the CPU for up to 50 ms, and the ring lasts 3.3 ms. That holds up the worst samples about twice as long, at any rate and bus clock. The kernel log counts it ("times short of CPU time"). It is an overclock: off by default, MT7922 only, no reception at it. The numbers are in FINDINGS, "The play loop in the driver".
+
+Samples are held until the next one, so the signal repeats at every multiple of the sample rate. **Send a narrow signal at a high rate:** 1.6 MHz wide at 7.5 MS/s has its first copy at -30 dB and 6.7 MHz away, at 2.5 MS/s at -17 dB and 1.7 MHz away.
