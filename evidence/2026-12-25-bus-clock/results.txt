@@ -1,0 +1,24 @@
+Past 6 MS/s: DMA and the bus clock. MT7922, 2026-12-25, transmitter off in every run.
+
+Driver: faf3024 (the last with BENCH, PROBE and debugfs pda) plus experiment.patch, built as in CLAUDE.md. Run as root: E=THAT_CHECKOUT bash NAME.sh
+The scripts are the ones that ran; only the checkout's path became $E, and the kernel log at the end of raise-*.txt was replaced by its tally, soak-*.txt.
+All of them end with sdr-down.sh. A bus divider other than the vendor's needs the owner's OK; raise.sh takes 192 and 240 MHz only.
+
+stores.sh/.txt     processor: one register, two in turn, and while the download agent (PDA) writes data RAM. Cycles of 128 MHz
+pda.sh, pda.txt    PDA into the PHY's filter words 0x83007700.., timed by the program: "cycle:value" of 0x54000808 at every change (kernel log)
+levels.sh/.txt     0x81026008: each of the three dividers from 160 to 80 MHz and back; nothing measured here changed
+meter.sh/.txt      frequency meter 0x80020100, all four sources; again with each divider of 0x81026008 at 80 MHz
+lower1, lower2     0x81026004 [7:2] = 4, 5, 6, 8, 10, 14, 18: 160 down to 48 MHz
+raise-192, -240    the same field at 3 and 2: above the vendor's 160 MHz, 15 s each, writes checked by reading back
+soak-192, -240     tally of those checks from the kernel log (soakcheck.sh). Three rounds of each are at 160 MHz, before and after
+fit.py, fit.txt    access time against bus period
+
+PDA, one PHY word (cycles of 128 MHz between two of its 16-word steps, the usual value):
+  160 MHz  312 / 16 = 19.5  152 ns  6.6 M/s   (19.1 from 48 against 32 words)
+  192 MHz  286 / 16 = 17.9  140 ns  7.2 M/s
+  240 MHz  255 / 16 = 15.9  125 ns  8.0 M/s
+
+Read once each, not in the files above: $MSC_CFG = 0x59294465 (PROBE; bit 1, own DMA engine, is 0); 0x81026004 = 0x13a09d11 in SDR mode
+and 0x13a09f11 under the vendor driver; 0x81026008 = 0x04222309 in both.
+
+stores.txt has 168.8 ns (21.6 cycles) for a PHY store, all later runs 162.5 ns. Why is not known.

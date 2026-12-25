@@ -271,3 +271,9 @@
 
 - The limit at 5850 MHz raised: MT7922 5150-6440 without a gap, MT7921 to 5945. Found and fixed on the way: no lock on the MT7922 at some centres in 5810-5850 MHz. Received on both cards (own lines, analog video at
   5806 MHz), 6 + 6 s sent at 5825 MHz; nothing received yet that was sent above 5850. FINDINGS "The top of 5 GHz".
+
+## 2026-12-25: DMA and the bus clock
+
+- Owner's OK for the tests with the transmitter off, and for overclocking the bus to 192 and 240 MHz. Eleven SDR sessions with `faf3024` plus an experiment patch, every one ended with 0 failed undo entries and Wi-Fi back;
+  8812bu lock taken and released. After the last one Bluetooth was powered off again (`bluetoothctl power on`).
+- DMA writes the PHY only about 10 % faster than the processor. Found the bus divider and a frequency meter; the bus ran at 192 and 240 MHz without a fault: 7.6 M PHY stores/s at best. FINDINGS "Past 6 MS/s".

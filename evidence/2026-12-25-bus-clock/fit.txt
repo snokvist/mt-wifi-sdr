@@ -1,0 +1,20 @@
+MHz         PHY store         PHY load  DMA block store     SYSRAM store      SYSRAM load   ns
+  48            375.0            543.0            166.7             83.3            272.1
+  60            316.6            462.5            133.3             66.7            228.7
+  80            250.0            375.0            100.0             50.0            187.5
+  96            218.7            329.1             83.3             41.7            158.2
+ 120            191.6            289.1             66.7             33.3            138.7
+ 137            175.0            268.9             58.3             29.2            128.5
+ 160            162.5            251.0             50.0             25.0            118.2
+ 192            148.4            230.5             41.7             20.8            110.4
+ 240            131.2            209.0             33.3             16.7             94.7
+PHY store       48-160 MHz: 14.74 clocks +  68.0 ns, worst miss 2.9; 192 MHz 144.8, 240 MHz 129.4, 320 MHz 114.1, 480 MHz 98.7
+PHY store       48-240 MHz: 14.62 clocks +  69.8 ns, worst miss 3.5; 192 MHz 146.0, 240 MHz 130.7, 320 MHz 115.5, 480 MHz 100.3
+PHY load        48-160 MHz: 20.27 clocks + 121.4 ns, worst miss 3.5; 192 MHz 227.0, 240 MHz 205.9, 320 MHz 184.7, 480 MHz 163.6
+PHY load        48-240 MHz: 20.13 clocks + 123.6 ns, worst miss 4.2; 192 MHz 228.4, 240 MHz 207.5, 320 MHz 186.5, 480 MHz 165.5
+DMA block store 48-160 MHz:  7.99 clocks +   0.0 ns, worst miss 0.0; 192 MHz 41.7, 240 MHz 33.3, 320 MHz 25.0, 480 MHz 16.7
+DMA block store 48-240 MHz:  7.99 clocks +   0.0 ns, worst miss 0.0; 192 MHz 41.7, 240 MHz 33.3, 320 MHz 25.0, 480 MHz 16.7
+SYSRAM store    48-160 MHz:  4.00 clocks +   0.0 ns, worst miss 0.0; 192 MHz 20.9, 240 MHz 16.7, 320 MHz 12.5, 480 MHz 8.4
+SYSRAM store    48-240 MHz:  4.00 clocks +   0.0 ns, worst miss 0.0; 192 MHz 20.8, 240 MHz 16.7, 320 MHz 12.5, 480 MHz 8.4
+SYSRAM load     48-160 MHz: 10.65 clocks +  50.7 ns, worst miss 3.6; 192 MHz 106.2, 240 MHz 95.1, 320 MHz 84.0, 480 MHz 72.9
+SYSRAM load     48-240 MHz: 10.58 clocks +  51.9 ns, worst miss 3.9; 192 MHz 107.0, 240 MHz 96.0, 320 MHz 85.0, 480 MHz 73.9

@@ -1,0 +1,18 @@
+SDR up: /dev/mt7921_sdr
+160/160/160                cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+160/160/160 again          cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+reg 04225309
+div0 80                    cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+back                       cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+reg 04522309
+div1 80                    cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+back                       cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+reg 04222319
+div2 80                    cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+reg 04222309
+back                       cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+--- down
+undo: restored 315 rf, 26 mcu registers, 0 failed
+undo: restored 315 rf, 27 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

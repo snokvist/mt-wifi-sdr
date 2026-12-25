@@ -1,0 +1,68 @@
+SDR up: /dev/mt7921_sdr
+--- before
+8308fc00 00000000
+8308fc08 00000000
+8308fc20 00000000
+8309fc00 00000000
+8309fc08 00000000
+8309fc20 00000000
+830076c8 10000000
+--- bench
+store DC word ch0                              21.60 cycles/iter
+store DC word ch0                              21.60 cycles/iter
+store DC word ch0                              21.60 cycles/iter
+store+dsb DC word ch0                          21.60 cycles/iter
+store+dsb DC word ch0                          21.60 cycles/iter
+store+dsb DC word ch0                          21.60 cycles/iter
+load DC word ch0                               32.25 cycles/iter
+load DC word ch0                               32.25 cycles/iter
+load DC word ch0                               32.25 cycles/iter
+store DC word ch1                              21.60 cycles/iter
+store DC word ch1                              21.60 cycles/iter
+store DC word ch1                              21.60 cycles/iter
+store DMA dummy register 0x54000120            6.40 cycles/iter
+store DMA dummy register 0x54000120            6.40 cycles/iter
+store DMA dummy register 0x54000120            6.40 cycles/iter
+store data RAM                                 1.13 cycles/iter
+store data RAM                                 1.13 cycles/iter
+store data RAM                                 1.13 cycles/iter
+store PHY filter word 0x830076c8               21.60 cycles/iter
+store PHY filter word 0x830076c8               21.60 cycles/iter
+store PHY filter word 0x830076c8               21.60 cycles/iter
+pair DC0 + DC0                                 43.20 cycles/iter
+pair DC0 + DC0                                 43.20 cycles/iter
+pair DC0 + DC0                                 43.20 cycles/iter
+pair DC0 + DC1                                 43.20 cycles/iter
+pair DC0 + DC1                                 43.20 cycles/iter
+pair DC0 + DC1                                 43.20 cycles/iter
+pair DC0 + filter word                         43.20 cycles/iter
+pair DC0 + filter word                         43.20 cycles/iter
+pair DC0 + filter word                         43.20 cycles/iter
+pair DC0 + DMA dummy                           28.00 cycles/iter
+pair DC0 + DMA dummy                           28.00 cycles/iter
+pair DC0 + DMA dummy                           28.00 cycles/iter
+pair DC0 + data RAM                            21.60 cycles/iter
+pair DC0 + data RAM                            21.60 cycles/iter
+pair DC0 + data RAM                            21.60 cycles/iter
+pair DMA dummy + DMA dummy                     12.80 cycles/iter
+pair DMA dummy + DMA dummy                     12.80 cycles/iter
+pair DMA dummy + DMA dummy                     12.80 cycles/iter
+store DC0 while PDA writes RAM                 32.20 cycles/iter
+store DC0 while PDA writes RAM                 32.32 cycles/iter
+store DC0 while PDA writes RAM                 32.32 cycles/iter
+store DMA dummy while PDA writes RAM           13.26 cycles/iter
+store DMA dummy while PDA writes RAM           13.30 cycles/iter
+store DMA dummy while PDA writes RAM           13.26 cycles/iter
+--- after
+8308fc00 00000000
+8308fc08 00000000
+8308fc20 00000000
+8309fc00 00000000
+8309fc08 00000000
+8309fc20 00000000
+830076c8 10000000
+--- down
+undo: restored 344 rf, 37 mcu registers, 0 failed
+undo: restored 315 rf, 26 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

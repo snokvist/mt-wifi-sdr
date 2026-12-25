@@ -406,7 +406,7 @@ family (mt7921-re; MtkWifiRev's nullcon 2026 talk lists "TX of raw I/Q" as futur
   -54 dBc, zero-order-hold copies at ±rate where sinc puts them (-26 dBc at 2 MS/s).
 - **Toward 5-10 MS/s: what the bus allows** (BENCH, command 6 at `faf3024`, 128 MHz cycles). A store to the DC word takes
   21.6 cycles (168 ns) whatever the PHY was last set to; data RAM loads and ALU work run alongside it, but a SYSRAM
-  load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s, 10 MS/s is out of
+  load (15 cycles) or any second store waits for it. So the DC word takes at most ~5.9 MS/s (7.6 with the bus overclocked: "Past 6 MS/s"), 10 MS/s is out of
   reach for any MCU loop, and samples fed through SYSRAM cost a load each (arbitrary 12-bit I/Q ~3.2-3.5 MS/s).
   Linear interpolation on the MCU ('PLI', N <= 8) runs the DAC at 4.5 MS/s exactly (tone off; 4.63 ceiling)
   but the signal bandwidth stays the ring-word rate. No public source or vendor firmware shows a TX playback
@@ -623,3 +623,30 @@ For analog FPV, whose channels go up to 5945 MHz.
 - **Transmitting at 5825 MHz** now gets the vendor's own low bits of `0xc04` instead of 5805's. On air no difference (`tx5825.txt`, new, old, old, new, 1.5 s each, lowest power): level -29.9 / -29.5 / -31.6 / -30.8 dBFS,
   SNR 20.6 / 20.7 / 20.6 / 20.1 dB, no QPSK bit error, quiet after each. With both values the level is 8 to 10 dB lower and the leftover carrier 14 to 16 dB stronger against the tone than in "Transmit channels"; why is not known.
 - **Not shown:** a real signal above 5850 MHz and its level against an 8812BU. (The drops at the end of `mt7922.txt` and `mt7921.txt` are `top5.py`'s own pauses between reads.)
+
+## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
+
+MT7922, transmitter off in every run, nothing radiated. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **A little: up to 7.6 M stores/s with the bus
+overclocked to 240 MHz. 10 MS/s stays out of reach.** No sample stream was run at a raised clock, neither dry nor on air.
+
+- **DMA hardly helps** (`pda.txt`). The download agent writes the PHY's filter words in about 150 ns each (19.1-19.5 cycles of 128 MHz) against 162.5-168.8 ns for the processor, and data RAM in about 2 cycles. So two
+  bus masters meet nearly the same limit, 6.7 M words/s. They do land: every changed word read back right. It can't feed the DC word anyway: it always counts its address up, into the
+  registers after it, `0x8308fc20` (TX path) included. The core has no DMA engine of its own (`$MSC_CFG` bit 1 = 0). Not tried: the ROM's AXI DMA at `0x80010000`; it would meet the same bus (inferred).
+- **A second chain doesn't help** (`stores.txt`): stores to both chains' DC words add up, 43.2 cycles for the pair.
+- **The bus clock is `0x81026004` [7:2] = D: 960 / (D + 2) MHz**, 160 as found (D = 4; the field reads 4 under the vendor firmware too). The card's frequency meter `0x80020100` (layout from w1700k-sdr's MT7996 notes; source 0 is this bus,
+  source 1 the crystal, 39.98 MHz read) follows it at nine settings from 48 to 240 MHz within 0.03 MHz. The processor stays at 128 MHz. n0p/mt7921-re (notes/03) saw no effect of this field on the MT7921's capture rate.
+- **A PHY store takes 14.6 bus clocks + 70 ns** (`fit.txt`, nine clocks, worst miss 3.5 ns), a load 20.1 + 124 ns. Registers of the DMA block need 8.0 clocks and SYSRAM stores 4.0, with nothing fixed. So the 70 ns belong to
+  the way into the PHY, probably its own clock (hypothesis); what sets them is not known. They alone cap the DC word at 14 MS/s.
+
+  | Bus | PHY store, processor | Stores/s | PHY word, PDA |
+  |:--|--:|--:|--:|
+  | 160 MHz (vendor) | 162.5 ns | 6.2 M | 152 ns |
+  | 192 MHz | 148.4 ns | 6.7 M | 140 ns |
+  | 240 MHz | 131.2 ns | 7.6 M | 125 ns |
+  | 320 MHz (calculated) | 116 ns | 8.7 M | |
+  | 480 MHz (calculated) | 100 ns | 10.0 M | |
+
+- **192 and 240 MHz ran without a fault for 15 s each** (`raise-*.txt`, `soak-*.txt`): 694 and 752 rounds in which the PDA changed 70 PHY words, all read back right and put back right; no driver or PCIe error; all
+  timings back to the old values at 160 MHz; sdr-down 0 failed, Wi-Fi back. One card, one run each. **Not shown:** receiving, sending or a longer run at a raised clock. 320 MHz and up were not tried.
+- The stores/s are a ceiling, not a stream's rate. Today's stream ran at 5.85 MS/s under one of 5.9-6.2 M; the same share of 7.6 M would be about 7 MS/s (estimate).
+- **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).

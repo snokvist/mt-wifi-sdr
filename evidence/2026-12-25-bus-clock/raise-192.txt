@@ -1,0 +1,20 @@
+SDR up: /dev/mt7921_sdr
+D=4                cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+ src0 count  4883 =  160.01 MHz
+ src1 count  1220 =   39.98 MHz
+>>> setting D=3 (192 MHz)
+reg 13a09d0d
+ src0 count  5859 =  191.99 MHz
+ src1 count  1220 =   39.98 MHz
+D=3                cpu 128.00 MHz | ns: PHY store  148.4 load  230.5 | DMA reg store  41.7 | SYSRAM store  20.8 load 110.4 | TIMER load 118.2 | data RAM  8.8
+soak 15s: 694 rounds of 2 checked DMA writes
+D=3 after soak     cpu 128.00 MHz | ns: PHY store  148.4 load  230.5 | DMA reg store  41.7 | SYSRAM store  20.8 load 110.4 | TIMER load 118.2 | data RAM  8.8
+ src0 count  5860 =  192.02 MHz
+<<< reg 13a09d11
+D=4 again          cpu 128.00 MHz | ns: PHY store  162.5 load  251.0 | DMA reg store  50.0 | SYSRAM store  25.0 load 118.2 | TIMER load 127.0 | data RAM  8.8
+ src0 count  4883 =  160.01 MHz
+back to D=4: 13a09d11
+--- down
+undo: restored 315 rf, 28 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
