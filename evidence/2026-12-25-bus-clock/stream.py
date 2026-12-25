@@ -1,6 +1,6 @@
 # Transmit stream with the transmitter off (debugfs tx_dry) at several bus clocks: how fast does it go? Every sample is checked by the
 # sum of the words played. The driver is main with its rate limit raised to 16 MS/s (stream.patch), loaded WITHOUT SDR_TX=1.
-#   python3 -I stream.py TOOLS_DIR SECONDS D:RATE,RATE,...[:LONG_S] | pPACE ...      bus 960 / (D + 2) MHz, MS/s; LONG_S: the best rate again
+#   python3 -I stream.py TOOLS_DIR SECONDS D:RATE,RATE,...[:LONG_S] | pPACE | cWORDS ...      bus 960 / (D + 2) MHz, MS/s; LONG_S: the best rate again
 import errno, fcntl, os, struct, subprocess, sys, time
 import numpy as np
 sys.path.insert(0, sys.argv[1]); import sdr_tx as T
@@ -36,12 +36,14 @@ def stream(rate, secs):
     try:
         fcntl.ioctl(fd, T.TUNE, struct.pack('<Q', 5805000000)); fcntl.ioctl(fd, T.TX_START, struct.pack('<I', int(rate * 1e6))); t0 = time.time()
         pid = subprocess.run(['pgrep', '-x', 'sdr_tx'], capture_output=True, text=True).stdout.split()
+        prof = subprocess.Popen(['perf', 'record', '-q', '-F', '4000', '-g', '-t', pid[0], '-o', f"{os.environ['PERF']}.{len(os.listdir(os.path.dirname(os.environ['PERF'])))}", '--', 'sleep', str(secs - 1)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if os.environ.get('PERF') and pid else None
         while time.time() < t0 + secs and not e:
             b, s = pool[k % 16]; v = memoryview(b)
             try:
                 while v: v = v[os.write(fd, v):]
                 tot += s; k += 1
             except OSError as x: e = x.errno
+        if prof: prof.wait()
         try: st = open(f'/proc/{pid[0]}/stat').read().rsplit(')', 1)[1].split(); cpu = (int(st[11]) + int(st[12])) / (time.time() - t0)
         except (OSError, IndexError): pass
         try: fcntl.ioctl(fd, T.TX_STOP, res, True)
@@ -62,6 +64,7 @@ open(DBG + 'tx_dry', 'w').write('Y')
 try:
     for a in sys.argv[3:]:
         if a[0] == 'p': open(DBG + 'dplay_pace', 'w').write(a[1:]); say('--- feeder pace', a[1:], '%'); continue
+        if a[0] == 'c': open(DBG + 'dplay_chunk', 'w').write(a[1:]); say('--- words a message', a[1:]); continue
         d, rates, *long = a.split(':'); d = int(d)
         if d not in (1, 2, 3, 4): sys.exit('no OK for that')
         say(f'--- setting bus D = {d}, {960 / (d + 2):.0f} MHz'); phy(BUS, 0xfc, d << 2)

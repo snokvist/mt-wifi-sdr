@@ -1,0 +1,41 @@
+SDR up: /dev/mt7921_sdr
+16:36:08 CPUs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+16:36:08 --- feeder pace 200 %
+16:36:08 --- words a message 8
+16:36:08 --- setting bus D = 1, 320 MHz
+16:36:08 reg 13a09d05, meter 320.05 MHz
+16:36:08   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:36:12    7.50 MS/s ok    6.11 measured,   22.5 M samples, late 148231 (5359.8 ppm), worst 0.52 us, end 1, gaps 0, ring low 12285, sum right, feeder CPU 90 %
+16:36:12 back: reg 13a09d11, meter 160.01 MHz
+16:36:12 --- words a message 16
+16:36:12 --- setting bus D = 1, 320 MHz
+16:36:12 reg 13a09d05, meter 320.05 MHz
+16:36:12   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:36:16    7.50 MS/s ok    6.34 measured,   22.2 M samples, late 139539 (5324.7 ppm), worst 0.51 us, end 1, gaps 0, ring low 16381, sum right, feeder CPU 74 %
+16:36:19    8.00 MS/s ok    6.45 measured,   23.0 M samples, late 206098 (7234.6 ppm), worst 0.59 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 75 %
+16:36:23    8.20 MS/s ok    6.21 measured,   24.6 M samples, late 273615 (8431.2 ppm), worst 0.62 us, end 1, gaps 0, ring low 14333, sum right, feeder CPU 75 %
+16:36:23 back: reg 13a09d11, meter 160.01 MHz
+16:36:23 --- words a message 32
+16:36:23 --- setting bus D = 1, 320 MHz
+16:36:23 reg 13a09d05, meter 320.05 MHz
+16:36:24   loop unpaced: 8.420 MS/s (end 1), 8.420 MS/s (end 1), 8.420 MS/s (end 1)
+16:36:26    8.20 MS/s FAIL  4.49 measured,   10.7 M samples, late 95299 (8445.1 ppm), worst 0.62 us, end 4, gaps 0, ring low 0, sum WRONG/short, feeder CPU 0 %, errno EPIPE
+16:36:26 back: reg 13a09d11, meter 160.01 MHz
+16:36:26 --- words a message 8
+16:36:26 --- feeder pace 150 %
+16:36:26 end: reg 13a09d11
+16:36:32 dry pace 200 words a message 8
+16:36:36 before: -69.0 dBFS, strongest line -92.6; CPUs [2, 8]
+16:36:38 5 MS/s, bus 160: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 724, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; afterwards -69.1 dBFS, strongest line -92.4
+16:36:41 5 MS/s, bus 320: {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 715, 'ring_low': 18429, 'cuts': 0, 'errno': 0}; afterwards -69.1 dBFS, strongest line -92.6
+16:36:44 6.5 MS/s, bus 320: {'samples': 13000000, 'end': 1, 'gaps': 0, 'late': 39921, 'ring_low': 16381, 'cuts': 0, 'errno': 0}; afterwards -69.4 dBFS, strongest line -92.7
+16:36:47 7.5 MS/s, bus 320: {'samples': 15000000, 'end': 1, 'gaps': 0, 'late': 80608, 'ring_low': 14333, 'cuts': 0, 'errno': 0}; afterwards -69.4 dBFS, strongest line -92.8
+command rc 0
+--- down
+undo: restored 315 rf, 30 mcu registers, 0 failed
+undo: restored 342 rf, 31 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0
+--- kernel log, problems only
+      1 mt7921e 0000:02:00.0: sdr: LNA step 4 kept after 2 retries (err 0)
+      1 mt7921e 0000:02:00.0: sdr: undo: restored 342 rf, 31 mcu registers, 0 failed

@@ -57,13 +57,13 @@ cleaner way for data.
      The same goes for classes 4 and 5 in the receive test of A.2; repeating those sends nothing from the MT7922, but an 8812BU has to transmit.
    - Against it: [1] (notes/07) saw classes 4 to 6 change the MT7921's transmitter by writing the class alone. Low odds.
 2. **Clock divider switched on while the tone runs**, and **other sources in `0x830ad4d8`**. Switched on before the start, the divider left no tone, only the weak carrier. Both need a driver change. Low odds.
-3. **7.5 MS/s on air, with the bus at 320 MHz.** *A few seconds on air.*
-   - Why: it runs with the transmitter off (FINDINGS "Past 6 MS/s"), carries half as much again as 5 MS/s and moves the copies further from the signal. `evidence/2026-12-25-bus-clock/stream.patch` has the loop and the limit.
-   - First: `bench.py`'s SNR and bit errors at 5 MS/s with the bus at 160 and at 320 MHz, so that the clock's own effect shows; then 6.5 and 7.5.
-   - Against it: twice the vendor's clock, 15 s at a time so far. 0.5 % of the samples come late, which may cost more than the rate gains. The PC's feeder has little to spare. Needs the owner's OK; for keeps, the divider set by the driver through the undo log.
-   - Would help: less work at the start of a block, 16 words a message, or less work per message in the driver.
-4. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
-5. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
+3. **7.5 MS/s that is clean: spread the work at the start of a block.** *Transmitter off first, then a few seconds on air.*
+   - Why: on air 7.5 MS/s has 16 dB SNR, 21.5 without the block starts (FINDINGS "Past 6 MS/s"). There the program does a block's work beside its first 8 samples; spread over 64 or more, or cut down, it may keep up. `late` shows it without transmitting.
+   - Then: a 3.1 MHz wide signal at 7.5 MS/s, whose first copy should be about 5 dB weaker than now and start at 5.9 instead of 3.4 MHz (calculated). Also 16 words a message, which leaves the PC room.
+   - Against it: twice the vendor's bus clock, 15 s at a time so far.
+4. **The bus at 320 MHz for 5 MS/s.** 2.7 dB better on air, one burst each. To do: again in turns, a run of minutes, receiving; then the divider set by the driver through the undo log. The owner decides whether to overclock for keeps.
+5. **What sets the fixed 71 ns of a PHY store.** Probably the PHY's own clock. Without a known register this is a search among clock registers, with the risk of a hang. Low odds.
+6. **The same measurement on an MT7915, if one is at hand.** Its firmware uses the same tone registers (`0x8308fc00/08/0c`, from an offline look). Transmitter off, time a PHY store at two bus clocks; 10 MS/s needs under 100 ns in all.
    Its second processor probably shares the bus (inferred), so that alone is no reason. Where its bus divider is, is not known.
 
 ## C. Reading the MT7922's firmware

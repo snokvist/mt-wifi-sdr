@@ -626,8 +626,8 @@ For analog FPV, whose channels go up to 5945 MHz.
 
 ## Past 6 MS/s: DMA and the bus clock, 2026-12-25 (`evidence/2026-12-25-bus-clock/`)
 
-MT7922, transmitter off in every run, nothing radiated. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s
-at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** Nothing was sent or received at a raised clock, so how clean such a signal is isn't known.
+MT7922, transmitter off in every run except "On air" at the end. Question: can the DC word `0x8308fc08` take more than the ~5.9 MS/s of "Toward 5-10 MS/s" above? **Yes, with the bus overclocked: 8.4 M stores/s
+at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.** On air the faster bus makes 5 MS/s cleaner by 2.7 dB, but 6.5 and 7.5 MS/s are worse than 5 as the program is now.
 
 - **DMA hardly helps** (`pda.txt`). The download agent writes the PHY's filter words in about 150 ns each (19.1-19.5 cycles of 128 MHz) against 162.5-168.8 ns for the processor, and data RAM in about 2 cycles. So two
   bus masters meet nearly the same limit, 6.7 M words/s. They do land: every changed word read back right. It can't feed the DC word anyway: it always counts its address up, into the
@@ -660,7 +660,32 @@ at 320 MHz, and a dry stream of 7.5 MS/s for 15 s. 10 MS/s stays out of reach.**
   - **From 240 MHz on the program's own loop is the limit**, 17.0 cycles a sample at 240 and at 320 MHz. (17.6 in one session at 240 MHz; why is not known.) Eight samples in a row, with the worst lateness noted once in eight, bring it to
     the bus's own limit: 6.15, 7.62 and 8.42 MS/s at 160, 240 and 320 MHz. `fw_emu.py` passes. It is in `stream.patch`, not in the driver.
   - **Then the PC is the limit.** The feeder thread takes 90-94 % of a CPU at 7.5 MS/s. At the pace of 150 % one of two such streams ran dry, after 8 s; at 200 % 15 s without a gap; at 250 % one gap, as `write()` came late.
-    The PC had other work meanwhile (load average 12 at the end). Not tried: longer messages, or a cheaper way to queue them.
+    The PC had other work meanwhile (load average 12 at the end). **16 words a message instead of 8 take 74 instead of 90 % of a CPU, and 8.0 and 8.2 MS/s then held for 3 s** (`air-dry.txt`); 32 words ran dry at 8.2. What 16 do to the
+    signal isn't known at 320 MHz (at 160 MHz and 5 MS/s they cost 2 % EVM). A profile (perf) shows the thread mostly in its timed wait between messages and in reading the card's index, hardly computing: a second thread would gain little.
   - **More samples are late:** 0.54 % by more than 125 ns at 7.5 MS/s, at worst 0.54 us, against 0.002 % at 5 MS/s. That is 22 in each block of 4096, probably in a row after the block's own work (inferred). At 160 MHz and 5.85 MS/s the
-    unrolled loop had 0.17 % against 0.04 % before (one run each, cause not known). Stores that wait behind a transfer on the bus come on top and don't show. What this does to a signal only a test on air can tell.
+    unrolled loop had 0.17 % against 0.04 % before (one run each, cause not known). Stores that wait behind a transfer on the bus come on top and don't show.
+- **On air** (`air.py`, `air.txt`, `air-eval.txt`): owner's OK, once, 4 x 2 s at 5805 MHz, chain 0, lowest power, unrolled loop, pace 200 %, 8 words a message; two RTL8812BUs at 5800 MHz, 20 MS/s. All samples sent, 5805 MHz quiet after each.
+
+  | Stream | SNR, bus 2 / bus 8 | QPSK bit errors | Typical in a block / its worst 32 samples | Error power from the bad samples |
+  |:--|:--|:--|:--|:--|
+  | 5 MS/s, bus 160 MHz | 24.7 / 24.2 dB | 0 | 24.5 / 20.6 dB | 1 % |
+  | 5 MS/s, bus 320 MHz | **27.5 / 26.9 dB** | 0 | 27.5 / 22.0 dB | 2 % |
+  | 6.5 MS/s, bus 320 MHz | 20.6 / 20.4 dB | 1.3e-3 | 23.2 / 2.7 dB | 47 %, 64 samples |
+  | 7.5 MS/s, bus 320 MHz | 15.8 / 15.7 dB | 4.4e-3 | 21.5 / -1.7 dB | 76 %, 384 samples |
+
+  - **The faster bus makes the 5 MS/s signal cleaner** by 2.7 dB on both receivers; 64-QAM bit errors 2.2e-3 -> 1.1e-4. Probably because a transfer holds up the DC stores for a shorter time (inferred). One burst each, not in turns.
+  - **At 6.5 and 7.5 MS/s the start of every block of 4096 spoils it**: there the program does the block's work beside the samples and falls behind. That is where the late samples are. Without them 7.5 MS/s would be at about 21.5 dB.
+  - The adapters see the same bursts, so they confirm the measurement, not that it repeats.
+- **Beside the band** (`bleed.py`, `bleed.txt`, `bleed.png`; the data part of the same bursts). The repeating pattern is the held samples: a copy of the signal at every multiple of the sample rate, with a notch in the middle.
+
+  | Stream (its band) | First copy, all of it | It starts at | Right beside the band |
+  |:--|--:|--:|--:|
+  | 5 MS/s, bus 160 (3.1 MHz) | -18.0 / -17.7 dB | 3.4 MHz | -26.5 dBr |
+  | 5 MS/s, bus 320 (3.1 MHz) | -17.9 / -17.6 dB | 3.4 MHz | -29.5 dBr |
+  | 6.5 MS/s, bus 320 (4.1 MHz) | -19.8 / -19.5 dB | 4.5 MHz | -24.6 dBr |
+  | 7.5 MS/s, bus 320 (4.7 MHz) | -20.9 / -20.4 dB | 5.2 MHz | -24.4 dBr |
+
+  - The bus clock doesn't change the copies, only what lies between them: that shelf is the error by late samples, 3 dB lower at 320 MHz. At 6.5 and 7.5 MS/s the block starts raise it again.
+  - **A higher rate helps most if the signal stays as wide as it is:** 3.1 MHz sent at 7.5 MS/s should have its first copy at -23 dB, from 5.9 MHz on (calculated: hold and the 17-tap filter at 250 MHz; the same sum gives 1.5 to 2.5 dB too much for the measured ones).
+  - The second copy at 5 MS/s: -34 dB. For the other rates `bleed.txt` can't tell: beyond about -11.5 MHz the receiver folds in the copy from above the carrier. The dip at -5 MHz is the receiver's own.
 - **`0x81026008`**, called the bus DVFS dividers in n0p/mt7921-re, holds three dividers, all at 160 MHz in both modes. Each lowered to 80 MHz changed neither the bus nor the processor nor any timing here (`levels.txt`, `meter.txt`).
