@@ -1,0 +1,21 @@
+   100 bytes: 52031 of 52035
+   100 bytes at low load: delay median 3.3, 99 % 3.6, worst 24.6 ms
+   100 bytes at high load: delay median 3.3, 99 % 3.5, worst 24.6 ms
+   1500 bytes: 21987 of 21990
+   1500 bytes at low load: delay median 4.8, 99 % 5.1, worst 25.8 ms
+   1500 bytes at high load: delay median 4.7, 99 % 5.0, worst 25.0 ms
+this PC -> Radxa (5825 MHz): 74018 of 74025 packets, 0 damaged; delay median 3.4, 99 % 4.9 ms; SNR [53. 52.], rssi [56. 53.]; its frequency error after 8 s: +0.0 to +1.8 kHz
+   lost by 2 s: [0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0]
+   our reports about the Radxa that arrived there: 359 of 359
+Radxa -> this PC, the Radxa alone: 109 of 280; both sending: 15901 of 17987
+   its frequency error while alone: -45.2 to -43.3 kHz
+Radxa -> this PC (5745 MHz): 15901 of 17987 packets, 2130 damaged; delay median 4.3, 99 % 5.9 ms; SNR [33. 27.], rssi [38. 36.]; its frequency error after 8 s: -1.8 to +1.2 kHz
+   lost by 2 s: [94, 96, 86, 82, 80, 78, 74, 91, 87, 93, 90, 77, 71, 87, 87]
+   reports, 100 bytes QPSK 1/2: 3597 of 3597, delay median 4.3, 99 % 4.5, worst 7.1 ms
+   1500 bytes qam34: 5541 of 7195, delay median 5.7, 99 % 6.0, worst 6.5 ms
+   100 bytes qam34: 6763 of 7195, delay median 4.0, 99 % 4.2, worst 5.5 ms
+   the Radxa computes a packet of 100 bytes in 0.1 ms, 99 % 0.3
+   the Radxa computes a packet of 1500 bytes in 0.6 ms, 99 % 0.7
+   Radxa's card: [{'samples': 2917852, 'end': 1, 'gaps': 636, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 5274018, 'end': 1, 'gaps': 1149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 18803106, 'end': 1, 'gaps': 4105, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 57914118, 'end': 1, 'gaps': 12649, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}]
+   s:  shift here / there, kHz: 0.2: +0/+0  2: -17/+46  4: -18/+48  6: -20/+49  10: -24/+52  15: -29/+54  20: -34/+56  25: -40/+57  30: -45/+59
+   reports, kHz: about us [17.1, 1.0, 1.2, 0.8, 0.6, 0.2, 0.3, 0.0, 0.1, 0.0, 0.1, 0.1, 0.0]  about the Radxa [-44.4, -0.3, -0.3, -0.2, 0.0, 0.0, -0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.0]

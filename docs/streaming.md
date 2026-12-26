@@ -157,7 +157,7 @@ read after the other two is what makes them trustworthy.
 ## Transmit stream (`sdr_txs_start()`)
 
 The other direction. `write()` puts int16 I/Q into a buffer of 262144 samples (`TX_AHEAD` keeps less waiting, for a short delay). The thread `sdr_tx` turns them into DC words, 2048 at a time (MT7921: 1024), and sends them to the ring in the
-card's data RAM (24576 words, on the MT7921 20480: its data RAM ends earlier), which command 8 (DPLAY) plays. With nothing written it sends silence once the ring is down by two chunks (MT7922 at 5 MS/s: to 20480 words; at lower rates it is filled less, `sdr_txs_fill()`). Every word carries its
+card's data RAM (24576 words, on the MT7921 20480: its data RAM ends earlier), which command 8 (DPLAY) plays. With nothing written it adds silence once the ring is three chunks below its fill, up to two below (MT7922 at 5 MS/s: from 18432 to 20480 words, MT7921: from 17408 to 18432; at lower rates it is filled less, `sdr_txs_fill()`). Every word carries its
 lap's parity, so the program sees at each block of 4096 whether the next words are there. If not, it switches the transmitter off and ends: that is also
 what happens when the thread or the PC stops. It also ends once it is 33 ms behind (end 3). Every 10 ms the thread looks at the A-die's `0x1a4` whether the PHY has switched the transmitter off by itself (end 7).
 

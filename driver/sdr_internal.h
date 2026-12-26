@@ -21,7 +21,7 @@
 #define SDR_CMD_STREAM		2
 #define SDR_CMD_DPLAY		8	/* owner-approved TX tests only: sdr_dplay(); 3..7 are gone */
 #define SDR_DPLAY_RING		0x02044000	/* RING_D */
-#define SDR_DPLAY_CHUNK		2048		/* most words per PDA arm; sdr_chip.arm divides it and .ring */
+#define SDR_DPLAY_CHUNK		2048		/* most words per PDA arm; sdr_chip.arm divides it, and it and a block of 4096 divide sdr_chip.ring */
 
 /* What differs between the chips; sdr_mcu.c has the list, mt7961 decides in the rest */
 struct sdr_chip {

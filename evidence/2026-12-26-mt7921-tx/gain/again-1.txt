@@ -1,0 +1,28 @@
+5820 MHz, index as always: antenna A / B, dBFS: tone -22.0 / -11.1, silence -75.5 / -73.3, transmitter off -77.7 / -78.9
+5820 MHz, index 4: antenna A / B, dBFS: tone -22.2 / -11.3, silence -75.5 / -73.4, transmitter off -77.8 / -78.9
+5820 MHz, index 12: antenna A / B, dBFS: tone -22.3 / -11.4, silence -75.7 / -73.6, transmitter off -77.6 / -78.5
+5820 MHz, index 20: antenna A / B, dBFS: tone -22.4 / -11.5, silence -75.5 / -73.6, transmitter off -77.6 / -78.5
+5820 MHz, index 28: antenna A / B, dBFS: tone -22.4 / -11.5, silence -75.5 / -73.6, transmitter off -77.6 / -78.7
+5820 MHz, index 36: antenna A / B, dBFS: tone -22.5 / -11.5, silence -75.5 / -73.5, transmitter off -77.8 / -78.8
+5820 MHz, index 40: antenna A / B, dBFS: tone -22.5 / -11.6, silence -75.5 / -73.6, transmitter off -77.7 / -78.7
+5820 MHz, index 44: antenna A / B, dBFS: tone -22.5 / -11.6, silence -75.6 / -73.7, transmitter off -77.6 / -78.5
+5820 MHz, index 48: antenna A / B, dBFS: tone -22.6 / -11.6, silence -75.6 / -73.7, transmitter off -77.7 / -78.6
+5820 MHz, index 52: antenna A / B, dBFS: tone -22.6 / -11.7, silence -75.6 / -73.6, transmitter off -77.8 / -78.8
+5820 MHz, index 56: antenna A / B, dBFS: tone -22.7 / -11.7, silence -75.6 / -73.7, transmitter off -77.6 / -78.6
+5820 MHz, index 60: antenna A / B, dBFS: tone -22.6 / -11.7, silence -75.6 / -73.8, transmitter off -77.7 / -78.6
+5820 MHz, index 62: antenna A / B, dBFS: tone -22.7 / -11.7, silence -75.6 / -73.7, transmitter off -77.7 / -78.7
+5820 MHz, index as always: antenna A / B, dBFS: tone -22.7 / -11.8, silence -75.6 / -73.7, transmitter off -77.7 / -78.6
+5741 MHz, index as always: antenna A / B, dBFS: tone -52.1 / -49.5, silence -52.2 / -49.4, transmitter off -54.6 / -52.8
+5741 MHz, index 4: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.2 / -49.4, transmitter off -54.6 / -52.8
+5741 MHz, index 12: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.3 / -49.5, transmitter off -54.9 / -53.3
+5741 MHz, index 20: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.2 / -49.5, transmitter off -54.7 / -53.0
+5741 MHz, index 28: antenna A / B, dBFS: tone -52.4 / -49.6, silence -52.4 / -49.7, transmitter off -54.7 / -52.9
+5741 MHz, index 36: antenna A / B, dBFS: tone -52.2 / -49.6, silence -52.3 / -49.6, transmitter off -54.5 / -52.7
+5741 MHz, index 40: antenna A / B, dBFS: tone -52.3 / -49.7, silence -52.4 / -49.6, transmitter off -54.7 / -52.9
+5741 MHz, index 44: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.2 / -49.5, transmitter off -54.8 / -53.1
+5741 MHz, index 48: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.2 / -49.5, transmitter off -54.8 / -53.1
+5741 MHz, index 52: antenna A / B, dBFS: tone -52.2 / -49.5, silence -52.5 / -49.8, transmitter off -54.7 / -53.0
+5741 MHz, index 56: antenna A / B, dBFS: tone -52.4 / -49.7, silence -52.2 / -49.4, transmitter off -54.6 / -52.8
+5741 MHz, index 60: antenna A / B, dBFS: tone -52.2 / -49.6, silence -52.2 / -49.5, transmitter off -54.5 / -52.7
+5741 MHz, index 62: antenna A / B, dBFS: tone -52.4 / -49.7, silence -52.3 / -49.5, transmitter off -55.1 / -53.6
+5741 MHz, index as always: antenna A / B, dBFS: tone -52.3 / -49.6, silence -52.3 / -49.5, transmitter off -54.7 / -53.0

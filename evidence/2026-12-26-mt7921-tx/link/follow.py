@@ -23,7 +23,7 @@ class Follower:
     def report(s, data, now):
         try: r = json.loads(data); seq, khz, n = int(r['seq']), float(r['khz']), int(r['n'])
         except (ValueError, KeyError, TypeError): return
-        if not (abs(khz) <= 79 and n > 0) or 0 <= s.seq - seq < 1000: return                 # nonsense, or an old one that comes late
+        if not (abs(khz) <= 79 and n > 0) or 0 <= s.seq - seq < 1000 and now - (s.heard or 0) < 3: return          # nonsense, or an old one that comes late; after 3 s without any the other end has started again
         s.seq = seq; s.heard = now
         if s.at is not None: s.at = None; s.good = s.shift; return                           # found again: this report may still be from the place before
         d = khz if s.first and n >= 3 else max(-STEP, min(STEP, khz / 2)); s.first = s.first and n < 3; s.calm = abs(khz) <= 5; s.shift = s.good = max(-LIMIT, min(LIMIT, s.shift - d))
@@ -57,4 +57,4 @@ if __name__ == '__main__':
     run('drift as measured, going on', warm, 90); run('the same, half of the reports lost', warm, 90, lose=lambda t: .5, want=(20, 0)); run('the same, reports 0.6 s late', warm, 90, delay=.6, want=(4, 0))
     run('starts 60 kHz off', lambda t: 40, 30, start=20.); run('no reports from 40 to 48 s', warm, 90, lose=lambda t: 40 < t < 48, want=(14, 0)); run('no reports from 40 to 70 s, the link itself fine: the search costs packets', warm, 90, lose=lambda t: 40 < t < 70, want=(150, .25)); run('few packets, 4 a second', warm, 90, rate=4)
     run('jumps by 100 kHz at 30 s: lost, then found', lambda t: 100 * (t > 30), 90, want=(150, .3)); run('starts 110 kHz off', lambda t: 110, 60, want=(3, .5), settle=40)
-    F = Follower(); F.packet(0); [F.report(x, 1) for x in (b'', b'x', b'{}', b'{"seq":1,"khz":1e9,"n":3}', b'{"seq":1,"khz":NaN,"n":3}', b'[1]')]; ok = F.shift == 0; F.report(b'{"seq":5,"khz":4,"n":3}', 1); F.report(b'{"seq":4,"khz":70,"n":3}', 1); ok &= F.shift == -4; bad += not ok; print('ok  ' if ok else 'FAIL', 'nonsense and old reports change nothing'); sys.exit(bool(bad))
+    F = Follower(); F.packet(0); [F.report(x, 1) for x in (b'', b'x', b'{}', b'{"seq":1,"khz":1e9,"n":3}', b'{"seq":1,"khz":NaN,"n":3}', b'[1]')]; ok = F.shift == 0; F.report(b'{"seq":5,"khz":4,"n":3}', 1); F.report(b'{"seq":4,"khz":70,"n":3}', 1); ok &= F.shift == -4; F.report(b'{"seq":1,"khz":0,"n":3}', 9); ok &= F.seq == 1; bad += not ok; print('ok  ' if ok else 'FAIL', 'nonsense and old reports change nothing, the other end may start again'); sys.exit(bool(bad))

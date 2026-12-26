@@ -7,11 +7,11 @@ usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN [MHZ]]] [options]  from a file; w
                                                                   none. SECONDS of samples at most; 0: until stdin or the file ends
 Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each; MHZ: 2422, 2437, 2452, 5745, 5765, 5785, 5805 (default) or 5825
 RATE: of the samples given. They are brought to up to 5.5 MS/s, or 7.53 if SDR mode is up with SDR_TX_FAST=1 as well (the chip's
-bus overclocked while transmitting), as the copies of the signal beside it are weaker and further away then. Signals up to
+bus overclocked while transmitting; MT7921: 3.95 and 5.33), as the copies of the signal beside it are weaker and further away then. Signals up to
 84 % of RATE wide. Needs scipy.
   --packets     stdin has packets with pauses between them: what comes without a pause of 2 ms goes out in one piece. Without it the last 16
                 samples before a pause stay in the filter until more come
-  --as-is       send at RATE itself (50000 to 5850000, or 7530000), without a filter (then the band falls off by up to 1.5 dB at its edges, as
+  --as-is       send at RATE itself (50000 to 5850000, or 7530000; MT7921: 3950000, or 5850000), without a filter (then the band falls off by up to 1.5 dB at its edges, as
                 samples are held)
   --db DB       level instead of GAIN: 0 is GAIN 0, up to +9.5 is GAIN, below 0 smaller samples (the carrier and the rounding stay).
                 Tested with full samples up to +6; above that only with samples up to a quarter of full scale
@@ -88,11 +88,21 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     return res
 
 
-def top_rate(fast=None):
-    """The rate to send at. Without the overclock the driver takes 5.85 MS/s, but above 5.5 the card's stores have hardly any time to spare"""
+def mt7921():
+    """Is the card an MT7921? Its bus is slower"""
+    import glob
+    for d in glob.glob('/sys/bus/pci/drivers/mt7921e/*/device'):
+        with open(d) as f: return f.read().strip() == '0x7961'
+    return False
+
+
+def top_rate(fast=None, slow=None):
+    """The rate to send at. Without the overclock the driver takes 5.85 MS/s, but above 5.5 the card's stores have hardly any time to spare.
+    SLOW, an MT7921: at most 3.95 MS/s, with the overclock 5.85; 16/3 MS/s is its cleanest"""
     if fast is None:
         try: fast = open('/sys/module/mt7921e/parameters/sdr_tx_fast').read().strip() == 'Y'
         except OSError: fast = False
+    if mt7921() if slow is None else slow: return 5333334 if fast else 3950000
     return 7530000 if fast else 5500000
 
 

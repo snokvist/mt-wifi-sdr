@@ -47,8 +47,8 @@ struct mt7921_sdr_gain {
  * stops and restarts a running stream. */
 #define MT7921_SDR_CHAIN	_IOW('S', 6, __u32)
 
-/* One transmit burst from chain 0, for owner-approved tests, only
- * with the module parameter mt7921e.sdr_tx=1 (-EPERM without; the MT7921 needs sdr_tx_mt7921=1 as well, -EOPNOTSUPP without),
+/* One transmit burst from chain 0 (the MT7921's A-die shows both ports sending), for owner-approved tests, only
+ * with the module parameter mt7921e.sdr_tx=1 (-EPERM without; the MT7921 needs sdr_tx_mt7921=1 as well, and says -EOPNOTSUPP without either; on air it was tried at 5745 MHz only),
  * only with 2422, 2437, 2452, 5745, 5765, 5785, 5805 or 5825 MHz tuned, or up to 100 kHz beside them (TUNE; -ERANGE otherwise), at the power TX_GAIN set and for at most 8 s.
  * Not while a stream runs (-EBUSY). Blocks until the burst is over and the transmitter is off again, whatever ended it; a
  * signal ends it within a ring (24576 samples; MT7921 20480) / rate + a few ms (-EINTR, results filled in). -EIO: the transmitter

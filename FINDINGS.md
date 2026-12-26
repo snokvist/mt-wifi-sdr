@@ -641,7 +641,13 @@ senders start at the plain channel, take the first report in full and tune the c
 - **The MT7922's transmitter raises the noise of the 8812BU beside it**, 80 MHz away at 5745 MHz: by 4 to 5 dB on antenna A, 8 on B, at gain 20 and 40 (`own-noise/`, 3 s on air, once). The same with silence as with packets, flat over 16 MHz, without lines, and no change with the
   signal's copies moved beside the channel (6.92 MS/s). The bus at 320 MHz with the transmitter off adds nothing. So it is broadband noise of the analog part, there as long as the transmitter is on; the strength setting is digital and doesn't lower it. It costs the link 5 to 10 dB of SNR
   in that direction.
-- Each run once, 15 to 20 s, one place. Not measured: minutes, other places and distances, moving ends.
+- **Where the MT7922's analog gain is set is still not known.** Two words that do it on the MT7996 (w1700k's `phy_cal.h`) changed neither the tone nor the noise (`gain/`, once each): the manual gain `0x83007250` / `0x83017250` [27], [26:20] = 4 to 62, and [14:8] of
+  `0x8300c000` / `0x8301c000` while sending, 8 to 62 instead of 64.
+- **Three minutes** (`link10b`, strength 80): 74018 of 74025 there, 15901 of 17987 back. The way back was poor for the first minute (long packets 13 to 50 %, SNR 28/23, EVM -30 dB) and then at 99.7 % or more, from the moment the MT7921 was tuned and so started again. Two starts before that
+  hadn't helped. Its leftover carrier is another one at each start, which is the likely cause, not a proven one. The 7 packets there were lost when the PC's feeder came too late three times within 10 s (end 4), with compilers running; whether they were the reason is not known.
+- The MT7922's LO moved by 65 kHz in 100 s of sending (-17 to -82 kHz, slowing down), close to the 100 kHz the driver allows.
+- The J4125 at full clock (`performance`) instead of `schedutil`: at most 0.2 ms less delay.
+- One place, each run once. Not measured: other places and distances, moving ends.
 
 ## The top of 5 GHz, 5805-5945 MHz, 2026-12-20 (`evidence/2026-12-20-5ghz-top/`)
 
