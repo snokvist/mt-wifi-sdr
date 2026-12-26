@@ -1,0 +1,9 @@
+SDR up: /dev/mt7921_sdr
+carrier off: ([-78.47, -80.24], [-93.1, -94.9], 0.01025390625)
+index 52: carrier [-15.42, -5.75] dBFS, beside it [-85.4, -69.5] dB per bin, highest sample 0.53, words kept while on: True, try 1; 0xfcc/fd0/fd4 ae113bf8 0000001f 0000013c b9114708 0000002a 00000147
+STOPPED RuntimeError("reads back differently: ['0 5ec: 80341343', '0 60c: 2a340713', '0 61c: 83348800', '1 5ec: 80341343', '1 60c: 2d340713', '1 61c: 83348800']")
+old A-die values back and read back
+carrier on for 0.4 s in all
+words that follow: {}
+gain5 rc 1
+undo: restored 344 rf, 43 mcu registers, 0 failed
