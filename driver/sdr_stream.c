@@ -254,8 +254,8 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
 /* blocks of 4096 samples between two re-arms of the TX path by the program; 0: never. debugfs dplay_rearm, back to 0 after each play */
 static u32 sdr_dplay_rearm;
 /* The CPU cycle modulo 8 at which the program arms the TX path, against its samples' deadlines (sdr_fw.S, "ops"). On the MT7921 at 5.333 MS/s
- * four can be 8 dB noisier, X or X + 4. Which ones differs between sessions, with the offset of the CPU's clock to the bus; only at the samples' own
- * cycle, 1, does that not matter (measured: the emulator's count says 3). Debugfs tx_arm, taken at each start. */
+ * four can be 8 dB noisier, X or X + 4. Which ones differs between sessions, probably with the offset of the CPU's clock to the bus. 1 was clean in all
+ * three kinds of session met (0 of 142 starts poor); by the model (FINDINGS) it is the samples' own cycle and clean in all. Debugfs tx_arm, taken at each start. */
 static u32 sdr_tx_arm = 1;
 #define SDR_DPLAY_TAG	BIT(14)	/* spare bit of a ring word: the parity of its lap, how the program sees it is new */
 

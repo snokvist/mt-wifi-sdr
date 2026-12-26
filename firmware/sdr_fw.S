@@ -230,9 +230,13 @@ _start:
     load32 $r2, PHY_POWER_ON
     jral5 $r2
     swi $r0, [$fp + MB_POWER_ON]
+    mfsr $r1, $MSC_CFG
+    andi $r1, $r1, 4
     movi $r0, 1
+    beqz $r1, 1f
     mtsr $r0, $PFM_CTL        /* the cycle counter, started here only: the arm word and DPLAY count on the same one */
     isb
+1:
     swi $r0, [$fp + MB_STATE]
     dsb
     load32 $r0, BOOT_MAGIC
@@ -280,7 +284,9 @@ ops:
     or $r3, $r3, $r5
     /* The word that arms the TX path seems to start a clock in the PHY at half the bus rate, and DPLAY's stores have to fall on the right
      * one of its two edges. So this store has its place too: the host's cycle (MB_DAC + 84) of the counter modulo 8, against DPLAY's
-     * first deadline at 0. It helps only at periods of a multiple of 8 cycles (5.333 MS/s): others walk through all places. */
+     * first deadline at 0. It helps at periods of 24, 32 and 40 cycles (measured at 24, 5.333 MS/s): others walk through all places, and from
+     * 48 on dp_run's other row of nops stores a cycle or two elsewhere. An instruction more or less between the last mfsr and the ret, here or
+     * in dp_run, moves the samples' own cycle: then measure tx_arm again. */
     load32 $r0, TX_ARM
     bne $r2, $r0, op_store
     load32 $r0, TX_ARM_ON
@@ -627,6 +633,9 @@ dplay:
     andi $r0, $r0, 4
     movi $r3, 5
     beqz $r0, dplay_end
+    mfsr $r0, $PFMC0
+    mfsr $r1, $PFMC0
+    beq $r0, $r1, dplay_end   /* it stands still: the first wait would never end */
     movi $r3, 1
     beqz $r4, dplay_end
     move $r6, $r4

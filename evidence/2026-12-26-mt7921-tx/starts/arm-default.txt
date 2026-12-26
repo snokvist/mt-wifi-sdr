@@ -36,3 +36,13 @@ samples at cycle 2, same edge is poor: 15 wrong in all: ['3 wrong, phi 0.76', '0
 samples at cycle 6, same edge is clean: 15 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '9 wrong, phi 0.26', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
 samples at cycle 3, same edge is clean: 21 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '15 wrong, phi 0.01', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
 samples at cycle 7, same edge is poor: 21 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '15 wrong, phi 0.01', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+
+Last build (fin-13):
+fin-13:   tx_arm 0:XXXX 1:.... 2:XXXX 3:XXXX 4:.... 5:XXXX 6:.... 7:.... | default ................ | dB good -19.4 to -18.8
+fin-13 0:4/4 1:0/20 2:4/4 3:4/4 4:0/4 5:4/4 6:0/4 7:0/4 | odd ones out: []
+samples at cycle 0, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 1, same edge is clean: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 2, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 3, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 4, same edge is clean: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 5, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']

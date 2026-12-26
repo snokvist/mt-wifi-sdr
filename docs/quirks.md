@@ -245,4 +245,4 @@ breaks off on a busy PC: use a stream.
 
 **Cause.** The cycle modulo 8 at which `0x830ad4d0` is armed, against the samples' cycle.
 
-**Fix.** Arm at the samples' own cycle (`tx_arm` 1). The other clean cycles change from session to session. Status: verified on the MT7921.
+**Fix.** Arm at the samples' own cycle (`tx_arm` 1). The other clean cycles change from session to session. Status: verified on the MT7921 at 24 cycles a sample.

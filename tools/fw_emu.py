@@ -40,7 +40,7 @@ DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TO
 TAG = 0x4000; PULSE = [(equ['RST_CTRL'], 0x38048), (equ['RST_CTRL'], 0)]
 ARM = equ['TX_ARM'], equ['TX_ARM_ON']
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22, stall=None, arm=0):
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22, stall=None, arm=0, still=False):
     """stall: (sample, cycles) the processor stands still after that sample. feed: words the host delivers (default all). stop_at: cycle at which the host stops.
     endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
     arms = []; issued = []; busy = 0; mem = {DAC: rearm, DAC + 84: arm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
@@ -102,7 +102,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
         elif op == 'lwi': r[t[0]] = load(r[t[1]] + t[2] & M32)
         elif op == 'lwi.bi': r[t[0]] = load(r[t[1]]); r[t[1]] = r[t[1]] + t[3] & M32
         elif op == 'swi': store(r[t[1]] + t[2] & M32, r[t[0]])
-        elif op == 'mfsr': r[t[0]] = {'pfmc0': int(cyc) & M32, 'msc_cfg': 4}[t[1].lower()]
+        elif op == 'mfsr': r[t[0]] = {'pfmc0': 1234 if still else int(cyc) & M32, 'msc_cfg': 4}[t[1].lower()]
         elif op in ('mtsr', 'isb', 'dsb'): pass
         elif op == 'j': to = t[0]
         elif op in ('jr', 'ret'):
@@ -133,7 +133,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
     if arms[:] != [(0, 0x01010101), (8, 0x01010101), (0, 0x111f1f01), (8, 0x111f1f00)] * (len(arms) // 4) or abs(len(arms) // 4 - n) > 1: raise Bad(f'{len(arms)} re-arm writes, {n} re-arms expected')
     global spread, last, place
     place = int(issued[min(100, len(issued) - 1)]) % 8, *[int(w) % 8 for x, w in zip(done, when) if x == ARM]
-    d = [x - (issued[0] + k * period) for k, x in enumerate(issued[:-1])]; m = sorted(d)[len(d) // 2]; spread = (min(d) - m, max(d) - m); last = mem[DAC + 60], mem[DAC + 64] / 256
+    d = [x - (issued[0] + k * period) for k, x in enumerate(issued[:-1])]; m = sorted(d)[len(d) // 2] if d else 0; spread = (min(d, default=0) - m, max(d, default=0) - m); last = mem[DAC + 60], mem[DAC + 64] / 256
     return mem[DAC + 40], mem[DAC + 32], out[:-1], mem[DAC + 76], cyc
 CASES = []; spread = last = (0, 0)
 def case(*c, **kw): CASES.append((c, kw))
@@ -160,6 +160,7 @@ case('endless, too fast: ends once 1 ms late', lambda e, p: e == 3 and p < 60000
 OFF = [(0x83000000 + 4 * i, random.getrandbits(32)) for i in range(17)] + [(DC, 0x123)] + PULSE
 case('the host\'s list after the last sample', lambda e, p: e == 1 and p == 9000, W(9000), 9000, 5e6, off=OFF)
 case('the same after an empty ring, endless', lambda e, p: e == 4 and 60000 - 4096 - 16 <= p <= 60000, W(60000), 1 << 20, 3e6, maxus=2000, endless=True, off=OFF)
+case('the cycle counter stands still: ends at once, nothing sent', lambda e, p: e == 5 and p == 0, W(9000), 9000, 5e6, still=True)
 case('one ring repeated', lambda e, p: e == 1 and p == 60000, W(WORDS), 60000, 5e6, loop=True)
 case('one ring repeated, host stops it', lambda e, p: e == 4 and p < 80000, W(WORDS), 200000, 5e6, loop=True, stop_at=400000)
 case('stores far slower than the rate, a long finite play: ends by itself, 33 ms late', lambda e, p: e == 3 and 290000 < p < 330000, W(WORDS), 900000, 16e6, loop=True, cost=21.6, maxus=900000 // 16 + 100000)
@@ -175,11 +176,12 @@ for ms, e0 in ((1, 1), (30, 1), (40, 3), (60, 3)): case(f'7.53 MS/s, {ms} ms los
 with multiprocessing.get_context('fork').Pool(min(6, os.cpu_count())) as pool:
     bad = 0
     for ok, line in pool.imap(check, range(len(CASES)), 1): bad += not ok; print(line, flush=True)
+# 5 goes with the driver's tx_arm = 1, measured on air: if it changes, the samples' own cycle has moved and tx_arm must be measured again
 # the arm word, at the cycle the host asks for against the samples, whenever it comes (the processor stands still for 0 to 7 cycles before)
 S = set()
 for a in range(8):
     p = set()
     for k in range(8): play([1] * 300, 300, 16e6 / 3, cyc0=1000 + 3 * k, off=[ARM] + PULSE, stall=(299, k), arm=a); p.add((place[1] - place[0]) % 8)
     S.add(tuple(sorted((x - a) % 8 for x in p)))
-ok = len(S) == 1 and len(min(S)) == 1; bad += not ok; print('ok  ' if ok else 'FAIL', f'arm word at 8 cycles, 8 arrivals each: its cycle after the samples\', less the one asked for: {sorted(S)}')
+ok = S == {(5,)}; bad += not ok; print('ok  ' if ok else 'FAIL', f'arm word at 8 cycles, 8 arrivals each: its cycle after the samples\', less the one asked for: {sorted(S)}')
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)
