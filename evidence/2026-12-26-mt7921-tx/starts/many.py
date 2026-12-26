@@ -24,13 +24,19 @@ try:
             raise RuntimeError('the receiver does not run')
         rec(time.time()); t = time.time(); r = rec(t + .55); i, j = np.searchsorted(r.t, [t, t + .5]); l0 = N.line(r, i, j)
         if why := N.busy(r, i, j): raise RuntimeError(f'the channel is not free: {why}')
-        S_ = []; mode = MODES[g % len(MODES)]; PH = HOLD.replace('tx_hold', 'tx_phase')          # 0 to 7: that phase (debugfs tx_phase), r: at random
+        S_ = []; mode = MODES[g % len(MODES)]; HM = 'habcdefgi'          # bus held: h as it comes, a to g and i with phase 0 to 7
+        PH = HOLD.replace('tx_hold', 'tx_phase')          # 0 to 7: that phase (debugfs tx_phase), r: at random
         if os.path.exists(PH): open(PH, 'w').write(mode if mode.isdigit() else '8')
         elif mode in '01234567r': raise RuntimeError('no tx_phase')
-        if os.path.exists(HOLD): open(HOLD, 'w').write('NY'[mode == 'h'])
-        elif mode == 'h': raise RuntimeError('no tx_hold')
+        SW = HOLD.replace('tx_hold', 'tx_sw'); sw, ph = (divmod(ord(mode) - 65, 8) if 'A' <= mode <= 'X' else (-1, 0))          # A-H, I-P, Q-X: phase 0 to 7 with switch-on level 1, 2, 3 (debugfs tx_sw)
+        if os.path.exists(SW): open(SW, 'w').write(str(sw + 1))
+        elif sw >= 0: raise RuntimeError('no tx_sw')
+        if sw >= 0: open(PH, 'w').write(str(ph))
+        if mode in 'abcdefgi': open(PH, 'w').write(str('abcdefgi'.index(mode)))
+        if os.path.exists(HOLD): open(HOLD, 'w').write('NY'[mode in HM])
+        elif mode in HM: raise RuntimeError('no tx_hold')
         for s in range(NS):
-            if s == NS - 1 and mode == 'h': open(HOLD, 'w').write('N')          # the last one puts the clock back
+            if s == NS - 1 and mode in HM: open(HOLD, 'w').write('N')          # the last one puts the clock back
             before = [rfr(*x) for x in WORDS]; t0 = time.time(); q = T.stream(paced(), 5332465 if (mode == 'p' or mode == 'x' and s % 2) else RATE, power, mhz=5745 + lo / 1e3); S_.append((t0, time.time(), q, before))
             if q['end'] != 1 or q['errno'] or q['cuts'] or q['late']: raise RuntimeError(f'not sent as it should be: {q}')
         t1 = time.time(); r = rec(t1 + .65); i, j = np.searchsorted(r.t, [t1 + .1, t1 + .6]); l1 = N.line(r, i, j); why = N.busy(r, i, j)

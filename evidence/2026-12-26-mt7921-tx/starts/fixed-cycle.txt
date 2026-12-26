@@ -1,0 +1,14 @@
+== hp-1: bus held (a to g, i: phase 0 to 7) and raised at each start (0 to 7)
+bus held: poor 0 of 40; groups mixed inside 0 of 8 | 0:..... 1:..... 2:..... 3:..... 4:..... 5:..... 6:..... 7:.....
+bus raised each time: poor 0 of 40; groups mixed inside 0 of 8 | 0:..... 1:..... 2:..... 3:..... 4:..... 5:..... 6:..... 7:.....
+pattern says clean; poor 0 of 80
+== hp-2: bus held (a to g, i: phase 0 to 7) and raised at each start (0 to 7)
+bus held: poor 19 of 40; groups mixed inside 5 of 8 | 0:XX..X 1:....X 2:.X..X 3:....X 4:..... 5:XXXXX 6:...XX 7:XXXXX
+bus raised each time: poor 22 of 40; groups mixed inside 7 of 8 | 0:..XX. 1:XXXX. 2:XXXXX 3:X...X 4:.X..X 5:X...X 6:...X. 7:XXX.X
+pattern says prone; poor 41 of 80
+== sw-1: switch-on repeated at a fixed cycle
+as it was, random: poor 2 of 4, groups mixed inside 1 of 1 | .X.X | dB -15.3
+level 1: GO: poor 15 of 32, groups mixed inside 5 of 8 | XXXX .X.X .XXX .... X.X. .XX. .... .X.X | dB -11.8 -15.6 -13.6 -19.3 -15.6 -15.6 -19.5 -15.7
+level 2: + enables, load pulse: poor 12 of 32, groups mixed inside 7 of 8 | ..X. X.X. .XX. .... X.X. .XX. X... X..X | dB -17.6 -15.6 -15.6 -19.9 -15.6 -15.6 -17.6 -15.6
+level 3: + clock forces: poor 17 of 32, groups mixed inside 6 of 8 | XX.. XXX. XXXX .XX. ...X .... XX.. XX.X | dB -15.7 -13.8 -11.7 -15.7 -17.8 -19.6 -15.8 -13.7
+pattern says prone; random starts poor 2 of 4, all 46 of 100
