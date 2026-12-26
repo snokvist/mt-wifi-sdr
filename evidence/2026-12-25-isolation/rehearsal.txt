@@ -1,0 +1,23 @@
+SDR up: /dev/mt7921_sdr
+21:28:27 dry
+21:28:35 5180 MHz, gain  0, sent at +0 dB: receiver 2: floor -0.0 dB while sending (-0.1 after), at the limit 0.00 %, level -44 -> -44 dBFS; receiver 8: floor -0.0 dB while sending (-0.0 after), at the limit 0.00 %, level -41 -> -41 dBFS
+21:28:39 5180 MHz, gain 20, sent at +0 dB: receiver 2: floor +0.2 dB while sending (+0.3 after), at the limit 0.00 %, level -41 -> -40 dBFS; receiver 8: floor +0.3 dB while sending (+0.3 after), at the limit 0.00 %, level -30 -> -29 dBFS
+21:28:44 5180 MHz, gain 40, sent at +0 dB: receiver 2: floor +0.3 dB while sending (+0.3 after), at the limit 0.00 %, level -27 -> -25 dBFS; receiver 8: floor +0.3 dB while sending (+0.4 after), at the limit 0.00 %, level -23 -> -20 dBFS
+21:28:48 5500 MHz, gain  0, sent at +0 dB: receiver 2: floor +0.0 dB while sending (-0.0 after), at the limit 0.00 %, level -43 -> -43 dBFS; receiver 8: floor +0.0 dB while sending (+0.0 after), at the limit 0.00 %, level -41 -> -41 dBFS
+21:28:53 5500 MHz, gain 20, sent at +0 dB: receiver 2: floor +0.1 dB while sending (+0.0 after), at the limit 0.00 %, level -42 -> -42 dBFS; receiver 8: floor +0.2 dB while sending (+0.1 after), at the limit 0.00 %, level -40 -> -40 dBFS
+21:28:57 5500 MHz, gain 40, sent at +0 dB: receiver 2: floor +0.3 dB while sending (-0.1 after), at the limit 0.00 %, level -34 -> -34 dBFS; receiver 8: floor +0.7 dB while sending (-0.2 after), at the limit 0.00 %, level -32 -> -31 dBFS
+21:29:02 5700 MHz, gain  0, sent at +0 dB: receiver 2: floor -0.0 dB while sending (-0.0 after), at the limit 0.00 %, level -43 -> -43 dBFS; receiver 8: floor -0.0 dB while sending (-0.0 after), at the limit 0.00 %, level -41 -> -41 dBFS
+21:29:06 5700 MHz, gain 20, sent at +0 dB: receiver 2: floor -0.0 dB while sending (-0.1 after), at the limit 0.00 %, level -41 -> -41 dBFS; receiver 8: floor +0.0 dB while sending (-0.1 after), at the limit 0.00 %, level -40 -> -40 dBFS
+21:29:11 5700 MHz, gain 40, sent at +0 dB: receiver 2: floor -0.3 dB while sending (-0.5 after), at the limit 0.00 %, level -28 -> -29 dBFS; receiver 8: floor -0.8 dB while sending (-1.2 after), at the limit 0.00 %, level -31 -> -32 dBFS
+21:29:16 2437 MHz, gain  0, sent at +0 dB: receiver 2: floor +0.0 dB while sending (-0.1 after), at the limit 0.00 %, level -42 -> -42 dBFS; receiver 8: floor +0.0 dB while sending (+0.0 after), at the limit 0.00 %, level -39 -> -39 dBFS
+21:29:20 2437 MHz, gain 20, sent at +0 dB: receiver 2: floor +0.1 dB while sending (+0.0 after), at the limit 0.00 %, level -32 -> -32 dBFS; receiver 8: floor +0.0 dB while sending (+0.0 after), at the limit 0.00 %, level -25 -> -25 dBFS
+21:29:25 2437 MHz, gain 40, sent at +0 dB: receiver 2: floor +0.1 dB while sending (+0.1 after), at the limit 0.00 %, level -13 -> -13 dBFS; receiver 8: floor +0.1 dB while sending (+0.1 after), at the limit 0.00 %, level -9 -> -9 dBFS
+21:29:30 5180 MHz, gain 40, sent at +6 dB: receiver 2: floor +0.1 dB while sending (+0.2 after), at the limit 0.00 %, level -27 -> -25 dBFS; receiver 8: floor +0.1 dB while sending (+0.3 after), at the limit 0.00 %, level -24 -> -21 dBFS
+21:29:34 5500 MHz, gain 40, sent at +6 dB: receiver 2: floor -0.0 dB while sending (-0.0 after), at the limit 0.00 %, level -34 -> -34 dBFS; receiver 8: floor +0.1 dB while sending (+0.0 after), at the limit 0.00 %, level -32 -> -32 dBFS
+21:29:39 5700 MHz, gain 40, sent at +6 dB: receiver 2: floor +0.0 dB while sending (+0.0 after), at the limit 0.00 %, level -29 -> -29 dBFS; receiver 8: floor +0.2 dB while sending (+0.3 after), at the limit 0.00 %, level -32 -> -32 dBFS
+21:29:43 2437 MHz, gain 40, sent at +6 dB: receiver 2: floor +0.1 dB while sending (-0.2 after), at the limit 0.00 %, level -13 -> -13 dBFS; receiver 8: floor +0.0 dB while sending (-0.2 after), at the limit 0.00 %, level -9 -> -9 dBFS
+21:29:46 5805 MHz quiet afterwards
+iso rc 0
+undo: restored 342 rf, 30 mcu registers, 0 failed
+WiFi back: wlp2s0
+down rc 0

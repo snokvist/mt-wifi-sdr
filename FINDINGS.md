@@ -638,7 +638,9 @@ senders start at the plain channel, take the first report in full and tune the c
 | `link8h`, the same | 51 | 6177 of 6177 | 1445 of 1478 | 3.2 / 4.7 (6.3) ms | 4.1 / 5.8 (6.3) ms |
 
 - Delay: from the packet's bytes in the sender to its bytes in the receiver's program. The frames are computed in C (`link/wifi_tx.c`, 0.1 to 0.3 ms on the PC, 0.6 on the J4125; checked against numpy to 1 of 32767); numpy took 5 to 9 ms on the J4125.
-- While the MT7922 sends, the 8812BU beside it loses 5 to 10 dB of SNR at 5745 MHz, as much at 50 as at 85 % load.
+- **The MT7922's transmitter raises the noise of the 8812BU beside it**, 80 MHz away at 5745 MHz: by 4 to 5 dB on antenna A, 8 on B, at gain 20 and 40 (`own-noise/`, 3 s on air, once). The same with silence as with packets, flat over 16 MHz, without lines, and no change with the
+  signal's copies moved beside the channel (6.92 MS/s). The bus at 320 MHz with the transmitter off adds nothing. So it is broadband noise of the analog part, there as long as the transmitter is on; the strength setting is digital and doesn't lower it. It costs the link 5 to 10 dB of SNR
+  in that direction.
 - Each run once, 15 to 20 s, one place. Not measured: minutes, other places and distances, moving ends.
 
 ## The top of 5 GHz, 5805-5945 MHz, 2026-12-20 (`evidence/2026-12-20-5ghz-top/`)
@@ -662,6 +664,22 @@ For analog FPV, whose channels go up to 5945 MHz.
 - **Transmitting at 5825 MHz** now gets the vendor's own low bits of `0xc04` instead of 5805's. On air no difference (`tx5825.txt`, new, old, old, new, 1.5 s each, lowest power): level -29.9 / -29.5 / -31.6 / -30.8 dBFS,
   SNR 20.6 / 20.7 / 20.6 / 20.1 dB, no QPSK bit error, quiet after each. With both values the level is 8 to 10 dB lower and the leftover carrier 14 to 16 dB stronger against the tone than in "Transmit channels"; why is not known.
 - **Not shown:** a real signal above 5850 MHz and its level against an 8812BU. (The drops at the end of `mt7922.txt` and `mt7921.txt` are `top5.py`'s own pauses between reads.)
+
+## Receiving on another channel while the card sends, 2026-12-25 (`evidence/2026-12-25-isolation/`)
+
+MT7922 sending at 5805 MHz (1.6 MHz wide, 0.6 s a burst, once each, 21:35), two RTL8812BUs beside it on another channel, 20 MS/s (`air.txt`; `rehearsal.txt` is the same with the transmitter off). Noise floor during the burst against just before:
+
+| Receiving at | Receiver 2 (closer), gain 0 / 20 / 40 dB | Receiver 8, gain 0 / 20 / 40 dB | At gain 40, sent at +6 dB: receiver 2 / 8 |
+|:--|--:|--:|--:|
+| 2437 MHz | +0.2 / 0.0 / +0.1 dB | +0.1 / 0.0 / 0.0 dB | +0.1 / +0.1 dB |
+| 5180 MHz | +0.3 / +2.1 / +2.1 dB | -0.1 / +0.2 / +0.2 dB | +2.0 / +0.4 dB |
+| 5500 MHz | +0.4 / +4.3 / +4.9 dB | 0.0 / +0.4 / +0.8 dB | +5.0 / +0.7 dB |
+| 5700 MHz | +0.5 / +3.4 / +2.9 dB | +0.1 / +1.7 / +1.8 dB | -0.2 / +1.6 dB |
+
+- **At 2437 MHz nothing to see** beyond the scatter of the rehearsal (up to 0.7 dB, once 1.2). **Within 5 GHz** the closer receiver's floor rises by 2 to 5 dB at gain 20 and 40, the other's by up to 1.8. More distance in frequency didn't help steadily (5500 was worse than 5700 MHz at receiver 2), more distance between the antennas did.
+- The owner wants both directions on 5 GHz, at least four channels (80 MHz) apart. The closest pair measured here is 105 MHz apart; 5745 and 5825 MHz, both allowed for sending, are exactly 80.
+- No sample was at the limit. 6 dB more power didn't raise the floor further; why is not known. At 5700 MHz it even fell back at receiver 2, which could be the start of overload.
+- Not measured: how well weak signals are received meanwhile (only the noise was looked at), the other way round (sending at 2.4 GHz), a receiver further away, other gains.
 
 ## Carrier over time, and stronger than before, 2026-12-25 (`evidence/2026-12-25-drift-strength/`)
 
