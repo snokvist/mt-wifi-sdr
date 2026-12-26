@@ -178,10 +178,11 @@ with multiprocessing.get_context('fork').Pool(min(6, os.cpu_count())) as pool:
     for ok, line in pool.imap(check, range(len(CASES)), 1): bad += not ok; print(line, flush=True)
 # 5 goes with the driver's tx_arm = 1, measured on air: if it changes, the samples' own cycle has moved and tx_arm must be measured again
 # the arm word, at the cycle the host asks for against the samples, whenever it comes (the processor stands still for 0 to 7 cycles before)
-S = set()
-for a in range(8):
-    p = set()
-    for k in range(8): play([1] * 300, 300, 16e6 / 3, cyc0=1000 + 3 * k, off=[ARM] + PULSE, stall=(299, k), arm=a); p.add((place[1] - place[0]) % 8)
-    S.add(tuple(sorted((x - a) % 8 for x in p)))
-ok = S == {(5,)}; bad += not ok; print('ok  ' if ok else 'FAIL', f'arm word at 8 cycles, 8 arrivals each: its cycle after the samples\', less the one asked for: {sorted(S)}')
+for per in (24, 32, 40, 48, 64, 128):
+    S = set()
+    for a in range(8):
+        p = set()
+        for k in range(8): play([1] * 300, 300, 128e6 / per, cyc0=1000 + 3 * k, off=[ARM] + PULSE, stall=(299, k), arm=a); p.add((place[1] - place[0]) % 8)
+        S.add(tuple(sorted((x - a) % 8 for x in p)))
+    ok = S == {(5,)}; bad += not ok; print('ok  ' if ok else 'FAIL', f'{per} cycles a sample, arm word at 8 cycles, 8 arrivals each: its cycle after the samples\', less the one asked for: {sorted(S)}')
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)

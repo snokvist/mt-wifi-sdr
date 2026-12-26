@@ -3,7 +3,8 @@
 # Sender: Follower turns reports into a shift, in kHz, for whole packets. Half of the offset a report, at most STEP. No report for HOLD s although packets went out: it
 # searches around the last good value, first near, then further, until something comes back. HOLD is long, as lost reports alone mean nothing: the card moves by less than 1 kHz a second.
 # LO: a shift of RETUNE kHz or more belongs into the card's tuning, or its leftover carrier sits beside the signal's centre. retune() moves it there (LO + SHIFT stays the
-# same, so the other end notices only a gap); the sender then starts its stream again. The first report counts in full.
+# same, so the other end notices only a gap); the sender then starts its stream again. The first report counts in full, and into the LO at once: half a second with 50 kHz
+# in the samples cost the MT7921 16 packets (link13a, link14a).
 # EVM: now and then the MT7921's transmitter starts in a poor state (evm -30 instead of -39 dB, 2026-12-26 link10b) and stays in it until it is started again. Reports carry the
 # median evm; after three above POOR dB renew() says so, at first after WAIT s, each time it didn't help after twice as long (noise or distance can't be cured that way).
 import json
@@ -20,7 +21,7 @@ class Listener:
         s.seq += 1; v.sort(); k = len(v) // 5; w = v[k:len(v) - k]; return json.dumps(dict(seq=s.seq, khz=round(sum(w) / len(w) * UNIT, 2), n=len(v), **(dict(evm=round(q[len(q) // 2])) if q else {}))).encode()
 class Follower:
     SEARCH = (40, -40, 80, -80, 20, -20, 60, -60)          # HOME s at the good value before each: perhaps only the reports are lost, and the link itself is fine
-    def __init__(s, shift=0.): s.shift = s.good = shift; s.lo = 0.; s.first = True; s.calm = False; s.seq = 0; s.heard = None; s.sent = None; s.at = None; s.k = 0; s.poor = 0; s.wait = WAIT; s.new = None
+    def __init__(s, shift=0., lo=0.): s.shift = s.good = shift; s.lo = lo; s.cold = None; s.first = True; s.calm = False; s.seq = 0; s.heard = None; s.sent = None; s.at = None; s.k = 0; s.poor = 0; s.wait = WAIT; s.new = None
     def packet(s, now): s.sent = now; s.heard = now if s.heard is None else s.heard          # (the clock starts with the first packet)
     def report(s, data, now):
         try: r = json.loads(data); seq, khz, n = int(r['seq']), float(r['khz']), int(r['n']); evm = float(r.get('evm', POOR))
@@ -29,7 +30,8 @@ class Follower:
         s.seq = seq; s.heard = now
         if n >= 3 and 'evm' in r: s.poor = s.poor + 1 if evm > POOR else 0; s.wait = s.wait if s.poor else WAIT
         if s.at is not None: s.at = None; s.good = s.shift; return                           # found again: this report may still be from the place before
-        d = khz if s.first and n >= 3 else max(-STEP, min(STEP, khz / 2)); s.first = s.first and n < 3; s.calm = abs(khz) <= 5; s.shift = s.good = max(-LIMIT, min(LIMIT, s.shift - d))
+        d = khz if s.first and n >= 3 else max(-STEP, min(STEP, khz / 2)); s.calm = abs(khz) <= 5 or s.first and n >= 3; s.first = s.first and n < 3; s.shift = s.good = max(-LIMIT, min(LIMIT, s.shift - d))
+        if s.cold is None and not s.first: s.cold = s.lo + s.shift          # what the card needed at its start: worth remembering for the next one
     def retune(s):
         """True: tune the card to LO kHz beside its channel now, SHIFT is already without it"""
         lo = max(-LO_MAX, min(LO_MAX, round(s.lo + s.shift, 1)))

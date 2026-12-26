@@ -8,7 +8,10 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, sys.argv[1]];
 ch, mhz, out, shift = sys.argv[2], int(sys.argv[3]), sys.argv[4], float(sys.argv[5]); DRY = sys.argv[6:] == ['dry']; PER = int(os.environ.get('PER', '100')); POWER = int(os.environ.get('POWER', '51')); RMCS = os.environ.get('RMCS', 'qam34'); UP, DN, FS = 16, 15, 5e6; RATE = FS * UP / DN; D = '/sys/kernel/debug/mt7921_sdr/tx_dry'
 P = '/sys/module/mt7921e/parameters/'
 if (open(P + 'sdr_tx').read().strip() == 'N') != DRY or open(P + 'sdr_tx_fast').read().strip() != 'Y': sys.exit('SDR mode is not as it should be')
-open(D, 'w').write('NY'[DRY]); os.makedirs(out, exist_ok=True); L, F = follow.Listener(), follow.Follower(shift); K = threading.Lock(); O = threading.Lock(); n = [0, 0]; rep = [b'']; go, stop, both = threading.Event(), threading.Event(), threading.Event(); S = []; res = []
+LAST = H + '/lo-last'          # the LO the last run needed at its start: the crystals' offset hardly changes, but it moves by 10 kHz as the cards warm up
+try: LO0 = max(-100., min(100., float(open(LAST).read())))
+except (OSError, ValueError): LO0 = 0.
+open(D, 'w').write('NY'[DRY]); os.makedirs(out, exist_ok=True); L, F = follow.Listener(), follow.Follower(shift, LO0); K = threading.Lock(); O = threading.Lock(); n = [0, 0]; rep = [b'']; go, stop, both = threading.Event(), threading.Event(), threading.Event(); S = []; res = []
 def say(*a):
     with O: print(*a, flush=True)
 def packet(body, cfo, evm=None):
@@ -72,5 +75,6 @@ finally:
     try: rx.wait(8)
     except subprocess.TimeoutExpired: rx.kill(); rx.wait()
     th[0].join(5); json.dump(dict(sent=S, res=res, computing=C_, power=POWER, rmcs=RMCS), open(out + '/sent.json', 'w')); open(D, 'w').write('Y')
+    if not DRY and F.cold is not None: open(LAST, 'w').write(f'{max(-100, min(100, F.cold)):.1f}')
     try: say(f'end {n[0]} frames, {n[1]} good, {len(S)} sent')
     except OSError: pass

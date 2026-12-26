@@ -1,0 +1,22 @@
+   100 bytes: 4350 of 4350
+   100 bytes at low load: delay median 3.2, 99 % 3.6, worst 24.2 ms
+   100 bytes at high load: delay median 3.2, 99 % 3.4, worst 3.8 ms
+   1500 bytes: 1827 of 1827
+   1500 bytes at low load: delay median 4.6, 99 % 4.8, worst 22.7 ms
+   1500 bytes at high load: delay median 4.6, 99 % 4.8, worst 4.9 ms
+this PC -> Radxa (5825 MHz): 6177 of 6177 packets, 0 damaged; delay median 3.3, 99 % 4.8 ms; SNR [53. 53.], rssi [56. 56.]; its frequency error after 8 s: +0.0 to +0.6 kHz
+   our reports about the Radxa that arrived there: 30 of 30
+Radxa -> this PC, the Radxa alone: 251 of 280; both sending: 1477 of 1478
+   its frequency error while alone: +4.3 to +5.5 kHz
+Radxa -> this PC (5745 MHz): 1477 of 1478 packets, 1 damaged; delay median 4.4, 99 % 6.0 ms; SNR [35. 30.], rssi [39. 39.]; its frequency error after 8 s: -1.2 to +0.6 kHz
+   lost by 2 s: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+   reports, 100 bytes QPSK 1/2: 295 of 295, delay median 4.4, 99 % 4.5, worst 4.6 ms
+   1500 bytes qam34: 590 of 591, delay median 5.8, 99 % 6.0, worst 6.3 ms
+   100 bytes qam34: 592 of 592, delay median 4.1, 99 % 4.3, worst 4.5 ms
+   the Radxa computes a packet of 100 bytes in 0.1 ms, 99 % 0.3
+   the Radxa computes a packet of 1500 bytes in 0.6 ms, 99 % 0.7
+   Radxa's card: [{'samples': 9315009, 'end': 1, 'gaps': 2034, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}]
+   s:  shift here / there, kHz: 0.2: +0/+56  2: -26/+52  4: -24/+54  6: -24/+55  10: -24/+57  15: -26/+59  20: -26/+59  25: -26/+59  30: -26/+59
+   reports, kHz: about us [27.6, -1.7, -1.2, -0.6, -0.6, 0.0, 0.0, 0.0, 0.1, 0.1, 0.3, 0.4, 0.4, 0.3, 0.5]  about the Radxa [4.9, -0.8, -0.8, -0.7, -0.6, -0.6, -0.6, -0.6, -0.6, -0.5, -0.2, -0.4, -0.4, -0.2, -0.3]
+100 bytes: UDP in to samples ready, ms: median 0.08, 99 % 0.13, worst 20.4
+1500 bytes: UDP in to samples ready, ms: median 0.23, 99 % 0.32, worst 16.7
