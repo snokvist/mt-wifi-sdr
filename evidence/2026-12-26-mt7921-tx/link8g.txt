@@ -1,0 +1,19 @@
+   100 bytes: 4350 of 4350
+   100 bytes at low load: delay median 3.2, 99 % 3.4, worst 3.8 ms
+   100 bytes at high load: delay median 3.2, 99 % 3.4, worst 4.1 ms
+   1500 bytes: 1827 of 1827
+   1500 bytes at low load: delay median 4.6, 99 % 4.9, worst 5.6 ms
+   1500 bytes at high load: delay median 4.6, 99 % 4.8, worst 6.2 ms
+this PC -> Radxa (5825 MHz): 6177 of 6177 packets, 0 damaged; delay median 3.3, 99 % 4.8 ms; SNR [48. 51.], rssi [57. 54.]; its frequency error after 8 s: +0.0 to +1.2 kHz
+   our reports about the Radxa that arrived there: 30 of 30
+Radxa -> this PC, the Radxa alone: 230 of 280; both sending: 1477 of 1477
+   its frequency error while alone: +9.8 to +11.6 kHz
+Radxa -> this PC (5745 MHz): 1477 of 1477 packets, 0 damaged; delay median 4.4, 99 % 6.0 ms; SNR [34. 26.], rssi [38. 36.]; its frequency error after 8 s: -1.2 to +0.6 kHz
+   reports, 100 bytes QPSK 1/2: 295 of 295, delay median 4.4, 99 % 4.6, worst 4.6 ms
+   1500 bytes qam34: 591 of 591, delay median 5.8, 99 % 6.0, worst 6.6 ms
+   100 bytes qam34: 591 of 591, delay median 4.1, 99 % 4.2, worst 4.3 ms
+   the Radxa computes a packet of 100 bytes in 0.1 ms, 99 % 0.3
+   the Radxa computes a packet of 1500 bytes in 0.6 ms, 99 % 0.7
+   Radxa's card: [{'samples': 9327888, 'end': 1, 'gaps': 2037, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}]
+   s:  shift here / there, kHz: 0.2: -20/+60  2: -19/+52  4: -20/+52  6: -21/+54  10: -24/+56  15: -28/+58  20: -28/+58  25: -28/+58  30: -28/+58
+   reports, kHz: about us [-0.6, 0.0, 0.0, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.9, 0.9, 0.9, 0.8, 0.9]  about the Radxa [10.6, 1.8, -0.2, -0.6, -0.7, -0.7, -0.6, -0.6, -0.6, -0.6, -0.6, -0.5, -0.4, -0.5, -0.3]

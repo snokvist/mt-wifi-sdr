@@ -1,0 +1,12 @@
+mt7921e 0000:03:00.0: sdr: PDA 00000025 00000000, 4288 bytes to 00915000
+mt7921e 0000:03:00.0: sdr: program running, PHY power-on returned 0x0
+mt7921e 0000:03:00.0: sdr: 2g band state: 308 registers (err 0)
+mt7921e 0000:03:00.0: sdr: up: /dev/mt7921_sdr
+mt7921e 0000:03:00.0: sdr: 5g band state: 87 registers (err 0)
+mt7921e 0000:03:00.0: sdr: tx stream started, 5333333 samples/s, 0 restarts
+mt7921e 0000:03:00.0: sdr: tx stream stopped (end 1): 2896641 samples, 632 gaps, 0 late, ring low 16384
+mt7921e 0000:03:00.0: sdr: tx stream started, 5333333 samples/s, 0 restarts
+mt7921e 0000:03:00.0: sdr: tx stream stopped (end 1): 4587408 samples, 999 gaps, 0 late, ring low 16384
+mt7921e 0000:03:00.0: sdr: tx stream started, 5333333 samples/s, 0 restarts
+mt7921e 0000:03:00.0: sdr: tx stream stopped (end 1): 4122531 samples, 898 gaps, 0 late, ring low 16384
+mt7921e 0000:03:00.0: sdr: undo: restored 329 rf, 43 mcu registers, 0 failed

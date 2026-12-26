@@ -303,3 +303,9 @@
 
 - The driver follows the card by the clock between its reports: the feeder may be held up for 2.2 instead of 1.7 ms at 7.5 MS/s. Transmitter off. A review found that the estimate could run ahead with an adjusted clock; fixed before it was used on air.
 - On air at 20:43, once, with the owner's OK: the carrier was steady over 2 minutes but differs between two receivers; +3 and +6 dB with full samples showed no distortion at the further receiver; +9.5 not sent, the closer receiver was at its limit.
+
+## 2026-12-25/26: The MT7921 transmits; a two-way link
+
+- Transmitter off first: ring, bus clock, refills, 75 s streams. Then on air with the owner's OK, 5745 MHz, runs of up to 30 s, the channels listened to before each: first tones at 23:13, the first two-way link at 23:57 (90 % of the MT7921's packets), without a loss at 01:09.
+- Four faults on the way, all in how it was used: a rate rounded by 66 ppm, rates that aren't 24 cycles, a carrier correction that hurt further away, and the crystals' offset taken out in the samples instead of the LO. FINDINGS "The MT7921 transmits".
+- The driver: `sdr_tx_mt7921`, `sdr_tx_mt7921_power`, `sdr_chip` with ring, refill, bus clock and rates; transmitting up to 100 kHz beside the listed channels. Every session ended with 0 failed undo entries and Wi-Fi back.

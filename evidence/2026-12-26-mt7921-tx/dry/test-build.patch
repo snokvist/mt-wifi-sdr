@@ -1,0 +1,225 @@
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index a866aac..68ce2da 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -126,6 +126,7 @@ out:
+ #define SDR_DPLAY_FAST_PERIOD	(17 * 256)
+ #define SDR_DPLAY_MAX_PERIOD	(128 * 256 * 20)
+ 
++static u32 sdr_dplay_arm = SDR_DPLAY_CHUNK, sdr_dplay_msgns = 800, sdr_dplay_feedns, sdr_dplay_quiet = 3, sdr_dplay_stall, sdr_dplay_stalls;	/* TEST */
+ static u32 sdr_dplay_words = 24576;	/* the ring, set for the chip */
+ 
+ /* Words per message while DPLAY streams: one slows the program's DC stores (21.6 -> ~34 cycles), so its length sets how
+@@ -228,12 +229,16 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32
+ 	mt76_wr(dev, 0x54000800, addr);
+ 	mt76_wr(dev, 0x54000804, len);
+ 	if (period && sdr_dplay_batch) {
+-		err = sdr_pda_feed(dev, len, piece, max_t(u32, gap, SDR_PDA_MSG_NS));
++		ktime_t t0 = ktime_get();
++
++		err = sdr_pda_feed(dev, len, piece, max_t(u32, gap, sdr_dplay_msgns));
+ 		if (err) {
+ 			sdr_pda_bad = true;	/* armed but not fed */
+ 			return err;
+ 		}
+-		return sdr_pda_idle(dev);
++		err = sdr_pda_idle(dev);
++		sdr_dplay_feedns = ktime_get() - t0;	/* TEST */
++		return err;
+ 	}
+ 	next = ktime_get();
+ 	for (off = 0; off < len; off += n) {
+@@ -338,7 +343,7 @@ MODULE_PARM_DESC(sdr_tx_mt7921, "SDR mode: with sdr_tx, also let the MT7921 tran
+ /* May the transmitter be switched on? */
+ static bool sdr_tx_air(const struct mt7921_sdr *s)
+ {
+-	return sdr_tx && !sdr_tx_dry && (!s->chip->mt7961 || sdr_tx_mt7921);
++	return false;	/* TEST build: never on air */
+ }
+ 
+ /* The A-die's word that tells whether it transmits, bit 5: port 1's on the MT7922. On the MT7921 not known yet, so both are only logged when they change */
+@@ -841,6 +846,7 @@ static int sdr_txs_thread(void *arg)
+ 	unsigned long limit = jiffies + 2 * HZ, idle = jiffies + SDR_TXS_IDLE;	/* (a ring lasts 0.5 s at most) */
+ 	bool pause = false;
+ 	struct sdr_txs_pos at = {};
++	u64 cnt = 0;
+ 
+ 	/* taskset on the sender keeps this off a CPU with busy interrupts. Here, as a new kernel thread resets what was set before */
+ 	set_cpus_allowed_ptr(current, &sdr_txs.cpus);
+@@ -851,17 +857,22 @@ static int sdr_txs_thread(void *arg)
+ 			WRITE_ONCE(s->dead, true);
+ 			break;
+ 		}
++		if (sdr_dplay_stall && ++cnt % 200 == 0) {	/* TEST */
++			sdr_dplay_stalls++;
++			mdelay(sdr_dplay_stall / 1000);
++			udelay(sdr_dplay_stall % 1000);
++		}
+ 		level = (u32)fed - sdr_txs_played(&at, mt76_rr(dev, mb + 48));
+ 		stop = smp_load_acquire(&sdr_txs.stop);	/* before the head, which stays where it is after that */
+-		n = min_t(u64, smp_load_acquire(&sdr_txs.head) - tail, SDR_DPLAY_CHUNK);
++		n = min_t(u64, smp_load_acquire(&sdr_txs.head) - tail, sdr_dplay_arm);
+ 		if (n)
+ 			idle = jiffies + SDR_TXS_IDLE;
+ 		if (!end)
+ 			end = stop == 2 ? 2 : time_after(jiffies, idle) ? 6 : sdr_tx_lost(s) ? 7 : 0;
+ 		if (!end)
+ 			sdr_stat_note(level, true);
+-		if (end || level > sdr_txs.fill - SDR_DPLAY_CHUNK ||
+-		    (n < SDR_DPLAY_CHUNK && level > sdr_txs.fill - 3 * SDR_DPLAY_CHUNK && !stop)) {
++		if (end || level > sdr_txs.fill - sdr_dplay_arm ||
++		    (n < sdr_dplay_arm && level > sdr_txs.fill - sdr_dplay_quiet * sdr_dplay_arm && !stop)) {
+ 			usleep_range(50, 100);		/* END set: feeding is over, the ring runs empty */
+ 			continue;
+ 		}
+@@ -870,22 +881,22 @@ static int sdr_txs_thread(void *arg)
+ 			continue;
+ 		}
+ 		tag = div_u64_rem(fed, sdr_dplay_words, &pos) & 1 ? SDR_DPLAY_TAG : 0;
+-		for (i = 0; i < SDR_DPLAY_CHUNK; i++) {
++		for (i = 0; i < sdr_dplay_arm; i++) {
+ 			w = i < n ? sdr_tx_word(s, sdr_txs_fifo[(tail + i) % SDR_TXS_FIFO]) : null;
+ 			sum += w;
+ 			sdr_txs.buf[i] = w | tag;
+ 		}
+-		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, SDR_DPLAY_CHUNK * 4,
++		if (sdr_pda_send(dev, SDR_DPLAY_RING + 4 * pos, sdr_txs.buf, sdr_dplay_arm * 4,
+ 				 /* the ring is low, not just the writer slow: as fast as the card can */
+-				 level < sdr_txs.fill - 3 * SDR_DPLAY_CHUNK - 1024 ? min_t(u32, sdr_txs.period, SDR_DPLAY_FAST_PERIOD) : sdr_txs.period)) {
++				 level < sdr_txs.fill - sdr_dplay_quiet * sdr_dplay_arm - 1024 ? min_t(u32, sdr_txs.period, SDR_DPLAY_FAST_PERIOD) : sdr_txs.period)) {
+ 			end = 2;
+ 			continue;
+ 		}
+ 		limit = jiffies + 2 * HZ;
+-		fed += SDR_DPLAY_CHUNK;
++		fed += sdr_dplay_arm;
+ 		if (n && pause && tail)
+ 			r->gaps++;
+-		pause = n < SDR_DPLAY_CHUNK;
++		pause = n < sdr_dplay_arm;
+ 		tail += n;
+ 		smp_store_release(&sdr_txs.tail, tail);
+ 		wake_up_interruptible(&sdr_txs_wq);
+@@ -1454,6 +1465,12 @@ int sdr_service_setup(struct mt7921_sdr *s)
+ 	debugfs_create_file("phy", 0600, sdr_dbg, s, &sdr_dbg_phy_fops);
+ 	debugfs_create_file("rf", 0600, sdr_dbg, s, &sdr_dbg_rf_fops);
+ 	debugfs_create_u32("dplay_chunk", 0600, sdr_dbg, &sdr_dplay_chunk);
++	debugfs_create_u32("dplay_arm", 0600, sdr_dbg, &sdr_dplay_arm);
++	debugfs_create_u32("dplay_msgns", 0600, sdr_dbg, &sdr_dplay_msgns);
++	debugfs_create_u32("dplay_feedns", 0600, sdr_dbg, &sdr_dplay_feedns);
++	debugfs_create_u32("dplay_quiet", 0600, sdr_dbg, &sdr_dplay_quiet);
++	debugfs_create_u32("dplay_stall", 0600, sdr_dbg, &sdr_dplay_stall);
++	debugfs_create_u32("dplay_stalls", 0600, sdr_dbg, &sdr_dplay_stalls);
+ 	debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
+ 	debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
+ 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+diff --git a/firmware/sdr_fw.S b/firmware/sdr_fw.S
+index a3d3bed..f69a097 100644
+--- a/firmware/sdr_fw.S
++++ b/firmware/sdr_fw.S
+@@ -14,6 +14,7 @@
+  *             the RST_CTRL pulse (FINDINGS "TX"). The host starts the tone first
+  *             (owner-approved TX tests only). 3..7 were experiments (DAC, PLAY, PROBE, BENCH, COPY; last in faf3024).
+  */
++/*TIMING*/
+ .equ MAILBOX, 0x00407c00      /* SYSRAM; host BAR0 + 0x87c00 */
+ .equ BOOT_MAGIC, 0x41495242
+ .equ RESPONSE_XOR, 0xb1771a5d
+@@ -116,6 +117,23 @@
+ .Lskip\@:
+     .endm
+ 
++    .macro dp_log                 /* TEST, DP_TIMING 1: when the store was through (a load waits for it), over the word just played */
++    .ifdef DP_TIMING
++    .if DP_TIMING == 1
++    lwi $r1, [$r9]
++    bitci $r1, $r1, 0
++    mfsr $r1, $PFMC0
++    swi $r1, [$r3 + -4]
++    .endif
++    .endif
++    .endm
++    .macro dp_logw                /* TEST, DP_TIMING 3: the wait before it (negative: late) */
++    .ifdef DP_TIMING
++    .if DP_TIMING == 3
++    swi $r1, [$r3 + -4]
++    .endif
++    .endif
++    .endm
+     /* DPLAY, one sample. The registers are at dplay. A sample goes out a fixed time after its deadline. */
+     /* The word (r2) and how long to wait for its deadline (r1, 1/256 cycle), in an order that waits for no load */
+     .macro dp_fetch
+@@ -129,11 +147,13 @@
+      * r7: the worst lateness (negative) */
+     .macro dp_sample
+     dp_fetch
++    dp_logw
+     bgtz $r1, .Lwait\@
+ .Lgo\@:
+     swi $r2, [$r9]
+     add $r5, $r5, $r10
+     min $r7, $r7, $r1
++    dp_log
+     .subsection 1
+ .Lwait\@:
+     mfsr $r1, $PFMC0
+@@ -159,6 +179,7 @@
+     j .Lfar\@
+ .Lnear\@:
+     .endif
++    dp_logw
+     add $r5, $r5, $r10
+     blez $r1, .Llate\@
+     srli $r1, $r1, 8
+@@ -170,6 +191,7 @@
+     .endr
+ dp_store\far:
+     swi $r2, [$r9]
++    dp_log
+     bne $r3, $r4, .Lrun\@
+     j \out
+ .Llate\@:
+@@ -177,6 +199,7 @@ dp_store\far:
+     min $r7, $r7, $r1
+     sltsi $r1, $r1, -4095
+     add $r15, $r15, $r1
++    dp_log
+     bne $r3, $r4, .Lrun\@
+     j \out
+     .endm
+@@ -588,6 +611,9 @@ dplay:
+     load32 $r10, TIMER
+     movi $r2, 0
+     swi $r2, [$r8 + 28]
++    .ifdef DP_TIMING
++    swi $r2, [$r8 + 100]
++    .endif
+     swi $r2, [$r8 + 32]
+     swi $r2, [$fp + MB_DAC + 76]
+     lwi $r0, [$fp + MB_DAC + 8]
+@@ -636,6 +662,25 @@ dplay:
+     addi $r5, $r5, 256
+     slli $r5, $r5, 8
+ dp_block:
++    .ifdef DP_TIMING              /* TEST: after 40 blocks the last one's log to SYSRAM, and stop */
++    lwi $r0, [$r8 + 100]
++    addi $r0, $r0, 1
++    swi $r0, [$r8 + 100]
++    slti $r1, $r0, 41
++    bnez $r1, 8f
++    movi $r0, 0
++    swi $r0, [$r8 + 100]
++    load32 $r0, 0x00403c00
++    addi $r1, $r3, -(4096 * 4)
++9:
++    lwi.bi $r2, [$r1], 4
++    swi.bi $r2, [$r0], 4
++    bne $r1, $r3, 9b
++    load32 $fp, MAILBOX
++    move $r4, $r6
++    j dp_deadline
++8:
++    .endif
+     slti $r0, $r6, 32
+     bnez $r0, dp_tail
+     sethi $r0, (RING_D_END >> 12)

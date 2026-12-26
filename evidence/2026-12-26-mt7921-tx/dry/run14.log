@@ -1,0 +1,12 @@
+--- program 0, fast 1
+5.833 MS/s, refills of 2048, silence below 3, steady: 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut | a refill takes 247 us, low 16384
+5.833 MS/s, refills of 1024, silence below 3, steady: WRONG SUM 0 us: 0 of 0 cut; WRONG SUM 0 us: 0 of 0 cut; WRONG SUM 0 us: 0 of 0 cut; WRONG SUM 0 us: 0 of 0 cut | a refill takes 129 us, low 16384
+5.0 MS/s, refills of 2048, silence below 3, packets: 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut | a refill takes 286 us, low 13586
+5.0 MS/s, refills of 1024, silence below 3, packets: 0 us: 0 of 0 cut; 0 us: 0 of 0 cut; 0 us: 0 of 0 cut | a refill takes 150 us, low 16384
+5.833 MS/s, refills of 2048, silence below 3, steady: 1500 us: 0 of 62 cut; 1500 us: 0 of 62 cut | a refill takes 252 us, low 9068
+5.833 MS/s, refills of 1024, silence below 3, steady: WRONG SUM 1500 us: 0 of 93 cut; WRONG SUM 1500 us: 0 of 93 cut | a refill takes 131 us, low 9988
+5.0 MS/s, refills of 2048, silence below 3, packets: 1200 us: 0 of 66 cut; 1200 us: 0 of 66 cut | a refill takes 287 us, low 7801
+5.0 MS/s, refills of 1024, silence below 3, packets: 1200 us: 0 of 93 cut; 1200 us: 0 of 93 cut | a refill takes 149 us, low 10866
+      6 mt7921e 0000:03:00.0: sdr: tx stream: the card did not play what it was sent
+node active
+JOB-END

@@ -334,10 +334,10 @@ static bool sdr_tx_dry;
 
 static bool sdr_tx_mt7921;
 module_param(sdr_tx_mt7921, bool, 0444);
-MODULE_PARM_DESC(sdr_tx_mt7921, "SDR mode: with sdr_tx, also let the MT7921 transmit. Never tried before 2026-12-25; without it only dry");
+MODULE_PARM_DESC(sdr_tx_mt7921, "SDR mode: with sdr_tx, also let the MT7921 transmit (experimental; without it only dry)");
 static uint sdr_tx_mt7921_power;
 module_param(sdr_tx_mt7921_power, uint, 0444);
-MODULE_PARM_DESC(sdr_tx_mt7921_power, "SDR mode: the highest transmit strength the MT7921 may be asked for, up to 80; default 0, the lowest");
+MODULE_PARM_DESC(sdr_tx_mt7921_power, "SDR mode: the highest transmit strength the MT7921 may be asked for, 0 to 80, in 0.12 dB; default 0");
 
 /* May the transmitter be switched on? */
 static bool sdr_tx_air(const struct mt7921_sdr *s)
@@ -345,21 +345,10 @@ static bool sdr_tx_air(const struct mt7921_sdr *s)
 	return sdr_tx && !sdr_tx_dry && (!s->chip->mt7961 || sdr_tx_mt7921);
 }
 
-/* The A-die's word that tells whether it transmits, bit 5: port 1's on the MT7922. On the MT7921 not known yet, so both are only logged when they change */
+/* Does the A-die transmit? Bit 5 of its 0x1a4: port 1's on the MT7922; the MT7921 sets both ports' (idle 1d4 / 054, sending 1f4 / 074), so both have to be there */
 static bool sdr_tx_adie_on(struct mt7921_sdr *s)
 {
-	static u32 last[2];
-	u32 v[2];
-
-	if (!s->chip->mt7961)
-		return sdr_rf_rd(s, 1, 0x1a4) & BIT(5);
-	v[0] = sdr_rf_rd(s, 0, 0x1a4);
-	v[1] = sdr_rf_rd(s, 1, 0x1a4);
-	if (v[0] != last[0] || v[1] != last[1])
-		dev_info(s->dev->mt76.dev, "sdr: tx: A-die 0x1a4: port 0 %08x, port 1 %08x\n", v[0], v[1]);
-	last[0] = v[0];
-	last[1] = v[1];
-	return true;
+	return sdr_rf_rd(s, 1, 0x1a4) & BIT(5) && (!s->chip->mt7961 || sdr_rf_rd(s, 0, 0x1a4) & BIT(5));
 }
 
 static unsigned long sdr_tx_look;	/* jiffies of the next look */

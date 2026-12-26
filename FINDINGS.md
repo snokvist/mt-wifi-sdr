@@ -602,6 +602,45 @@ One card: `14c3:7961`, digital die MT7961, in a PC with a Celeron J4125. Receive
 - **The transmit filter registers are there** (`0x8300d030`-`44`, `0x830076bc`-`7d8`): read once with the vendor firmware, never written.
   main's two filter writes are left out on this chip.
 
+## The MT7921 transmits, and a two-way link, 2026-12-25/26 (`evidence/2026-12-26-mt7921-tx/`)
+
+One card, the Celeron J4125's. Off by default: `SDR_TX=1 SDR_TX_FAST=1 SDR_TX_MT7921=1`, for more than the lowest strength `SDR_TX_MT7921_POWER=80`.
+
+- **The MT7922's transmit path works on it**: same tone generator, DC word and switch-on list. Three differences:
+  - Its data RAM ends at `0x02058000`, so the ring has 20480 words (writes beyond are lost).
+  - Its bus runs at 80 MHz (`0x81026004` [7:2] = 10, under the vendor firmware too): 4.00 or 4.20 M stores/s, settled at each load, so at most 3.95 MS/s. At 160 MHz (4) 6.40 M: 5.85 MS/s without a late sample
+    (`dry/run8.log` to `run10.log`). Nothing faster was tried.
+  - The A-die shows "on" (`0x1a4` bit 5) on both ports, 1f4 / 074, idle 1d4 / 054.
+- **Refills of 1024 words** instead of 2048: the feeder may be held up for 2.4 instead of 2.1 ms at 5.83 MS/s, with packets 1.8 instead of 1.5 (`dry/run13.log` to `run15.log`).
+- **Strength:** 0 to 80 are about +9.5 dB here as well (measured beside the card, 0 / 25 / 51 / 80: -41.9 / -38.2 / -36.8 / -32.4 dBFS).
+- **The rate matters.** 5.8333 MS/s comes out 66 ppm off (whole 1/256 cycles), 1.4 samples in a packet of 4.2 ms: every long packet was lost. Of the exact rates 5.3333 MS/s, 24 cycles a sample, is the cleanest: broad error inside the packets
+  -19 to -22 dB, with 23, 25 or 28 cycles -14 to -16 (`leak-4.txt`). Why is not known.
+- **Its leftover carrier is strong** (7 to 10 dB below the packets), another one at every start, and wanders within seconds. A correction with `TX_NULL` measured beside the card made packets worse at a receiver further away (SNR 4/6 against 20/27 dB in one run). Both antenna
+  ports sending, each with its own carrier, would explain that; not shown.
+- **The offset between the two ends' crystals belongs in the LO, not in the samples.** Turning the samples by 52 kHz moves the leftover carrier off the signal's empty centre carrier onto the first data carriers (78 kHz apart). Taking turns, a fresh start each, right of 250 packets of
+  100 and 1500 bytes in three modulations (`leak-8.txt`):
+
+  | Strength | 52 kHz in the samples | 52 kHz in the LO |
+  |--:|--:|--:|
+  | 51 | 168 and 161, SNR 12/16 and 11/15 dB | 250 and 195, SNR 33/30 and 27/26 dB |
+  | 80 | 240, SNR 18/21 dB | 250, SNR 36/35 dB |
+
+  The error of the carriers next to the centre goes from about 0 to -23 dB. Why the stream with 195 lost its fast packets at a good SNR is not known. It also explains why the same settings gave 249 of 250 once (`leak-6.txt`) and a mix on other starts (`leak-7.txt`).
+
+**Two-way link.** The MT7922 sends at 5825 MHz, the MT7921 at 5745, each hears the other with an RTL8812BU; 802.11 frames at quarter clock (5 MHz), 16-QAM 3/4, 100 and 1500 bytes, 50 to 85 % and about 60 % of the air time. Each packet of reports tells the other end its frequency error. Both
+senders start at the plain channel, take the first report in full and tune the card (`link/follow.py`, `retune()`); a gap of about 20 ms. Strength 0 on the MT7922.
+
+| Run | MT7921's strength | MT7922 -> MT7921's end | Back | Delay there, 100 / 1500 bytes, median (worst) | Delay back |
+|:--|--:|--:|--:|--:|--:|
+| `link9a`, tuning itself | 80 | 8259 of 8259 | 1978 of 1978 | 3.2 / 4.6 (6.0; 7 packets during the tuning up to 24.4) ms | 4.1 / 5.9 (6.3) ms |
+| `link8f`, fixed 60 kHz | 80 | 8259 of 8259 | 1975 of 1978 | 3.2 / 4.7 (6.2) ms | 4.2 / 5.9 (6.5) ms |
+| `link8g`, the same | 80 | 6177 of 6177 | 1477 of 1477 | 3.2 / 4.6 (6.2) ms | 4.1 / 5.8 (6.6) ms |
+| `link8h`, the same | 51 | 6177 of 6177 | 1445 of 1478 | 3.2 / 4.7 (6.3) ms | 4.1 / 5.8 (6.3) ms |
+
+- Delay: from the packet's bytes in the sender to its bytes in the receiver's program. The frames are computed in C (`link/wifi_tx.c`, 0.1 to 0.3 ms on the PC, 0.6 on the J4125; checked against numpy to 1 of 32767); numpy took 5 to 9 ms on the J4125.
+- While the MT7922 sends, the 8812BU beside it loses 5 to 10 dB of SNR at 5745 MHz, as much at 50 as at 85 % load.
+- Each run once, 15 to 20 s, one place. Not measured: minutes, other places and distances, moving ends.
+
 ## The top of 5 GHz, 5805-5945 MHz, 2026-12-20 (`evidence/2026-12-20-5ghz-top/`)
 
 For analog FPV, whose channels go up to 5945 MHz.

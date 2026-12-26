@@ -1,0 +1,16 @@
+/sys/kernel/debug/ieee80211/phy31/mt76/adie
+readback driver up, sdr=N
+1 1 
+just loaded: 81026004 2ba09f29
+just loaded: 81026008 06222319
+power saving off: 81026004 2ba09f29
+power saving off: 81026008 06222319
+monitor 2437 HT20: 81026004 2ba09f29
+monitor 2437 HT20: 81026008 06222319
+monitor 5745 HT20: 81026004 2ba09f29
+monitor 5745 HT20: 81026008 06222319
+monitor 5775: 81026004 2ba09f29
+monitor 5775: 81026008 06222319
+stock driver up: 1041C0FD920461BE72E38DE
+node active
+JOB-END

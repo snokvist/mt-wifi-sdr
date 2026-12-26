@@ -58,7 +58,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     inside. If the PC was held up and the card ran out of samples (end 4), after 10 s without any (6), or if the transmitter went
     off by itself (7), the stream starts again. Returns the result fields summed up, the errno and the cuts: how often
     samples written were lost (by end 4 or 7, up to about 0.07 s at 5 MS/s, or a packet written just as the 10 s were over)."""
-    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False; written = 0
+    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=1 << 30, cuts=0, errno=0); running = False; written = 0
 
     def start():
         nonlocal running, written

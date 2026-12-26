@@ -1,0 +1,23 @@
+--- program 1, fast 1
+1.4                                6 blocks; % late by more than 2:1.17 4:0.88 7:0.43 10:0.06 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.25
+1.4:batch=0                        6 blocks; % late by more than 2:1.28 4:1.03 7:0.57 10:0.04 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.32
+1.4:chunk=16                       6 blocks; % late by more than 2:1.10 4:0.96 7:0.73 10:0.55 14:0.30 20:0.00 30:0.00; worst 19; mean square 2.09
+1.4:chunk=4                        6 blocks; % late by more than 2:1.26 4:0.99 7:0.50 10:0.05 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.30
+1.4:pace=300                       6 blocks; % late by more than 2:1.15 4:0.91 7:0.48 10:0.04 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.26
+1.4:msgns=400                      6 blocks; % late by more than 2:1.05 4:0.79 7:0.43 10:0.06 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.20
+1.4:batch=8                        6 blocks; % late by more than 2:1.15 4:0.90 7:0.47 10:0.06 14:0.00 20:0.00 30:0.00; worst 11; mean square 1.25
+--- program 3, fast 1
+5                                  6 blocks; usual slack 9.6 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -8; mean square 0.00
+5.4                                6 blocks; usual slack 7.7 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -6; mean square 0.00
+5.833                              6 blocks; usual slack 5.9 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -4; mean square 0.00
+5.833:batch=0                      6 blocks; usual slack 5.9 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -4; mean square 0.00
+5.833:chunk=16                     6 blocks; usual slack 5.9 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -4; mean square 0.00
+5.833:pace=120                     6 blocks; usual slack 5.9 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -4; mean square 0.00
+5.833:pace=250                     6 blocks; usual slack 5.9 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -4; mean square 0.00
+5:pace=120                         6 blocks; usual slack 9.5 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -8; mean square 0.00
+5:pace=250                         6 blocks; usual slack 9.6 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -8; mean square 0.00
+--- program 3, fast 0
+3.5                                4 blocks; usual slack 20.5 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -11; mean square 0.00
+3.95                               4 blocks; usual slack 16.4 cycles; % late by more than 0:0.00 2:0.00 4:0.00 8:0.00 12:0.00 20:0.00 40:0.00; worst -11; mean square 0.00
+node active
+JOB-END

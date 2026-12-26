@@ -27,7 +27,7 @@
 struct sdr_chip {
 	const char *name;
 	u16 id;				/* mt76_chip() */
-	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, transmits only dry */
+	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, transmits only with sdr_tx_mt7921 */
 	u32 ring;			/* words in the DPLAY ring: RING_D to RING_D_END in sdr_fw.S */
 	u32 arm;			/* words per refill of a stream. Small ones leave more in the ring when the feeder is held up, but take longer in all */
 	u8 bus, bus_fast;		/* 0x81026004 [7:2]: 960 / (this + 2) MHz, as the vendor has it and with sdr_tx_fast */
