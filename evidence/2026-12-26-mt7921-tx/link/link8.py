@@ -25,7 +25,7 @@ def tail(n, p, word, f):
         if n == 'far' and l.startswith('pong '): PONG.append((float(l.split()[1]), t, float(l.split()[2])))
         if n == 'far' and l.startswith('air ') and DRY: w = l.split(); heard(bytes.fromhex(w[1]) + b'\xde\xad\xbe\xef', max(-128, min(127, round(fake(t - t00, float(w[2])) / follow.UNIT))), t, -29 if t - t00 < 9 else -39)          # (poor at first: the Radxa has to start again)
         if n == 'chip' and l.startswith('{"ev":"rx.frame"') and '"crc":0' in l:
-            try: e = json.loads(l); heard(bytes.fromhex(e['body']), e['cfo'], t, e['evm'][0])
+            try: e = json.loads(l); e['sa'] == follow.SA and heard(bytes.fromhex(e['body']), e['cfo'], t, e['evm'][0])
             except (ValueError, KeyError) as x: BAD.append(repr(x))          # never stop reading
         if n == 'gnu' and l.startswith('shift '): shift[0] = float(l.split()[3])
         if word in l: ready.setdefault(n, t)
