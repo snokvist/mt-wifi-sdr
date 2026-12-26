@@ -2,7 +2,7 @@
 import os
 src = open(os.path.dirname(os.path.abspath(__file__)) + '/gain1.py').read(); exec(compile(src[:src.index("V = [('as always'")], 'gain1', 'exec'))
 fd = os.open('/dev/mt7921_sdr', os.O_RDONLY); fcntl.ioctl(fd, CHAIN, struct.pack('<I', 0)); fcntl.ioctl(fd, TUNE, struct.pack('<Q', 5825000000)); os.close(fd)
-G = json.load(open('~/.cache/mt-tx/gain4-5/gain4.json')); WORDS = [int(k, 16) for k in G[0]['regs'] if k.startswith('83')]; say(len(WORDS), 'PHY words')
+G = json.load(open('~/.cache/mt-tx/gain4-6/gain4.json')); WORDS = [int(k, 16) for k in G[0]['regs'] if k.startswith('83')]; say(len(WORDS), 'PHY words')
 regs = list(dict.fromkeys([a for a, _, _ in SEQ])); before = {a: phy(a) for a in regs + [RST]}; res = []; rc = 1; rx = None; total = 0.
 def off():
     signal.alarm(0); bad = []
@@ -27,7 +27,7 @@ try:
         if ok: rc = 0; break
     if not rc:
         c = snap(WORDS); json.dump(dict(off=a, on=b, after=c), open(OUT + '/gain6.json', 'w'))
-        for w in '8300c0e0 8301c0e0 83007370 83007388 8300738c 830073a0 830073ac 83007250 8300c000'.split(): say(w, 'off', a.get(w), 'on', b.get(w), 'after', c.get(w), '| Wi-Fi -8 -4 -1 1 4 dBm:', *[o['regs'].get(w) for o in G[:5]])
+        for w in '8300c0e0 8301c0e0 83007370 83007388 8300738c 830073a0 830073ac 83007250 8300c000 8300c700 8300c704 8300c708 8300c70c 8300c710 8300c714 8300c780'.split(): say(w, 'off', a.get(w), 'on', b.get(w), 'after', c.get(w), '| Wi-Fi -8 -4 -1 1 4 dBm:', *[o['regs'].get(w) for o in G[:5]])
         say('changed by the carrier:', {w: (a[w], b[w]) for w in a if a[w] == c[w] != b[w]})
 except (RuntimeError, OSError) as e: say('STOPPED', repr(e)); rc = 1
 sys.exit(rc)

@@ -10,7 +10,7 @@ if 'type monitor' not in i or '(5825 MHz)' not in i: sys.exit('not in monitor mo
 def rr(ad, n):
     with open(DBG + '/mcu_rr', 'w') as f: f.write(f'{ad:x} {n}')
     return dict(l.split() for l in open(DBG + '/mcu_rr'))
-SETS = [(0x99000000, 448), (0x99000b00, 320), (0x99010000, 448), (0x99010b00, 320), (0x8300c000, 384), (0x8301c000, 384), (0x83007000, 256), (0x83017000, 256), (0x8300d000, 64), (0x8301d000, 64)]
+SETS = [(0x99000000, 448), (0x99000b00, 320), (0x99010000, 448), (0x99010b00, 320), (0x8300c000, 512), (0x8301c000, 512), (0x83007000, 256), (0x83017000, 256), (0x8300d000, 64), (0x8301d000, 64)]
 go = threading.Event(); quit_ = threading.Event(); n = [0, 0]
 def sender():
     s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW); s.bind(('wlp2s0', 0)); s.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 60000)
