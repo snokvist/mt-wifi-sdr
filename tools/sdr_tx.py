@@ -44,7 +44,7 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     b = (ctypes.c_char * len(data)).from_buffer_copy(data)
     fd = os.open(dev, os.O_RDWR)
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', round(mhz * 1000000)))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))         # (0 after every open)
         a = bytearray(struct.pack(FMT, ctypes.addressof(b), len(data) // 4, int(rate), 0, 0, 0, 0, 0, 0)); err = 0
         try: fcntl.ioctl(fd, TX, a, True)
@@ -72,7 +72,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
         n, res['end'], gaps, late, low = struct.unpack(RES, a)
         res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] in (4, 7) or n < written
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', round(mhz * 1000000)))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
         start()
         for p in packets:
