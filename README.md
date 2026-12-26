@@ -1,3 +1,6 @@
+> **Moved, 2026-12-26: this is now the folder [`mediatek/` in snokvist/waybeam-sdr](https://github.com/snokvist/waybeam-sdr/tree/main/mediatek)**, with its whole history,
+> beside the receiver library and the SoapySDR module that use it. New work goes there; this repository stays as it is.
+
 > **mt-wifi-sdr** is a fork of [unstablerobotgf/mt7922-sdr](https://github.com/unstablerobotgf/mt7922-sdr)
 > (imported at `ae3e810` through zrgravity's fork). Additions: Ubuntu 7.0 support (`driver/mt76-sdr-ubuntu-7.0.patch`,
 > `MT76_PATCH`), `tools/nds32-binutils.sh`, **5 and 6 GHz (5150-6440 MHz; the MT7921 to 5945)** on A-die
