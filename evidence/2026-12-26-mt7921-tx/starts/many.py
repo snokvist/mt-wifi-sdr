@@ -1,4 +1,4 @@
-# many.py, run inside far7.py: STEP = STRENGTH:many:GROUPS:STARTS:SECONDS:LO_KHZ[:MODES]. MODES, taking turns by group: n as always, h the bus clock held through the group (debugfs tx_hold). Quick new starts one after the other as the link does them, the same packets each time; the 8812BU beside the card records each group.
+# many.py, run inside far7.py: STEP = STRENGTH:many:GROUPS:STARTS:SECONDS:LO_KHZ[:MODES]. MODES, taking turns by group: n as always, h the bus clock held through the group (debugfs tx_hold), x n and p in turn within the group, p a period of 24 1/256 cycles instead of 24: the store's phase moves on by a cycle every 256 samples. Quick new starts one after the other as the link does them, the same packets each time; the 8812BU beside the card records each group.
 w_ = STEPS[0].split(':'); power, NG, NS, secs, lo = int(w_[0]), int(w_[2]), int(w_[3]), float(w_[4]), float(w_[5]); UP, DN = 16, 15; RATE = int(FS * UP / DN); MODES = w_[6] if len(w_) > 6 else 'n'; HOLD = '/sys/kernel/debug/mt7921_sdr/tx_hold'; RFD = '/sys/kernel/debug/mt7921_sdr/rf'
 def rfr(p, r):
     with open(RFD, 'w') as f: f.write(f'{p:x} {r:x}')
@@ -24,16 +24,18 @@ try:
             raise RuntimeError('the receiver does not run')
         rec(time.time()); t = time.time(); r = rec(t + .55); i, j = np.searchsorted(r.t, [t, t + .5]); l0 = N.line(r, i, j)
         if why := N.busy(r, i, j): raise RuntimeError(f'the channel is not free: {why}')
-        S_ = []; mode = MODES[g % len(MODES)]
+        S_ = []; mode = MODES[g % len(MODES)]; PH = HOLD.replace('tx_hold', 'tx_phase')          # 0 to 7: that phase (debugfs tx_phase), r: at random
+        if os.path.exists(PH): open(PH, 'w').write(mode if mode.isdigit() else '8')
+        elif mode in '01234567r': raise RuntimeError('no tx_phase')
         if os.path.exists(HOLD): open(HOLD, 'w').write('NY'[mode == 'h'])
         elif mode == 'h': raise RuntimeError('no tx_hold')
         for s in range(NS):
             if s == NS - 1 and mode == 'h': open(HOLD, 'w').write('N')          # the last one puts the clock back
-            before = [rfr(*x) for x in WORDS]; t0 = time.time(); q = T.stream(paced(), RATE, power, mhz=5745 + lo / 1e3); S_.append((t0, time.time(), q, before))
+            before = [rfr(*x) for x in WORDS]; t0 = time.time(); q = T.stream(paced(), 5332465 if (mode == 'p' or mode == 'x' and s % 2) else RATE, power, mhz=5745 + lo / 1e3); S_.append((t0, time.time(), q, before))
             if q['end'] != 1 or q['errno'] or q['cuts'] or q['late']: raise RuntimeError(f'not sent as it should be: {q}')
         t1 = time.time(); r = rec(t1 + .65); i, j = np.searchsorted(r.t, [t1 + .1, t1 + .6]); l1 = N.line(r, i, j); why = N.busy(r, i, j)
         for s, (a, b, q, before) in enumerate(S_):
-            i = int(np.searchsorted(r.t, a + .06)); np.save(f'{OUT}/m-{g}-{s}.npy', r.z(i, min(i + int(.12 * N.FS / N.NB), r.n - 1)).ravel()); res.append(dict(mode=mode, g=g, s=s, t0=a, t1=b, res=q, rf=before))
+            i = int(np.searchsorted(r.t, a + .06)); np.save(f'{OUT}/m-{g}-{s}.npy', r.z(i, min(i + int(.12 * N.FS / N.NB), r.n - 1)).ravel()); res.append(dict(mode=('p' if s % 2 else 'n') if mode == 'x' else mode, g=g, s=s, t0=a, t1=b, res=q, rf=before))
         end_rx(); say(f'group {g}: {NS} starts, line before {l0:.0f}, after {l1:.0f}')
         if why or l1 > l0 + 6: raise RuntimeError(f'is the transmitter off? {why}')
     say('all steps done'); rc = 0
