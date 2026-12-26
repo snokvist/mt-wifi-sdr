@@ -42,6 +42,13 @@ try:
         elif sw >= 0: raise RuntimeError('no tx_sw')
         if sw >= 0: open(PH, 'w').write(str(ph))
         if mode in 'abcdefgi': open(PH, 'w').write(str('abcdefgi'.index(mode)))
+        SL = HOLD.replace('tx_hold', 'tx_slip')          # u to z: the stores move by 1, 2, 4, 6, 8, 5 cycles once every 40 blocks (debugfs tx_slip)
+        if os.path.exists(SL): open(SL, 'w').write(str(dict(zip('uvwXyz'.lower(), (1, 2, 4, 6, 8, 5))).get(mode, 0) if mode != 'x' else 0))
+        elif mode in 'uvwyz': raise RuntimeError('no tx_slip')
+        AR = HOLD.replace('tx_hold', 'tx_arm'); ar = 'jklmoqst'.find(mode)          # the arm word at cycle 0 to 7, the first sample at 0 (debugfs tx_arm)
+        if os.path.exists(AR): open(AR, 'w').write(str(ar + 1) if os.path.exists(PH) else str(ar if ar >= 0 else 1))          # PR build: the cycle itself, 1 its default; test build: 1 to 8, 0 untimed
+        elif ar >= 0: raise RuntimeError('no tx_arm')
+        if ar >= 0 and os.path.exists(PH): open(PH, 'w').write('0')
         if os.path.exists(HOLD): open(HOLD, 'w').write('NY'[mode in HM])
         elif mode in HM: raise RuntimeError('no tx_hold')
         for s in range(NS):

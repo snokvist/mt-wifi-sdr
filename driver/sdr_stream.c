@@ -253,6 +253,10 @@ static int sdr_pda_send(struct mt792x_dev *dev, u32 addr, const void *data, u32 
 
 /* blocks of 4096 samples between two re-arms of the TX path by the program; 0: never. debugfs dplay_rearm, back to 0 after each play */
 static u32 sdr_dplay_rearm;
+/* The CPU cycle modulo 8 at which the program arms the TX path, against its samples' deadlines (sdr_fw.S, "ops"). On the MT7921 at 5.333 MS/s
+ * four can be 8 dB noisier, X or X + 4. Which ones differs between sessions, with the offset of the CPU's clock to the bus; only at the samples' own
+ * cycle, 1, does that not matter (measured: the emulator's count says 3). Debugfs tx_arm, taken at each start. */
+static u32 sdr_tx_arm = 1;
 #define SDR_DPLAY_TAG	BIT(14)	/* spare bit of a ring word: the parity of its lap, how the program sees it is new */
 
 /* debugfs dplay_stat: the fewest words left in the ring while more were to come, and the longest time between two looks at it */
@@ -703,6 +707,7 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
 	ret = sdr_tx_bus(s, true);
 	if (ret)
 		return ret;
+	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 84, sdr_tx_arm & 7);
 	for (*restarts = 0; !dry; ++*restarts) {
 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
@@ -1452,6 +1457,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
 	debugfs_create_u32("dplay_batch", 0600, sdr_dbg, &sdr_dplay_batch);
 	debugfs_create_u32("dplay_pace", 0600, sdr_dbg, &sdr_dplay_pace);
 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+	debugfs_create_u32("tx_arm", 0600, sdr_dbg, &sdr_tx_arm);
 	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
 	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
 	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);

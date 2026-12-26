@@ -38,11 +38,12 @@ assert sum(prog[x][0] in ('jr', 'ret', 'jral', 'jr5', 'ret5', 'jral5') for x in 
 OPS = equ['MAILBOX'] + equ['MB_OPS']; MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
 DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
 TAG = 0x4000; PULSE = [(equ['RST_CTRL'], 0x38048), (equ['RST_CTRL'], 0)]
+ARM = equ['TX_ARM'], equ['TX_ARM_ON']
 class Bad(Exception): pass
-def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22, stall=None):
+def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22, stall=None, arm=0):
     """stall: (sample, cycles) the processor stands still after that sample. feed: words the host delivers (default all). stop_at: cycle at which the host stops.
     endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
-    arms = []; issued = []; busy = 0; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
+    arms = []; issued = []; busy = 0; mem = {DAC: rearm, DAC + 84: arm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
            DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 40: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
     off = off or PULSE
     for i, (x, v) in enumerate((*off, (0, 0))): mem.update({OPS + 20 * i: x, OPS + 20 * i + 4: M32, OPS + 20 * i + 8: v})
@@ -106,7 +107,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
         elif op == 'j': to = t[0]
         elif op in ('jr', 'ret'):
             to = r[t[0]]; row = [x for x in (sym['dp_store0'], sym['dp_store1']) if x - 4 * equ['DP_NOPS'] <= to <= x]
-            if to & 3 or not row or r['fp'] != row[0]: raise Bad(f'jump to {to:x}, not into the row of nops')
+            row0 = sym['op_store']; row0 = row0 - 28 <= to <= row0 and all(prog[x][0] == 'nop' for x in range(to, sym['op_store'], 4))          # the arm word's row
+            if to & 3 or not row0 and (not row or r['fp'] != row[0]): raise Bad(f'jump to {to:x}, not into the row of nops')
         elif op in ('nop', 'nop16'): pass
         elif op == 'srli': r[t[0]] = r[t[1]] >> t[2]
         elif op == 'sub_slli': r[t[0]] = r[t[1]] - (r[t[2]] << t[3]) & M32
@@ -129,7 +131,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
     if out[-1] != 0x0ffe0c00: raise Bad('the null was not written last')
     n = (len(out) - 1) // 4096 // rearm if rearm else 0                # whole groups of blocks; the last may be cut short
     if arms[:] != [(0, 0x01010101), (8, 0x01010101), (0, 0x111f1f01), (8, 0x111f1f00)] * (len(arms) // 4) or abs(len(arms) // 4 - n) > 1: raise Bad(f'{len(arms)} re-arm writes, {n} re-arms expected')
-    global spread, last
+    global spread, last, place
+    place = int(issued[min(100, len(issued) - 1)]) % 8, *[int(w) % 8 for x, w in zip(done, when) if x == ARM]
     d = [x - (issued[0] + k * period) for k, x in enumerate(issued[:-1])]; m = sorted(d)[len(d) // 2]; spread = (min(d) - m, max(d) - m); last = mem[DAC + 60], mem[DAC + 64] / 256
     return mem[DAC + 40], mem[DAC + 32], out[:-1], mem[DAC + 76], cyc
 CASES = []; spread = last = (0, 0)
@@ -172,4 +175,11 @@ for ms, e0 in ((1, 1), (30, 1), (40, 3), (60, 3)): case(f'7.53 MS/s, {ms} ms los
 with multiprocessing.get_context('fork').Pool(min(6, os.cpu_count())) as pool:
     bad = 0
     for ok, line in pool.imap(check, range(len(CASES)), 1): bad += not ok; print(line, flush=True)
+# the arm word, at the cycle the host asks for against the samples, whenever it comes (the processor stands still for 0 to 7 cycles before)
+S = set()
+for a in range(8):
+    p = set()
+    for k in range(8): play([1] * 300, 300, 16e6 / 3, cyc0=1000 + 3 * k, off=[ARM] + PULSE, stall=(299, k), arm=a); p.add((place[1] - place[0]) % 8)
+    S.add(tuple(sorted((x - a) % 8 for x in p)))
+ok = len(S) == 1 and len(min(S)) == 1; bad += not ok; print('ok  ' if ok else 'FAIL', f'arm word at 8 cycles, 8 arrivals each: its cycle after the samples\', less the one asked for: {sorted(S)}')
 print('FAILED' if bad else 'all pass'); sys.exit(bad > 0)
