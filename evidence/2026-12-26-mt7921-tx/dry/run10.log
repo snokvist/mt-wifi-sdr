@@ -1,0 +1,49 @@
+--- SDR_TX_FAST=1
+sdr_tx_fast True
+21:52:45 ok   15 s, all CPUs busy 5.85 {'samples': 87750000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 770 us; gap max 474912 ns at 294630 us cpu 2
+    bus register after a killed sender 2ba09f29 as the vendor has it
+    burst {'played': 1310720, 'us': 262165, 'end': 1, 'late': 0, 'ring_low': 16384, 'restarts': 0, 'errno': 0}
+    bus register after a burst 2ba09f29 as the vendor has it
+21:53:17 ok   30 s 5.0 {'samples': 150000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 836 us; gap max 433826 ns at 25789936 us cpu 0
+    bus register after 30 s 2ba09f29 as the vendor has it
+all ok
+gain: noise floor 725 at DIG +24, 186 at DIG +12 (11.8 dB, want ~12), 3331 on AGC  ok
+PASS
+--- SDR_TX_FAST=1
+sdr_tx_fast True
+21:53:32 ok   2 s 5.85 {'samples': 11700000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 734 us; gap max 392934 ns at 1989947 us cpu 3
+21:53:34 ok   2 s 5.0 {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 866 us; gap max 424931 ns at 10362 us cpu 3
+    bus register after 2ba09f29 as the vendor has it
+    5.86 MS/s: errno 22 (22: refused)
+    16.0 MS/s: errno 22 (22: refused)
+    0.049999 MS/s: errno 22 (22: refused)
+all ok
+--- SDR_TX_FAST=1
+sdr_tx_fast True
+21:53:41 ok   2 s 5.85 {'samples': 11700000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 746 us; gap max 390441 ns at 1500089 us cpu 3
+21:53:43 ok   2 s 5.0 {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 872 us; gap max 422718 ns at 510083 us cpu 3
+    bus register after 2ba09f29 as the vendor has it
+    5.86 MS/s: errno 22 (22: refused)
+    16.0 MS/s: errno 22 (22: refused)
+    0.049999 MS/s: errno 22 (22: refused)
+all ok
+--- SDR_TX_FAST=1
+sdr_tx_fast True
+21:53:49 ok   2 s 5.85 {'samples': 11700000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 766 us; gap max 393912 ns at 1260044 us cpu 2
+21:53:52 ok   2 s 5.0 {'samples': 10000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 869 us; gap max 428008 ns at 250381 us cpu 0
+    bus register after 2ba09f29 as the vendor has it
+    5.86 MS/s: errno 22 (22: refused)
+    16.0 MS/s: errno 22 (22: refused)
+    0.049999 MS/s: errno 22 (22: refused)
+all ok
+--- SDR_TX_FAST=0
+sdr_tx_fast False
+21:53:58 ok   2 s 3.95 {'samples': 7900000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 1075 us; gap max 444118 ns at 380041 us cpu 1
+21:54:00 ok   2 s 2.5 {'samples': 5000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 15894, 'cuts': 0, 'errno': 0} | low 15894 words at 1249536 us; gap max 422150 ns at 1179370 us cpu 1
+    bus register after 2ba09f29 as the vendor has it
+    3.96 MS/s: errno 22 (22: refused)
+    16.0 MS/s: errno 22 (22: refused)
+    0.049999 MS/s: errno 22 (22: refused)
+all ok
+node active
+JOB-END

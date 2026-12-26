@@ -56,9 +56,14 @@
                                * +36 TIMER start, +68 count, +72 the lap's tag, +76 tag bit, +80 / +84 blocks to the next re-arm,
                                * +88 / +92 endless: samples and cycles added to count and start at every block, else 0 */
 .equ DAC_MAXUS, 0x007a1200    /* 8 s: the program's own cap on one DPLAY */
-.equ RING_D, 0x02044000       /* DPLAY ring: 24576 words of data RAM, filled by the host through the PDA */
+.equ RING_D, 0x02044000       /* DPLAY ring in data RAM, filled by the host through the PDA: 24576 words, on the MT7921 20480 */
+.ifdef MT7961
+.equ RING_D_END, 0x02058000   /* its data RAM ends here (2026-12-25: what is written beyond is lost) */
+.else
 .equ RING_D_END, 0x0205c000
+.endif
 .equ TX_ARM, 0x830ad4d0       /* +0, +8: back to 01010101 and on again restarts a TX path that went off by itself */
+.equ TX_ARM_ON, 0x111f1f01
 .equ DP_NOPS, 40               /* DPLAY: the longest wait to the cycle, in cycles */
 .equ DP_LEAD, -2              /* cycles that dp_run takes more than dp_sample from the deadline to the store (measured) */
 .equ DP_TAG, 0x4000            /* DPLAY: spare bit of a ring word, set by the host on odd laps */
@@ -83,7 +88,7 @@
                                * +20 count, +24 max us, +28 / +52 endless: 4096 and the cycles of 4096 samples (else 0, 0),
                                * +44 tag bit (0: repeat one ring); program: +32 played, +36 elapsed us, +40 end
                                * (1 count, 3 deadline, 4 ring empty, 5 no cycle counter), +48 played so far (every block),
-                               * +60 samples 16+ cycles late, +64 worst lateness (1/256 cycle), +76 sum of the words played */
+                               * +60 samples 16+ cycles late, +84 host: the arm word's cycle, +64 worst lateness (1/256 cycle), +76 sum of the words played */
 
 /* SVARS: +0 produced units, +4 last CR9, +8 consumed units, +12 last poll time, +16 max poll
  * gap us, +20 max backlog, +24 gaps, +28 limit, +32 guard us, +36 nonce, +40 end state,
@@ -225,7 +230,13 @@ _start:
     load32 $r2, PHY_POWER_ON
     jral5 $r2
     swi $r0, [$fp + MB_POWER_ON]
+    mfsr $r1, $MSC_CFG
+    andi $r1, $r1, 4
     movi $r0, 1
+    beqz $r1, 1f
+    mtsr $r0, $PFM_CTL        /* the cycle counter, started here only: the arm word and DPLAY count on the same one */
+    isb
+1:
     swi $r0, [$fp + MB_STATE]
     dsb
     load32 $r0, BOOT_MAGIC
@@ -271,6 +282,30 @@ ops:
     beqz $r10, 2f             /* pure read */
     bitc $r3, $r3, $r0
     or $r3, $r3, $r5
+    /* The word that arms the TX path seems to start a clock in the PHY at half the bus rate, and DPLAY's stores have to fall on the right
+     * one of its two edges. So this store has its place too: the host's cycle (MB_DAC + 84) of the counter modulo 8, against DPLAY's
+     * first deadline at 0. It helps at periods of 24, 32 and 40 cycles (measured at 24, 5.333 MS/s): others walk through all places, and from
+     * 48 on dp_run's other row of nops stores a cycle or two elsewhere. An instruction more or less between the last mfsr and the ret, here or
+     * in dp_run, moves the samples' own cycle: then measure tx_arm again. */
+    load32 $r0, TX_ARM
+    bne $r2, $r0, op_store
+    load32 $r0, TX_ARM_ON
+    bne $r3, $r0, op_store
+    lwi $r5, [$fp + MB_DAC + 84]
+    sethi $r0, hi20(op_store)
+    ori $r0, $r0, lo12(op_store)
+    dsb
+    mfsr $r10, $PFMC0
+    sub $r5, $r5, $r10
+    andi $r5, $r5, 7
+    slli $r5, $r5, 2
+    sub $r5, $r0, $r5
+    ret $r5                   /* so many of these nops */
+    .align 3
+    .rept 7
+    nop
+    .endr
+op_store:
     swi $r3, [$r2]
     dsb
     load32 $r0, RST_CTRL      /* its pulse: hold each value, at least 60 us at 2 cycles a turn and 128 MHz */
@@ -564,7 +599,7 @@ stream_publish:
     /* Command 8: DPLAY. Samples are ready DC words in a data RAM ring, so reading them is free while the last DC
      * store is on the bus; the host fills the ring through the download agent;
      * a word's bit 14 is its lap's parity, so the program sees in data RAM whether the next words are there. Blocks of
-     * 4096, a sixth of the ring. The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
+     * 4096, a sixth of the ring (MT7921: a fifth). The block's work (pointer wrap, check, time limit, SYSRAM store of the played count) is
      * spread over its first DP_HEAD samples, no more than about five instructions between two, or they go out late: at 7.5 MS/s
      * a sample has 17 cycles. It loads nothing from SYSRAM: such a load waits behind the DC stores. The first 11 are played
      * before the check, so it asks for 16 words more than a block. A stop: the host stops feeding, or for a repeated ring tags it.
@@ -598,12 +633,12 @@ dplay:
     andi $r0, $r0, 4
     movi $r3, 5
     beqz $r0, dplay_end
+    mfsr $r0, $PFMC0
+    mfsr $r1, $PFMC0
+    beq $r0, $r1, dplay_end   /* it stands still: the first wait would never end */
     movi $r3, 1
     beqz $r4, dplay_end
     move $r6, $r4
-    movi $r0, 1
-    mtsr $r0, $PFM_CTL
-    isb
     lwi $r0, [$fp + MB_DAC + 24]
     load32 $r1, DAC_MAXUS
     slt $r2, $r1, $r0
@@ -630,7 +665,8 @@ dplay:
     mfsr $r5, $PFMC0
     swi $r5, [$r8 + 16]
     addi $r5, $r5, 256
-    slli $r5, $r5, 8
+    srli $r5, $r5, 3              /* the first deadline at a multiple of 8 cycles: see TX_ARM_ON above */
+    slli $r5, $r5, 11
 dp_block:
     slti $r0, $r6, 32
     bnez $r0, dp_tail

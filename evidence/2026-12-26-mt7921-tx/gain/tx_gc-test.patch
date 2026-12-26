@@ -1,0 +1,35 @@
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index ebb3e2f..8b4813e 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -331,6 +331,7 @@ MODULE_PARM_DESC(sdr_tx_fast, "SDR mode: overclock the chip's bus while transmit
+ 
+ /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
+ static bool sdr_tx_dry;
++static u32 sdr_tx_gc = 0x40;	/* TEST ONLY, debugfs tx_gc: [14:8] of 0x8300c000 / 0x8301c000 while sending; never above the vendor's 0x40 */
+ 
+ static bool sdr_tx_mt7921;
+ module_param(sdr_tx_mt7921, bool, 0444);
+@@ -704,10 +705,13 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
+ 	if (ret)
+ 		return ret;
+ 	for (*restarts = 0; !dry; ++*restarts) {
+-		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
++		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++) {
+ 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
+ 				    ((sdr_tx_on[i][0] & ~0x10000) == SDR_TX_POWER ? s->tx_power << 16 :
+ 				     sdr_tx_on[i][0] == SDR_TX_DC ? sdr_tx_word(s, 0) : 0));
++			if ((sdr_tx_on[i][0] & ~0x10000) == 0x8300c000)
++				sdr_phy_upd(s, sdr_tx_on[i][0], 0x7f00, min(sdr_tx_gc, 0x40U) << 8);
++		}
+ 		/* Now and then the PHY switches TX off by itself; the A-die tells (bit 5), and a whole stop and start cures it */
+ 		ret = s->err ? -EIO : !sdr_tx_adie_on(s) ? -EAGAIN : 0;
+ 		if (!ret && s->chip->mt7961 && (!(sdr_mcu_op(s, sdr_tx_on[0][0], 0, 0) & SDR_TX_RXOFF) || !(sdr_mcu_op(s, SDR_TX_TONE, 0, 0) & SDR_TX_GO))) {
+@@ -1454,6 +1458,7 @@ int sdr_service_setup(struct mt7921_sdr *s)
+ 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+ 	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
+ 	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
++	debugfs_create_u32("tx_gc", 0600, sdr_dbg, &sdr_tx_gc);
+ 	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
+ 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
+ 	return 0;

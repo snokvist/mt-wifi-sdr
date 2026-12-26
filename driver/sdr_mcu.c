@@ -12,9 +12,9 @@
 static struct mt7921_sdr sdr_instance;
 
 static const struct sdr_chip sdr_chips[] = {
-	{ "MT7922", 0x7922, false, SDR_ENTRY_MT7922, sdr_fw_mt7922, sizeof(sdr_fw_mt7922),
+	{ "MT7922", 0x7922, false, 24576, 2048, 4, 1, 5850000, 7530000, SDR_ENTRY_MT7922, sdr_fw_mt7922, sizeof(sdr_fw_mt7922),
 	  { 0x00821b4c, 0x00821b50, 0x00821b7c }, 0x79228a00 },
-	{ "MT7921", 0x7961, true, SDR_ENTRY_MT7961, sdr_fw_mt7961, sizeof(sdr_fw_mt7961),
+	{ "MT7921", 0x7961, true, 20480, 1024, 10, 4, 3950000, 5850000, SDR_ENTRY_MT7961, sdr_fw_mt7961, sizeof(sdr_fw_mt7961),
 	  { 0x00822fe4, 0x00822fe8, 0x00823014 }, 0x79728a10 },
 };
 

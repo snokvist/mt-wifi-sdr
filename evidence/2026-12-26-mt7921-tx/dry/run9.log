@@ -1,0 +1,33 @@
+tools/sdr-up.sh: line 23: rfkill: command not found
+SDR up: /dev/mt7921_sdr
+driver A98A91EEA6A3337F74D8474, sdr_tx N
+21:50:54 as found 2ba09f29
+21:50:54 D = 10 (80 MHz?): register 2ba09f29, wrong values 0 of 600, stores 4.018 4.018 4.018 M/s = 248.9 ns
+21:50:55       3.95 MS/s for 2 s: on time, ring low 16384
+21:50:56 D =  8 (96 MHz?): register 2ba09f21, wrong values 0 of 600, stores 4.587 4.587 4.587 M/s = 218.0 ns
+21:50:57       4.2 MS/s for 2 s: on time, ring low 16384
+21:50:59       4.5 MS/s for 2 s: on time, ring low 16384
+21:50:59 D =  6 (120 MHz?): register 2ba09f19, wrong values 0 of 600, stores 5.318 5.318 5.318 M/s = 188.0 ns
+21:51:01       4.7 MS/s for 2 s: on time, ring low 16384
+21:51:03       5.0 MS/s for 2 s: on time, ring low 16384
+21:51:06       5.2 MS/s for 2 s: on time, ring low 16384
+21:51:06 D =  4 (160 MHz?): register 2ba09f11, wrong values 0 of 600, stores 6.401 6.401 6.401 M/s = 156.2 ns
+21:51:08       5.0 MS/s for 2 s: on time, ring low 16384
+21:51:10       5.5 MS/s for 2 s: on time, ring low 16384
+21:51:12       5.85 MS/s for 2 s: on time, ring low 16384
+21:51:14       6.0 MS/s for 2 s: on time, ring low 16384
+21:51:25       5 MS/s for 10 s: {'samples': 50000000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} wrong values 0
+21:51:25 put back: 2ba09f29 same as found
+21:51:25 D = 10 (80 MHz?): register 2ba09f29, wrong values 0 of 600, stores 4.223 4.223 4.223 M/s = 236.8 ns
+21:51:27       3.95 MS/s for 2 s: on time, ring low 16384
+21:51:27 kernel log: no complaints
+gain: noise floor 738 at DIG +24, 185 at DIG +12 (12.0 dB, want ~12), 3238 on AGC  ok
+PASS
+stream stopped (state 1): 8284 packets, 0 device gaps, max backlog 2824, max poll 2 us, DMA err 0x0; host 8284 packets, 0 seq gaps, 0 B dropped
+undo: restored 331 rf, 40 mcu registers, 0 failed
+WiFi back: wlp3s0
+tools/sdr-down.sh: line 29: rfkill: command not found
+down rc 0
+node active
+wlp3s0           DOWN           xx:xx:xx:xx:xx:xx <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+JOB-END

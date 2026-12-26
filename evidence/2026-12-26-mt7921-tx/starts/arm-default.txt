@@ -1,0 +1,48 @@
+The driver as it is here, by tx_arm 0 to 7 and with the default (fin-1 to -3: 3, from fin-4: 1); X poor
+fin-1:   tx_arm 0:XXXX 1:.... 2:.... 3:XXXX 4:.... 5:XXXX 6:XXXX 7:.... | default XXXXXXXXX.XXXXX. | dB good -19.8 to -18.6
+fin-2:   tx_arm 0:.... 1:.... 2:XXXX 3:.... 4:X.XX 5:XX.X 6:.... 7:.XXX | default ................ | dB good -19.9 to -18.8
+fin-3:   tx_arm 0:XXXX 1:.... 2:.... 3:X.XX 4:.... 5:XXXX 6:XXXX 7:.... | default XXXXXXXXXXXXXXXX | dB good -20.0 to -18.8
+fin-4:   tx_arm 0:.... 1:.... 2:XX.. 3:.... 4:.XXX 5:XXXX 6:.... 7:XXXX | default ................ | dB good -20.0 to -18.9
+fin-5:   tx_arm 0:.... 1:.... 2:.... 3:.... 4:.... 5:.... 6:.... 7:.... | default ................ | dB good -20.0 to -19.8
+fin-6:   tx_arm 0:.... 1:.... 2:.... 3:.... 4:.... 5:.... 6:.... 7:.... | default ................ | dB good -20.0 to -19.8
+fin-7:   tx_arm 0:.... 1:.... 2:XXXX 3:.... 4:XXXX 5:XXXX 6:.... 7:XXXX | default ................ | dB good -20.0 to -18.8
+fin-8:   tx_arm 0:.... 1:.... 2:.... 3:.... 4:.... 5:.... 6:.... 7:.... | default ................ | dB good -20.0 to -19.8
+fin-9:   tx_arm 0:XXXX 1:.... 2:.... 3:XX.X 4:.... 5:XXXX 6:XXXX 7:.... | default ................ | dB good -20.0 to -18.9
+fin-10:   tx_arm 0:.... 1:.... 2:X.XX 3:.... 4:XXXX 5:XXXX 6:.... 7:XXXX | default ................ | dB good -19.9 to -18.9
+fin-11:   tx_arm 0:.... 1:.... 2:.... 3:.... 4:.... 5:.... 6:.... 7:.... | default ................ | dB good -20.0 to -19.8
+fin-12:   tx_arm 0:.... 1:.... 2:XXXX 3:.... 4:XXXX 5:X.XX 6:.... 7:X.XX | default ................ | dB good -20.0 to -19.0
+
+par.py: arm-1 (test build), fin-1 to -3
+arm-1 0:0/10 1:0/10 2:10/10 3:0/10 4:10/10 5:10/10 6:0/10 7:10/10 | odd ones out: []
+fin-1 0:4/4 1:0/4 2:0/4 3:18/20 4:0/4 5:4/4 6:4/4 7:0/4 | odd ones out: [(3, -19.7), (3, -19.8)]
+fin-2 0:0/4 1:0/4 2:4/4 3:0/20 4:3/4 5:3/4 6:0/4 7:3/4 | odd ones out: [(4, -19.8), (5, -19.9), (7, -19.8)]
+fin-3 0:4/4 1:0/4 2:0/4 3:19/20 4:0/4 5:4/4 6:4/4 7:0/4 | odd ones out: [(3, -19.9)]
+samples at cycle 1, same edge is clean: 6 wrong in all: ['0 wrong, phi 0.76', '2 wrong, phi 0.51', '3 wrong, phi 0.76', '1 wrong, phi 0.51']
+samples at cycle 5, same edge is poor: 6 wrong in all: ['0 wrong, phi 0.76', '2 wrong, phi 0.51', '3 wrong, phi 0.76', '1 wrong, phi 0.51']
+samples at cycle 2, same edge is poor: 22 wrong in all: ['0 wrong, phi 0.76', '10 wrong, phi 0.26', '3 wrong, phi 0.76', '9 wrong, phi 0.26']
+samples at cycle 6, same edge is clean: 22 wrong in all: ['0 wrong, phi 0.76', '10 wrong, phi 0.26', '3 wrong, phi 0.76', '9 wrong, phi 0.26']
+samples at cycle 0, same edge is poor: 32 wrong in all: ['20 wrong, phi 0.01', '2 wrong, phi 0.51', '9 wrong, phi 0.01', '1 wrong, phi 0.51']
+samples at cycle 4, same edge is clean: 32 wrong in all: ['20 wrong, phi 0.01', '2 wrong, phi 0.51', '9 wrong, phi 0.01', '1 wrong, phi 0.51']
+
+par.py: fin-4, 7, 9, 10, 12
+fin-4 0:0/4 1:0/20 2:2/4 3:0/4 4:3/4 5:4/4 6:0/4 7:4/4 | odd ones out: [(2, -11.0), (2, -10.9), (4, -19.9)]
+fin-7 0:0/4 1:0/20 2:4/4 3:0/4 4:4/4 5:4/4 6:0/4 7:4/4 | odd ones out: []
+fin-9 0:4/4 1:0/20 2:0/4 3:3/4 4:0/4 5:4/4 6:4/4 7:0/4 | odd ones out: [(3, -19.9)]
+fin-10 0:0/4 1:0/20 2:3/4 3:0/4 4:4/4 5:4/4 6:0/4 7:4/4 | odd ones out: [(2, -19.9)]
+fin-12 0:0/4 1:0/20 2:4/4 3:0/4 4:4/4 5:3/4 6:0/4 7:3/4 | odd ones out: [(5, -19.9), (7, -19.8)]
+samples at cycle 1, same edge is clean: 7 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '1 wrong, phi 0.51', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+samples at cycle 5, same edge is poor: 7 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '1 wrong, phi 0.51', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+samples at cycle 2, same edge is poor: 15 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '9 wrong, phi 0.26', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+samples at cycle 6, same edge is clean: 15 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '9 wrong, phi 0.26', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+samples at cycle 3, same edge is clean: 21 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '15 wrong, phi 0.01', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+samples at cycle 7, same edge is poor: 21 wrong in all: ['3 wrong, phi 0.76', '0 wrong, phi 0.76', '15 wrong, phi 0.01', '1 wrong, phi 0.76', '2 wrong, phi 0.76']
+
+Last build (fin-13):
+fin-13:   tx_arm 0:XXXX 1:.... 2:XXXX 3:XXXX 4:.... 5:XXXX 6:.... 7:.... | default ................ | dB good -19.4 to -18.8
+fin-13 0:4/4 1:0/20 2:4/4 3:4/4 4:0/4 5:4/4 6:0/4 7:0/4 | odd ones out: []
+samples at cycle 0, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 1, same edge is clean: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 2, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 3, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 4, same edge is clean: 0 wrong in all: ['0 wrong, phi 0.26']
+samples at cycle 5, same edge is poor: 0 wrong in all: ['0 wrong, phi 0.26']

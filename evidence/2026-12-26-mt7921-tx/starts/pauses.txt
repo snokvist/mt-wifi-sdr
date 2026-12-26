@@ -1,0 +1,4 @@
+good noise beside: in packets -52.5, in the pauses -68.1 | in-band noise in the pauses -69.7 | carrier in the pauses -48.7 | packets -32.9 dBFS | goes with the momentary power 0.14
+poor noise beside: in packets -44.4, in the pauses -68.1 | in-band noise in the pauses -69.7 | carrier in the pauses -48.6 | packets -32.7 dBFS | goes with the momentary power 0.18
+spread in the pauses: good 0.04 poor 0.05
+carrier in the pauses, good: [-48.7 -48.7 -48.7 -48.6 -48.5] poor: [-48.7 -48.7 -48.6 -48.6 -48.5]

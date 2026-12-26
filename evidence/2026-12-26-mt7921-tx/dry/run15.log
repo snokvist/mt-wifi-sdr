@@ -1,0 +1,13 @@
+--- program air, fast 1
+22:32:21 ok   75 s without a pause {'samples': 437500000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 731 us; gap max 234636 ns at 61029301 us cpu 0
+22:32:31 ok   1000 packets of 2533 samples in 10 s {'samples': 2533000, 'end': 1, 'gaps': 999, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 783 us; gap max 201167 ns at 5989965 us cpu 1
+22:32:31 ok   1 samples {'samples': 1, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 799 us; gap max 153888 ns at 1701 us cpu 2
+22:32:31 ok   1000 samples {'samples': 1000, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 786 us; gap max 157584 ns at 943 us cpu 2
+22:32:31 ok   1023 samples {'samples': 1023, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 713 us; gap max 158836 ns at 872 us cpu 2
+22:32:31 ok   1025 samples {'samples': 1025, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 818 us; gap max 152871 ns at 970 us cpu 2
+22:32:31 ok   4111 samples {'samples': 4111, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 813 us; gap max 161672 ns at 975 us cpu 2
+22:32:31 ok   20481 samples {'samples': 20481, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 714 us; gap max 161938 ns at 2121 us cpu 2
+22:32:31 ok   99999 samples {'samples': 99999, 'end': 1, 'gaps': 0, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0} | low 16384 words at 816 us; gap max 198551 ns at 9979 us cpu 2
+played wrong: 0
+node active
+JOB-END

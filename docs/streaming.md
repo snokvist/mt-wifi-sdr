@@ -156,8 +156,8 @@ read after the other two is what makes them trustworthy.
 
 ## Transmit stream (`sdr_txs_start()`)
 
-The other direction. `write()` puts int16 I/Q into a buffer of 262144 samples (`TX_AHEAD` keeps less waiting, for a short delay). The thread `sdr_tx` turns them into DC words, 2048 at a time, and sends them to the ring in the
-card's data RAM (24576 words), which command 8 (DPLAY) plays. With nothing written it sends silence once the ring is down by two chunks (at 5 MS/s to 20480 words; at lower rates it is filled less, `sdr_txs_fill()`). Every word carries its
+The other direction. `write()` puts int16 I/Q into a buffer of 262144 samples (`TX_AHEAD` keeps less waiting, for a short delay). The thread `sdr_tx` turns them into DC words, 2048 at a time (MT7921: 1024), and sends them to the ring in the
+card's data RAM (24576 words, on the MT7921 20480: its data RAM ends earlier), which command 8 (DPLAY) plays. With nothing written it adds silence once the ring is three chunks below its fill, up to two below (MT7922 at 5 MS/s: from 18432 to 20480 words, MT7921: from 17408 to 18432; at lower rates it is filled less, `sdr_txs_fill()`). Every word carries its
 lap's parity, so the program sees at each block of 4096 whether the next words are there. If not, it switches the transmitter off and ends: that is also
 what happens when the thread or the PC stops. It also ends once it is 33 ms behind (end 3). Every 10 ms the thread looks at the A-die's `0x1a4` whether the PHY has switched the transmitter off by itself (end 7).
 
@@ -174,8 +174,13 @@ next words, time limit, count) is cut into pieces between the first 23 samples o
 11 cycles late at 160 MHz and 6 at 320.
 
 `mt7921e.sdr_tx_fast=1` (`SDR_TX_FAST=1 tools/sdr-up.sh`) raises the chip's bus from 160 to 320 MHz while the transmitter is on, and sets it back when it is off again (`sdr_tx_bus()`). A store then takes 15 instead of 21 cycles: cleaner at any rate, and up to
-7.53 instead of 5.85 MS/s (streams; a single burst, fed at normal priority, stays at 5.85). It is an overclock: off by default, MT7922 only, no reception at it. The numbers are in FINDINGS, "The play loop in the driver".
+7.53 instead of 5.85 MS/s (streams; a single burst, fed at normal priority, stays at 5.85). It is an overclock: off by default, no reception at it. The MT7921's bus runs at 80 MHz, there it goes to 160: 5.85 instead of 3.95 MS/s. The numbers are in FINDINGS, "The play loop in the driver".
 
-`MT7921_SDR_TX_NULL` moves the word that means zero, against the carrier: for the ring's first filling, for silence (rounded to whole DAC steps) and for every sample. `tools/tx_null.py` finds the value.
+`MT7921_SDR_TX_NULL` moves the word that means zero, against the carrier: for the ring's first filling, for silence (rounded to whole DAC steps) and for every sample. `tools/tx_null.py` finds the value (not on the MT7921: there the carrier is stronger, wanders, and a correction measured in one place made packets worse in another).
+
+**A frequency offset belongs in the LO.** Whatever carrier is left sits at the LO. `MT7921_SDR_TUNE` takes Hz, and transmitting is allowed up to 100 kHz beside a listed channel, so take the difference between the two ends' crystals out there and not by turning the
+samples: then the leftover carrier stays at the signal's centre, where OFDM has an empty carrier. On the MT7921 this gave 15 to 20 dB (FINDINGS "The MT7921 transmits").
+
+**Pick a rate the clock divides.** A sample's period is a whole number of 1/256 cycles of 128 MHz, so 5.8333 MS/s comes out 66 ppm off, 1.4 samples in 4 ms; 5.3333 MS/s is exactly 24 cycles, and the cleanest on the MT7921.
 
 Samples are held until the next one, so the signal repeats at every multiple of the sample rate. **Send a narrow signal at a high rate** (`tools/sdr_tx.py` does): 1.6 MHz wide at 7.5 MS/s has its first copy at -30 dB and 6.7 MHz away, at 2.5 MS/s at -17 dB and 1.7 MHz away.

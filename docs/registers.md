@@ -26,7 +26,7 @@ program cannot disagree.
 | `+0x320` | `MB_LIMIT` | host | Stream packet limit, 0 = until stopped |
 | `+0x324` | `MB_GUARD` | host | Stream poll guard, microseconds |
 | `+0x340` | `MB_RESULT` | program | Eight stream result words ([streaming.md](streaming.md#stream-results-0x340)) |
-| `+0x360` | `MB_DAC` | both | Command 8, DPLAY (owner-approved TX tests; `MT7921_SDR_TX`, `TX_START` or debugfs `play`): host `+0` blocks between re-arms of the TX path (0 never), `+8` / `+12` null I / Q, `+16` period (1/256 cycle of 128 MHz), `+20` count, `+24` max us, `+28` / `+52` endless play: 4096 and the cycles 4096 samples take (else 0, 0), with `+24` then how far the program may fall behind, `+44` the lap tag's bit (`0x4000`; 0 repeats one ring); program `+32` played, `+36` elapsed us, `+40` end (1 count, 3 deadline or 33 ms behind, 4 ring empty, 5 no cycle counter; the driver writes 2 for a stop), `+48` played so far, `+60` samples 16+ cycles late (not counting the first 23 of a block), `+64` worst lateness (1/256 cycle), `+76` sum of the words played. Ring: data RAM `0x02044000`, 24576 words |
+| `+0x360` | `MB_DAC` | both | Command 8, DPLAY (owner-approved TX tests; `MT7921_SDR_TX`, `TX_START` or debugfs `play`): host `+0` blocks between re-arms of the TX path (0 never), `+8` / `+12` null I / Q, `+16` period (1/256 cycle of 128 MHz), `+20` count, `+24` max us, `+28` / `+52` endless play: 4096 and the cycles 4096 samples take (else 0, 0), with `+24` then how far the program may fall behind, `+44` the lap tag's bit (`0x4000`; 0 repeats one ring); program `+32` played, `+36` elapsed us, `+40` end (1 count, 3 deadline or 33 ms behind, 4 ring empty, 5 no cycle counter; the driver writes 2 for a stop), `+48` played so far, `+60` samples 16+ cycles late (not counting the first 23 of a block), `+64` worst lateness (1/256 cycle), `+76` sum of the words played; host `+84` the cycle modulo 8 at which command 1 writes the TX path's arm word (`0x830ad4d0` = `0x111f1f01`). Ring: data RAM `0x02044000`, 24576 words |
 
 An op with `clear = set = 0` is a pure read: the program never writes the address. An op with
 `clear = ~0` is a plain write of `set`.
@@ -80,7 +80,7 @@ them gives an 8-bit or otherwise denser sample format.
 
 | Address | Bits | Meaning |
 |:--|:--|:--|
-| `0x81026004` | 7:2 | Bus divider D: 960 / (D + 2) MHz; 4 = 160 MHz as found. Tried from 48 to 320 MHz. The driver writes 1 (320 MHz) while transmitting with `sdr_tx_fast=1`, then 4 again |
+| `0x81026004` | 7:2 | Bus divider D: 960 / (D + 2) MHz; 4 = 160 MHz as found. Tried from 48 to 320 MHz. The driver writes 1 (320 MHz) while transmitting with `sdr_tx_fast=1`, then 4 again. MT7921: 10 = 80 MHz as found (vendor firmware too), 4 (160 MHz) while transmitting; nothing faster tried |
 | `0x81026008` | 24:19, 16:11, 7:2 | Three dividers, 160 MHz each as found; what they clock is not known (not this bus, not the processor) |
 | `0x80020100` | 29:28 | Frequency meter: source, 0 = bus, 1 = crystal (2 and 3 never ready) |
 | | 27, 23, 22:20 | Start, enable, window (1 used) |

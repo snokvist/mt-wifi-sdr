@@ -1,0 +1,29 @@
+  the MT7921 beside itself, strength 51: level -34.2 dBFS, beside the band -50.5 (idle -69.2), between packets -50.3; carrier line before/after -93.9/-94.1; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.3 dBFS, beside the band -51.7 (idle -69.1), between packets -48.3; carrier line before/after -93.9/-93.9; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.0 dBFS, beside the band -51.6 (idle -69.1), between packets -50.6; carrier line before/after -94.1/-93.8; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.1 dBFS, beside the band -51.6 (idle -69.2), between packets -50.1; carrier line before/after -93.9/-93.8; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.7 dBFS, beside the band -52.0 (idle -69.2), between packets -48.2; carrier line before/after -93.9/-93.7; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -36.0 dBFS, beside the band -52.6 (idle -69.2), between packets -48.9; carrier line before/after -94.1/-93.9; {'samples': 905728, 'end': 1, 'gaps': 149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+MT7921 -> this PC - 2007 frames in the log
+  strength 51: rssi 38/33, snr 12/18, evm -37, offset +4 kHz | qpsk12 100: 34/56, qam12 100: 34/56, qam34 100: 25/56, qpsk12 1500: 16/28, qam12 1500: 16/27, qam34 1500: 6/27
+  strength 51: rssi 38/32, snr 9/16, evm -33, offset +4 kHz | qpsk12 100: 34/56, qam12 100: 33/56, qam34 100: 12/56, qpsk12 1500: 15/28, qam12 1500: 16/27, qam34 1500: 0/27
+  strength 51: rssi 38/28, snr 11/10, evm -30, offset +2 kHz | qpsk12 100: 34/56, qam12 100: 32/56, qam34 100: 6/56, qpsk12 1500: 16/28, qam12 1500: 14/27, qam34 1500: 0/27
+  strength 51: rssi 38/35, snr 12/21, evm -36, offset +1 kHz | qpsk12 100: 34/56, qam12 100: 34/56, qam34 100: 30/56, qpsk12 1500: 16/28, qam12 1500: 16/27, qam34 1500: 4/27
+  strength 51: rssi 38/30, snr 10/11, evm -32, offset +1 kHz | qpsk12 100: 34/56, qam12 100: 34/56, qam34 100: 8/56, qpsk12 1500: 16/28, qam12 1500: 16/27, qam34 1500: 0/27
+  strength 51: rssi 38/32, snr 11/18, evm -36, offset +0 kHz | qpsk12 100: 34/56, qam12 100: 33/56, qam34 100: 21/56, qpsk12 1500: 16/28, qam12 1500: 14/27, qam34 1500: 1/27
+
+beside the card (evmraw.py):
+raw-0-1.npy: 8/10 packets, offset 66.8 kHz; error -15.2 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -5 -19 -22 -22 -22 
+raw-0-2.npy: 8/11 packets, offset 66.6 kHz; error -14.8 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -5 -19 -22 -22 -22 
+raw-1-1.npy: 7/10 packets, offset 68.4 kHz; error -13.3 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -3 -17 -20 -21 -21 
+raw-1-2.npy: 9/11 packets, offset 67.8 kHz; error -12.6 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -1 -17 -21 -21 -21 
+raw-2-1.npy: 8/10 packets, offset 67.6 kHz; error -13.5 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -4 -18 -22 -22 -22 
+raw-2-2.npy: 7/11 packets, offset 67.5 kHz; error -14.0 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -3 -18 -21 -21 -21 
+raw-3-1.npy: 8/10 packets, offset 67.3 kHz; error -14.3 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -4 -18 -21 -21 -21 
+raw-3-2.npy: 9/11 packets, offset 67.1 kHz; error -14.5 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -5 -18 -21 -21 -21 
+raw-4-1.npy: 9/10 packets, offset 66.9 kHz; error -12.4 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -2 -17 -21 -22 -22 
+raw-4-2.npy: 8/11 packets, offset 66.8 kHz; error -11.2 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -1 -16 -21 -21 -22 
+raw-5-1.npy: 8/10 packets, offset 66.7 kHz; error -11.5 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -1 -15 -20 -20 -21 
+raw-5-2.npy: 8/11 packets, offset 66.5 kHz; error -14.6 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -3 -18 -21 -21 -21 
+raw-6-1.npy no packet matched 10
+raw-6-2.npy: 2/10 packets, offset 58.3 kHz; error 19.3 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): 17 12 23 19 11 

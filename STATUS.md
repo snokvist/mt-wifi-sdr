@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-25_
+_Updated 2026-12-26_
 
 ## Works
 
@@ -13,8 +13,8 @@ each continuous (320 MB/s), 80 each gapped, taken before the digital gain. 60 s 
 `mt7921_sdr/phy` and `rf` in SDR mode, every write undone at `sdr-down.sh`. Against an RTL8812BU on the
 same air: chain 1 is close at 5 GHz (28 against 30.6 dB beacon SNR), chain 0 ahead at 2.4 GHz.
 
-**MT7921** (`14c3:7961`, 2026-12-20, one card): 40 and 80 MS/s on either chain, 40 each on both at once, 2.4 and 5 GHz (to 5945 MHz), receive only; gain
-steps measured. wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FINDINGS "MT7921".
+**MT7921** (`14c3:7961`, 2026-12-20, one card): 40 and 80 MS/s on either chain, 40 each on both at once, 2.4 and 5 GHz (to 5945 MHz); gain
+steps measured. **It transmits as well** (2026-12-26, off by default, up to 5.85 MS/s), and a two-way link with an MT7922 loses nothing at 3 to 6 ms of delay: FINDINGS "The MT7921 transmits". wifi-sdr and its SoapySDR module take it too (wifi-sdr #83). FINDINGS "MT7921".
 
 ## Next
 

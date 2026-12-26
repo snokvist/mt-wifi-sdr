@@ -1,0 +1,335 @@
+diff --git a/driver/sdr_mcu.c b/driver/sdr_mcu.c
+index 015edaa..faea92f 100644
+--- a/driver/sdr_mcu.c
++++ b/driver/sdr_mcu.c
+@@ -71,6 +71,8 @@ u32 sdr_mcu_op(struct mt7921_sdr *s, u32 addr, u32 clear, u32 set)
+ 		s->err = -EIO;
+ 		return 0;
+ 	}
++	if (clear | set)		/* TEST ONLY */
++		dev_info(s->dev->mt76.dev, "sdr: STAMP one %08x %08x %u\n", addr, set, mt76_rr(s->dev, op + 4));
+ 	return mt76_rr(s->dev, op + 12);
+ }
+ 
+@@ -95,6 +97,8 @@ int sdr_mcu_ops(struct mt7921_sdr *s, const u32 (*ops)[3], int n)
+ 	for (i = 0; i < n; i++) {
+ 		u32 before = mt76_rr(s->dev, op + 20 * i + 16);
+ 
++		dev_info(s->dev->mt76.dev, "sdr: STAMP list %08x %08x %u\n", ops[i][0], ops[i][2], mt76_rr(s->dev, op + 20 * i + 4));	/* TEST ONLY */
++
+ 		sdr_undo_note(s, SDR_UNDO_MCU, 0, ops[i][0], before);
+ 		dev_dbg(s->dev->mt76.dev, "sdr: op %08x &~%08x |%08x: %08x -> %08x\n",
+ 			ops[i][0], ops[i][1], ops[i][2], before, mt76_rr(s->dev, op + 20 * i + 12));
+diff --git a/driver/sdr_stream.c b/driver/sdr_stream.c
+index ebb3e2f..b72501e 100644
+--- a/driver/sdr_stream.c
++++ b/driver/sdr_stream.c
+@@ -331,6 +331,12 @@ MODULE_PARM_DESC(sdr_tx_fast, "SDR mode: overclock the chip's bus while transmit
+ 
+ /* debugfs tx_dry: TX and TX_START do everything but switch the transmitter on, also without sdr_tx. For tests without a signal */
+ static bool sdr_tx_dry;
++static bool sdr_tx_hold;	/* TEST ONLY, debugfs tx_hold: leave the bus clock raised after a stream; the next one takes it as it is */
++static u32 sdr_tx_used;
++static u32 sdr_tx_arm;	/* TEST, debugfs tx_arm: 1 to 8: the arm word is written at cycle 0 to 7 modulo 8; 0: whenever it comes */
++static u32 sdr_tx_slip;	/* TEST, debugfs tx_slip: cycles that the stores move once every 40 blocks */
++static u32 sdr_tx_sw;	/* TEST, debugfs tx_sw: 1 to 3, the program repeats that much of the switch-on at a fixed cycle */
++static u32 sdr_tx_phase = 8;	/* TEST, debugfs tx_phase: the stores' cycle modulo 8; 8: at random, as it was */
+ 
+ static bool sdr_tx_mt7921;
+ module_param(sdr_tx_mt7921, bool, 0444);
+@@ -492,6 +498,11 @@ static void sdr_play_setup(struct mt7921_sdr *s, u32 period, u32 count, u32 maxu
+ 	mt76_wr(dev, mb + 24, maxus);
+ 	mt76_wr(dev, mb + 28, count ? 0 : 4096);
+ 	mt76_wr(dev, mb + 52, count ? 0 : period * (4096 / 256));
++	sdr_tx_used = sdr_tx_phase < 8 ? sdr_tx_phase : get_random_u32_below(8);
++	mt76_wr(dev, mb + 56, sdr_tx_used);
++	mt76_wr(dev, mb + 72, min(sdr_tx_slip, 16U) << 8);
++	mt76_wr(dev, mb + 80, sdr_tx_slip ? 40 : 0);
++	mt76_wr(dev, mb + 68, sdr_tx_air(s) ? min(sdr_tx_sw, 3U) : 0);
+ 	mt76_wr(dev, mb + 44, tag);
+ 	sdr_dplay_rearm = 0;	/* set it before each play: a tone-off run must leave TX_ARM alone */
+ }
+@@ -624,11 +635,13 @@ static int sdr_tx_bus(struct mt7921_sdr *s, bool fast)
+ 	const u32 mhz = 960 / (FIELD_GET(SDR_BUS_DIV, want) + 2);
+ 	u32 v;
+ 
+-	if (!sdr_tx_fast)
++	if (!sdr_tx_fast || (!fast && sdr_tx_hold))
+ 		return 0;
+ 	s->err = 0;
+ 	if (fast) {
+ 		v = sdr_mcu_op(s, SDR_BUS_CLK, 0, 0);
++		if (!s->err && (v & SDR_BUS_DIV) == want)		/* held (TEST) */
++			return 0;
+ 		if (s->err || (v & SDR_BUS_DIV) != vendor) {
+ 			dev_err(s->dev->mt76.dev, "sdr: tx: the bus clock is not as expected (%08x, err %d)\n", v, s->err);
+ 			return -EIO;
+@@ -703,6 +716,7 @@ static int sdr_tx_begin(struct mt7921_sdr *s, u32 *before, u32 *restarts)
+ 	ret = sdr_tx_bus(s, true);
+ 	if (ret)
+ 		return ret;
++	mt76_wr(s->dev, SDR_MAILBOX + SDR_MB_DAC + 84, min(sdr_tx_arm, 8U));
+ 	for (*restarts = 0; !dry; ++*restarts) {
+ 		for (i = 0; i < ARRAY_SIZE(sdr_tx_on); i++)
+ 			sdr_phy_upd(s, sdr_tx_on[i][0], sdr_tx_on[i][1], sdr_tx_on[i][2] |
+@@ -890,6 +904,20 @@ static int sdr_txs_thread(void *arg)
+ 		r->end = end;
+ 	r->late = mt76_rr(dev, mb + 60);
+ 	r->ring_low = r->end == 4 ? 0 : sdr_stat.low;
++	{
++		u32 v[8], q;
++
++		for (q = 0; q < 26; q++) {		/* the program's own list at the end, with its cycles */
++			u32 o = SDR_MAILBOX + SDR_MB_OPS + 20 * q, ad = mt76_rr(dev, o);
++
++			if (!ad)
++				break;
++			dev_info(dev->mt76.dev, "sdr: STAMP end %08x %08x %u\n", ad, mt76_rr(dev, o + 8), mt76_rr(dev, o + 4));
++		}
++		for (q = 0; q < 8; q++)
++			v[q] = mt76_rr(dev, SDR_MAILBOX + SDR_MB_RESULT + 4 * q);
++		dev_info(dev->mt76.dev, "sdr: TESTLAT %u: %08x %08x %08x %08x %08x %08x %08x %08x\n", sdr_tx_used, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
++	}
+ 	/* what was left in the ring is silence, if the end came as planned */
+ 	if (r->end == 1 && mt76_rr(dev, mb + 76) != sum - ((u32)fed - mt76_rr(dev, mb + 32)) * null)
+ 		dev_err(dev->mt76.dev, "sdr: tx stream: the card did not play what it was sent\n");
+@@ -1454,6 +1482,11 @@ int sdr_service_setup(struct mt7921_sdr *s)
+ 	debugfs_create_u32("dplay_rearm", 0600, sdr_dbg, &sdr_dplay_rearm);
+ 	debugfs_create_bool("tx_dry", 0600, sdr_dbg, &sdr_tx_dry);
+ 	debugfs_create_file("dplay_stat", 0400, sdr_dbg, NULL, &sdr_stat_fops);
++	debugfs_create_u32("tx_phase", 0600, sdr_dbg, &sdr_tx_phase);
++	debugfs_create_u32("tx_sw", 0600, sdr_dbg, &sdr_tx_sw);
++	debugfs_create_bool("tx_hold", 0600, sdr_dbg, &sdr_tx_hold);
++	debugfs_create_u32("tx_slip", 0600, sdr_dbg, &sdr_tx_slip);
++	debugfs_create_u32("tx_arm", 0600, sdr_dbg, &sdr_tx_arm);
+ 	debugfs_create_file("play", 0600, sdr_dbg, s, &sdr_dbg_play_fops);
+ 	dev_info(s->dev->mt76.dev, "sdr: up: /dev/mt7921_sdr\n");
+ 	return 0;
+diff --git a/firmware/sdr_fw.S b/firmware/sdr_fw.S
+index a3d3bed..4926491 100644
+--- a/firmware/sdr_fw.S
++++ b/firmware/sdr_fw.S
+@@ -275,8 +275,31 @@ ops:
+     beqz $r10, 2f             /* pure read */
+     bitc $r3, $r3, $r0
+     or $r3, $r3, $r5
++    /* TEST ONLY: MB_DAC + 84 = 1 to 8: the word that arms the TX path is written at cycle 0 to 7, modulo 8 */
++    load32 $r0, TX_ARM
++    bne $r2, $r0, arm_go
++    load32 $r0, 0x111f1f01
++    bne $r3, $r0, arm_go
++    lwi $r5, [$fp + MB_DAC + 84]
++    beqz $r5, arm_go
++    dsb
++    sethi $r0, hi20(arm_go)
++    ori $r0, $r0, lo12(arm_go)
++    mfsr $r10, $PFMC0
++    sub $r5, $r5, $r10
++    andi $r5, $r5, 7
++    slli $r5, $r5, 2
++    sub $r5, $r0, $r5
++    ret $r5
++    .align 3
++    .rept 8
++    nop
++    .endr
++arm_go:
++    mfsr $r0, $PFMC0
+     swi $r3, [$r2]
+     dsb
++    swi $r0, [$r1 + 4]        /* TEST ONLY: the cycle of the store, in place of "clear" */
+     load32 $r0, RST_CTRL      /* its pulse: hold each value, at least 60 us at 2 cycles a turn and 128 MHz */
+     bne $r2, $r0, 2f
+     movi $r0, 4000
+@@ -628,12 +651,107 @@ dplay:
+     swi $r0, [$r8 + 88]
+     lwi $r0, [$fp + MB_DAC + 52]
+     swi $r0, [$r8 + 92]
++    /* TEST ONLY: how long a load from the PHY takes, by the cycle modulo 8 at which it begins: count << 16 | sum, to MB_RESULT */
++    movi $r4, 0
++    movi $r5, 32
++.Lz: add $r1, $r8, $r4
++    movi $r0, 0
++    swi $r0, [$r1 + 96]
++    addi $r4, $r4, 4
++    bne $r4, $r5, .Lz
++    movi $r4, 400
++.Lm: andi $r2, $r4, 7
++.Ld: addi $r2, $r2, -1
++    bgtz $r2, .Ld
++    mfsr $r1, $PFMC0
++    lwi $r2, [$r9]
++    add $r2, $r2, $r2
++    mfsr $r5, $PFMC0
++    sub $r5, $r5, $r1
++    sethi $r0, 0x10
++    add $r5, $r5, $r0
++    andi $r1, $r1, 7
++    slli $r1, $r1, 2
++    add $r1, $r1, $r8
++    lwi $r2, [$r1 + 96]
++    add $r2, $r2, $r5
++    swi $r2, [$r1 + 96]
++    addi $r4, $r4, -1
++    bnez $r4, .Lm
++    movi $r4, 0
++    movi $r5, 32
++.Lc: add $r1, $r8, $r4
++    lwi $r0, [$r1 + 96]
++    add $r1, $fp, $r4
++    swi $r0, [$r1 + MB_RESULT]
++    addi $r4, $r4, 4
++    bne $r4, $r5, .Lc
++    /* TEST ONLY: +68 = 1 to 3: the last switch-on steps again, begun at a fixed cycle modulo 8. The host sets it only on air. */
++    lwi $r4, [$fp + MB_DAC + 68]
++    beqz $r4, sw_done
++    dsb
++    sethi $r0, hi20(sw_go)
++    ori $r0, $r0, lo12(sw_go)
++    mfsr $r1, $PFMC0
++    andi $r1, $r1, 7
++    xori $r1, $r1, 7
++    slli $r1, $r1, 2
++    sub $r1, $r0, $r1
++    ret $r1
++    .align 3
++    .rept 8
++    nop
++    .endr
++sw_go:
++    load32 $r1, TONE_CTL
++    load32 $r2, 0x80830000
++    load32 $r5, 0x00ffffff
++    swi $r2, [$r1]                /* GO off */
++    slti $r0, $r4, 3
++    bnez $r0, 1f
++    movi $r0, 0x3840
++    load32 $r2, 0x83080004
++    swi $r0, [$r2]
++    swi $r0, [$r2 + 4]
++    swi $r5, [$r2]
++    swi $r5, [$r2 + 4]
++    load32 $r2, 0x83090004
++    swi $r0, [$r2]
++    swi $r0, [$r2 + 4]
++    swi $r5, [$r2]
++    swi $r5, [$r2 + 4]
++1:
++    slti $r0, $r4, 2
++    bnez $r0, 1f
++    movi $r0, 0
++    movi $r5, 1
++    load32 $r2, TONE_EN0
++    swi $r0, [$r2]
++    swi $r5, [$r2]
++    load32 $r2, TONE_EN1
++    swi $r0, [$r2]
++    swi $r5, [$r2]
++    load32 $r0, 0x00010123
++    swi $r0, [$r1 + 12]           /* load pulse */
++    addi $r0, $r0, -1
++    swi $r0, [$r1 + 12]
++1:
++    load32 $r2, 0xc0830000
++    swi $r2, [$r1]                /* GO */
++    dsb
++sw_done:
++    lwi $r0, [$fp + MB_DAC + 80]
++    swi $r0, [$r8 + 96]
+     movi $r7, 0
+     movi $r15, 0
+     movi $lp, 0
+     mfsr $r5, $PFMC0
+     swi $r5, [$r8 + 16]
+     addi $r5, $r5, 256
++    srli $r5, $r5, 3              /* the first deadline at the cycle, modulo 8, that the host wants (+56) */
++    slli $r5, $r5, 3
++    lwi $r0, [$fp + MB_DAC + 56]
++    add $r5, $r5, $r0
+     slli $r5, $r5, 8
+ dp_block:
+     slti $r0, $r6, 32
+@@ -704,6 +822,15 @@ dp_block:
+     sub $r0, $r0, $r6
+     dp_sample
+     swi $r0, [$fp + MB_DAC + 48]
++    lwi $r4, [$r8 + 96]           /* TEST ONLY: every +80 blocks all later deadlines move by +72 (1/256 cycle) */
++    addi $r4, $r4, -1
++    swi $r4, [$r8 + 96]
++    bnez $r4, 1f
++    lwi $r4, [$fp + MB_DAC + 80]
++    swi $r4, [$r8 + 96]
++    lwi $r4, [$fp + MB_DAC + 72]
++    add $r5, $r5, $r4
++1:
+     dp_sample
+     lwi $r0, [$r8 + 16]           /* endless: the time limit moves on */
+     lwi $r4, [$r8 + 92]
+diff --git a/tools/fw_emu.py b/tools/fw_emu.py
+index 11b995c..6901025 100644
+--- a/tools/fw_emu.py
++++ b/tools/fw_emu.py
+@@ -34,16 +34,16 @@ for x, op, args in re.findall(r'^[ \t]*([0-9a-f]+):[ \t]+(\S+)[ \t]*(.*)$', dis,
+ nxt = dict(zip(order, order[1:]))
+ code = [x for x in order if x >= sym['dplay']][:-1]      # DPLAY and its end are last in the program
+ assert all(nxt[x] - x in (2, 4) for x in code), 'the disassembly has a gap: an instruction was not parsed'
+-assert sum(prog[x][0] in ('jr', 'ret', 'jral', 'jr5', 'ret5', 'jral5') for x in code) == 2, 'a jump through a register that is not in the source: the assembler makes them for far branches, with $r15'
++assert sum(prog[x][0] in ('jr', 'ret', 'jral', 'jr5', 'ret5', 'jral5') for x in code) == 3, 'a jump through a register that is not in the source: the assembler makes them for far branches, with $r15'
+ OPS = equ['MAILBOX'] + equ['MB_OPS']; MB, DAC, R0, WORDS = equ['MAILBOX'], equ['MAILBOX'] + equ['MB_DAC'], equ['RING_D'], (equ['RING_D_END'] - equ['RING_D']) // 4
+-DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8}
++DC, TIMER, REGS = equ['TONE_DC'], equ['TIMER'], {equ[k] for k in ('TONE_DC', 'TONE_CTL', 'TONE_EN0', 'TONE_EN1', 'RST_CTRL')} | {equ['TX_ARM'], equ['TX_ARM'] + 8} | {0x8308fc0c, 0x83080004, 0x83080008, 0x83090004, 0x83090008}
+ TAG = 0x4000; PULSE = [(equ['RST_CTRL'], 0x38048), (equ['RST_CTRL'], 0)]
+ class Bad(Exception): pass
+ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, rearm=0, endless=False, cyc0=1000, off=None, cost=22, stall=None):
+     """stall: (sample, cycles) the processor stands still after that sample. feed: words the host delivers (default all). stop_at: cycle at which the host stops.
+     endless: as the driver's transmit stream (maxus: how late it may be). cyc0: the cycle counter at the start. Returns end, played, output."""
+     arms = []; issued = []; busy = 0; mem = {DAC: rearm, DAC + 8: M32 & -1024, DAC + 12: M32 & -2, DAC + 16: round(128e6 * 256 / rate), DAC + 20: count, DAC + 24: maxus,
+-           DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 40: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
++           DAC + 72: int(__import__('os').environ.get('SLIP', '0')) << 8, DAC + 80: 4 if 'SLIP' in __import__('os').environ else 0, DAC + 68: int(__import__('os').environ.get('SW', '0')), DAC + 44: 0 if loop else TAG, DAC + 48: 0, DAC + 40: 0, DAC + 28: 4096 * endless, DAC + 52: 16 * round(128e6 * 256 / rate) * endless, MB + equ['MB_DONE']: 7}
+     off = off or PULSE
+     for i, (x, v) in enumerate((*off, (0, 0))): mem.update({OPS + 20 * i: x, OPS + 20 * i + 4: M32, OPS + 20 * i + 8: v})
+     done = []; when = []; mine = {x for x, _ in off}
+@@ -64,7 +64,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
+             wr += k
+     def load(ad):
+         if ad == TIMER: return int(cyc) // 128
+-        if not (ad & 3) and (MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160 or R0 <= ad < R0 + 4 * WORDS or mem[DAC + 40] and ad in mine): return mem.get(ad, 0)
++        if ad == DC: return 0          # TEST build: reads it to measure the latency
++        if not (ad & 3) and (MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043180 or R0 <= ad < R0 + 4 * WORDS or mem[DAC + 40] and ad in mine): return mem.get(ad, 0)
+         raise Bad(f'load from {ad:08x} at {pc:x}')
+     def store(ad, v):
+         nonlocal cyc, busy
+@@ -75,7 +76,7 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
+             out.append(v); issued.append(cyc)
+             if stall and len(out) == stall[0]: cyc += stall[1]
+         if equ['TX_ARM'] <= ad <= equ['TX_ARM'] + 8: arms.append((ad - equ['TX_ARM'], v))
+-        if not (ad & 3) and (ad in REGS or MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043160): mem[ad] = v; return
++        if not (ad & 3) and (ad in REGS or MB <= ad < MB + 0x400 or 0x02043100 <= ad < 0x02043180): mem[ad] = v; return
+         raise Bad(f'store to {ad:08x} at {pc:x}')
+     host()
+     while pc != sym['wait_cmd']:
+@@ -106,7 +107,8 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
+         elif op == 'j': to = t[0]
+         elif op in ('jr', 'ret'):
+             to = r[t[0]]; row = [x for x in (sym['dp_store0'], sym['dp_store1']) if x - 4 * equ['DP_NOPS'] <= to <= x]
+-            if to & 3 or not row or r['fp'] != row[0]: raise Bad(f'jump to {to:x}, not into the row of nops')
++            sw_row = any(sw - 28 <= to <= sw and all(prog[x][0] == 'nop' for x in range(to, sw, 4)) for sw in (sym['sw_go'], sym['arm_go']))          # TEST build
++            if to & 3 or not sw_row and (not row or r['fp'] != row[0]): raise Bad(f'jump to {to:x}, not into the row of nops')
+         elif op in ('nop', 'nop16'): pass
+         elif op == 'srli': r[t[0]] = r[t[1]] >> t[2]
+         elif op == 'sub_slli': r[t[0]] = r[t[1]] - (r[t[2]] << t[3]) & M32
+@@ -116,12 +118,13 @@ def play(src, count, rate, maxus=100000, loop=False, feed=None, stop_at=None, re
+         elif op == 'sltsi': r[t[0]] = int(sg(r[t[1]]) < t[2])
+         elif op == 'bgtz': to = t[1] if sg(r[t[0]]) > 0 else to
+         elif op == 'blez': to = t[1] if sg(r[t[0]]) <= 0 else to
++        elif op == 'xori': r[t[0]] = r[t[1]] ^ t[2]          # TEST build
+         elif op == 'beqz': to = t[1] if r[t[0]] == 0 else to
+         elif op == 'bnez': to = t[1] if r[t[0]] else to
+         elif op == 'bltz': to = t[1] if r[t[0]] & 0x80000000 else to
+         elif op in ('beq', 'bne'): to = t[2] if (r[t[0]] == r[t[1]]) == (op == 'beq') else to
+         else: raise Bad(f'instruction {op} at {pc:x} not modelled')
+-        if op in ('bgtz', 'beqz', 'j') and pc - 32 < to < pc and sg(r['r1']) > 256 * 64: cyc += (sg(r['r1']) >> 8) - 60          # don't spin through long waits
++        if out and op in ('bgtz', 'beqz', 'j') and pc - 32 < to < pc and sg(r['r1']) > 256 * 64: cyc += (sg(r['r1']) >> 8) - 60          # don't spin through long waits
+         pc = to
+     if mem[MB + equ['MB_DONE']] != 8: raise Bad('MB_DONE not raised once')
+     if done != list(off): raise Bad(f'the list that switches TX off: {len(done)} of {len(off)} writes, or others')

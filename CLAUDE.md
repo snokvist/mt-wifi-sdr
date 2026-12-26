@@ -53,7 +53,7 @@ above loaded without `sdr=1`; Wi-Fi goes to monitor mode while it runs), then `t
 - `tools/fw_emu.py`: runs the assembled DPLAY on the PC and stops on any access outside its memory. Run it after every
   change to `firmware/sdr_fw.S`, before `sdr-up.sh`: a stray load hangs the card until a cold boot.
 
-- `SDR_TX_FAST=1 tools/sdr-up.sh`: the chip's bus overclocked to 320 MHz while transmitting (off by default; ask the owner like for any TX). Before any TX check that the channel is empty: an analog video transmitter was on 5805 MHz once.
+- `SDR_TX_FAST=1 tools/sdr-up.sh`: the chip's bus overclocked to 320 MHz (MT7921: 160) while transmitting (off by default; ask the owner like for any TX). Before any TX check that the channel is empty: an analog video transmitter was on 5805 MHz once.
 - `tools/band_check.py MHZ...`: floor, frames, OFDM preambles and the beacon grid per centre frequency.
 - SDR mode: `/sys/kernel/debug/mt7921_sdr/phy` ("ADDR CLEAR SET", not while streaming) and `rf`
   ("PORT REG [VALUE]") for experiments; writes are undone at `sdr-down.sh`. `play` streams host samples

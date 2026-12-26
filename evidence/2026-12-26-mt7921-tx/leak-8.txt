@@ -1,0 +1,29 @@
+  the MT7921 beside itself, strength 51: level -35.1 dBFS, beside the band -47.6 (idle -69.0), between packets -42.3; carrier line before/after -94.0/-94.0; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.3 dBFS, beside the band -52.4 (idle -69.1), between packets -42.2; carrier line before/after -94.0/-94.0; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -35.1 dBFS, beside the band -47.3 (idle -69.0), between packets -42.3; carrier line before/after -93.8/-94.2; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 16342, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 51: level -34.9 dBFS, beside the band -47.0 (idle -69.0), between packets -42.0; carrier line before/after -93.9/-94.0; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 80: level -32.0 dBFS, beside the band -48.3 (idle -69.0), between packets -42.0; carrier line before/after -93.9/-94.0; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 15759, 'cuts': 0, 'errno': 0}
+  the MT7921 beside itself, strength 80: level -32.0 dBFS, beside the band -48.3 (idle -69.0), between packets -42.0; carrier line before/after -94.0/-93.9; {'samples': 1542432, 'end': 1, 'gaps': 249, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}
+MT7921 -> this PC - 1419 frames in the log
+  strength 51: rssi 35/34, snr 12/16, evm -29, offset +9 kHz | qpsk12 100: 56/56, qam12 100: 56/56, qam34 100: 4/56, qpsk12 1500: 28/28, qam12 1500: 24/27, qam34 1500: 0/27
+  strength 51:16/15:8:0:2.5:52: rssi 34/33, snr 33/30, evm -40, offset +6 kHz | qpsk12 100: 56/56, qam12 100: 56/56, qam34 100: 56/56, qpsk12 1500: 28/28, qam12 1500: 27/27, qam34 1500: 27/27
+  strength 51: rssi 35/35, snr 11/15, evm -28, offset +4 kHz | qpsk12 100: 56/56, qam12 100: 54/56, qam34 100: 1/56, qpsk12 1500: 28/28, qam12 1500: 22/27, qam34 1500: 0/27
+  strength 51:16/15:8:0:2.5:52: rssi 34/33, snr 27/26, evm -30, offset +2 kHz | qpsk12 100: 56/56, qam12 100: 56/56, qam34 100: 28/56, qpsk12 1500: 28/28, qam12 1500: 27/27, qam34 1500: 0/27
+  strength 80: rssi 38/37, snr 18/21, evm -39, offset +1 kHz | qpsk12 100: 56/56, qam12 100: 56/56, qam34 100: 53/56, qpsk12 1500: 28/28, qam12 1500: 27/27, qam34 1500: 20/27
+  strength 80:16/15:8:0:2.5:52: rssi 38/36, snr 36/35, evm -42, offset +0 kHz | qpsk12 100: 56/56, qam12 100: 56/56, qam34 100: 56/56, qpsk12 1500: 28/28, qam12 1500: 27/27, qam34 1500: 27/27
+MT7922 -> Radxa - 0 frames in the log
+  step 0: nothing
+
+beside the card (evmraw.py):
+raw-0-1.npy no packet matched 0
+raw-0-2.npy no packet matched 0
+raw-1-1.npy no packet matched 0
+raw-1-2.npy no packet matched 0
+raw-2-1.npy no packet matched 0
+raw-2-2.npy no packet matched 0
+raw-3-1.npy no packet matched 0
+raw-3-2.npy no packet matched 0
+raw-4-1.npy: 6/10 packets, offset 66.1 kHz; error -8.4 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): 11 -15 -19 -21 -20 
+raw-4-2.npy: 8/10 packets, offset 66.2 kHz; error -10.6 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -0 -14 -19 -20 -21 
+raw-5-1.npy: 8/10 packets, offset 65.6 kHz; error -22.9 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -23 -23 -23 -23 -23 
+raw-5-2.npy: 8/10 packets, offset 65.7 kHz; error -22.9 dB, by distance from the carrier (1-2,3-6,7-13,14-20,21-26): -24 -23 -23 -23 -23 

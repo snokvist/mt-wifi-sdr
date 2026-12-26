@@ -7,11 +7,11 @@ usage: sdr_tx.py FILE.cs16 RATE [SECONDS [GAIN [MHZ]]] [options]  from a file; w
                                                                   none. SECONDS of samples at most; 0: until stdin or the file ends
 Samples: interleaved little-endian int16 I, Q; GAIN: 0 (default) to 80, 0.12 dB each; MHZ: 2422, 2437, 2452, 5745, 5765, 5785, 5805 (default) or 5825
 RATE: of the samples given. They are brought to up to 5.5 MS/s, or 7.53 if SDR mode is up with SDR_TX_FAST=1 as well (the chip's
-bus overclocked while transmitting), as the copies of the signal beside it are weaker and further away then. Signals up to
+bus overclocked while transmitting; MT7921: 3.95 and 5.33), as the copies of the signal beside it are weaker and further away then. Signals up to
 84 % of RATE wide. Needs scipy.
   --packets     stdin has packets with pauses between them: what comes without a pause of 2 ms goes out in one piece. Without it the last 16
                 samples before a pause stay in the filter until more come
-  --as-is       send at RATE itself (50000 to 5850000, or 7530000), without a filter (then the band falls off by up to 1.5 dB at its edges, as
+  --as-is       send at RATE itself (50000 to 5850000, or 7530000; MT7921: 3950000, or 5850000), without a filter (then the band falls off by up to 1.5 dB at its edges, as
                 samples are held)
   --db DB       level instead of GAIN: 0 is GAIN 0, up to +9.5 is GAIN, below 0 smaller samples (the carrier and the rounding stay).
                 Tested with full samples up to +6; above that only with samples up to a quarter of full scale
@@ -44,7 +44,7 @@ def burst(data, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     b = (ctypes.c_char * len(data)).from_buffer_copy(data)
     fd = os.open(dev, os.O_RDWR)
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', round(mhz * 1000000)))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))         # (0 after every open)
         a = bytearray(struct.pack(FMT, ctypes.addressof(b), len(data) // 4, int(rate), 0, 0, 0, 0, 0, 0)); err = 0
         try: fcntl.ioctl(fd, TX, a, True)
@@ -58,7 +58,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     inside. If the PC was held up and the card ran out of samples (end 4), after 10 s without any (6), or if the transmitter went
     off by itself (7), the stream starts again. Returns the result fields summed up, the errno and the cuts: how often
     samples written were lost (by end 4 or 7, up to about 0.07 s at 5 MS/s, or a packet written just as the 10 s were over)."""
-    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=24576, cuts=0, errno=0); running = False; written = 0
+    fd = os.open(dev, os.O_RDWR); res = dict(samples=0, end=0, gaps=0, late=0, ring_low=1 << 30, cuts=0, errno=0); running = False; written = 0
 
     def start():
         nonlocal running, written
@@ -72,7 +72,7 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
         n, res['end'], gaps, late, low = struct.unpack(RES, a)
         res['samples'] += n; res['gaps'] += gaps; res['late'] += late; res['ring_low'] = min(res['ring_low'], low); res['cuts'] += res['end'] in (4, 7) or n < written
     try:
-        fcntl.ioctl(fd, TUNE, struct.pack('<Q', mhz * 1000000))
+        fcntl.ioctl(fd, TUNE, struct.pack('<Q', round(mhz * 1000000)))
         if gain: fcntl.ioctl(fd, TX_GAIN, struct.pack('<I', gain))
         start()
         for p in packets:
@@ -88,11 +88,21 @@ def stream(packets, rate, gain=0, dev='/dev/mt7921_sdr', mhz=5805):
     return res
 
 
-def top_rate(fast=None):
-    """The rate to send at. Without the overclock the driver takes 5.85 MS/s, but above 5.5 the card's stores have hardly any time to spare"""
+def mt7921():
+    """Is the card an MT7921? Its bus is slower"""
+    import glob
+    for d in glob.glob('/sys/bus/pci/drivers/mt7921e/*/device'):
+        with open(d) as f: return f.read().strip() == '0x7961'
+    return False
+
+
+def top_rate(fast=None, slow=None):
+    """The rate to send at. Without the overclock the driver takes 5.85 MS/s, but above 5.5 the card's stores have hardly any time to spare.
+    SLOW, an MT7921: at most 3.95 MS/s, with the overclock 5.85; 16/3 MS/s is its cleanest"""
     if fast is None:
         try: fast = open('/sys/module/mt7921e/parameters/sdr_tx_fast').read().strip() == 'Y'
         except OSError: fast = False
+    if mt7921() if slow is None else slow: return 5333334 if fast else 3950000
     return 7530000 if fast else 5500000
 
 

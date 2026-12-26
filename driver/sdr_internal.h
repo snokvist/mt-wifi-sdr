@@ -21,14 +21,17 @@
 #define SDR_CMD_STREAM		2
 #define SDR_CMD_DPLAY		8	/* owner-approved TX tests only: sdr_dplay(); 3..7 are gone */
 #define SDR_DPLAY_RING		0x02044000	/* RING_D */
-#define SDR_DPLAY_WORDS		24576
-#define SDR_DPLAY_CHUNK		2048		/* words per PDA arm; divides SDR_DPLAY_WORDS */
+#define SDR_DPLAY_CHUNK		2048		/* most words per PDA arm; sdr_chip.arm divides it, and it and a block of 4096 divide sdr_chip.ring */
 
 /* What differs between the chips; sdr_mcu.c has the list, mt7961 decides in the rest */
 struct sdr_chip {
 	const char *name;
 	u16 id;				/* mt76_chip() */
-	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, receive only */
+	bool mt7961;			/* the MT7921: LO on port 0's second synthesizer, 80 MHz, no 6 GHz tables, transmits only with sdr_tx_mt7921 */
+	u32 ring;			/* words in the DPLAY ring: RING_D to RING_D_END in sdr_fw.S */
+	u32 arm;			/* words per refill of a stream. Small ones leave more in the ring when the feeder is held up, but take longer in all */
+	u8 bus, bus_fast;		/* 0x81026004 [7:2]: 960 / (this + 2) MHz, as the vendor has it and with sdr_tx_fast */
+	u32 tx_max, tx_max_fast;	/* samples/s the bus takes at either */
 	u32 entry;			/* the program's load address */
 	const u8 *image;
 	u32 image_size;
