@@ -615,7 +615,7 @@ One card, the Celeron J4125's. Off by default: `SDR_TX=1 SDR_TX_FAST=1 SDR_TX_MT
 - **Strength:** 0 to 80 are about +9.5 dB here as well (measured beside the card, 0 / 25 / 51 / 80: -41.9 / -38.2 / -36.8 / -32.4 dBFS).
 - **The rate matters.** 5.8333 MS/s comes out 66 ppm off (whole 1/256 cycles), 1.4 samples in a packet of 4.2 ms: every long packet was lost. Of the exact rates 5.3333 MS/s, 24 cycles a sample, is the cleanest: broad error inside the packets
   -19 to -22 dB, with 23, 25 or 28 cycles -14 to -16 (`leak-4.txt`). Why is not known.
-- **Its leftover carrier is strong** (7 to 10 dB below the packets), another one at every start, and wanders within seconds. A correction with `TX_NULL` measured beside the card made packets worse at a receiver further away (SNR 4/6 against 20/27 dB in one run). Both antenna
+- **Its leftover carrier is strong** (7 to 10 dB below the packets). A correction with `TX_NULL` measured beside the card made packets worse at a receiver further away (SNR 4/6 against 20/27 dB in one run). Both antenna
   ports sending, each with its own carrier, would explain that; not shown.
 - **The offset between the two ends' crystals belongs in the LO, not in the samples.** Turning the samples by 52 kHz moves the leftover carrier off the signal's empty centre carrier onto the first data carriers (78 kHz apart). Taking turns, a fresh start each, right of 250 packets of
   100 and 1500 bytes in three modulations (`leak-8.txt`):
@@ -642,9 +642,16 @@ senders start at the plain channel, take the first report in full and tune the c
   signal's copies moved beside the channel (6.92 MS/s). The bus at 320 MHz with the transmitter off adds nothing. So it is broadband noise of the analog part, there as long as the transmitter is on; the strength setting is digital and doesn't lower it. It costs the link 5 to 10 dB of SNR
   in that direction.
 - **Where the MT7922's analog gain is set is still not known.** Two words that do it on the MT7996 (w1700k's `phy_cal.h`) changed neither the tone nor the noise (`gain/`, once each): the manual gain `0x83007250` / `0x83017250` [27], [26:20] = 4 to 62, and [14:8] of
-  `0x8300c000` / `0x8301c000` while sending, 8 to 62 instead of 64.
+  `0x8300c000` / `0x8301c000` while sending, 8 to 62 instead of 64. Nor do [6:0] and [22:16] of
+  `0x8300c000`, [6:0] of `0x8300c508`, or the vendor firmware's test function 30 (TX_GAIN_CODE, 4 to 44) with its own tone. The strength `0x8300c508` [23:16] is digital only: 0 to 80 changes no steady word of the A-die (`gain1.py`; 0x700 to 0xafc not read).
 - **Three minutes** (`link10b`, strength 80): 74018 of 74025 there, 15901 of 17987 back. The way back was poor for the first minute (long packets 13 to 50 %, SNR 28/23, EVM -30 dB) and then at 99.7 % or more, from the moment the MT7921 was tuned and so started again. Two starts before that
-  hadn't helped. Its leftover carrier is another one at each start, which is the likely cause, not a proven one. The 7 packets there were lost when the PC's feeder came too late three times within 10 s (end 4), with compilers running; whether they were the reason is not known.
+  hadn't helped: a poor start, see below. The 7 packets there were lost when the PC's feeder came too late three times within 10 s (end 4), with compilers running; whether they were the reason is not known.
+- **The MT7921's transmitter sometimes starts in a poor state and stays in it until it is started again** (`starts/`, strength 80, same packets each time). Poor: EVM -30 dB in the receiver's chip, 0 to 60 % of the long 16-QAM 3/4 packets; good: -40 to -45, nearly all. Nothing in between. 17 of 50
+  starts in one session, then 7, 0, 0, 2, 2 and 4 of 10 in six; 0 of 14 in an earlier one, 0 of 90 in two sessions with test builds. *Cause not known.* What is: the poor state has 8 dB more noise, flat over the 20 MHz recorded, only while the samples change; in the pauses noise and carrier are alike
+  within 0.1 dB. So it isn't analog noise and not the leftover carrier. Not the phase of the stores in whole CPU cycles (10 starts that moved it by one cycle every 4096 samples were evenly good), not the VCO band (the same in 180 tunes, transmitter off). A guess, untested: the bus divider's phase against
+  the converter's clock, new at each start as the driver raises the bus clock there.
+- **What helps: the other end reports the EVM, and the sender starts again when it is poor** (`link/follow.py`, `renew()`; a gap of about 20 ms; seldom if it doesn't help). One minute (`link12a`): two poor starts, each cured by one new start 1.5 s later; 24521 of 24521 packets there, 5829 of 5981 back,
+  nearly all losses in those two spells.
 - The MT7922's LO moved by 65 kHz in 100 s of sending (-17 to -82 kHz, slowing down), close to the 100 kHz the driver allows.
 - The J4125 at full clock (`performance`) instead of `schedutil`: at most 0.2 ms less delay.
 - One place, each run once. Not measured: other places and distances, moving ends.

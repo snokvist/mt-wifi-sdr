@@ -312,5 +312,6 @@
 
 - Transmitter off first: ring, bus clock, refills, 75 s streams. Then on air with the owner's OK, 5745 MHz, runs of up to 30 s, the channels listened to before each: first tones at 23:13, the first two-way link at 23:57 (90 % of the MT7921's packets), without a loss at 01:09.
 - Four faults on the way, all in how it was used: a rate rounded by 66 ppm, rates that aren't 24 cycles, a carrier correction that hurt further away, and the crystals' offset taken out in the samples instead of the LO. FINDINGS "The MT7921 transmits".
-- Three minutes at 01:20: a poor start of the MT7921's transmitter lasts until the next one. A review (no fault that leaves the transmitter on): `sdr_tx.py` asked for the MT7922's rates on an MT7921, `follow.py` ignored a restarted other end, texts; fixed.
+- A poor start of the MT7921's transmitter lasts until the next one; about 3 of 10 in most sessions, cause open, not the leftover carrier as first written. The other end now reports the EVM and the sender starts again.
+- Three minutes at 01:20: poor for the first. A review (no fault that leaves the transmitter on): `sdr_tx.py` asked for the MT7922's rates on an MT7921, `follow.py` ignored a restarted other end, texts; fixed.
 - The driver: `sdr_tx_mt7921`, `sdr_tx_mt7921_power`, `sdr_chip` with ring, refill, bus clock and rates; transmitting up to 100 kHz beside the listed channels. Every session ended with 0 failed undo entries and Wi-Fi back.

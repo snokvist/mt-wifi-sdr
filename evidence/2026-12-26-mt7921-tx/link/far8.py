@@ -11,10 +11,10 @@ if (open(P + 'sdr_tx').read().strip() == 'N') != DRY or open(P + 'sdr_tx_fast').
 open(D, 'w').write('NY'[DRY]); os.makedirs(out, exist_ok=True); L, F = follow.Listener(), follow.Follower(shift); K = threading.Lock(); O = threading.Lock(); n = [0, 0]; rep = [b'']; go, stop, both = threading.Event(), threading.Event(), threading.Event(); S = []; res = []
 def say(*a):
     with O: print(*a, flush=True)
-def packet(body, cfo):
+def packet(body, cfo, evm=None):
     """a good packet of the PC"""
     with K:
-        L.packet(cfo)
+        L.packet(cfo, evm)
         if body[4:8] == b'FREQ': F.report(body[8:100].rstrip(b' \0'), time.monotonic())          # (4 bytes of FCS follow)
 IF = None
 for d in os.listdir('/sys/bus/usb/devices'):
@@ -29,8 +29,9 @@ def tail():
             t = time.monotonic(); f.write(f'{t:.6f} {l}')
             if l.startswith('{"ev":"rx.frame"'):
                 n[0] += 1
-                if '"crc":0' in l: n[1] += 1; e = json.loads(l); packet(bytes.fromhex(e['body']), e['cfo'])
+                if '"crc":0' in l: n[1] += 1; e = json.loads(l); packet(bytes.fromhex(e['body']), e['cfo'], e['evm'][0])
             if 'entering RX loop' in l: say('ready')
+SPOIL = int(os.environ.get('SPOIL', '0')); NOISE = np.random.default_rng(3)
 FILL = np.random.default_rng(8).bytes(1500); TX = X.Sender(UP, DN, np.load(H + f'/taps-{UP}-{DN}.npy')); C_ = []; k_ = 0; t_ = None
 def packets():
     global k_, t_
@@ -39,6 +40,7 @@ def packets():
         if (w := t_ - time.monotonic()) > 0: stop.wait(w); continue
         with K:
             if both.is_set() and F.retune(): say('tuned', F.lo); return
+            if both.is_set() and F.renew(time.monotonic()): say('new start: poor at the other end'); return
         t_ += 1 / PER; k = k_; k_ += 1; now = time.monotonic()
         with K:
             r = L.report(now); rep[0] = r or rep[0]
@@ -46,6 +48,7 @@ def packets():
             f = F.shift; lo = F.lo
         n_ = 100 if k % 5 in (0, 2, 4) else 1500; b = struct.pack('<I', k) + (b'FREQ' + rep[0].ljust(92) if k % 5 == 0 else FILL[:n_ - 4])
         y = TX.packet(b, k, 1 + k % 127, 'qpsk12' if k % 5 == 0 else RMCS, f, 250, 250); S.append((now, k, f + lo, rep[0].decode()))
+        if len(res) < SPOIL: z = np.frombuffer(y, '<i2') if isinstance(y, (bytes, bytearray)) else np.asarray(y); y = np.clip(np.round(z + NOISE.normal(0, z.std() * 10 ** (-17 / 20), z.shape)), -32767, 32767).astype('<i2').tobytes()          # test: a poor start, made on purpose
         if DRY and k % 5 == 0: say('air', b.hex(), f + lo)
         C_.append((time.monotonic() - now, n_)); yield y
 def send():

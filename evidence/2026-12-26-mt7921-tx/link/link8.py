@@ -7,25 +7,25 @@
 import json, os, re, shutil, signal, socket, struct, tempfile, subprocess, sys, threading, time
 import numpy as np
 H = os.path.expanduser('~/'); M = H + '.cache/mt-tx/modem/link/'; OUT = sys.argv[1]; DRY = os.environ.get('DRY') == '1'; SECS = int(os.environ['SECS']); ALONE = int(os.environ.get('ALONE', '10')); RXT = H + 'dev/wifi-sdr/build/wsdr_rxtest'; A, B = 5825, 5745; G = '/sys/kernel/debug/mt7921_sdr/tx_dry'
-SSH = ['sudo', '-u', 'USER', 'ssh'] + open(H + '.cache/mt-tx/radxa/sshopts').read().split() + ['RADXA']; sys.path[:0] = [M, H + '.cache/mt-tx/isolation/tools']; import follow, sdr_tx as T, tx_null as N
+SSH = ['sudo', '-u', 'USER', 'ssh'] + open(H + '.cache/mt-tx/radxa/sshopts').read().split() + ['USER@RADXA']; sys.path[:0] = [M, H + '.cache/mt-tx/isolation/tools']; import follow, sdr_tx as T, tx_null as N
 if (open('/sys/module/mt7921e/parameters/sdr_tx').read().strip() != 'N') == DRY or open('/sys/module/mt7921e/parameters/sdr_tx_fast').read().strip() != 'Y': sys.exit('SDR mode is not as it should be')
 open(G, 'w').write('NY'[DRY]); signal.signal(signal.SIGTERM, lambda *_: sys.exit('stopped')); say = lambda *a: print(time.strftime('%T'), *a, flush=True)
 gnu = dict(os.environ, FASTLOG=OUT + '/fast.json', MCS=os.environ.get('MCS', 'qam34'))
 env = dict(os.environ, DEVOURER_PID='0xb812', DEVOURER_USB_BUS='2', DEVOURER_USB_PORT='1', DEVOURER_CHANNEL=str((B - 5000) // 5), DEVOURER_NB_BW='5', DEVOURER_STREAM_OUT='1', DEVOURER_RX_KEEP_CORRUPTED='1', DEVOURER_RX_DUMP_ALL='1')
 P = []; ready = {}; U = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); L = follow.Listener(); K = threading.Lock(); PONG = []; REP = []; OWN = []; HEARD = []; BAD = []; shift = [None]; t00 = time.monotonic(); last = [b'']
-def heard(body, cfo, t):
+def heard(body, cfo, t, evm=None):
     """a good packet of the Radxa: its frequency for our report, and its report of ours for the sender"""
     HEARD.append(t)
-    with K: L.packet(cfo)
+    with K: L.packet(cfo, evm)
     if body[4:8] == b'FREQ' and (r := body[8:100].rstrip(b' \0')) and r != last[0]: last[0] = r; REP.append((t, json.loads(r))); U.sendto(r, ('127.0.0.1', 5201))          # (4 bytes of FCS follow)
 fake = lambda t, s: -40 + .5 * min(t, 60) + s          # DRY: kHz
 def tail(n, p, word, f):
     for l in p.stdout:
         t = time.monotonic(); f.write(f'{t:.6f} {l}')
         if n == 'far' and l.startswith('pong '): PONG.append((float(l.split()[1]), t, float(l.split()[2])))
-        if n == 'far' and l.startswith('air ') and DRY: w = l.split(); heard(bytes.fromhex(w[1]) + b'\xde\xad\xbe\xef', max(-128, min(127, round(fake(t - t00, float(w[2])) / follow.UNIT))), t)
+        if n == 'far' and l.startswith('air ') and DRY: w = l.split(); heard(bytes.fromhex(w[1]) + b'\xde\xad\xbe\xef', max(-128, min(127, round(fake(t - t00, float(w[2])) / follow.UNIT))), t, -29 if t - t00 < 9 else -39)          # (poor at first: the Radxa has to start again)
         if n == 'chip' and l.startswith('{"ev":"rx.frame"') and '"crc":0' in l:
-            try: e = json.loads(l); heard(bytes.fromhex(e['body']), e['cfo'], t)
+            try: e = json.loads(l); heard(bytes.fromhex(e['body']), e['cfo'], t, e['evm'][0])
             except (ValueError, KeyError) as x: BAD.append(repr(x))          # never stop reading
         if n == 'gnu' and l.startswith('shift '): shift[0] = float(l.split()[3])
         if word in l: ready.setdefault(n, t)
@@ -66,7 +66,7 @@ def level(gain):
     finally: shutil.rmtree(d, ignore_errors=True)
 rc = 1; stop = threading.Event()
 try:
-    far = start('far', SSH + [f'cd ~/mt7921-tx && sudo PYTHONPATH=~/mt7921-sdr/py OPENBLAS_NUM_THREADS=1 PER={os.environ["PER"]} POWER={os.environ["POWER"]} RMCS={os.environ.get("RMCS", "qam34")} python3 far8.py air/tools {(A - 5000) // 5} {B} link5 0' + ' dry' * DRY], 'ready', stdin=subprocess.PIPE); wait('far', 35); os.sched_setaffinity(0, T.quiet_cpus()); ping(30); say('dry' if DRY else 'ON AIR', 'the Radxa alone'); t00 = time.monotonic(); tell('go'); time.sleep(.5); [level(q) for q in map(int, os.environ.get('LEVELS', '').split())]
+    far = start('far', SSH + [f'cd ~/mt7921-tx && sudo PYTHONPATH=~/mt7921-sdr/py OPENBLAS_NUM_THREADS=1 PER={os.environ["PER"]} POWER={os.environ["POWER"]} RMCS={os.environ.get("RMCS", "qam34")} SPOIL={os.environ.get("SPOIL") or 0} python3 far8.py air/tools {(A - 5000) // 5} {B} link5 0' + ' dry' * DRY], 'ready', stdin=subprocess.PIPE); wait('far', 35); os.sched_setaffinity(0, T.quiet_cpus()); ping(30); say('dry' if DRY else 'ON AIR', 'the Radxa alone'); t00 = time.monotonic(); tell('go'); time.sleep(.5); [level(q) for q in map(int, os.environ.get('LEVELS', '').split())]
     start('chip', [H + '.cache/mt-tx/modem/devourer-cfo/build/rxdemo'], 'entering RX loop', env=env); wait('chip', 20); t1 = time.monotonic(); time.sleep(ALONE); t2 = time.monotonic(); say(f'heard in {ALONE} s alone: {len(HEARD)} packets'); tk = time.time(); g = start('gnu', [sys.executable, '-I', M + 'fast.py', H + '.cache/mt-tx/mt7921air/tools', str(A), '0', 'radio'], 'running', env=gnu); wait('gnu', 15); time.sleep(.3)
     say('both')
     try:

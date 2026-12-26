@@ -20,6 +20,7 @@ def end_rx():
 def bands(z):
     """by 0.1 ms: power within 5 MHz round the carrier, and 5.5 to 9.5 MHz below it"""
     n = 2000; z = z[:len(z) // n * n].reshape(-1, n); w = np.hanning(n).astype(np.float32); F = abs(np.fft.fft(z * w, axis=1)) ** 2 / (n * (w ** 2).sum()); f = np.fft.fftfreq(n, 1 / N.FS) - N.OFF; return F[:, abs(f) < 2.3e6].sum(1), F[:, (f < -5.5e6) & (f > -9.5e6)].sum(1)
+if ':many:' in STEPS[0]: exec(open(H + '/many.py').read()); sys.exit(rc)
 try:
     for s, what in enumerate(STEPS):
         w_ = what.split(':'); secs = float(w_[4]) if len(w_) > 4 else SECS; lo = float(w_[5]) if len(w_) > 5 else 0.; power = int(w_[0]); UP, DN = map(int, (w_[1] if len(w_) > 1 else '16/15').split('/')); RATE = int(FS * UP / DN)
