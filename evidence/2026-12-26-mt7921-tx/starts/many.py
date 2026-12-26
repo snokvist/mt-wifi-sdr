@@ -11,6 +11,15 @@ def paced():
         if (w := t + k / 100 - time.monotonic()) > 0: time.sleep(w)
         yield x
 try:
+    if not DRY and os.path.exists(HOLD.replace('tx_hold', 'tx_phase')):          # test build: the load times with the transmitter off first, 3 streams
+        try:
+            open(G, 'w').write('Y')
+            if open(G).read().strip() != 'Y': raise RuntimeError('tx_dry')
+            for _ in range(3):
+                q = T.stream(iter(X[:5]), RATE, power, mhz=5745 + lo / 1e3)
+                if q['end'] != 1: raise RuntimeError(f'dry: {q}')
+        finally: open(G, 'w').write('N')
+        if open(G).read().strip() != 'N': raise RuntimeError('tx_dry')
     for g in range(NG):
         d = tempfile.mkdtemp(prefix='many-', dir='/dev/shm'); rx = subprocess.Popen([RXT, '--pid', '0xb812', '--bus', BUS, '--port', '1', '--freq', str(int(5745e6 - N.OFF)), '--rate', '2', '--gain', '0', '--seconds', str(NS * (secs + .2) + 3), '--rec', d + '/r', '--rec-format', 'u64'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         def rec(t):
