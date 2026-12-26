@@ -3,12 +3,17 @@
 # The Radxa's end of the two-way link, started by link8.py through ssh, as root, SDR mode up. Hears the PC (8812BU) and sends PER packets a second with the MT7921: each has
 # the newest report of the PC's frequency. Its own frequency it takes from the PC's packets that begin with FREQ. All that goes by radio; ssh only starts, stops and logs.
 #   python3 far5.py TOOLS RX_CHANNEL TX_MHZ DIR SHIFT_KHZ [dry]     TRANSMITS from "go" to "stop" on stdin unless dry; needs the owner's OK each time
-import json, os, queue, signal, struct, subprocess, sys, threading, time
+import hashlib, json, os, queue, signal, struct, subprocess, sys, threading, time
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, sys.argv[1]]; import numpy as np, follow, wifi_c as X, sdr_tx as T
 ch, mhz, out, shift = sys.argv[2], int(sys.argv[3]), sys.argv[4], float(sys.argv[5]); DRY = sys.argv[6:] == ['dry']; PER = int(os.environ.get('PER', '100')); POWER = int(os.environ.get('POWER', '51')); RMCS = os.environ.get('RMCS', 'qam34'); UP, DN, FS = 16, 15, 5e6; RATE = FS * UP / DN; D = '/sys/kernel/debug/mt7921_sdr/tx_dry'
 P = '/sys/module/mt7921e/parameters/'
 if (open(P + 'sdr_tx').read().strip() == 'N') != DRY or open(P + 'sdr_tx_fast').read().strip() != 'Y': sys.exit('SDR mode is not as it should be')
-open(D, 'w').write('NY'[DRY]); os.makedirs(out, exist_ok=True); L, F = follow.Listener(), follow.Follower(shift); K = threading.Lock(); O = threading.Lock(); n = [0, 0]; rep = [b'']; go, stop, both = threading.Event(), threading.Event(), threading.Event(); S = []; res = []
+CARD = [open(f'/sys/class/ieee80211/{p}/macaddress').read() for p in os.listdir('/sys/class/ieee80211') if os.path.realpath(f'/sys/class/ieee80211/{p}/device/driver').endswith('/mt7921e')]
+LAST = H + '/lo-last-' + hashlib.sha256((CARD or [''])[0].encode()).hexdigest()[:8]          # ppm this card needed at its last start, against this partner: hardly changes, but moves by 2 ppm as the cards warm up
+try: LO0 = float(open(LAST).read()) * mhz / 1e3
+except (OSError, ValueError): LO0 = 0.
+LO0 = LO0 if abs(LO0) <= 100 else 0.          # (also for nan)
+open(D, 'w').write('NY'[DRY]); os.makedirs(out, exist_ok=True); L, F = follow.Listener(), follow.Follower(shift, LO0); K = threading.Lock(); O = threading.Lock(); n = [0, 0]; rep = [b'']; go, stop, both = threading.Event(), threading.Event(), threading.Event(); S = []; res = []
 def say(*a):
     with O: print(*a, flush=True)
 def packet(body, cfo, evm=None):
@@ -29,7 +34,7 @@ def tail():
             t = time.monotonic(); f.write(f'{t:.6f} {l}')
             if l.startswith('{"ev":"rx.frame"'):
                 n[0] += 1
-                if '"crc":0' in l: n[1] += 1; e = json.loads(l); packet(bytes.fromhex(e['body']), e['cfo'], e['evm'][0])
+                if '"crc":0' in l and (e := json.loads(l))['sa'] == follow.SA: n[1] += 1; packet(bytes.fromhex(e['body']), e['cfo'], e['evm'][0])
             if 'entering RX loop' in l: say('ready')
 SPOIL = int(os.environ.get('SPOIL', '0')); NOISE = np.random.default_rng(3)
 FILL = np.random.default_rng(8).bytes(1500); TX = X.Sender(UP, DN, np.load(H + f'/taps-{UP}-{DN}.npy')); C_ = []; k_ = 0; t_ = None
@@ -72,5 +77,6 @@ finally:
     try: rx.wait(8)
     except subprocess.TimeoutExpired: rx.kill(); rx.wait()
     th[0].join(5); json.dump(dict(sent=S, res=res, computing=C_, power=POWER, rmcs=RMCS), open(out + '/sent.json', 'w')); open(D, 'w').write('Y')
+    if not DRY and F.cold is not None: open(LAST, 'w').write(f'{F.cold / mhz * 1e3:.2f}')
     try: say(f'end {n[0]} frames, {n[1]} good, {len(S)} sent')
     except OSError: pass

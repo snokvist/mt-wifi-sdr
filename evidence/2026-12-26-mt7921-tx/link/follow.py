@@ -3,11 +3,12 @@
 # Sender: Follower turns reports into a shift, in kHz, for whole packets. Half of the offset a report, at most STEP. No report for HOLD s although packets went out: it
 # searches around the last good value, first near, then further, until something comes back. HOLD is long, as lost reports alone mean nothing: the card moves by less than 1 kHz a second.
 # LO: a shift of RETUNE kHz or more belongs into the card's tuning, or its leftover carrier sits beside the signal's centre. retune() moves it there (LO + SHIFT stays the
-# same, so the other end notices only a gap); the sender then starts its stream again. The first report counts in full.
+# same, so the other end notices only a gap); the sender then starts its stream again. The first report of FIRST packets or more counts in full, and into the LO at once: half a
+# second with 50 kHz in the samples cost the MT7921 16 packets (link13a, link14a). So only the link's own packets may go into the Listener (SA), and few of them give the median.
 # EVM: now and then the MT7921's transmitter starts in a poor state (evm -30 instead of -39 dB, 2026-12-26 link10b) and stays in it until it is started again. Reports carry the
 # median evm; after three above POOR dB renew() says so, at first after WAIT s, each time it didn't help after twice as long (noise or distance can't be cured that way).
 import json
-UNIT, EVERY, STEP, HOLD, DWELL, HOME, LIMIT, RETUNE, LO_MAX = 78.125 / 128, .5, 5., 10., 1.2, 5., 120., 8., 100.; POOR, WAIT, WAIT_MAX = -33, 2., 60.
+UNIT, EVERY, STEP, HOLD, DWELL, HOME, LIMIT, RETUNE, LO_MAX = 78.125 / 128, .5, 5., 10., 1.2, 5., 120., 8., 100.; POOR, WAIT, WAIT_MAX = -33, 2., 60.; FIRST = 5; SA = '57427505d600'          # the sender address of wifi_np.py, as the receiver's log shows it
 class Listener:
     def __init__(s): s.v = []; s.q = []; s.seq = 0; s.next = None
     def packet(s, cfo, evm=None): s.v.append(cfo); evm is None or s.q.append(evm)
@@ -17,10 +18,10 @@ class Listener:
         if now < s.next: return None
         s.next = now + EVERY; v, s.v = s.v, []; q, s.q = sorted(s.q), []
         if not v: return None
-        s.seq += 1; v.sort(); k = len(v) // 5; w = v[k:len(v) - k]; return json.dumps(dict(seq=s.seq, khz=round(sum(w) / len(w) * UNIT, 2), n=len(v), **(dict(evm=round(q[len(q) // 2])) if q else {}))).encode()
+        s.seq += 1; v.sort(); k = len(v) // 5 if len(v) >= 10 else (len(v) - 1) // 2; w = v[k:len(v) - k]; return json.dumps(dict(seq=s.seq, khz=round(sum(w) / len(w) * UNIT, 2), n=len(v), **(dict(evm=round(q[len(q) // 2])) if q else {}))).encode()
 class Follower:
     SEARCH = (40, -40, 80, -80, 20, -20, 60, -60)          # HOME s at the good value before each: perhaps only the reports are lost, and the link itself is fine
-    def __init__(s, shift=0.): s.shift = s.good = shift; s.lo = 0.; s.first = True; s.calm = False; s.seq = 0; s.heard = None; s.sent = None; s.at = None; s.k = 0; s.poor = 0; s.wait = WAIT; s.new = None
+    def __init__(s, shift=0., lo=0.): s.shift = s.good = shift; s.lo = lo; s.cold = None; s.first = True; s.calm = False; s.seq = 0; s.heard = None; s.sent = None; s.at = None; s.k = 0; s.poor = 0; s.wait = WAIT; s.new = None
     def packet(s, now): s.sent = now; s.heard = now if s.heard is None else s.heard          # (the clock starts with the first packet)
     def report(s, data, now):
         try: r = json.loads(data); seq, khz, n = int(r['seq']), float(r['khz']), int(r['n']); evm = float(r.get('evm', POOR))
@@ -29,7 +30,8 @@ class Follower:
         s.seq = seq; s.heard = now
         if n >= 3 and 'evm' in r: s.poor = s.poor + 1 if evm > POOR else 0; s.wait = s.wait if s.poor else WAIT
         if s.at is not None: s.at = None; s.good = s.shift; return                           # found again: this report may still be from the place before
-        d = khz if s.first and n >= 3 else max(-STEP, min(STEP, khz / 2)); s.first = s.first and n < 3; s.calm = abs(khz) <= 5; s.shift = s.good = max(-LIMIT, min(LIMIT, s.shift - d))
+        f = s.first and n >= FIRST; ok = not s.first and n >= FIRST and abs(khz) <= 3; d = khz if f else max(-STEP, min(STEP, khz / 2)); s.calm = abs(khz) <= 5 or f; s.first = s.first and not f; s.shift = s.good = max(-LIMIT, min(LIMIT, s.shift - d))
+        if s.cold is None and ok: s.cold = s.lo + s.shift          # what the card needed at its start, once a second report agrees: worth remembering for the next one
     def retune(s):
         """True: tune the card to LO kHz beside its channel now, SHIFT is already without it"""
         lo = max(-LO_MAX, min(LO_MAX, round(s.lo + s.shift, 1)))
@@ -65,7 +67,10 @@ if __name__ == '__main__':
     run('drift as measured, going on', warm, 90); run('the same, half of the reports lost', warm, 90, lose=lambda t: .5, want=(20, 0)); run('the same, reports 0.6 s late', warm, 90, delay=.6, want=(4, 0))
     run('starts 60 kHz off', lambda t: 40, 30, start=20.); run('no reports from 40 to 48 s', warm, 90, lose=lambda t: 40 < t < 48, want=(14, 0)); run('no reports from 40 to 70 s, the link itself fine: the search costs packets', warm, 90, lose=lambda t: 40 < t < 70, want=(150, .25)); run('few packets, 4 a second', warm, 90, rate=4)
     run('jumps by 100 kHz at 30 s: lost, then found', lambda t: 100 * (t > 30), 90, want=(150, .3)); run('starts 110 kHz off', lambda t: 110, 60, want=(3, .5), settle=40)
-    F = Follower(); F.packet(0); [F.report(x, 1) for x in (b'', b'x', b'{}', b'{"seq":1,"khz":1e9,"n":3}', b'{"seq":1,"khz":NaN,"n":3}', b'[1]')]; ok = F.shift == 0; F.report(b'{"seq":5,"khz":4,"n":3}', 1); F.report(b'{"seq":4,"khz":70,"n":3}', 1); ok &= F.shift == -4; F.report(b'{"seq":1,"khz":0,"n":3}', 9); ok &= F.seq == 1; bad += not ok; print('ok  ' if ok else 'FAIL', 'nonsense and old reports change nothing, the other end may start again')
+    F = Follower(); F.packet(0); [F.report(x, 1) for x in (b'', b'x', b'{}', b'{"seq":1,"khz":1e9,"n":3}', b'{"seq":1,"khz":NaN,"n":3}', b'[1]')]; ok = F.shift == 0; F.report(b'{"seq":5,"khz":4,"n":5}', 1); F.report(b'{"seq":4,"khz":70,"n":5}', 1); ok &= F.shift == -4; F.report(b'{"seq":1,"khz":0,"n":3}', 9); ok &= F.seq == 1; bad += not ok; print('ok  ' if ok else 'FAIL', 'nonsense and old reports change nothing, the other end may start again')
+    L = Listener(); L.report(0); [L.packet(x) for x in (80, 80, 80, -120, 81)]; ok = abs(json.loads(L.report(1))['khz'] - 80 * UNIT) < .1; F = Follower(); F.packet(0); F.report(b'{"seq":1,"khz":60,"n":4}', 1); ok &= F.shift == -5 and F.first
+    F.report(b'{"seq":2,"khz":50,"n":5}', 1.5); ok &= F.shift == -55 and F.cold is None and F.retune() and F.lo == -55; F.report(b'{"seq":3,"khz":2,"n":50}', 2); ok &= F.cold == -56; F.report(b'{"seq":4,"khz":2,"n":50}', 2.5); ok &= F.cold == -56
+    F = Follower(); F.packet(0); F.report(b'{"seq":1,"khz":50,"n":5}', 1); F.retune(); F.report(b'{"seq":2,"khz":-40,"n":50}', 2); ok &= F.cold is None; bad += not ok; print('ok  ' if ok else 'FAIL', 'one wrong packet of five, too few for a first report, a value to remember only when a second report agrees')
     def starts(name, evm, secs, want):
         """evm(start number, t); want: smallest and largest number of new starts, latest one"""
         global bad; L, F = Listener(), Follower(); at = []; t = 0.

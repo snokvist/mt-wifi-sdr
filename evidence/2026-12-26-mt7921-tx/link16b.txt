@@ -1,0 +1,22 @@
+   100 bytes: 4350 of 4350
+   100 bytes at low load: delay median 3.2, 99 % 3.4, worst 6.5 ms
+   100 bytes at high load: delay median 3.2, 99 % 3.4, worst 3.5 ms
+   1500 bytes: 1827 of 1827
+   1500 bytes at low load: delay median 4.7, 99 % 4.8, worst 21.1 ms
+   1500 bytes at high load: delay median 4.6, 99 % 4.8, worst 4.9 ms
+this PC -> Radxa (5825 MHz): 6177 of 6177 packets, 0 damaged; delay median 3.3, 99 % 4.8 ms; SNR [54. 54.], rssi [56. 56.]; its frequency error after 8 s: +0.0 to +0.6 kHz
+   our reports about the Radxa that arrived there: 30 of 30
+Radxa -> this PC, the Radxa alone: 250 of 280; both sending: 1477 of 1478
+   its frequency error while alone: +7.9 to +9.2 kHz
+Radxa -> this PC (5745 MHz): 1477 of 1478 packets, 1 damaged; delay median 4.4, 99 % 5.9 ms; SNR [35. 30.], rssi [39. 39.]; its frequency error after 8 s: -1.2 to +0.6 kHz
+   lost by 2 s: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   reports, 100 bytes QPSK 1/2: 295 of 295, delay median 4.4, 99 % 4.6, worst 5.8 ms
+   1500 bytes qam34: 590 of 591, delay median 5.8, 99 % 6.0, worst 6.4 ms
+   100 bytes qam34: 592 of 592, delay median 4.1, 99 % 4.3, worst 5.6 ms
+   the Radxa computes a packet of 100 bytes in 0.1 ms, 99 % 0.3
+   the Radxa computes a packet of 1500 bytes in 0.6 ms, 99 % 0.8
+   Radxa's card: [{'samples': 2667771, 'end': 1, 'gaps': 582, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 5274018, 'end': 1, 'gaps': 1149, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 1373220, 'end': 1, 'gaps': 297, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}]
+   s:  shift here / there, kHz: 0.2: +0/+55  2: -18/+48  4: -17/+50  6: -18/+51  10: -20/+54  15: -22/+56  20: -22/+56  25: -22/+56  30: -22/+56
+   reports, kHz: about us [17.7, 0.0, -0.6, 0.0, 0.0, 0.2, 0.3, 0.4, 0.6, 0.5, 0.5, 0.5, 0.6, 0.6, 0.6]  about the Radxa [8.3, -1.1, -0.8, -0.7, -0.7, -0.6, -0.8, -0.6, -0.6, -0.6, -0.6, -0.6, -0.4, -0.5, -0.5]
+100 bytes: UDP in to samples ready, ms: median 0.07, 99 % 0.11, worst 0.2
+1500 bytes: UDP in to samples ready, ms: median 0.23, 99 % 0.31, worst 16.1

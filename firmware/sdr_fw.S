@@ -159,6 +159,11 @@
     sub_slli $r1, $r5, $r1, 8
     j .Lfar\@
 .Lnear\@:
+    mfsr $r1, $PFMC0              /* once more, and as many instructions as after dp_fetch's: from its last look at the counter to the
+                                   * store each row takes the same time, or TX_ARM_ON's place wouldn't fit both */
+    nop
+    sub_slli $r1, $r5, $r1, 8
+    nop
     .endif
     add $r5, $r5, $r10
     blez $r1, .Llate\@
@@ -284,9 +289,9 @@ ops:
     or $r3, $r3, $r5
     /* The word that arms the TX path seems to start a clock in the PHY at half the bus rate, and DPLAY's stores have to fall on the right
      * one of its two edges. So this store has its place too: the host's cycle (MB_DAC + 84) of the counter modulo 8, against DPLAY's
-     * first deadline at 0. It helps at periods of 24, 32 and 40 cycles (measured at 24, 5.333 MS/s): others walk through all places, and from
-     * 48 on dp_run's other row of nops stores a cycle or two elsewhere. An instruction more or less between the last mfsr and the ret, here or
-     * in dp_run, moves the samples' own cycle: then measure tx_arm again. */
+     * first deadline at 0. It helps at periods of a multiple of 8 cycles (measured at 24, 48 and 96): others walk through all places. An
+     * instruction more or less between the last mfsr and the ret, here or in either row of dp_run, moves the samples' own cycle: then measure
+     * tx_arm again. */
     load32 $r0, TX_ARM
     bne $r2, $r0, op_store
     load32 $r0, TX_ARM_ON

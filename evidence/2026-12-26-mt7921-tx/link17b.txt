@@ -1,0 +1,23 @@
+   100 bytes: 4350 of 4350
+   100 bytes at low load: delay median 3.2, 99 % 3.4, worst 6.6 ms
+   100 bytes at high load: delay median 3.2, 99 % 3.4, worst 3.6 ms
+   1500 bytes: 1826 of 1827
+   1500 bytes at low load: delay median 4.6, 99 % 4.8, worst 21.1 ms
+   1500 bytes at high load: delay median 4.6, 99 % 4.8, worst 4.9 ms
+this PC -> Radxa (5825 MHz): 6176 of 6177 packets, 0 damaged; delay median 3.3, 99 % 4.8 ms; SNR [53. 52.], rssi [55. 56.]; its frequency error after 8 s: +0.0 to +1.2 kHz
+   lost by 2 s: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   our reports about the Radxa that arrived there: 29 of 29
+Radxa -> this PC, the Radxa alone: 250 of 280; both sending: 1471 of 1478
+   its frequency error while alone: -2.4 to -1.2 kHz
+Radxa -> this PC (5745 MHz): 1471 of 1478 packets, 7 damaged; delay median 4.4, 99 % 6.0 ms; SNR [33. 29.], rssi [39. 39.]; its frequency error after 8 s: -1.2 to +0.0 kHz
+   lost by 2 s: [1, 2, 1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   reports, 100 bytes QPSK 1/2: 295 of 295, delay median 4.4, 99 % 4.5, worst 4.7 ms
+   1500 bytes qam34: 585 of 591, delay median 5.8, 99 % 6.0, worst 6.3 ms
+   100 bytes qam34: 591 of 592, delay median 4.1, 99 % 4.2, worst 5.4 ms
+   the Radxa computes a packet of 100 bytes in 0.1 ms, 99 % 0.3
+   the Radxa computes a packet of 1500 bytes in 0.6 ms, 99 % 0.7
+   Radxa's card: [{'samples': 9086139, 'end': 1, 'gaps': 1984, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}, {'samples': 228870, 'end': 1, 'gaps': 47, 'late': 0, 'ring_low': 16384, 'cuts': 0, 'errno': 0}]
+   s:  shift here / there, kHz: 0.2: +0/+52  2: -23/+54  4: -23/+55  6: -23/+56  10: -25/+58  15: -28/+60  20: -28/+60  25: -28/+60  30: -28/+60
+   reports, kHz: about us [23.0, 0.0, -0.2, 0.0, 0.0, 0.0, 0.4, 0.5, 0.6, 0.6, 0.5, 0.6, 0.6, 0.6, 0.6]  about the Radxa [-1.8, -0.6, -0.6, -0.6, -0.5, -0.5, -0.6, -0.4, -0.4, -0.4, -0.5, -0.6, -0.5, -0.3, -0.3]
+100 bytes: UDP in to samples ready, ms: median 0.06, 99 % 0.12, worst 0.3
+1500 bytes: UDP in to samples ready, ms: median 0.23, 99 % 0.32, worst 16.2
